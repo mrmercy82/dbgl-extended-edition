@@ -85,6 +85,9 @@ public final class WelcomeWizard {
 
 		void importDfend();
 
+		/** alpha 54: a game archive of DFendX */
+		void importDfendX();
+
 		/** Profiles > Covers for profiles without pictures */
 		void fetchCovers();
 
@@ -184,7 +187,8 @@ public final class WelcomeWizard {
 		Button[] imports = {importRow(p3, text, "folder2", actions::importFolder), importRow(p3, text, "zips", actions::importZips),
 				importRow(p3, text, "store", actions::importStoreGames),
 				importRow(p3, text, "launchbox", actions::importLaunchBox), importRow(p3, text, "exo", actions::importExo),
-				actions.scummvmWanted() ? importRow(p3, text, "scummvm", actions::importScummvm): null, importRow(p3, text, "dfend", actions::importDfend)};
+				actions.scummvmWanted() ? importRow(p3, text, "scummvm", actions::importScummvm): null, importRow(p3, text, "dfend", actions::importDfend),
+				importRow(p3, text, "dfendx", actions::importDfendX)};
 		Label games = new Label(p3, SWT.NONE);
 		GridData gamesData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 2, 1);
 		gamesData.verticalIndent = 8;

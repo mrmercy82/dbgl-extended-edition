@@ -2771,16 +2771,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		MenuItem_.on(imports).key("dialog.main.menu.importdfendx").image(ImageService.IMG_DFEND).listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
-				DosboxVersion defaultDbversion = requireDefaultDBVersion();
-				if (defaultDbversion == null)
-					return;
-
-				if (settings_.getIntValue("profiledefaults", "confpath") == 1)
-					Mess_.on(shell_).key("dialog.main.notice.dfendimportconflocation", SettingsDialog.getConfLocations().get(0)).display();
-
-				Set<Integer> before = allProfileIds();
-				if (new DFendImportDialog(shell_, defaultDbversion, true).open() != null)
-					showImportedProfiles(before);
+				doImportDfendProfiles(true);
 			}
 		}).build();
 		MenuItem_.on(imports).build();
@@ -3839,6 +3830,11 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 
 	/** alpha 48: the ids of all profiles (whatever the filter) */
 	private void doImportDfendProfiles() {
+		doImportDfendProfiles(false);
+	}
+
+	/** D-Fend Reloaded, or (alpha 54: also from the welcome wizard) a game archive of DFendX */
+	private void doImportDfendProfiles(boolean dfendX) {
 		DosboxVersion defaultDbversion = requireDefaultDBVersion();
 		if (defaultDbversion == null)
 			return;
@@ -3847,7 +3843,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			Mess_.on(shell_).key("dialog.main.notice.dfendimportconflocation", SettingsDialog.getConfLocations().get(0)).display();
 
 		Set<Integer> before = allProfileIds();
-		if (new DFendImportDialog(shell_, defaultDbversion).open() != null)
+		if ((dfendX ? new DFendImportDialog(shell_, defaultDbversion, true): new DFendImportDialog(shell_, defaultDbversion)).open() != null)
 			showImportedProfiles(before);
 	}
 
@@ -3933,6 +3929,11 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			@Override
 			public void importDfend() {
 				doImportDfendProfiles();
+			}
+
+			@Override
+			public void importDfendX() {
+				doImportDfendProfiles(true); // alpha 54
 			}
 
 			@Override
