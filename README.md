@@ -65,7 +65,7 @@ Click a picture to see it in full size.
 </tr>
 <tr>
 <td width="50%" valign="top"><b>Bringing saved games and play time back from a USB stick</b><br><a href="docs/screenshots/stick-return.png"><img src="docs/screenshots/stick-return.png" alt="Bring back from the USB stick"></a></td>
-<td width="50%"></td>
+<td width="50%" valign="top"><b>Statistics as a web page, also in dark mode</b><br><a href="docs/screenshots/statistics-dark.png"><img src="docs/screenshots/statistics-dark.png" alt="Statistics in dark mode"></a></td>
 </tr>
 </table>
 
