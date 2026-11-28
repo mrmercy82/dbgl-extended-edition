@@ -55,6 +55,18 @@ Click a picture to see it in full size.
 <tr>
 <td colspan="2" valign="top"><b>Downloading DOSBox Staging and DOSBox-X from GitHub</b><br><a href="docs/screenshots/download-dosbox.png"><img src="docs/screenshots/download-dosbox.png" alt="Download DOSBox"></a></td>
 </tr>
+<tr>
+<td width="50%" valign="top"><b>Finding a command or setting (Ctrl+K)</b><br><a href="docs/screenshots/command-search.png"><img src="docs/screenshots/command-search.png" alt="Find command or setting"></a></td>
+<td width="50%" valign="top"><b>Importing games, also from ZIP files</b><br><a href="docs/screenshots/import-menu.png"><img src="docs/screenshots/import-menu.png" alt="Import menu"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>Learned games with the community list</b><br><a href="docs/screenshots/learned-games.png"><img src="docs/screenshots/learned-games.png" alt="Learned games"></a></td>
+<td width="50%" valign="top"><b>ScummVM finding its games in a folder</b><br><a href="docs/screenshots/scummvm-detect.png"><img src="docs/screenshots/scummvm-detect.png" alt="Import ScummVM games"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>Bringing saved games and play time back from a USB stick</b><br><a href="docs/screenshots/stick-return.png"><img src="docs/screenshots/stick-return.png" alt="Bring back from the USB stick"></a></td>
+<td width="50%"></td>
+</tr>
 </table>
 
 </details>
