@@ -447,7 +447,7 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 		warningData.widthHint = 300; // alpha 49: as wide as the window lets it be, wrapped to that width
 		allSettingsWarning.setLayoutData(warningData);
 		allSettingsWarning.setText(text_.get("dialog.settings.allsettings.warning"));
-		allSettingsWarning.setForeground(org.dbgl.gui.controls.DarkTheme.textColor(shell_.getDisplay(), SWT.COLOR_DARK_RED));
+		allSettingsWarning.setForeground(org.dbgl.gui.controls.DarkTheme.warningColor(shell_.getDisplay()));
 		// the height a wrapped text needs depends on its width: taken from the group whenever that changes
 		profileDefGroup.addListener(SWT.Resize, e -> {
 			int width = profileDefGroup.getClientArea().width - 16;

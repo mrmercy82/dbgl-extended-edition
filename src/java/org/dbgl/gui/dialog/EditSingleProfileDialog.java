@@ -827,7 +827,7 @@ public class EditSingleProfileDialog extends EditProfileDialog<Profile> {
 		warningData.widthHint = 560;
 		warning.setLayoutData(warningData);
 		warning.setText(text_.get("dialog.profile.allsettings.warning"));
-		warning.setForeground(org.dbgl.gui.controls.DarkTheme.textColor(display_, SWT.COLOR_DARK_RED));
+		warning.setForeground(org.dbgl.gui.controls.DarkTheme.warningColor(display_));
 		keepAll.addListener(SWT.Selection, e -> {
 			// take over what is in the dialog first, then fill in (on) or take out what equals the DOSBox configuration (off)
 			try (org.dbgl.gui.controls.UiProgress progress = new org.dbgl.gui.controls.UiProgress(shell_, text_.get("dialog.profile.working"), pagesToCompute() + 3 + controlsUpdateSteps())) {

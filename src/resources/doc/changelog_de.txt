@@ -148,6 +148,11 @@ Geändert
   Seiten vorbereitet werden und warum.
 
 Fehler behoben
+- Dunkelmodus: Die Warnung „Nachteile: ...“ unter „alle
+  DOSBox-Einstellungen im Profil speichern“ (Einstellungen und Profil) ist
+  orange statt dunkelrot, und farbige Texte
+  wie „rot: jetzt, entfällt“ sind heller – auch wenn das System dunkel ist
+  und DBGL nicht selbst (macOS).
 - Dunkelmodus unter Windows: Die Pfeile der Zahlenfelder (z. B. „Teil“ im
   Profil) waren hell. DBGL zeichnet sie jetzt selbst dunkel.
 - USB-Stick: Spiele von ScummVM kamen ohne ihren Ordner auf den Stick, und

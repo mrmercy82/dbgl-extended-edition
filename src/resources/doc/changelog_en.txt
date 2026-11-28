@@ -136,6 +136,11 @@ Changed
   why.
 
 Fixed
+- Dark mode: the warning "Drawbacks: ..." below "keep all DOSBox settings in
+  the profile" (settings and profile) is orange instead of dark red, and
+  coloured texts
+  such as "red: now, goes" are lighter – also when the system is dark and
+  DBGL is not dark itself (macOS).
 - Dark mode on Windows: the arrows of number fields (e.g. "Part" in the
   profile) were light. DBGL now draws them dark itself.
 - USB stick: games of ScummVM came onto the stick without their folder, and

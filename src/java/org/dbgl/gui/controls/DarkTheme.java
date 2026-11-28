@@ -176,7 +176,7 @@ public class DarkTheme {
 	 *                    COLOR_DARK_YELLOW, COLOR_DARK_BLUE, COLOR_DARK_MAGENTA
 	 */
 	public static Color textColor(org.eclipse.swt.widgets.Display display, int systemColor) {
-		if (!forced())
+		if (!forced() && !darkBackground(display))
 			return display.getSystemColor(systemColor);
 		return TEXT_COLORS.computeIfAbsent(systemColor, k -> switch (k) {
 			case org.eclipse.swt.SWT.COLOR_RED, org.eclipse.swt.SWT.COLOR_DARK_RED -> HIGH_CONTRAST ? new Color(255, 110, 110): new Color(255, 130, 130);
@@ -188,6 +188,22 @@ public class DarkTheme {
 			case org.eclipse.swt.SWT.COLOR_MAGENTA, org.eclipse.swt.SWT.COLOR_DARK_MAGENTA -> new Color(220, 150, 220);
 			default -> display.getSystemColor(k);
 		});
+	}
+
+	/**
+	 * alpha 54 (TEST27, macOS): the windows are dark without DBGL making them so (the system in dark mode, DBGL set to light or to
+	 * the system before): the dark system colours of texts are as hard to read there
+	 */
+	private static boolean darkBackground(org.eclipse.swt.widgets.Display display) {
+		org.eclipse.swt.graphics.RGB bg = display.getSystemColor(org.eclipse.swt.SWT.COLOR_WIDGET_BACKGROUND).getRGB();
+		return (0.2126 * bg.red + 0.7152 * bg.green + 0.0722 * bg.blue) < 100;
+	}
+
+	/** alpha 54 (TEST27): a warning below a setting: dark red in light mode, orange in dark mode (red was hard to read there) */
+	public static Color warningColor(org.eclipse.swt.widgets.Display display) {
+		if (!forced() && !darkBackground(display))
+			return display.getSystemColor(org.eclipse.swt.SWT.COLOR_DARK_RED);
+		return TEXT_COLORS.computeIfAbsent(-1, k -> HIGH_CONTRAST ? new Color(255, 200, 0): new Color(240, 175, 80));
 	}
 
 	/** a text colour with less than 4.5:1 against its background (WCAG AA) is made lighter, keeping its hue */
