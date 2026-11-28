@@ -103,6 +103,7 @@ New
   context menu under Tools).
 
 Changed
+- Welcome wizard: the first games can also come "From ZIP files...".
 - What DBGL writes to its console (messages, errors with their details) is
   now also in logs/dbgl-output.txt, that of the start before in
   dbgl-output-previous.txt; both in "Manage log files...". So an error can be

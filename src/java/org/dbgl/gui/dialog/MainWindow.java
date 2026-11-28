@@ -3901,6 +3901,11 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			}
 
 			@Override
+			public void importZips() {
+				doAddGameFromZip(); // alpha 54
+			}
+
+			@Override
 			public void importStoreGames() {
 				doImportStoreGames();
 			}

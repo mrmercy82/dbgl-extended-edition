@@ -115,6 +115,8 @@ Neu
   Werkzeuge).
 
 Geändert
+- Begrüßungsassistent: Bei den ersten Spielen gibt es auch „Aus
+  ZIP-Dateien...“.
 - Was DBGL in seine Konsole schreibt (Meldungen, Fehler mit Einzelheiten),
   steht jetzt auch in logs/dbgl-output.txt, das vom Start davor in
   dbgl-output-previous.txt; beide in „Logdateien verwalten...“. So kann man

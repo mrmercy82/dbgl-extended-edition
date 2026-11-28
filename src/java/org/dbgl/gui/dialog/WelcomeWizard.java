@@ -69,6 +69,9 @@ public final class WelcomeWizard {
 
 		void importFolder();
 
+		/** alpha 54: games packed in ZIP files, each a profile that starts from its ZIP */
+		void importZips();
+
 		void importStoreGames();
 
 		void importLaunchBox();
@@ -178,7 +181,7 @@ public final class WelcomeWizard {
 		// page 3: the first games
 		Composite p3 = page(stack, 2);
 		wrap(p3, text.get("dialog.welcome.p3.text"), 2);
-		Button[] imports = {importRow(p3, text, "folder2", actions::importFolder),
+		Button[] imports = {importRow(p3, text, "folder2", actions::importFolder), importRow(p3, text, "zips", actions::importZips),
 				importRow(p3, text, "store", actions::importStoreGames),
 				importRow(p3, text, "launchbox", actions::importLaunchBox), importRow(p3, text, "exo", actions::importExo),
 				actions.scummvmWanted() ? importRow(p3, text, "scummvm", actions::importScummvm): null, importRow(p3, text, "dfend", actions::importDfend)};
