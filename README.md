@@ -104,7 +104,7 @@ GNU General Public License version 2 or (at your option) any later version, like
 - Every file changed since 0.100 beta 17 says so in its header ("Modified for the DBGL Extended Edition ... since <date>"); files added by the Extended Edition carry their own copyright line. What changed and when is listed in the changelogs, with a date for every version, and in the Git history.
 - The FAT image reader in `src/java/org/dbgl/util/fat` comes from fat32-lib (JNode.org, Matthias Treydte) and is under the GNU LGPL 2.1 or later.
 
-Bundled libraries keep their own licenses (Eclipse SWT and Nebula Gallery: EPL; HSQLDB: BSD-style; Apache Commons: Apache 2.0; jsoup: MIT; JSON-java: public domain; Jersey: EPL 2.0 / GPL 2 with Classpath Exception). DOSBox 0.74-3 in `src/dist/winshared` is GPL 2.
+Bundled libraries keep their own licenses (Eclipse SWT and Nebula Gallery: EPL; HSQLDB: BSD-style; Apache Commons: Apache 2.0; jsoup: MIT; JSON-java: public domain; Jersey: EPL 2.0 / GPL 2 with Classpath Exception). DOSBox 0.74-3 in `src/dist/winshared` is GPL 2. The macOS packages bring DOSBox SVN r4484 (DOSBoxSVN.app, built, signed and notarized by Dominus) unchanged: DOSBox is GPL 2, SDL_sound LGPL, the other libraries in the app (SDL, SDL_net, libpng, zlib, Ogg, Vorbis, FLAC) keep their own free licenses. The source of DOSBox r4484 and of SDL_sound is attached to each release that brings it (`source-*` files).
 
 ## Feedback
 
