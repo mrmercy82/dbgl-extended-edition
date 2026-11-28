@@ -1,5 +1,797 @@
 {
  "format": 1,
  "about": "DBGL Extended Edition: the community list of known games (start and setup program with MD5, title and details). Suggest games with Profiles > Manage learned games > Contribute.",
- "games": []
+ "games": [
+  {
+   "title": "1942: The Pacific Air War",
+   "developer": "MPS Labs",
+   "publisher": "MicroProse Software, Inc.",
+   "year": "1994",
+   "genre": "Simulation, Sports",
+   "files": [
+    {
+     "name": "1942.EXE",
+     "md5": "8075949776d3cc8850af66a5036dcb19"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "aca53bc40ef0d13f60a250de6c6fba67",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Aces of the Deep (CD-ROM)",
+   "developer": "Dynamix, Inc.",
+   "publisher": "Sierra On-Line, Inc.",
+   "year": "1994",
+   "genre": "Simulation, Sports",
+   "files": [
+    {
+     "name": "AOD.BAT",
+     "md5": "0101a6afa1db4c096c1167c27c89d199"
+    },
+    {
+     "name": "SOUNDSET.EXE",
+     "md5": "0fb4183bd218035e6603b2a714626698",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Aces of the Pacific",
+   "developer": "Dynamix, Inc.",
+   "publisher": "Sierra On-Line, Inc.",
+   "year": "1992",
+   "genre": "Simulation",
+   "files": [
+    {
+     "name": "ACES.COM",
+     "md5": "26b84ede38a4a2a5328dc5cd30f9e8ce"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "01d040cc3e19dacbab85f268b19cf2a6",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Aces over Europe",
+   "developer": "Dynamix, Inc.",
+   "publisher": "Sierra On-Line, Inc.",
+   "year": "1993",
+   "genre": "Simulation",
+   "files": [
+    {
+     "name": "AOE.COM",
+     "md5": "4c2e98c0745d899d4a416a6e5cf6fa3b"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "02b412c30a9db2565dd9e56537dc390d",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Albion",
+   "developer": "Blue Byte Software GmbH",
+   "publisher": "Blue Byte Software, Inc.",
+   "year": "1995",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "ALBION.EXE",
+     "md5": "298f3f7673f866a371b635bbab7c8d5a"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "cb27d7ca7617c861c85f322144d4c0c2",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Alien Rampage",
+   "developer": "Inner Circle Creations",
+   "publisher": "Softdisk Publishing",
+   "year": "1996",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "RAMPAGE.EXE",
+     "md5": "a895676f15d056bfb6034c46be68e1b1"
+    }
+   ]
+  },
+  {
+   "title": "Alone in the Dark",
+   "developer": "Infogrames Europe SA",
+   "publisher": "I•Motion, Inc.",
+   "year": "1992",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "ALONE.EXE",
+     "md5": "39d4766cb0a4ac22a7cb5461d691598a"
+    }
+   ]
+  },
+  {
+   "title": "Ascendancy",
+   "developer": "Logic Factory, Inc., The",
+   "publisher": "Logic Factory, Inc., The",
+   "year": "1995",
+   "genre": "Strategy/Tactics",
+   "files": [
+    {
+     "name": "F_PATCH.EXE",
+     "md5": "e211421db977357b0936807b0ff6a716"
+    },
+    {
+     "name": "SETSOUND.EXE",
+     "md5": "a025f602331abd9973dedb320f9b8b04",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "B-17 Flying Fortress",
+   "developer": "MicroProse Software, Inc.",
+   "publisher": "MicroProse Software, Inc.",
+   "year": "1992",
+   "genre": "Action, Simulation",
+   "files": [
+    {
+     "name": "b17.exe",
+     "md5": "ffae154cbf7ebd05eb30487ec6bef499"
+    },
+    {
+     "name": "install.exe",
+     "md5": "3ea8aa4423c94dcf0a760ce611f8f9f7",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Battle Isle",
+   "developer": "Blue Byte Software GmbH",
+   "publisher": "Blue Byte Software GmbH",
+   "year": "1991",
+   "genre": "Strategy/Tactics",
+   "files": [
+    {
+     "name": "BATTLE.EXE",
+     "md5": "fb2e7dd9fbb29410bee123b4bff78523"
+    }
+   ]
+  },
+  {
+   "title": "Battle Isle II",
+   "developer": "Blue Byte Software GmbH",
+   "publisher": "Accolade, Inc.",
+   "year": "1994",
+   "genre": "Strategy",
+   "files": [
+    {
+     "name": "BATTLE2.EXE",
+     "md5": "7c277bba80e9a32d99fe7f645326f40c"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "19f0b05a8cd3b574a107ff1181372d08",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Battle Isle II: Das Erbe des Titan",
+   "developer": "Blue Byte Software GmbH",
+   "publisher": "Accolade, Inc.",
+   "year": "1994",
+   "genre": "Strategy",
+   "files": [
+    {
+     "name": "BATTLE2.EXE",
+     "md5": "0c5efd9d3f8d3070095885f29e3f2081"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "19f0b05a8cd3b574a107ff1181372d08",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Blood",
+   "developer": "Monolith Productions, Inc.",
+   "publisher": "GT Interactive Software Corp.",
+   "year": "1997",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "blood.EXE",
+     "md5": "94df54d37883bbf070ee746ebc258295"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "25e4a197edf8fbe8b73aeab4fe93878d",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Bundesliga Manager Hattrick",
+   "developer": "Kron Simulation Software",
+   "publisher": "Software 2000",
+   "year": "1994",
+   "genre": "Simulation, Sports",
+   "files": [
+    {
+     "name": "BMH.BAT",
+     "md5": "b0142abdf7493eaf59674e95530f29fa"
+    },
+    {
+     "name": "EDDI.EXE",
+     "md5": "737e66bf258b44c30e62d7872d023b73",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Caesar",
+   "developer": "Impressions",
+   "publisher": "Impressions",
+   "year": "1992",
+   "genre": "Simulation, Strategy",
+   "files": [
+    {
+     "name": "CAESAR.BAT",
+     "md5": "a314cb96326cf364e6c07857f6762efe"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "710d5eb13d7a30e7f174e002c63d47d5",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Cannon Fodder",
+   "developer": "Sensible Software",
+   "publisher": "Virgin Interactive Entertainment, Inc.",
+   "year": "1993",
+   "genre": "Action, Strategy/Tactics",
+   "files": [
+    {
+     "name": "CF_GER.EXE",
+     "md5": "07f1d7981c191ef332796d3feb1540c8"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "1d21abc5b76ed0657637aaea78572949",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Cannon Fodder 2",
+   "developer": "Sensible Software",
+   "publisher": "Virgin Interactive Entertainment, Inc.",
+   "year": "1994",
+   "genre": "Action, Strategy/Tactics",
+   "files": [
+    {
+     "name": "CANNON.EXE",
+     "md5": "6631a7a41679052fdb55b86ef6449a41"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "1b4a6b55be2ac383a7cfc7d63bd277e0",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Chronicles of the Sword",
+   "developer": "Synthetic Dimensions",
+   "publisher": "Psygnosis Limited",
+   "year": "1996",
+   "genre": "Adventure",
+   "files": [
+    {
+     "name": "COTS.EXE",
+     "md5": "b975746d6ae940dbdc07ba16a9b7365f"
+    },
+    {
+     "name": "SETSOUND.EXE",
+     "md5": "e0d73668b0f2747c3573e20db807a149",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Command & Conquer: Der Tiberiumkonflikt",
+   "developer": "Westwood Studios, Inc.",
+   "publisher": "Virgin Interactive Entertainment, Inc.",
+   "year": "1995",
+   "genre": "Strategy",
+   "files": [
+    {
+     "name": "C&C.EXE",
+     "md5": "14da607b3c5af74e65e2873d2361af4a"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "6018b11a53dbfb84b70f6c1fa39396fb",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Dark Seed",
+   "developer": "Cyberdreams, Inc.",
+   "publisher": "Cyberdreams, Inc.",
+   "year": "1992",
+   "genre": "Adventure",
+   "files": [
+    {
+     "name": "start.exe",
+     "md5": "beffbb0268ccccc0de4637985d8350b7"
+    }
+   ]
+  },
+  {
+   "title": "Dark Universe",
+   "developer": "MARTIN Gesmbh & Co. KG",
+   "publisher": "Max Design GmbH & Co.",
+   "year": "1995",
+   "genre": "Simulation, Strategy/Tactics",
+   "files": [
+    {
+     "name": "START.BAT",
+     "md5": "b98d2a13432194f966677858905d558a"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "6777ed777c2c52f51b94417034352d49",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Darklands",
+   "developer": "MPS Labs",
+   "publisher": "MicroProse Software, Inc.",
+   "year": "1992",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "darkland.exe",
+     "md5": "0d51cc9458a6724e1bd34a9fe0d81e7f"
+    },
+    {
+     "name": "install.exe",
+     "md5": "563bfbbf235ba9791ff39444ee81c33c",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Das Schwarze Auge 1: Die Schicksalsklinge",
+   "developer": "attic Entertainment Software GmbH",
+   "publisher": "Sir-tech Software, Inc.",
+   "year": "1992",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "SCHICK.BAT",
+     "md5": "6e61d56c4355541e55910f7555f96f08"
+    },
+    {
+     "name": "SOUND.BAT",
+     "md5": "950634a2e25c79effe2058288c0e72d1",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Das Schwarze Auge 2: Sternenschweif",
+   "developer": "attic Entertainment Software GmbH",
+   "publisher": "Sir-tech Software, Inc.",
+   "year": "1994",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "SCHWEIF.EXE",
+     "md5": "da3b59ce86a82e4b8bb14d36ed37d4d0"
+    },
+    {
+     "name": "SOUND.BAT",
+     "md5": "3cbdabc98bebed46c26b90a5a155641a",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Das Schwarze Auge 3: Schatten über Riva",
+   "developer": "attic Entertainment Software GmbH",
+   "publisher": "Sir-tech Software, Inc.",
+   "year": "1996",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "RIVA.EXE",
+     "md5": "fb8f5fc3ba5454c7344c17aaf362de35"
+    }
+   ]
+  },
+  {
+   "title": "Death Gate",
+   "developer": "Legend Entertainment Company",
+   "publisher": "Legend Entertainment Company",
+   "year": "1994",
+   "genre": "Adventure",
+   "files": [
+    {
+     "name": "DGATE.EXE",
+     "md5": "6ca9534eac8ee3c52e322387e3837bff"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "d429247111d3e1a46c8b73c8c93c0d72",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Der Schatz im Silbersee",
+   "developer": "CyberVision, Linel",
+   "publisher": "Software 2000",
+   "year": "1993",
+   "genre": "Adventure",
+   "files": [
+    {
+     "name": "SCHATZ.BAT",
+     "md5": "881976bf9a8cc6d88bbcf6c8c1bfffbc"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "fcec69c6e5c95b4d56158a250be0c68f",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Der Seelenturm",
+   "developer": "Parys Technografx",
+   "publisher": "Black Legend Ltd.",
+   "year": "1995",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "TOWER.EXE",
+     "md5": "f6ad5a488715b58500008232af709af5"
+    }
+   ]
+  },
+  {
+   "title": "Descent",
+   "developer": "Parallax Software Corp.",
+   "publisher": "Interplay Productions, Inc.",
+   "year": "1994",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "descent.bat",
+     "md5": "314d1d4f6162209201346b9b7d9195c3"
+    },
+    {
+     "name": "setup.exe",
+     "md5": "e08a57d97885a2b428d596bf82cace18",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Desert Strike: Return to the Gulf",
+   "developer": "Electronic Arts, Inc.",
+   "publisher": "Gremlin Interactive Ltd.",
+   "year": "1994",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "desert.exe",
+     "md5": "5c027298387087777b64260ec073b923"
+    }
+   ]
+  },
+  {
+   "title": "DOOM (The Ultimate DOOM)",
+   "developer": "id Software, Inc.",
+   "publisher": "id Software, Inc.",
+   "year": "1993",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "DOOM.EXE",
+     "md5": "742a5f9953871687341e3794468894d8"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "729df5c0727cd290c1c34ffd29a04490",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "DOOM II",
+   "developer": "id Software, Inc.",
+   "publisher": "GT Interactive Software Corp.",
+   "year": "1994",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "DOOM2.EXE",
+     "md5": "e2382b7dc47ae2433d26b6e6bc312999"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "675564fcd380f5ef9beb0e7b21a51f79",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Duke Nukem 3D: Atomic Edition",
+   "developer": "3D Realms Entertainment",
+   "publisher": "GT Interactive Software Corp.",
+   "year": "1996",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "DUKE3D.EXE",
+     "md5": "3b74fa59466c319535c57169b18b2140"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "25e4a197edf8fbe8b73aeab4fe93878d",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Duke Nukem 3D: Atomic Edition (Starship Troopers Conversion)",
+   "developer": "3D Realms Entertainment, Inc.",
+   "publisher": "GT Interactive Software Corp.",
+   "year": "1996",
+   "genre": "Action, Compilation, Simulation",
+   "files": [
+    {
+     "name": "SST_TC.BAT",
+     "md5": "7295b63448997f6aefa629b3202e634e"
+    }
+   ]
+  },
+  {
+   "title": "Dune",
+   "developer": "Cryo Interactive Entertainment",
+   "publisher": "Virgin Games, Inc.",
+   "year": "1992",
+   "genre": "Adventure, Strategy",
+   "files": [
+    {
+     "name": "DUNE.BAT",
+     "md5": "92d19eb6b1028e3b3dbe9b37f6ca7957"
+    }
+   ]
+  },
+  {
+   "title": "Dune II: The Battle for Arrakis",
+   "developer": "Westwood Studios, Inc.",
+   "publisher": "Virgin Games, Inc.",
+   "year": "1992",
+   "genre": "Strategy",
+   "files": [
+    {
+     "name": "DUNE2.EXE",
+     "md5": "d25cdb256f837e3d0e30acdfcaa14505"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "8b0d1a7ffaa996f62985a00782f3f793",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Dungeon Master",
+   "developer": "FTL Games",
+   "publisher": "FTL Games",
+   "year": "1992",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "dm.exe",
+     "md5": "37fcf2aa08aead7772de078f882ae223"
+    }
+   ]
+  },
+  {
+   "title": "Dungeon Master II: Skullkeep",
+   "developer": "FTL Games",
+   "publisher": "Interplay Entertainment Corp.",
+   "year": "1995",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "dm2.bat",
+     "md5": "2cdc57c0ee364469f2d8c8b45c14b72f"
+    },
+    {
+     "name": "setup.exe",
+     "md5": "32cc9f4bf18d7ead0b009cb3c521bfe0",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Elvira II: The Jaws of Cerberus",
+   "developer": "Horror Soft Ltd.",
+   "publisher": "Accolade, Inc.",
+   "year": "1991",
+   "genre": "Adventure, Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "CERBERUS.BAT",
+     "md5": "3526253dc15b55f06e74a401eccdf1da"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "fd274488ff2bc60485819fc6a849d426",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Elvira: Mistress of the Dark",
+   "developer": "Horror Soft Ltd.",
+   "publisher": "Accolade, Inc.",
+   "year": "1990",
+   "genre": "Action, Adventure, Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "ELVIRA.BAT",
+     "md5": "684fbdce121859c6e9115aa325303eae"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "bbb098a39da05bd376290d56fc08a7fa",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Eye of the Beholder",
+   "developer": "Westwood Associates",
+   "publisher": "Strategic Simulations, Inc.",
+   "year": "1991",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "BEHOLDER.BAT",
+     "md5": "06349b96fa776d27f00dbf2796ce74dc"
+    }
+   ]
+  },
+  {
+   "title": "Eye of the Beholder II: The Legend of Darkmoon",
+   "developer": "Westwood Associates",
+   "publisher": "Strategic Simulations, Inc.",
+   "year": "1991",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "EYE.BAT",
+     "md5": "9b4c7cf250a9bdbfce7b2548bf0fb8c8"
+    },
+    {
+     "name": "SETUP.BAT",
+     "md5": "56f4596ff6e7b17ce7901fcb50d10ac0",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Eye of the Beholder III: Assault on Myth Drannor",
+   "developer": "Strategic Simulations, Inc.",
+   "publisher": "Strategic Simulations, Inc.",
+   "year": "1993",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "AESOP.EXE",
+     "md5": "70aae2fb814d81b0a8f7237c0e30bfe6"
+    },
+    {
+     "name": "SETUP2.EXE",
+     "md5": "d3222a70aa73ef34d657994fcbba2e4d",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "F1 Manager Professional",
+   "developer": "Software 2000",
+   "publisher": "Software 2000",
+   "year": "1997",
+   "genre": "Simulation, Strategy/Tactics",
+   "files": [
+    {
+     "name": "F1.EXE",
+     "md5": "99aedce4f58253392c50d309db9ad1b9"
+    },
+    {
+     "name": "SETSOUND.EXE",
+     "md5": "c0782c0f50cdd9f42a5587e231eb5891",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "FIFA International Soccer",
+   "developer": "Electronic Arts Canada",
+   "publisher": "Electronic Arts, Inc.",
+   "year": "1994",
+   "genre": "Sports",
+   "files": [
+    {
+     "name": "fifa.exe",
+     "md5": "e45b81f34ea8692664c350d7dfeb1c1e"
+    },
+    {
+     "name": "config.exe",
+     "md5": "b72b767c407b1c4529fa5c9496f97873",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "FIFA Soccer 96",
+   "developer": "Extended Play Productions",
+   "publisher": "Electronic Arts, Inc.",
+   "year": "1995",
+   "genre": "Simulation, Sports",
+   "files": [
+    {
+     "name": "FIFA96.EXE",
+     "md5": "ea3773153cc7278630cc441951669428"
+    },
+    {
+     "name": "SETUP.BAT",
+     "md5": "cc8f021a04eaf583bd3839118baecac2",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Flashback: The Quest for Identity",
+   "developer": "Delphine Software International",
+   "publisher": "Strategic Simulations, Inc.",
+   "year": "1993",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "FB.COM",
+     "md5": "0fd61930cb0813c1cdb81bb3814baabd"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "fb96ba0c9d93ab780b9bb43f1ba22ac2",
+     "setup": true
+    }
+   ]
+  }
+ ]
 }
