@@ -115,6 +115,10 @@ Neu
   Werkzeuge).
 
 Geändert
+- Was DBGL in seine Konsole schreibt (Meldungen, Fehler mit Einzelheiten),
+  steht jetzt auch in logs/dbgl-output.txt, das vom Start davor in
+  dbgl-output-previous.txt; beide in „Logdateien verwalten...“. So kann man
+  einen Fehler auch unter macOS und Windows ohne Terminal schicken.
 - macOS: Die Konfigurationsdatei von DOSBox SVN liegt im Datenordner
   (config), nicht in DBGL.app; so geht sie bei einem Update nicht verloren.
   Startet macOS DBGL aus einer schreibgeschützten Kopie („App Translocation“
@@ -136,7 +140,9 @@ Geändert
 - Für die Entwicklung: tools/mkrelease.py baut alle Pakete eines Releases
   (Update, Quellcode, Windows mit und ohne Java, Linux, macOS, SHA256SUMS)
   aus einem Commit; aus dem Release-Commit von alpha 53 ergibt es dieselben
-  Dateien wie die veröffentlichten Pakete.
+  Dateien wie die veröffentlichten Pakete. Die Community-Liste prüft bei
+  jeder Änderung ein GitHub-Workflow (tools/check-known-games.py: Format,
+  Startprogramme, keine Pfade, keine doppelten Einträge).
 - Prüfen: Lange Meldungen erscheinen ganz und umbrochen als Tooltip, wenn
   die Maus über ihrer Zeile steht; unten steht weiter die ganze Meldung.
 - USB-Stick: Das ZIP wird zuerst im Ordner export vorgeschlagen statt

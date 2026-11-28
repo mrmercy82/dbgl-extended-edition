@@ -1,0 +1,18 @@
+# alpha 54: checks community/known-games.json (format, start programs, no paths, no doubles) on every change of it, so that
+# nothing broken reaches the users who load the list with "Load community list"
+name: Community list
+
+on:
+  push:
+    paths: ['community/**', 'tools/check-known-games.py', '.github/workflows/community-list.yml']
+  pull_request:
+    paths: ['community/**', 'tools/check-known-games.py', '.github/workflows/community-list.yml']
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check the community list
+        run: python3 -I tools/check-known-games.py community/known-games.json

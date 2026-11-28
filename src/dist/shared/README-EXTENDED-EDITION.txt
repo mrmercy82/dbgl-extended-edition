@@ -39,10 +39,14 @@ Windows:  unpack the archive into a folder of your own (not into "Program
 Linux:    unpack the archive, then start ./dbgl. DOSBox is not included:
           install it with your distribution and add it on the tab "DOSBox
           versions". DBGL keeps its data in your home folder.
-macOS:    unpack the archive and open DBGL.app. DBGL keeps its data in
-          your home folder. DBGL.app is not signed by Apple: if macOS says it
-          "cannot be opened" or "is damaged", right-click DBGL.app > Open >
-          Open, or run once in Terminal:
+macOS:    unpack the archive, then drag the folder with DBGL.app in the
+          Finder to where it is to stay (e.g. Applications or a folder of
+          your own) and open DBGL.app there. Otherwise macOS runs DBGL from a
+          hidden read-only copy, and DBGL cannot write into its folder (the
+          files of DOSBox SVN, updates). DBGL keeps its data in your home
+          folder (~/Library/dbgl). DBGL.app is not signed by Apple: if macOS
+          says it "cannot be opened" or "is damaged", right-click DBGL.app >
+          Open > Open, or run once in Terminal:
             xattr -dr com.apple.quarantine /path/to/DBGL.app
 
 This is an alpha version. Keep backups of your games and of the DBGL
@@ -107,8 +111,13 @@ Linux:    Archiv entpacken, dann ./dbgl starten. DOSBox liegt nicht bei:
           ueber die Distribution installieren und auf dem Reiter
           "DOSBox-Versionen" eintragen. DBGL legt seine Daten im
           Benutzerordner ab.
-macOS:    Archiv entpacken und DBGL.app oeffnen. DBGL legt seine Daten im
-          Benutzerordner ab. DBGL.app ist nicht von Apple signiert: Meldet
+macOS:    Archiv entpacken, den Ordner mit DBGL.app im Finder dorthin
+          ziehen, wo er bleiben soll (z. B. Programme oder ein eigener
+          Ordner), und DBGL.app dort oeffnen. Sonst startet macOS DBGL aus
+          einer versteckten, schreibgeschuetzten Kopie, und DBGL kann nicht
+          in seinen Ordner schreiben (Dateien von DOSBox SVN, Updates). DBGL
+          legt seine Daten im Benutzerordner ab (~/Library/dbgl). DBGL.app
+          ist nicht von Apple signiert: Meldet
           macOS, es "kann nicht geoeffnet werden" oder "ist beschaedigt",
           mit Rechtsklick auf DBGL.app > Oeffnen > Oeffnen starten, oder
           einmal im Terminal:

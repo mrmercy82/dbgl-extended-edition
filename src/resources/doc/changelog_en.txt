@@ -103,6 +103,10 @@ New
   context menu under Tools).
 
 Changed
+- What DBGL writes to its console (messages, errors with their details) is
+  now also in logs/dbgl-output.txt, that of the start before in
+  dbgl-output-previous.txt; both in "Manage log files...". So an error can be
+  sent on macOS and Windows too, without a terminal.
 - macOS: the configuration file of DOSBox SVN is kept in the data folder
   (config), not in DBGL.app, so an update does not lose it. When macOS runs
   DBGL from a read-only copy ("App Translocation" after a download), DBGL
@@ -124,7 +128,9 @@ Changed
 - For development: tools/mkrelease.py builds all packages of a release
   (update, source, Windows with and without Java, Linux, macOS, SHA256SUMS)
   from a commit; from the release commit of alpha 53 it gives the same files
-  as the published packages.
+  as the published packages. A GitHub workflow checks the community list on
+  every change (tools/check-known-games.py: format, start programs, no
+  paths, no doubles).
 - Check: long messages show in full and wrapped as a tooltip when the mouse
   is over their line; the whole message is still shown below.
 - USB stick: the ZIP is first proposed in the folder export instead of the

@@ -7100,6 +7100,26 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** alpha 54: the output log: the console gets everything, the file at most MAX bytes and a line that says the rest is missing */
+	@Test
+	public void testOutputLogLimited() throws Exception {
+		java.io.ByteArrayOutputStream console = new java.io.ByteArrayOutputStream(), file = new java.io.ByteArrayOutputStream();
+		java.io.OutputStream tee = new org.dbgl.util.OutputLog.Tee(console, new org.dbgl.util.OutputLog.Limited(file));
+		byte[] chunk = new byte[1 << 20];
+		java.util.Arrays.fill(chunk, (byte)'x');
+		for (int i = 0; i < 6; i++)
+			tee.write(chunk, 0, chunk.length);
+		tee.write('y');
+		tee.flush();
+		assertEquals(6L * chunk.length + 1, console.size());
+		String f = file.toString(StandardCharsets.US_ASCII);
+		assertTrue(f.startsWith("xxx"));
+		assertTrue(f.contains("output log is full"));
+		assertEquals(org.dbgl.util.OutputLog.MAX, f.indexOf("\n[DBGL"));
+		assertTrue(f.endsWith("console]\n")); // the y after the limit is not there
+		assertTrue(org.dbgl.util.OldFiles.isDiagnostic(org.dbgl.util.OutputLog.NAME)); // listed in Manage log files
+	}
+
 	/** alpha 54: on a Mac a profile of DOSBox 0.74-3 in full screen is told (0.74-3 closes there on newer macOS), not elsewhere */
 	@Test
 	public void testMacFullscreen0743() throws Exception {

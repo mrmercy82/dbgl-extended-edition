@@ -19,7 +19,7 @@ def text(o, key):
 
 
 def valid_name(n):
-    return bool(n.strip()) and len(n) <= 255 and '/' not in n and '\\' not in n and n not in ('.', '..')
+    return bool(n.strip()) and len(n) <= 255 and not any(c in n for c in '/\\:') and n not in ('.', '..')
 
 
 def entries(path):
