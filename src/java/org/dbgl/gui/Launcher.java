@@ -44,8 +44,6 @@ public class Launcher {
 			}
 		}
 
-		org.dbgl.util.OutputLog.start(); // alpha 54: also into logs/dbgl-output.txt
-
 		System.out.println("Launching DBGL using " + SystemUtils.JVM_ARCH + "-Bit VM " + SystemUtils.JVM_VERSION + " on " + SystemUtils.OS_NAME + " v" + SystemUtils.OS_VERSION + SystemUtils.OS_ARCH
 				+ ", " + HsqlDatabaseProperties.PRODUCT_NAME + " " + HsqlDatabaseProperties.THIS_FULL_VERSION + ", SWT v" + SWT.getVersion() + SWT.getPlatform());
 
@@ -65,6 +63,9 @@ public class Launcher {
 			System.exit(0);
 		}
 
+		// alpha 54: also into logs/dbgl-output.txt; not for "--run <id>" above (a profile from Steam while DBGL itself may be open)
+		org.dbgl.util.OutputLog.start();
+
 		while (Boolean.TRUE.equals(new MainWindow().open()) && !MainWindow.isProcessRestartRequested());
 		try {
 			DatabaseService.getInstance().shutdown();
@@ -77,6 +78,7 @@ public class Launcher {
 			java.util.List<String> cmd = org.dbgl.util.EditionUpdater.restartCommand();
 			if (!cmd.isEmpty()) {
 				try {
+					org.dbgl.util.OutputLog.stop(); // alpha 54: the new DBGL takes the file over
 					org.eclipse.swt.widgets.Shell waiting = restartNotice();
 					// alpha 51: what the new DBGL writes (e.g. why it could not start) is kept in logs/restart-output.txt; nobody would
 					// read it otherwise, and on Windows a full pipe could even stop the new DBGL

@@ -38,11 +38,42 @@ public final class OutputLog {
 	public static final String NAME = "dbgl-output.txt", PREVIOUS = "dbgl-output-previous.txt";
 	public static final long MAX = 5L * 1024 * 1024;
 
+	private static File current_;
+	private static OutputStream file_;
+	private static PrintStream out_, err_;
+
 	private OutputLog() {
 	}
 
+	/** the file written now (it is not deleted in Manage log files: Windows keeps it locked, elsewhere the output would be lost) */
+	public static synchronized boolean isCurrent(File f) {
+		return (current_ != null) && (f != null) && current_.getAbsoluteFile().equals(f.getAbsoluteFile());
+	}
+
+	/**
+	 * the console alone again and the file closed: before DBGL starts itself anew (another theme or language, an update), whose
+	 * start moves this file to dbgl-output-previous.txt (on Windows impossible while it is open)
+	 */
+	public static synchronized void stop() {
+		if (file_ == null)
+			return;
+		System.out.flush();
+		System.err.flush();
+		System.setOut(out_);
+		System.setErr(err_);
+		try {
+			file_.close();
+		} catch (IOException e) {
+			// gone anyway
+		}
+		file_ = null;
+		current_ = null;
+	}
+
 	/** from now on into the file too; does nothing when the folder logs cannot be written (DBGL runs as before) */
-	public static void start() {
+	public static synchronized void start() {
+		if (file_ != null)
+			return;
 		try {
 			File logs = DosboxLog.logsDir();
 			if (!logs.isDirectory() && !logs.mkdirs())
@@ -52,6 +83,10 @@ public final class OutputLog {
 				Files.move(file.toPath(), new File(logs, PREVIOUS).toPath(), StandardCopyOption.REPLACE_EXISTING);
 			OutputStream out = new FileOutputStream(file);
 			Limited limited = new Limited(out);
+			file_ = out;
+			current_ = file;
+			out_ = System.out;
+			err_ = System.err;
 			System.setOut(new PrintStream(new Tee(System.out, limited), true, System.out.charset()));
 			System.setErr(new PrintStream(new Tee(System.err, limited), true, System.err.charset()));
 			System.out.println("DBGL " + Constants.PROGRAM_VERSION + ", started " + java.time.LocalDateTime.now().withNano(0) + ", output also in " + file);

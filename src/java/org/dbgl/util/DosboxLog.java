@@ -100,7 +100,7 @@ public final class DosboxLog {
 		File parent = file.getParentFile();
 		boolean diagnostic = logsDir.equals(parent) && OldFiles.isDiagnostic(file.getName());
 		boolean log = (parent != null) && logsDir.equals(parent.getParentFile()) && PROFILE_FOLDER.matcher(parent.getName()).matches() && FILE_NAME.matcher(file.getName()).matches();
-		if (!diagnostic && !log)
+		if ((!diagnostic && !log) || OutputLog.isCurrent(file)) // alpha 54: not the output log being written
 			return false;
 		Files.deleteIfExists(file.toPath());
 		if (log) {
