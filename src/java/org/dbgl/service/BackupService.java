@@ -43,6 +43,7 @@ public final class BackupService {
 	private static final String DB_DIR = "db/";
 	private static final String PROFILES_DIR = "profiles/";
 	private static final String TEMPLATES_DIR = "templates/";
+	private static final String CONFIG_DIR = "config/"; // alpha 54
 	private static final String SETTINGS = "settings.conf";
 	/** alpha 52: on request the screenshots (captures/ without the savegames folders) and the backups of the saved games */
 	private static final String CAPTURES_DIR = "captures/";
@@ -79,6 +80,8 @@ public final class BackupService {
 				count += addDir(zip, new File(tmp, "db"), DB_DIR);
 				count += addDir(zip, FileLocationService.getInstance().getProfilesDir(), PROFILES_DIR);
 				count += addDir(zip, FileLocationService.getInstance().getTemplatesDir(), TEMPLATES_DIR);
+				// alpha 54: the folder config of the data (learned games, scummvm.ini, the configuration of DOSBox SVN on a Mac)
+				count += addDir(zip, configDir(), CONFIG_DIR);
 				File settings = SettingsService.getInstance().getSettingsFile();
 				if ((settings != null) && settings.isFile()) {
 					SettingsService.getInstance().save();
@@ -94,6 +97,11 @@ public final class BackupService {
 		} finally {
 			FileUtils.deleteQuietly(tmp);
 		}
+	}
+
+	/** alpha 54: the folder config in the data of DBGL */
+	static File configDir() {
+		return new File(FileLocationService.getInstance().getDataDir(), org.dbgl.util.Scummvm.CONF_DIR);
 	}
 
 	/** the folder automatic backups go to, unless another one is set */
@@ -314,6 +322,7 @@ public final class BackupService {
 			}
 			restoreDir(new File(tmp, "profiles"), profilesDir);
 			restoreDir(new File(tmp, "templates"), templatesDir);
+			restoreDir(new File(tmp, "config"), configDir()); // alpha 54; a backup from before has none, the folder stays
 			// alpha 52: screenshots and backups of saved games go back next to those there now; none is removed
 			File capturesBackup = new File(tmp, "captures");
 			if (capturesBackup.isDirectory())

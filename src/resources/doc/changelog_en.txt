@@ -114,8 +114,16 @@ New
   before an edited profile is saved, which lines of its configuration file
   change, also those DBGL changes itself (such as "cd" lines in
   [autoexec]). "Back" stays in the editor. Off by default.
+- Edit the INI files of Windows 3.x: when a profile starts Windows 3.x,
+  context menu > Tools > "Edit the INI files of Windows 3.x..." opens its
+  SYSTEM.INI, WIN.INI, PROGMAN.INI and CONTROL.INI in DBGL. They are saved
+  byte for byte as Windows writes them, with the line ends they had; the
+  version before stays next to it as NAME.INI.dbgl-bak.
 
 Changed
+- Backups (also the one before an update) now hold the folder config of the
+  data: learned games, scummvm.ini and on the Mac the configuration of
+  DOSBox SVN. Restoring brings it back too.
 - Check profiles: when the Windows 3.x of a profile starts a program
   (WIN GAME.EXE, "run=", "load=") and plays its start sound at the same
   time, a hint says so. The Sound Blaster driver plays one sound at a time;
@@ -177,6 +185,12 @@ Fixed
 - macOS: adding or editing a profile or a template opened its window only
   the first time; afterwards nothing came (the pages without settings for
   it were known already and hidden at once).
+- Disk space of games from a ZIP: the folder around the ZIP was counted, or
+  nothing sensible, also when the ZIP had been deleted. Now the ZIP and what
+  the game wrote count; without the ZIP no size is shown.
+- DOSBox Staging 0.83 and newer: an image entered with "Add..." or
+  "Edit..." in the mounts shows as "mount" in the list right away instead
+  of "imgmount" (IMGMOUNT is deprecated there, MOUNT takes images too).
 - Dark mode: the warning "Drawbacks: ..." below "keep all DOSBox settings in
   the profile" (settings and profile) is orange instead of dark red, and
   coloured texts

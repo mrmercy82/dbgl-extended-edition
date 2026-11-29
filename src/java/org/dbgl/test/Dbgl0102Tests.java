@@ -4483,6 +4483,24 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** alpha 54: the INI files of Windows 3.x edited in DBGL: bytes as they were, line ends kept, the file before next to it */
+	@Test
+	public void testWin3IniWrite() throws Exception {
+		File dir = Files.createTempDirectory("dbgl-win3ini-").toFile();
+		try {
+			File ini = new File(dir, "WIN.INI");
+			Files.write(ini.toPath(), "[windows]\r\nrun=D:\\congo.exe\r\n[Sounds]\r\nSystemStart=xylophon.wav, Windows-Start\r\nSchl\u00fcssel=\u00e4\r\n".getBytes(StandardCharsets.ISO_8859_1));
+			String text = org.dbgl.gui.dialog.Win3IniDialog.read(ini).replace("\r\n", "\n").replace("xylophon.wav", "(Kein)");
+			File backup = org.dbgl.gui.dialog.Win3IniDialog.write(ini, text);
+			assertEquals("WIN.INI.dbgl-bak", backup.getName());
+			assertTrue(new String(Files.readAllBytes(backup.toPath()), StandardCharsets.ISO_8859_1).contains("xylophon.wav"));
+			assertEquals("[windows]\r\nrun=D:\\congo.exe\r\n[Sounds]\r\nSystemStart=(Kein), Windows-Start\r\nSchl\u00fcssel=\u00e4\r\n", new String(Files.readAllBytes(ini.toPath()), StandardCharsets.ISO_8859_1));
+			assertEquals(List.of("WIN.INI"), org.dbgl.gui.dialog.Win3IniDialog.filesIn(dir));
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+	}
+
 	/** alpha 54: the preview of the configuration file before saving: what goes and what comes, nothing when only empty lines differ */
 	@Test
 	public void testConfPreviewLines() {

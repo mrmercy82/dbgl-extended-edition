@@ -3176,6 +3176,7 @@ public abstract class EditConfigurableDialog<T> extends SizeControlledPagedDialo
 		String mount = addMountDialog.open();
 		if (mount != null) {
 			configurable.addMount(mount);
+			configurable.adaptImageMountsToDosbox(); // alpha 54: an image as "mount" for DOSBox Staging 0.83+ (IMGMOUNT is deprecated there)
 			mountingpoints.setItems(configurable.getMountStringsForUI());
 			mountingpoints.select(mountingpoints.getItemCount() - 1);
 		}
@@ -3197,6 +3198,7 @@ public abstract class EditConfigurableDialog<T> extends SizeControlledPagedDialo
 			String mount = editMountDialog.open();
 			if (mount != null) {
 				configurable.editMountBasedOnIndexUI(sel, mount);
+				configurable.adaptImageMountsToDosbox(); // alpha 54: as when adding
 				mountingpoints.setItems(configurable.getMountStringsForUI());
 				if (mountingpoints.getItemCount() == mounts) {
 					mountingpoints.select(sel);

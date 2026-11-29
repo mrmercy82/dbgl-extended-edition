@@ -56,7 +56,7 @@ public final class DiskUsage {
 	public record Entry(long bytes, String path, long when) {
 	}
 
-	private static final String FILE = "disksizes.properties", FORMAT = "2";
+	private static final String FILE = "disksizes.properties", FORMAT = "3"; // 3: alpha 54, games in a ZIP
 	/**
 	 * alpha 49: the folders the games are in ("games folders": a folder with the game folders of two or more profiles directly
 	 * in it, e.g. D:\\GAMES), each with its whole size; kept in the file as "root|<path>"
@@ -252,6 +252,7 @@ public final class DiskUsage {
 			dosroot = null;
 		}
 		Map<Integer, String[]> mounted = new LinkedHashMap<>(); // the folder mounted, and the folder in it the game is started from
+		int archives = 0;
 		for (Profile profile: profiles) {
 			if (cancelled.getAsBoolean())
 				break;
@@ -263,6 +264,23 @@ public final class DiskUsage {
 			try {
 				Profile copy = ProfileFactory.create(profile); // read apart from the profile the windows use
 				copy.resetAndLoadConfiguration();
+				// alpha 54: a game in a ZIP: the archive and what the game wrote (its own folder), not the folder the ZIP is in;
+				// a ZIP that is gone has no size (before, the folder around it was counted, or nothing sensible)
+				org.dbgl.model.conf.mount.Mount zipMount = copy.getNettoMountingPoints().stream().filter(ZipStart::isArchiveMount).findFirst().orElse(null);
+				if (zipMount != null) {
+					File zip = ZipStart.archiveOf(zipMount);
+					if ((zip == null) || !zip.isFile()) {
+						CACHE.put(profile.getId(), new Entry(-1, "", System.currentTimeMillis()));
+					} else {
+						File changes = ZipStart.changesDir(zipMount, profile.getId());
+						long size = zip.length() + (changes.isDirectory() ? folderSize(changes, cancelled): 0);
+						if (cancelled.getAsBoolean())
+							break;
+						CACHE.put(profile.getId(), new Entry(size, zip.getCanonicalPath(), System.currentTimeMillis()));
+					}
+					archives++;
+					continue;
+				}
 				File dir = SavegameBackup.gameDir(copy);
 				File exeDir = copy.getConfiguration().getAutoexec().getCanonicalGameDir();
 				if (Scummvm.is(copy.getDosboxVersion())) { // alpha 52: a game of ScummVM: its folder from scummvm.ini
@@ -288,7 +306,7 @@ public final class DiskUsage {
 		others.addAll(known);
 		others.remove("");
 		Map<String, Long> folders = new HashMap<>();
-		int found = 0;
+		int found = archives;
 		for (Map.Entry<Integer, String> d: dirs.entrySet()) {
 			String path = d.getValue();
 			if (path.isEmpty()) {

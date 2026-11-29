@@ -131,6 +131,7 @@ public final class VersionBackup {
 				add(out, f, "db/" + f.getName());
 			addDir(out, fls.getProfilesDir(), "profiles/");
 			addDir(out, fls.getTemplatesDir(), "templates/");
+			addDir(out, new File(fls.getDataDir(), Scummvm.CONF_DIR), "config/"); // alpha 54: learned games, scummvm.ini, DOSBox SVN (Mac)
 			File settingsFile = SettingsService.getInstance().getSettingsFile();
 			if ((settingsFile != null) && settingsFile.isFile())
 				add(out, settingsFile, settingsFile.getName());

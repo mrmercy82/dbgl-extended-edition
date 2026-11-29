@@ -3356,6 +3356,13 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				doWin3Programs();
 			}
 		}).build();
+		// alpha 54: SYSTEM.INI, WIN.INI and the other INI files of that Windows, to edit them in DBGL
+		MenuItem_.on(tools).key("dialog.main.profile.win3ini").image(ImageService.IMG_EDIT).listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				doWin3Ini();
+			}
+		}).build();
 		MenuItem_.on(tools).build();
 		// alpha 53: as in the menu Profiles; alpha 54 (TEST9): right above Complete profiles, a line above the two
 		MenuItem_.on(tools).key("dialog.main.menu.learnknown").image(ImageService.IMG_IMPORT).listen(new SelectionAdapter() {
@@ -6565,6 +6572,27 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	 * copy of it, whose line that starts Windows starts the program right away ("win C:\\BADMOJO\\BADMOJO.EXE"), with the name
 	 * of the program item as title
 	 */
+	/** alpha 54: the INI files of the Windows 3.x the selected profile starts, to edit */
+	private void doWin3Ini() {
+		int index = profileTable_.getSelectionIndex();
+		if (index == -1)
+			return;
+		Profile profile = profilesList_.get(index);
+		try {
+			profile.resetAndLoadConfiguration();
+		} catch (IOException e) {
+			Mess_.on(shell_).exception(e).warning();
+			return;
+		}
+		org.dbgl.util.Win3x.Started started = org.dbgl.util.Win3x.of(profile);
+		if ((started == null) || Win3IniDialog.filesIn(started.install().dir()).isEmpty()) {
+			Mess_.on(shell_).key("dialog.win3programs.nowindows", new Object[] {profile.getTitle()}).display();
+			return;
+		}
+		new Win3IniDialog(shell_, profile.getTitle(), started.install().dir()).open();
+		org.dbgl.util.ProfileWarnings.forget(profile.getId()); // what "Check profiles" says may differ now
+	}
+
 	private void doWin3Programs() {
 		int index = profileTable_.getSelectionIndex();
 		if (index == -1)
