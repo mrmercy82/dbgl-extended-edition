@@ -45,6 +45,12 @@ DAS NEUESTE IN 0.101 ALPHA 54
     bis zu fünf Schritte; nach einem Update sagt DBGL, wo die Sicherung liegt.
   - ScummVM: Der Import aus einem Ordner lässt ScummVM nach seinen Spielen
     suchen; unter Windows lädt DBGL ScummVM selbst herunter.
+  - Hinweis beim Start je Profil (etwa "CD-Wechsel: Strg+F4"), 5 Sekunden
+    unten rechts; Vorschau der Änderungen beim Speichern (Einstellungen >
+    Allgemein > Profil-Editor, standardmäßig aus).
+  - Windows 3.x: WIN.INI, SYSTEM.INI und die anderen INI-Dateien in DBGL
+    bearbeiten (Kontextmenü > Werkzeuge); neue Hinweise beim Prüfen.
+  - Sicherungen enthalten auch den Ordner config.
 
 
 DAS NEUESTE IN 0.101 ALPHA 53

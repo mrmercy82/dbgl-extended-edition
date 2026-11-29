@@ -42,6 +42,12 @@ NEWEST IN 0.101 ALPHA 54
     steps; after an update DBGL says where the backup is.
   - ScummVM: the import from a folder lets ScummVM look for its games; on
     Windows DBGL downloads ScummVM itself.
+  - Hint at start per profile (such as "CD change: Ctrl+F4"), 5 seconds at
+    the bottom right; preview of the changes when saving (Settings >
+    General > Profile editor, off by default).
+  - Windows 3.x: edit WIN.INI, SYSTEM.INI and the other INI files in DBGL
+    (context menu > Tools); new hints in "Check profiles".
+  - Backups also hold the folder config.
 
 
 NEWEST IN 0.101 ALPHA 53
