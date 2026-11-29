@@ -4,6 +4,14 @@ DBGL Extended Edition - Changes since 0.100 beta 17
 Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source code.
 
 
+0.101 alpha 55 (in progress)
+----------------------------
+Changed
+- Backup before an update: ScummVM is an option of its own next to the
+  DOSBox versions (it counted among them before); the line of the DBGL data
+  names the folder config too, which is backed up since alpha 54.
+
+
 0.101 alpha 54 (2026-11-29)
 ---------------------------
 New

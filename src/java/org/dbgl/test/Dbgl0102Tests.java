@@ -4504,6 +4504,30 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** alpha 55: the backup before an update has ScummVM as an option of its own, apart from the DOSBox versions */
+	@Test
+	public void testFullBackupScummvmApart() throws Exception {
+		File root = Files.createTempDirectory("dbgl-fb-").toFile();
+		try {
+			File svm = new File(root, "scummvm"), dbx = new File(root, "dosbox");
+			svm.mkdirs();
+			dbx.mkdirs();
+			File exe = new File(svm, "scummvm.exe"), ini = new File(svm, "scummvm.ini");
+			Files.write(exe.toPath(), new byte[1]);
+			Files.write(ini.toPath(), new byte[1]);
+			Files.write(new File(dbx, "dosbox.conf").toPath(), new byte[1]);
+			org.dbgl.model.aggregate.DosboxVersion s = DosboxVersionFactory.create("ScummVM", org.dbgl.util.Scummvm.FAMILY, "", false, false, false, null, svm.getPath(), exe.getPath(), "", ini.getPath());
+			org.dbgl.model.aggregate.DosboxVersion d = DosboxVersionFactory.create("DOSBox Staging", SettingsService.STAGING_DOSBOX_FAM.title_, "0.83.0", false, false, false, null, dbx.getPath(), "", "",
+				new File(dbx, "dosbox.conf").getPath());
+			List<org.dbgl.util.FullBackup.Item> items = org.dbgl.util.FullBackup.items(List.of(s, d), null);
+			assertTrue(items.toString(), items.stream().anyMatch(i -> (i.part() == org.dbgl.util.FullBackup.Part.SCUMMVM) && i.file().getAbsoluteFile().toPath().normalize().endsWith("scummvm")));
+			assertTrue(items.toString(), items.stream().anyMatch(i -> (i.part() == org.dbgl.util.FullBackup.Part.DOSBOX) && i.file().getAbsoluteFile().toPath().normalize().endsWith("dosbox")));
+			assertTrue(items.toString(), items.stream().noneMatch(i -> (i.part() == org.dbgl.util.FullBackup.Part.DOSBOX) && i.file().getPath().contains("scummvm")));
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(root);
+		}
+	}
+
 	/** alpha 54: the INI files of Windows 3.x edited in DBGL: bytes as they were, line ends kept, the file before next to it */
 	@Test
 	public void testWin3IniWrite() throws Exception {

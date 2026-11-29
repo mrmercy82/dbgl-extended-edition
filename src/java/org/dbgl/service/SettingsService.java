@@ -225,6 +225,7 @@ public class SettingsService {
 		settings_.setValue("gui", "statuswindowonlyproblems", false); // the status window of DOSBox: only errors and warnings
 		// the backup before an update (see FullBackup): what was chosen last time, the games not at first (they can be big)
 		settings_.setValue("editionupdate", "backupdosbox", true);
+		settings_.setValue("editionupdate", "backupscummvm", true); // alpha 55: its own option, as the DOSBox versions before
 		settings_.setValue("editionupdate", "backupprogram", true);
 		settings_.setValue("editionupdate", "backupcaptures", true);
 		settings_.setValue("editionupdate", "backupbackups", true);

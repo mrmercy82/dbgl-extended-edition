@@ -54,7 +54,7 @@ public final class FullBackup {
 
 	/** DATA: always in it (the logs; the rest of DBGL's data is in {@link #DATA_ZIP}) */
 	public enum Part {
-		DATA, DOSBOX, PROGRAM, CAPTURES, BACKUPS, GAMES
+		DATA, DOSBOX, SCUMMVM, PROGRAM, CAPTURES, BACKUPS, GAMES // alpha 55: ScummVM apart from the DOSBox versions
 	}
 
 	/** a folder (or a single file) and where it goes in the zip file */
@@ -74,13 +74,14 @@ public final class FullBackup {
 		List<Item> result = new ArrayList<>();
 		Set<String> names = new HashSet<>();
 		for (DosboxVersion v: versions) {
+			Part part = Scummvm.is(v) ? Part.SCUMMVM: Part.DOSBOX; // alpha 55: an option of its own
 			String name = "dosbox/" + unique(names, "dosbox/" + safe(v.getTitle())).substring(7);
 			File dir = canonical(v.getCanonicalPath());
 			if ((dir != null) && dir.isDirectory() && !isSystemDir(dir))
-				add(result, new Item(Part.DOSBOX, name, appBundle(dir)));
+				add(result, new Item(part, name, appBundle(dir)));
 			File conf = canonical(v.getConfigurationCanonicalFile());
 			if ((conf != null) && conf.isFile())
-				add(result, new Item(Part.DOSBOX, name + "/" + conf.getName(), conf)); // left out when it is in the folder written
+				add(result, new Item(part, name + "/" + conf.getName(), conf)); // left out when it is in the folder written
 		}
 		FileLocationService f = FileLocationService.getInstance();
 		// the logs: of DOSBox (see DosboxLog) and of the last update installed
@@ -199,7 +200,7 @@ public final class FullBackup {
 			total += data.length();
 			long done = 0;
 			StringBuilder readme = new StringBuilder("DBGL " + fromVersion + ", " + java.time.LocalDateTime.now().withNano(0) + "\n\n" + DATA_ZIP + "\n  "
-					+ org.dbgl.service.TextService.getInstance().get("dialog.updatebackup.readme.data") + "\n\n");
+					+ org.dbgl.service.TextService.getInstance().get("dialog.updatebackup.readme.data2") + "\n\n");
 			try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(zipFile.toPath()))) {
 				zip.setLevel(Deflater.BEST_SPEED); // games and DOSBox are big: fast rather than small
 				done += put(zip, data.toPath(), DATA_ZIP, progress, done, total, stop);

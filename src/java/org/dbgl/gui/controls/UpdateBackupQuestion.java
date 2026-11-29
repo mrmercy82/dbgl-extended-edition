@@ -62,7 +62,7 @@ public final class UpdateBackupQuestion {
 
 	private static File lastFile_;
 
-	private static final Map<Part, String> LABELS = Map.of(Part.DOSBOX, "dialog.updatebackup.dosbox", Part.PROGRAM, "dialog.updatebackup.program", Part.CAPTURES,
+	private static final Map<Part, String> LABELS = Map.of(Part.DOSBOX, "dialog.updatebackup.dosbox", Part.SCUMMVM, "dialog.updatebackup.scummvm", Part.PROGRAM, "dialog.updatebackup.program", Part.CAPTURES,
 		"dialog.updatebackup.captures", Part.BACKUPS, "dialog.updatebackup.backups", Part.GAMES, "dialog.updatebackup.games");
 
 	private UpdateBackupQuestion() {
@@ -94,7 +94,7 @@ public final class UpdateBackupQuestion {
 		intro.setLayoutData(introData);
 
 		Button data = new Button(dlg, SWT.CHECK);
-		data.setText(t.get("dialog.updatebackup.data2"));
+		data.setText(t.get("dialog.updatebackup.data3")); // alpha 55: with the folder config
 		data.setSelection(true);
 		data.setEnabled(false); // always: it is what "Restore" brings back
 		data.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false, 3, 1));
@@ -109,7 +109,8 @@ public final class UpdateBackupQuestion {
 				continue; // DATA: always in it, with the database
 			itemsOf.put(p, items);
 			Button check = new Button(dlg, SWT.CHECK);
-			check.setText(t.get(LABELS.get(p), new Object[] {versions.size()}));
+			// alpha 55: the number of DOSBox versions without ScummVM, which has its own line
+			check.setText(t.get(LABELS.get(p), new Object[] {versions.stream().filter(v -> !org.dbgl.util.Scummvm.is(v)).count()}));
 			check.setSelection(remembered.contains(p));
 			StringBuilder tip = new StringBuilder();
 			items.forEach(i -> tip.append(i.file().getPath()).append('\n'));
