@@ -129,6 +129,8 @@ public class GameFilesRepository {
 		public final String explanation_;
 		/** EE TEST26: what the start program is given (e.g. the program Windows is to start: "win C:\\GAME\\GAME.EXE") */
 		public String params_ = "";
+		/** EE alpha 55: an image of the CD of the game in its folder, mounted as D: (a learned game of Windows on CD) */
+		public File cdImage_;
 		/** EE TEST28: not ticked at first in the import (the same title found more than once, a game in the chosen folder itself) */
 		public boolean untick_;
 		/** EE TEST29: notes shown in a column of the import (the same title elsewhere, a copy below, Windows in the folder ...) */

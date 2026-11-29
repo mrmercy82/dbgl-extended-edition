@@ -23,6 +23,9 @@ Geändert
   Der Import aus einem Ordner legt dafür wieder WIN SPIEL.EXE an, wenn im
   Ordner des Spiels ein Windows liegt; ohne Windows wird es nicht angehakt und
   bekommt einen Hinweis.
+  Liegt das Programm auf der CD (z. B. WIN D:\CONGO.EXE mit einem ISO als D:),
+  liest DBGL es aus dem Image; der Import findet es im Image im Spielordner
+  wieder und bindet es als D: ein.
 
 
 0.101 alpha 54 (2026-11-29)

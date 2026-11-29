@@ -55,11 +55,16 @@ public final class OwnKnownGames {
 
 	/**
 	 * a file of a game: its name as on disk, its MD5 (32 small hex digits), whether it is the setup program, and (alpha 55)
-	 * whether it is a program of Windows 3.x, started by the Windows in the folder of the game ("WIN SPIEL.EXE")
+	 * whether it is a program of Windows 3.x, started by the Windows in the folder of the game ("WIN SPIEL.EXE"), and whether
+	 * it is on the CD of the game (an image in its folder, drive D:)
 	 */
-	public record KnownFile(String name, String md5, boolean setup, boolean windows) {
+	public record KnownFile(String name, String md5, boolean setup, boolean windows, boolean cd) {
 		public KnownFile(String name, String md5, boolean setup) {
-			this(name, md5, setup, false);
+			this(name, md5, setup, false, false);
+		}
+
+		public KnownFile(String name, String md5, boolean setup, boolean windows) {
+			this(name, md5, setup, windows, false);
 		}
 	}
 
@@ -127,7 +132,7 @@ public final class OwnKnownGames {
 					String name = text(kf, "name");
 					String md5 = text(kf, "md5").toLowerCase(Locale.ROOT);
 					if (validName(name) && md5.matches("[0-9a-f]{32}"))
-						known.add(new KnownFile(name, md5, kf.optBoolean("setup", false), kf.optBoolean("windows", false)));
+						known.add(new KnownFile(name, md5, kf.optBoolean("setup", false), kf.optBoolean("windows", false), kf.optBoolean("cd", false)));
 				}
 				Entry e = new Entry(title, text(g, "developer"), text(g, "publisher"), text(g, "year"), text(g, "genre"), known);
 				if (e.main() != null)
@@ -222,6 +227,8 @@ public final class OwnKnownGames {
 					o.put("setup", true);
 				if (kf.windows())
 					o.put("windows", true);
+				if (kf.cd())
+					o.put("cd", true);
 				files.put(o);
 			}
 			g.put("files", files);
@@ -248,13 +255,21 @@ public final class OwnKnownGames {
 		String main = p.getConfiguration().getAutoexec().getMain();
 		File mainFile = StringUtils.isBlank(main) ? null: canonical(main);
 		boolean windows = (mainFile == null) || DuplicateProfiles.startsWindows(mainFile.getName());
-		if (windows) // WIN.COM, or own lines of the autoexec that start Windows
+		KnownFile onCd = null;
+		if (windows) { // WIN.COM, or own lines of the autoexec that start Windows
 			mainFile = windowsProgram(p);
-		if (mainFile == null || !mainFile.isFile() || DuplicateProfiles.startsWindows(mainFile.getName()) || !validName(mainFile.getName()))
+			if (mainFile == null) {
+				onCd = windowsProgramOnCd(p); // e.g. "WIN D:\\CONGO.EXE" with an image of the CD as D:
+				if (onCd == null)
+					return null;
+				mainFile = new File(onCd.name());
+			}
+		}
+		if ((onCd == null) && (mainFile == null || !mainFile.isFile() || DuplicateProfiles.startsWindows(mainFile.getName()) || !validName(mainFile.getName())))
 			return null;
 		List<KnownFile> files = new ArrayList<>();
 		try {
-			files.add(new KnownFile(mainFile.getName(), md5(mainFile), false, windows));
+			files.add(onCd != null ? onCd: new KnownFile(mainFile.getName(), md5(mainFile), false, windows));
 			if (p.hasSetup()) {
 				File setup = canonical(p.getSetupString());
 				if (setup != null && setup.isFile() && !setup.equals(mainFile) && validName(setup.getName()))
@@ -278,6 +293,101 @@ public final class OwnKnownGames {
 			String program = programOf(started.params());
 			return program == null ? null: Win3x.resolve(program, started.install().dir(), p.getNettoMountingPoints());
 		} catch (RuntimeException e) {
+			return null;
+		}
+	}
+
+	/** alpha 55: what is read at most from an image of a CD for a checksum */
+	static final int MAX_CD_FILE = 64 * 1024 * 1024;
+
+	/**
+	 * alpha 55: the program Windows 3.x is given to start on a drive of a CD image ("WIN D:\\CONGO.EXE", D: an ISO or CUE): its
+	 * name and checksum read from the image, marked as one of Windows on the CD; null if it is not on such a drive
+	 */
+	static KnownFile windowsProgramOnCd(Profile p) {
+		try {
+			Win3x.Started started = Win3x.of(p);
+			String program = started == null ? null: programOf(started.params());
+			if ((program == null) || (program.length() < 4) || (program.charAt(1) != ':'))
+				return null;
+			char drive = Character.toUpperCase(program.charAt(0));
+			String inImage = program.substring(2).replace('/', '\\');
+			String name = inImage.substring(inImage.lastIndexOf('\\') + 1);
+			if (!validName(name))
+				return null;
+			for (org.dbgl.model.conf.mount.Mount m: p.getNettoMountingPoints()) {
+				if (!(m instanceof org.dbgl.model.conf.mount.ImageMount im) || m.isUnmounted() || !m.matchesDrive(drive) || (im.getCanonicalImgPaths() == null))
+					continue;
+				for (File image: im.getCanonicalImgPaths()) {
+					String md5 = md5InCdImage(image, inImage);
+					if (md5 != null)
+						return new KnownFile(name, md5, false, true, true);
+				}
+			}
+		} catch (RuntimeException e) {
+			// nothing learned
+		}
+		return null;
+	}
+
+	/** alpha 55: a learned game found on an image of a CD in a folder: the game, the image, the path of its program in it */
+	public record OnCd(Entry entry, File image, String path) {
+	}
+
+	/**
+	 * alpha 55: the learned game of Windows on CD (see windowsProgramOnCd) whose program is in an image of a CD in this folder or
+	 * one below it (name in any case, same checksum; CUE before ISO before BIN); the last learned wins. Null if none
+	 */
+	public static OnCd findOnCd(File dir, List<Entry> entries) {
+		List<Entry> onCd = new ArrayList<>();
+		for (Entry e: entries)
+			if ((e.main() != null) && e.main().cd())
+				onCd.add(0, e); // the last learned first
+		if (onCd.isEmpty() || (dir == null) || !dir.isDirectory())
+			return null;
+		Set<String> names = new java.util.HashSet<>();
+		onCd.forEach(e -> names.add(e.main().name().toUpperCase(Locale.ROOT)));
+		List<File> images = new ArrayList<>();
+		try (java.util.stream.Stream<java.nio.file.Path> walk = Files.walk(dir.toPath(), 4)) {
+			walk.filter(Files::isRegularFile).map(java.nio.file.Path::toFile).filter(f -> f.getName().toLowerCase(Locale.ROOT).matches(".*\\.(cue|iso|bin)")).limit(20).forEach(images::add);
+		} catch (IOException | java.io.UncheckedIOException e) {
+			return null;
+		}
+		images.sort(java.util.Comparator.comparingInt(f -> f.getName().toLowerCase(Locale.ROOT).endsWith(".cue") ? 0: f.getName().toLowerCase(Locale.ROOT).endsWith(".iso") ? 1: 2));
+		for (File image: images) {
+			try (org.dbgl.util.iso.ISO9660FileSystem iso = new org.dbgl.util.iso.ISO9660FileSystem(image)) {
+				Map<String, String> md5ByPath = new LinkedHashMap<>();
+				for (org.dbgl.util.iso.ISO9660FileEntry fe: iso) {
+					String path = fe.getPath();
+					if (fe.isDirectory() || !names.contains(path.substring(path.lastIndexOf('/') + 1).toUpperCase(Locale.ROOT)) || (md5ByPath.size() >= 10))
+						continue;
+					md5ByPath.put(path, null);
+				}
+				for (String path: md5ByPath.keySet()) {
+					byte[] data = iso.readFile(path, MAX_CD_FILE);
+					if (data == null)
+						continue;
+					String md5 = HexFormat.of().formatHex(java.security.MessageDigest.getInstance("MD5").digest(data));
+					String name = path.substring(path.lastIndexOf('/') + 1);
+					for (Entry e: onCd)
+						if (e.main().name().equalsIgnoreCase(name) && e.main().md5().equals(md5))
+							return new OnCd(e, image, path);
+				}
+			} catch (IOException | java.security.NoSuchAlgorithmException | RuntimeException e) {
+				// not an image DBGL can read: the next one
+			}
+		}
+		return null;
+	}
+
+	/** alpha 55: the MD5 of a file in an image of a CD (ISO, CUE), or null */
+	public static String md5InCdImage(File image, String path) {
+		if ((image == null) || !image.isFile() || !FilesUtils.isCdImageFile(image.getName()))
+			return null;
+		try (org.dbgl.util.iso.ISO9660FileSystem iso = new org.dbgl.util.iso.ISO9660FileSystem(image)) {
+			byte[] data = iso.readFile(path, MAX_CD_FILE);
+			return data == null ? null: HexFormat.of().formatHex(java.security.MessageDigest.getInstance("MD5").digest(data));
+		} catch (IOException | java.security.NoSuchAlgorithmException | RuntimeException e) {
 			return null;
 		}
 	}

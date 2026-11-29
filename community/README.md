@@ -2,7 +2,7 @@
 
 `known-games.json` is a shared list of DOS games that DBGL Extended Edition can recognize by their files when you import games from a folder.
 
-Each entry holds the title, developer, publisher, year and genre of a game and its start program (and setup program, if any) with name and MD5 checksum. A start program of Windows 3.x is marked with `"windows": true`: the import then lets the Windows in the folder of the game start it (`WIN GAME.EXE`), from DBGL Extended Edition 0.101 alpha 55 on. It holds no paths and nothing about the computer it came from.
+Each entry holds the title, developer, publisher, year and genre of a game and its start program (and setup program, if any) with name and MD5 checksum. A start program of Windows 3.x is marked with `"windows": true`: the import then lets the Windows in the folder of the game start it (`WIN GAME.EXE`); one on the CD of the game also has `"cd": true` (the import finds it in an image of the CD in the folder of the game and mounts that as D:), from DBGL Extended Edition 0.101 alpha 55 on. It holds no paths and nothing about the computer it came from.
 
 ## Using the list
 

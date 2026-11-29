@@ -380,7 +380,7 @@ public class ImportDirDialog extends JobWizardDialog<Object> {
 							(n, of, name) -> display_.asyncExec(() -> {
 								if (!scanStatus_.isDisposed())
 									scanStatus_.setText(text_.get("dialog.importdir.notice.folderat", new Object[] {n, of, name}));
-							}));
+							}), known, sourceOf);
 					} catch (RuntimeException e) { // TEST26: told, not lost in the thread; the games recognized stay
 						e.printStackTrace();
 						extra = List.of();
@@ -546,6 +546,32 @@ public class ImportDirDialog extends JobWizardDialog<Object> {
 		}
 	}
 
+	/**
+	 * alpha 55: a learned game of Windows whose program is on its CD: WIN.COM of the Windows in the folder as the program, the
+	 * image mounted as D:, and (unless Windows starts a program itself) "D:\\CONGO.EXE" for WIN; null without Windows
+	 */
+	static GameDirEntry cdWindowsGame(File dir, org.dbgl.util.OwnKnownGames.OnCd onCd, List<File> exes, String source) {
+		String[] win = org.dbgl.util.UnlinkedGames.windowsStartingFromCd(dir, onCd.path());
+		if (win == null)
+			return null;
+		org.dbgl.util.OwnKnownGames.Entry e = onCd.entry();
+		org.dbgl.model.WebProfile web = new org.dbgl.model.WebProfile();
+		web.setTitle(e.title());
+		web.setDeveloperName(e.developer());
+		web.setPublisherName(e.publisher());
+		web.setYear(e.year());
+		web.setGenre(e.genre());
+		web.setUrl(StringUtils.EMPTY);
+		web.setNotes(StringUtils.EMPTY);
+		File winCom = new File(win[0]);
+		GameDirEntry entry = new GameDirEntry(dir, Optional.of(winCom), Optional.empty(), exes, web, 35, e.main().name() + " (35, " + onCd.image().getName() + ") - " + source);
+		entry.params_ = win[1];
+		entry.cdImage_ = onCd.image();
+		entry.notes_.add(entry.explanation_);
+		entry.notes_.add(org.dbgl.service.TextService.getInstance().get("dialog.importdir.windowsgame", new Object[] {StringUtils.defaultIfBlank(win[1], "-")}));
+		return entry;
+	}
+
 	/** told for each folder looked at: the how manieth of how many, and its name */
 	public interface Progress {
 		void at(int n, int of, String name);
@@ -553,6 +579,13 @@ public class ImportDirDialog extends JobWizardDialog<Object> {
 
 	public static List<GameDirEntry> unrecognizedFolders(File dir, List<GameDirEntry> recognized, List<Profile> existing, List<File> dosboxDirs,
 			java.util.function.Function<String, List<org.dbgl.model.WebProfile>> lookup, Progress progress) {
+		return unrecognizedFolders(dir, recognized, existing, dosboxDirs, lookup, progress, List.of(), e -> "");
+	}
+
+	/** alpha 55: with the learned games: a folder with Windows whose CD (an image in it) holds a learned game of Windows */
+	public static List<GameDirEntry> unrecognizedFolders(File dir, List<GameDirEntry> recognized, List<Profile> existing, List<File> dosboxDirs,
+			java.util.function.Function<String, List<org.dbgl.model.WebProfile>> lookup, Progress progress, List<org.dbgl.util.OwnKnownGames.Entry> known,
+			java.util.function.Function<org.dbgl.util.OwnKnownGames.Entry, String> sourceOf) {
 		List<GameDirEntry> result = new ArrayList<>();
 		File[] top = dir.listFiles(File::isDirectory);
 		int of = top == null ? 0: top.length;
@@ -567,6 +600,15 @@ public class ImportDirDialog extends JobWizardDialog<Object> {
 			java.nio.file.Path gp = canonical(g.dir()).toPath();
 			if (recognized.stream().map(r -> canonical(r.dir_).toPath()).anyMatch(r -> r.startsWith(gp) || gp.startsWith(r)))
 				continue;
+			if ((g.main() != null) && org.dbgl.util.DuplicateProfiles.startsWindows(g.main().getName()) && !known.isEmpty()) {
+				// alpha 55: Windows in the folder and a learned game of Windows on its CD (e.g. "WIN D:\\CONGO.EXE", D: congo.iso)
+				org.dbgl.util.OwnKnownGames.OnCd onCd = org.dbgl.util.OwnKnownGames.findOnCd(g.dir(), known);
+				GameDirEntry fromCd = onCd == null ? null: cdWindowsGame(g.dir(), onCd, new ArrayList<>(g.programs()), sourceOf.apply(onCd.entry()));
+				if (fromCd != null) {
+					result.add(fromCd);
+					continue;
+				}
+			}
 			org.dbgl.model.WebProfile web = new org.dbgl.model.WebProfile();
 			web.setTitle(org.dbgl.util.UnlinkedGames.titleOf(g.dir()));
 			web.setDeveloperName(StringUtils.EMPTY);

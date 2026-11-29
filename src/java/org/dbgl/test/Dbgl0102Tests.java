@@ -4590,6 +4590,111 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** a CD image (ISO 9660) with one file in its root folder, for the tests */
+	static void writeIso(File iso, String name, byte[] data) throws IOException {
+		final int S = 2048;
+		byte[] img = new byte[S * 20];
+		java.util.function.BiConsumer<Integer, long[]> both32 = (at, v) -> {
+			for (int i = 0; i < 4; i++) {
+				img[at + i] = (byte)(v[0] >> (8 * i));
+				img[at + 7 - i] = (byte)(v[0] >> (8 * i));
+			}
+		};
+		// a directory record at "at": extent, size, flags, name
+		java.util.function.Function<Object[], Integer> record = r -> {
+			int at = (Integer)r[0];
+			byte[] id = (byte[])r[4];
+			int len = 33 + id.length + ((id.length % 2 == 0) ? 1: 0);
+			img[at] = (byte)len;
+			both32.accept(at + 2, new long[] {(Integer)r[1]});
+			both32.accept(at + 10, new long[] {(Integer)r[2]});
+			img[at + 25] = (byte)(int)(Integer)r[3];
+			img[at + 28] = 1;
+			img[at + 31] = 1;
+			img[at + 32] = (byte)id.length;
+			System.arraycopy(id, 0, img, at + 33, id.length);
+			return len;
+		};
+		int pvd = 16 * S;
+		img[pvd] = 1;
+		System.arraycopy("CD001".getBytes(StandardCharsets.US_ASCII), 0, img, pvd + 1, 5);
+		img[pvd + 6] = 1;
+		both32.accept(pvd + 80, new long[] {20});
+		img[pvd + 128] = 0;
+		img[pvd + 129] = 8; // 2048, little endian
+		img[pvd + 130] = 8;
+		img[pvd + 131] = 0; // big endian
+		record.apply(new Object[] {pvd + 156, 18, S, 2, new byte[] {0}});
+		img[17 * S] = (byte)255;
+		System.arraycopy("CD001".getBytes(StandardCharsets.US_ASCII), 0, img, 17 * S + 1, 5);
+		img[17 * S + 6] = 1;
+		int at = 18 * S;
+		at += record.apply(new Object[] {at, 18, S, 2, new byte[] {0}});
+		at += record.apply(new Object[] {at, 18, S, 2, new byte[] {1}});
+		record.apply(new Object[] {at, 19, data.length, 0, (name + ";1").getBytes(StandardCharsets.US_ASCII)});
+		System.arraycopy(data, 0, img, 19 * S, data.length);
+		Files.write(iso.toPath(), img);
+	}
+
+	/** alpha 55: a game of Windows 3.x on its CD ("WIN D:\CONGO.EXE", D: an image): learned from the image, imported with it */
+	@Test
+	public void testKnownWindowsGameOnCd() throws Exception {
+		File root = Files.createTempDirectory("dbgl-kwcd-").toFile();
+		try {
+			File win = new File(root, "WINDOWS"), cd = new File(root, "CD");
+			win.mkdirs();
+			cd.mkdirs();
+			Files.write(new File(win, "WIN.COM").toPath(), "MZ dos program".getBytes(StandardCharsets.ISO_8859_1));
+			Files.writeString(new File(win, "SYSTEM.INI").toPath(), "[boot]\r\nshell=progman.exe\r\n", StandardCharsets.ISO_8859_1);
+			byte[] game = "MZ a game of windows on its cd".getBytes(StandardCharsets.ISO_8859_1);
+			File iso = new File(cd, "game.iso");
+			writeIso(iso, "CDGAME.EXE", game);
+			String md5 = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("MD5").digest(game));
+			assertEquals(md5, org.dbgl.util.OwnKnownGames.md5InCdImage(iso, "\\CDGAME.EXE"));
+			assertEquals(md5, org.dbgl.util.OwnKnownGames.md5InCdImage(iso, "cdgame.exe")); // any case
+			assertNull(org.dbgl.util.OwnKnownGames.md5InCdImage(iso, "OTHER.EXE"));
+
+			org.dbgl.model.aggregate.Profile p = org.dbgl.model.factory.ProfileFactory.create((org.dbgl.model.aggregate.DosboxVersion)null, (org.dbgl.model.aggregate.Template)null);
+			p.loadConfigurationData(GenericTextService.getInstance(), "[autoexec]\nmount C \"" + root.getPath() + "\"\nimgmount D \"" + iso.getPath() + "\" -t iso\nC:\ncd \\WINDOWS\nWIN.COM D:\\CDGAME.EXE\nexit\n",
+				new File("game.conf"));
+			p.setTitle("Ein Spiel auf CD");
+			org.dbgl.util.OwnKnownGames.Entry learned = org.dbgl.util.OwnKnownGames.fromProfile(p);
+			assertNotNull(learned);
+			assertEquals("CDGAME.EXE", learned.main().name());
+			assertEquals(md5, learned.main().md5());
+			assertTrue(learned.main().windows() && learned.main().cd());
+			File f = new File(root, "known.json");
+			org.dbgl.util.OwnKnownGames.save(f, List.of(learned));
+			assertTrue(org.dbgl.util.OwnKnownGames.load(f).get(0).main().cd());
+			// the same with the image mounted as DOSBox Staging 0.83 does it, and own lines before WIN (drivers of the sound card)
+			org.dbgl.model.aggregate.Profile st = org.dbgl.model.factory.ProfileFactory.create((org.dbgl.model.aggregate.DosboxVersion)null, (org.dbgl.model.aggregate.Template)null);
+			st.loadConfigurationData(GenericTextService.getInstance(), "[autoexec]\n@ECHO OFF\nkeyb.com gr 850\nmount C \"" + root.getPath() + "\"\nmount D \"" + iso.getPath()
+					+ "\" -t cdrom\nC:\ncd \\WINDOWS\nSET PATH=Z:\\;C:\\;C:\\WINDOWS;\nSET BLASTER=A220 I7 D1 H5 P330 T6\nC:\\SB16\\DIAGNOSE /S\nWIN.COM D:\\CDGAME.EXE\nexit\n", new File("game.conf"));
+			st.setTitle("Ein Spiel auf CD");
+			org.dbgl.util.OwnKnownGames.Entry learnedSt = org.dbgl.util.OwnKnownGames.fromProfile(st);
+			assertNotNull(learnedSt);
+			assertTrue(learnedSt.main().cd());
+			assertEquals(md5, learnedSt.main().md5());
+
+			// found again on the image of the folder, and imported as WIN.COM with the image as D:
+			org.dbgl.util.OwnKnownGames.OnCd found = org.dbgl.util.OwnKnownGames.findOnCd(root, List.of(learned));
+			assertNotNull(found);
+			assertEquals(iso, found.image());
+			org.dbgl.model.repository.GameFilesRepository.GameDirEntry e = org.dbgl.gui.dialog.wizard.ImportDirDialog.unrecognizedFolders(root.getParentFile(), List.of(), List.of(), List.of(), null, null,
+				List.of(learned), x -> "own").stream().filter(g -> g.dir_.equals(root)).findFirst().orElse(null);
+			assertNotNull(e);
+			assertEquals("Ein Spiel auf CD", e.webProfile_.getTitle());
+			assertEquals("WIN.COM", e.getMain().getName());
+			assertEquals("D:\\CDGAME.EXE", e.params_);
+			assertEquals(iso, e.cdImage_);
+			// another checksum on the CD: not this game
+			writeIso(iso, "CDGAME.EXE", "MZ another one".getBytes(StandardCharsets.ISO_8859_1));
+			assertNull(org.dbgl.util.OwnKnownGames.findOnCd(root, List.of(learned)));
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(root);
+		}
+	}
+
 	/** alpha 54: the INI files of Windows 3.x edited in DBGL: bytes as they were, line ends kept, the file before next to it */
 	@Test
 	public void testWin3IniWrite() throws Exception {

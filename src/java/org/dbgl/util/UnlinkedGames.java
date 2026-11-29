@@ -257,6 +257,17 @@ public final class UnlinkedGames {
 		return new String[] {win[0], "C:\\" + rel.toString().replace('/', '\\')};
 	}
 
+	/**
+	 * alpha 55: as above for a program on the CD of the game (drive D:, an image in its folder): {WIN.COM, nothing if Windows
+	 * starts a program itself, else "D:\\" and the path in the image}; null without Windows in the folder
+	 */
+	public static String[] windowsStartingFromCd(File dir, String pathInImage) {
+		String[] win = windowsStarting(dir, new File(dir, "-"));
+		if (win == null)
+			return null;
+		return new String[] {win[0], win[1].isEmpty() ? "": "D:\\" + pathInImage.replace('/', '\\')};
+	}
+
 	/** a DOSBox or ScummVM program right in the folder, and it is no game of GOG (which has its info file there) */
 	static boolean emulatorAtTop(File dir) {
 		File[] list = dir.listFiles(File::isFile);

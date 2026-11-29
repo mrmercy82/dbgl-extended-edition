@@ -22,6 +22,9 @@ Changed
   "starts under Windows" (which can also be set when editing). The import from
   a folder then makes WIN GAME.EXE again if there is a Windows in the folder of
   the game; without one the game is not ticked and gets a note.
+  If the program is on the CD (e.g. WIN D:\CONGO.EXE with an ISO as D:), DBGL
+  reads it from the image; the import finds it in the image in the folder of
+  the game again and mounts that as D:.
 
 
 0.101 alpha 54 (2026-11-29)

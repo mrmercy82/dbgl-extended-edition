@@ -95,6 +95,24 @@ public class ISO9660FileSystem implements AutoCloseable, Iterable<ISO9660FileEnt
 		return buf;
 	}
 
+	/**
+	 * EE alpha 55: the content of a file in the image, found by its path ("CONGO.EXE", "GAME/SETUP.EXE", also with "\\", any
+	 * case); null if it is not there or larger than maxBytes
+	 */
+	public byte[] readFile(String path, int maxBytes) throws IOException {
+		String wanted = path.replace('\\', '/');
+		while (wanted.startsWith("/"))
+			wanted = wanted.substring(1);
+		for (ISO9660FileEntry entry: this) {
+			if (!entry.isDirectory() && entry.getPath().equalsIgnoreCase(wanted)) {
+				if ((entry.getSize() < 0) || (entry.getSize() > maxBytes))
+					return null;
+				return java.util.Arrays.copyOf(getBytes(entry), entry.getSize());
+			}
+		}
+		return null;
+	}
+
 	public static File parseCueSheet(File file) throws IOException {
 		File result = null;
 		try (Reader reader = new FileReader(file); BufferedReader configData = new BufferedReader(reader)) {
