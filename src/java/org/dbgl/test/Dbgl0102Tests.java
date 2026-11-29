@@ -4534,6 +4534,62 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** alpha 55: a game of Windows 3.x learned (the program behind WIN, marked) and imported again as "WIN C:\GAME\SPIEL.EXE" */
+	@Test
+	public void testKnownWindowsGames() throws Exception {
+		File root = Files.createTempDirectory("dbgl-kw-").toFile();
+		try {
+			File win = new File(root, "WINDOWS"), game = new File(root, "GAME");
+			win.mkdirs();
+			game.mkdirs();
+			Files.write(new File(win, "WIN.COM").toPath(), "MZ dos program".getBytes(StandardCharsets.ISO_8859_1));
+			Files.writeString(new File(win, "SYSTEM.INI").toPath(), "[boot]\r\nshell=progman.exe\r\n", StandardCharsets.ISO_8859_1);
+			File spiel = new File(game, "SPIEL.EXE");
+			Files.write(spiel.toPath(), "MZ windows game".getBytes(StandardCharsets.ISO_8859_1));
+			String md5 = org.dbgl.util.OwnKnownGames.md5(spiel);
+
+			// learned: the program Windows is given, marked as one of Windows
+			assertEquals("C:\\GAME\\SPIEL.EXE", org.dbgl.util.OwnKnownGames.programOf("/3 C:\\GAME\\SPIEL.EXE"));
+			assertNull(org.dbgl.util.OwnKnownGames.programOf(" /3 "));
+			org.dbgl.model.aggregate.Profile p = org.dbgl.model.factory.ProfileFactory.create((org.dbgl.model.aggregate.DosboxVersion)null, (org.dbgl.model.aggregate.Template)null);
+			// C: the folder of the game, WIN.COM the program, the game in its parameters ("WIN SPIEL.EXE")
+			p.loadConfigurationData(GenericTextService.getInstance(), "[autoexec]\nmount C \"" + root.getPath() + "\"\nC:\ncd \\WINDOWS\nWIN.COM C:\\GAME\\SPIEL.EXE\nexit\n", new File("game.conf"));
+			p.setTitle("Ein Spiel");
+			p.setDeveloper("Jemand");
+			org.dbgl.util.OwnKnownGames.Entry learned = org.dbgl.util.OwnKnownGames.fromProfile(p);
+			assertNotNull(learned);
+			assertEquals("SPIEL.EXE", learned.main().name());
+			assertEquals(md5, learned.main().md5());
+			assertTrue(learned.main().windows());
+
+			// kept in the file and read back
+			File f = new File(root, "known.json");
+			org.dbgl.util.OwnKnownGames.save(f, List.of(learned));
+			assertTrue(Files.readString(f.toPath()).contains("\"windows\": true"));
+			assertTrue(org.dbgl.util.OwnKnownGames.load(f).get(0).main().windows());
+
+			// imported: Windows in the folder starts it
+			List<org.apache.commons.lang3.tuple.ImmutablePair<File, byte[]>> files = List.of(new org.apache.commons.lang3.tuple.ImmutablePair<>(spiel, java.util.HexFormat.of().parseHex(md5)));
+			org.dbgl.model.repository.GameFilesRepository.GameDirEntry e = org.dbgl.gui.dialog.wizard.ImportDirDialog.ownGameDirEntry(root, files, List.of(learned), "own");
+			assertEquals("WIN.COM", e.getMain().getName());
+			assertEquals("C:\\GAME\\SPIEL.EXE", e.params_);
+			assertFalse(e.untick_);
+			// Windows starts a program itself (run=): WIN alone, as the import of games without profile has it
+			Files.writeString(new File(win, "WIN.INI").toPath(), "[windows]\r\nrun=C:\\GAME\\SPIEL.EXE\r\n", StandardCharsets.ISO_8859_1);
+			e = org.dbgl.gui.dialog.wizard.ImportDirDialog.ownGameDirEntry(root, files, List.of(learned), "own");
+			assertEquals("WIN.COM", e.getMain().getName());
+			assertEquals("", e.params_);
+			// no Windows in the folder: the program as it is, not ticked, with a note
+			org.apache.commons.io.FileUtils.deleteDirectory(win);
+			e = org.dbgl.gui.dialog.wizard.ImportDirDialog.ownGameDirEntry(root, files, List.of(learned), "own");
+			assertEquals("SPIEL.EXE", e.getMain().getName());
+			assertTrue(e.untick_);
+			assertEquals(1, e.notes_.size());
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(root);
+		}
+	}
+
 	/** alpha 54: the INI files of Windows 3.x edited in DBGL: bytes as they were, line ends kept, the file before next to it */
 	@Test
 	public void testWin3IniWrite() throws Exception {

@@ -722,7 +722,29 @@ public class ImportDirDialog extends JobWizardDialog<Object> {
 					+ org.dbgl.service.TextService.getInstance().get("dialog.importdir.ownchanged"));
 		String explanation = main.get().getName() + " (35)" + (setup.isPresent() ? ", " + setup.get().getName() + " (15)": StringUtils.EMPTY) + " - "
 				+ source;
+		if (entry.main().windows())
+			return windowsGame(dir, main.get(), setup, exes, web, setup.isPresent() ? 50: 35, explanation);
 		return new GameDirEntry(dir, main, setup, exes, web, setup.isPresent() ? 50: 35, explanation);
+	}
+
+	/**
+	 * alpha 55: a learned game of Windows 3.x: started by the Windows in its folder ("WIN C:\\GAME\\SPIEL.EXE"), as the profile
+	 * it was learned from. Without a Windows in the folder its program is taken as it is, not ticked, with a note
+	 */
+	static GameDirEntry windowsGame(File dir, File program, Optional<File> setup, List<File> exes, org.dbgl.model.WebProfile web, int score, String explanation) {
+		String[] win = org.dbgl.util.UnlinkedGames.windowsStarting(dir, program);
+		org.dbgl.service.ITextService text = org.dbgl.service.TextService.getInstance();
+		if (win == null) {
+			GameDirEntry entry = new GameDirEntry(dir, Optional.of(program), setup, exes, web, score, explanation);
+			entry.untick_ = true;
+			entry.notes_.add(text.get("dialog.importdir.ownwindowsmissing"));
+			return entry;
+		}
+		File winCom = new File(win[0]);
+		GameDirEntry entry = new GameDirEntry(dir, Optional.of(winCom), setup.filter(s -> !s.equals(winCom)), exes, web, score, explanation);
+		entry.params_ = win[1];
+		entry.notes_.add(text.get("dialog.importdir.windowsgame", new Object[] {StringUtils.defaultIfBlank(win[1], "-")}));
+		return entry;
 	}
 
 	private static GameDirEntry constructGameDirEntry(File dir, List<ImmutablePair<File, byte[]>> files, Map<Integer, GameData> games) throws IOException {

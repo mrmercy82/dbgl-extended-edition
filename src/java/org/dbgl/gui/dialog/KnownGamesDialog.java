@@ -196,7 +196,8 @@ public class KnownGamesDialog extends SizeControlledButtonDialog<Boolean> {
 	}
 
 	private static String[] columns(Entry e) {
-		return new String[] {e.title(), e.developer(), e.publisher(), e.year(), e.genre(), name(e.main()), md5(e.main()), name(e.setupFile())};
+		KnownFile m = e.main(); // alpha 55: a program of Windows 3.x marked as such
+		return new String[] {e.title(), e.developer(), e.publisher(), e.year(), e.genre(), name(m) + ((m != null) && m.windows() ? " (Windows 3.x)": ""), md5(m), name(e.setupFile())};
 	}
 
 	private static String name(KnownFile f) {
@@ -356,6 +357,13 @@ public class KnownGamesDialog extends SizeControlledButtonDialog<Boolean> {
 			Button chooseMain = new Button(dlg, SWT.PUSH);
 			chooseMain.setText(text.get("dialog.knowngames.choose"));
 			chooseMain.setToolTipText(text.get("dialog.knowngames.choose.tooltip"));
+			// alpha 55: a game of Windows 3.x: the import lets the Windows in its folder start it ("WIN SPIEL.EXE")
+			new Label(dlg, SWT.NONE);
+			Button windows = new Button(dlg, SWT.CHECK);
+			windows.setText(text.get("dialog.knowngames.windows"));
+			windows.setToolTipText(text.get("dialog.knowngames.windows.tooltip"));
+			windows.setSelection((main_ != null) && main_.windows());
+			windows.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false, 2, 1));
 			Label setupLabel = fileRow(dlg, text.get("dialog.importdir.column.setup"), setup_);
 			Button chooseSetup = new Button(dlg, SWT.PUSH);
 			chooseSetup.setText(text.get("dialog.knowngames.choose"));
@@ -400,7 +408,7 @@ public class KnownGamesDialog extends SizeControlledButtonDialog<Boolean> {
 					return;
 				}
 				List<KnownFile> files = new ArrayList<>();
-				files.add(main_);
+				files.add(new KnownFile(main_.name(), main_.md5(), false, windows.getSelection()));
 				if (setup_ != null)
 					files.add(setup_);
 				result_ = new Entry(title.getText().strip(), developer.getText().strip(), publisher.getText().strip(), year.getText().strip(), genre.getText().strip(), files);

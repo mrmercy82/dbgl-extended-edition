@@ -228,6 +228,35 @@ public final class UnlinkedGames {
 		return null;
 	}
 
+	/**
+	 * alpha 55: for a game of Windows 3.x recognized in a folder (see OwnKnownGames): the WIN.COM of the Windows among its
+	 * programs, and what to give it so that it starts that program: nothing if Windows starts a program itself (after WIN,
+	 * "run=", "load=", the shell of SYSTEM.INI), else the path of the program learned on drive C:, which is the folder of the
+	 * game. Null without Windows
+	 */
+	public static String[] windowsStarting(File dir, File program) {
+		List<File> winComs = new ArrayList<>(); // any case of the name (the list of programs of the import has upper case only)
+		try (java.util.stream.Stream<java.nio.file.Path> walk = Files.walk(dir.toPath(), MAX_DEPTH)) {
+			walk.filter(f -> f.getFileName().toString().equalsIgnoreCase("win.com") && Files.isRegularFile(f)).limit(10).forEach(f -> winComs.add(f.toFile()));
+		} catch (IOException | java.io.UncheckedIOException e) {
+			return null;
+		}
+		String[] win = windowsStart(dir, winComs);
+		if (win == null)
+			return null;
+		if (!Win3x.started(Win3x.of(new File(win[0])), "").isEmpty()) // as the import of games without profile has it
+			return new String[] {win[0], ""};
+		java.nio.file.Path rel;
+		try {
+			rel = dir.toPath().toAbsolutePath().normalize().relativize(program.toPath().toAbsolutePath().normalize());
+		} catch (IllegalArgumentException e) {
+			return null;
+		}
+		if (rel.startsWith(".."))
+			return null;
+		return new String[] {win[0], "C:\\" + rel.toString().replace('/', '\\')};
+	}
+
 	/** a DOSBox or ScummVM program right in the folder, and it is no game of GOG (which has its info file there) */
 	static boolean emulatorAtTop(File dir) {
 		File[] list = dir.listFiles(File::isFile);

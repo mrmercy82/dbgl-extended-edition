@@ -17,6 +17,12 @@ Geändert
   alle Seiten auf, was einige Sekunden dauerte. Das erledigt DBGL jetzt kurz
   nach dem Start unsichtbar für die DOSBox-Versionen der Profile, in kleinen
   Schritten und nur, solange kein anderes Fenster von DBGL offen ist.
+- Gemerkte Spiele: Ein Spiel für Windows 3.x (ein Profil, das WIN SPIEL.EXE
+  startet) wird jetzt mit dem Programm hinter WIN gemerkt, mit Prüfsumme und
+  dem Kennzeichen „startet unter Windows“ (auch beim Bearbeiten einstellbar).
+  Der Import aus einem Ordner legt dafür wieder WIN SPIEL.EXE an, wenn im
+  Ordner des Spiels ein Windows liegt; ohne Windows wird es nicht angehakt und
+  bekommt einen Hinweis.
 
 
 0.101 alpha 54 (2026-11-29)

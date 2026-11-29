@@ -53,8 +53,14 @@ public final class OwnKnownGames {
 	private static final int MAX_ENTRIES = 100000;
 	private static final int MAX_TEXT = 1000;
 
-	/** a file of a game: its name as on disk, its MD5 (32 small hex digits), and whether it is the setup program */
-	public record KnownFile(String name, String md5, boolean setup) {
+	/**
+	 * a file of a game: its name as on disk, its MD5 (32 small hex digits), whether it is the setup program, and (alpha 55)
+	 * whether it is a program of Windows 3.x, started by the Windows in the folder of the game ("WIN SPIEL.EXE")
+	 */
+	public record KnownFile(String name, String md5, boolean setup, boolean windows) {
+		public KnownFile(String name, String md5, boolean setup) {
+			this(name, md5, setup, false);
+		}
 	}
 
 	/** a game: its details and its files (the start program first) */
@@ -121,7 +127,7 @@ public final class OwnKnownGames {
 					String name = text(kf, "name");
 					String md5 = text(kf, "md5").toLowerCase(Locale.ROOT);
 					if (validName(name) && md5.matches("[0-9a-f]{32}"))
-						known.add(new KnownFile(name, md5, kf.optBoolean("setup", false)));
+						known.add(new KnownFile(name, md5, kf.optBoolean("setup", false), kf.optBoolean("windows", false)));
 				}
 				Entry e = new Entry(title, text(g, "developer"), text(g, "publisher"), text(g, "year"), text(g, "genre"), known);
 				if (e.main() != null)
@@ -214,6 +220,8 @@ public final class OwnKnownGames {
 				o.put("md5", kf.md5());
 				if (kf.setup())
 					o.put("setup", true);
+				if (kf.windows())
+					o.put("windows", true);
 				files.put(o);
 			}
 			g.put("files", files);
@@ -231,20 +239,22 @@ public final class OwnKnownGames {
 
 	/**
 	 * the entry for a profile: its title and details, its start program and (if any) its setup program, with checksums; null when
-	 * that is not possible (no title, a game of ScummVM, a booter, Windows started, the program not there)
+	 * that is not possible (no title, a game of ScummVM, a booter, the program not there). Alpha 55: for a profile that starts
+	 * Windows 3.x with a program ("WIN SPIEL.EXE"), that program, marked as one of Windows
 	 */
 	public static Entry fromProfile(Profile p) {
 		if (p == null || StringUtils.isBlank(p.getTitle()) || Scummvm.is(p.getDosboxVersion()))
 			return null;
 		String main = p.getConfiguration().getAutoexec().getMain();
-		if (StringUtils.isBlank(main))
-			return null;
-		File mainFile = canonical(main);
+		File mainFile = StringUtils.isBlank(main) ? null: canonical(main);
+		boolean windows = (mainFile == null) || DuplicateProfiles.startsWindows(mainFile.getName());
+		if (windows) // WIN.COM, or own lines of the autoexec that start Windows
+			mainFile = windowsProgram(p);
 		if (mainFile == null || !mainFile.isFile() || DuplicateProfiles.startsWindows(mainFile.getName()) || !validName(mainFile.getName()))
 			return null;
 		List<KnownFile> files = new ArrayList<>();
 		try {
-			files.add(new KnownFile(mainFile.getName(), md5(mainFile), false));
+			files.add(new KnownFile(mainFile.getName(), md5(mainFile), false, windows));
 			if (p.hasSetup()) {
 				File setup = canonical(p.getSetupString());
 				if (setup != null && setup.isFile() && !setup.equals(mainFile) && validName(setup.getName()))
@@ -254,6 +264,30 @@ public final class OwnKnownGames {
 			return null;
 		}
 		return new Entry(cut(p.getTitle()), cut(p.getDeveloper()), cut(p.getPublisher()), cut(p.getYear()), cut(p.getGenre()), files);
+	}
+
+	/**
+	 * alpha 55: the program Windows 3.x is given to start by a profile ("WIN C:\\GAME\\SPIEL.EXE", "WIN /3 SPIEL.EXE"), found
+	 * through the drives of the profile and the folder of Windows; null if Windows is not started or given no program
+	 */
+	static File windowsProgram(Profile p) {
+		try {
+			Win3x.Started started = Win3x.of(p);
+			if (started == null)
+				return null;
+			String program = programOf(started.params());
+			return program == null ? null: Win3x.resolve(program, started.install().dir(), p.getNettoMountingPoints());
+		} catch (RuntimeException e) {
+			return null;
+		}
+	}
+
+	/** the program in what follows WIN: the first word that is no switch ("/3 C:\\GAME\\SPIEL.EXE": C:\\GAME\\SPIEL.EXE); else null */
+	public static String programOf(String params) {
+		for (String word: StringUtils.defaultString(params).strip().split("\\s+"))
+			if (!word.isEmpty() && !word.startsWith("/") && !word.startsWith("-"))
+				return word;
+		return null;
 	}
 
 	/**

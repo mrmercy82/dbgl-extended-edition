@@ -17,6 +17,11 @@ Changed
   was opened for each DOSBox version, which took a few seconds. DBGL now does
   that shortly after the start without a window, for the DOSBox versions of the
   profiles, in small steps and only while no other window of DBGL is open.
+- Learned games: a game for Windows 3.x (a profile that starts WIN GAME.EXE)
+  is now learned with the program behind WIN, its checksum and the mark
+  "starts under Windows" (which can also be set when editing). The import from
+  a folder then makes WIN GAME.EXE again if there is a Windows in the folder of
+  the game; without one the game is not ticked and gets a note.
 
 
 0.101 alpha 54 (2026-11-29)
