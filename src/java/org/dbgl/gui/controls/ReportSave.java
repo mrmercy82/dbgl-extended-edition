@@ -103,6 +103,10 @@ public final class ReportSave {
 		FileDialog dialog = new FileDialog(shell, SWT.SAVE);
 		dialog.setFilterExtensions(new String[] {"*." + ending, "*.*"});
 		dialog.setFileName(name(base, ending, LocalDateTime.now()));
+		// alpha 54: in the folder export of DBGL at first, as the other exports
+		File export = FileLocationService.getInstance().getExportDir();
+		if (export.isDirectory() || export.mkdirs())
+			dialog.setFilterPath(export.getPath());
 		dialog.setOverwrite(true);
 		String file = dialog.open();
 		if (file == null)

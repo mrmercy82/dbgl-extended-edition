@@ -113,10 +113,11 @@ New
 - Preview when saving: in Settings > General > Profile editor DBGL can show,
   before an edited profile is saved, which lines of its configuration file
   change, also those DBGL changes itself (such as "cd" lines in
-  [autoexec]). "Back" stays in the editor. Off by default.
+  [autoexec]), and the programs before and after DOSBox (page "Start", kept
+  in the database). "Back" stays in the editor. Off by default.
 - Edit the INI files of Windows 3.x: when a profile starts Windows 3.x,
   context menu > Tools > "Edit the INI files of Windows 3.x..." opens its
-  SYSTEM.INI, WIN.INI, PROGMAN.INI and CONTROL.INI in DBGL. They are saved
+  WIN.INI, SYSTEM.INI, PROGMAN.INI and CONTROL.INI in DBGL. They are saved
   byte for byte as Windows writes them, with the line ends they had; the
   version before stays next to it as NAME.INI.dbgl-bak. When the profile
   does not start Windows 3.x, this entry and "Programs of Windows 3.x as
@@ -175,6 +176,8 @@ Changed
   "C:\SB16\DIAGNOSE /S") no longer need it, and several commands in a row
   in the same folder share one "cd" there and one back, instead of each its
   own.
+- Saving reports and previews ("Save" in their windows) first proposes the
+  folder export.
 - USB stick: the ZIP is first proposed in the folder export instead of the
   data folder itself.
 - Edit profile: the first time it opens with a DOSBox version (once per

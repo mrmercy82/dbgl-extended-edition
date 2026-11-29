@@ -126,11 +126,12 @@ Neu
 - Vorschau beim Speichern: In Einstellungen > Allgemein > Profil-Editor
   lässt sich einschalten, dass DBGL vor dem Speichern eines bearbeiteten
   Profils zeigt, welche Zeilen der Konfigurationsdatei sich ändern, auch
-  die, die DBGL selbst ändert (etwa „cd“-Zeilen im [autoexec]). Mit
+  die, die DBGL selbst ändert (etwa „cd“-Zeilen im [autoexec]), und die
+  Programme vor und nach DOSBox (Seite „Start“, in der Datenbank). Mit
   „Zurück“ bleibt man im Editor. Standardmäßig aus.
 - INI-Dateien von Windows 3.x bearbeiten: Startet ein Profil Windows 3.x,
   öffnet Kontextmenü > Werkzeuge > „INI-Dateien von Windows 3.x
-  bearbeiten...“ dessen SYSTEM.INI, WIN.INI, PROGMAN.INI und CONTROL.INI in
+  bearbeiten...“ dessen WIN.INI, SYSTEM.INI, PROGMAN.INI und CONTROL.INI in
   DBGL. Gespeichert wird Byte für Byte wie von Windows, mit den bisherigen
   Zeilenenden; die vorige Fassung bleibt als NAME.INI.dbgl-bak daneben.
   Startet das Profil kein Windows 3.x, sind dieser Eintrag und „Programme
@@ -189,6 +190,8 @@ Geändert
   Pfaden (etwa „C:\SB16\DIAGNOSE /S“) brauchen das nicht mehr, und mehrere
   Befehle hintereinander im selben Ordner teilen sich ein „cd“ hin und
   eines zurück, statt jeder für sich.
+- Berichte und Vorschauen speichern („Speichern“ in ihren Fenstern) schlägt
+  zuerst den Ordner export vor.
 - USB-Stick: Das ZIP wird zuerst im Ordner export vorgeschlagen statt
   direkt im Datenordner.
 - Profil bearbeiten: Beim ersten Öffnen mit einer DOSBox-Version (nach einem

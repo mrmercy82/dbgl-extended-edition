@@ -49,7 +49,7 @@ import org.eclipse.swt.widgets.Text;
 public class Win3IniDialog extends SizeControlledButtonDialog<Boolean> {
 
 	/** the files offered, in this order, if there */
-	static final String[] FILES = {"SYSTEM.INI", "WIN.INI", "PROGMAN.INI", "CONTROL.INI"};
+	static final String[] FILES = {"WIN.INI", "SYSTEM.INI", "PROGMAN.INI", "CONTROL.INI"};
 	static final String BACKUP = ".dbgl-bak";
 
 	private final String profileTitle_;

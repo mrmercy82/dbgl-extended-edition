@@ -4529,6 +4529,15 @@ public class Dbgl0102Tests {
 			"[cpu]\ncycles=max\n[autoexec]\nmount c .\nwin.com\n");
 		assertTrue(lines.toString(), lines.contains("- C") && lines.contains("[autoexec]") && lines.stream().noneMatch(l -> l.startsWith("+ ")));
 		assertTrue(org.dbgl.gui.dialog.EditSingleProfileDialog.confPreviewLines("[cpu]\ncycles=max\n", "[cpu]\n\ncycles=max\n").isEmpty());
+		// the programs before and after DOSBox (kept in the database): told under their heading when they change
+		List<org.dbgl.model.NativeCommand> before = new java.util.ArrayList<>();
+		org.dbgl.model.NativeCommand.insertDosboxCommand(before);
+		List<org.dbgl.model.NativeCommand> after = new java.util.ArrayList<>(before);
+		after.add(0, new org.dbgl.model.NativeCommand("tool.exe", "/x", ".", false, 0));
+		List<String> nat = org.dbgl.gui.dialog.EditSingleProfileDialog.nativeCommandLines(before, after, "Programs");
+		assertEquals("[Programs]", nat.get(0));
+		assertTrue(nat.toString(), nat.stream().anyMatch(l -> l.startsWith("+ ") && l.contains("tool.exe /x")));
+		assertTrue(org.dbgl.gui.dialog.EditSingleProfileDialog.nativeCommandLines(before, new java.util.ArrayList<>(before), "Programs").isEmpty());
 	}
 
 	@Test

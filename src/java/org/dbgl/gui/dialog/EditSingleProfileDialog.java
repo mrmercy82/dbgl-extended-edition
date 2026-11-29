@@ -295,10 +295,13 @@ public class EditSingleProfileDialog extends EditProfileDialog<Profile> {
 		try {
 			byte[] before = org.dbgl.util.ProfileHistory.read(original_);
 			byte[] after = profile_.configurationBytesToSave();
-			if ((before == null) || java.util.Arrays.equals(before, after))
-				return true;
-			List<String> lines = confPreviewLines(decoded(before), decoded(after));
-			if (lines.isEmpty()) // only line ends or empty lines differ
+			List<String> lines = new java.util.ArrayList<>();
+			if ((before != null) && !java.util.Arrays.equals(before, after))
+				lines.addAll(confPreviewLines(decoded(before), decoded(after))); // empty when only line ends or empty lines differ
+			// the programs run on this computer before and after DOSBox (page Start): kept in the database, not in the file
+			List<String> commands = nativeCommandLines(original_.getNativeCommands(), profile_.getNativeCommands(), text_.get("dialog.template.nativecommands"));
+			lines.addAll(commands);
+			if (lines.isEmpty())
 				return true;
 			return org.dbgl.gui.controls.ChangePreview.confirm(shell_, text_.get("dialog.profile.confpreview", new Object[] {profile_.getTitle()}), lines, "dbgl-conf-preview");
 		} catch (IOException | RuntimeException e) {
@@ -313,6 +316,19 @@ public class EditSingleProfileDialog extends EditProfileDialog<Profile> {
 		for (org.dbgl.util.ProfileFindings.DiffLine d: org.dbgl.util.ProfileFindings.diff(before, after))
 			lines.add(((d.kind() == '-') || (d.kind() == '+')) ? d.kind() + " " + d.text(): d.text());
 		return lines.stream().anyMatch(l -> l.startsWith("- ") || l.startsWith("+ ")) ? lines: List.of();
+	}
+
+	/** alpha 54: the programs before and after DOSBox that change, below a line with their heading; empty if none change */
+	public static List<String> nativeCommandLines(List<org.dbgl.model.NativeCommand> before, List<org.dbgl.model.NativeCommand> after, String heading) {
+		List<String> a = before == null ? List.of(): before.stream().map(Object::toString).toList();
+		List<String> b = after == null ? List.of(): after.stream().map(Object::toString).toList();
+		if (a.equals(b))
+			return List.of();
+		List<String> lines = new java.util.ArrayList<>();
+		lines.add("[" + heading + "]");
+		for (org.dbgl.util.ProfileFindings.DiffLine d: org.dbgl.util.ProfileFindings.diffLines(a, b))
+			lines.add(((d.kind() == '-') || (d.kind() == '+')) ? d.kind() + " " + d.text(): d.text());
+		return lines;
 	}
 
 	/** the text of a configuration file: UTF-8 if it is, else Windows-1252 (umlauts of older files) */
