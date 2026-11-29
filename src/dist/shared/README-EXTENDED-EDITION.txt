@@ -57,17 +57,22 @@ macOS:    take the package for your Mac: "...-macos-arm" for Apple
             xattr -dr com.apple.quarantine /path/to/DBGL.app
 
 This is an alpha version. Keep backups of your games and of the DBGL
-folder (File menu > Manage backups).
+folder, on macOS also of ~/Library/dbgl (File menu > Manage backups).
 
 
 Already using DBGL 0.92 to 0.100 beta 17 or an earlier DBGL Extended
 Edition 0.101 alpha?
 -----------------------------------------------------------------------
-You do not need this package: the update package (dbgl-<version>-update.zip
-from the same download page, or Help > Check for updates of the Extended
-Edition) keeps your profiles, database and settings. DBGL older than 0.92:
-first update it to the official DBGL 0.92 (dbgl.org) and start it once;
-that converts the database.
+Windows and Linux: you do not need this package. Unzip the update package
+(dbgl-<version>-update.zip from the same download page) over your DBGL
+folder; from DBGL Extended Edition 0.101 alpha 46 on, Help > Check for
+updates of the DBGL Extended Edition does this by itself. Profiles,
+database and settings are kept. DBGL older than 0.92: first update it to
+the official DBGL 0.92 (dbgl.org) and start it once; that converts the
+database.
+macOS: take this package instead of the update (only the package brings
+DOSBox SVN) and put its folder in place of the old one (same place, same
+name); your data in ~/Library/dbgl stays as it is.
 
 
 What is new, licenses
@@ -138,14 +143,21 @@ macOS:    Das passende Paket nehmen: "...-macos-arm" fuer Apple-Chips
             xattr -dr com.apple.quarantine /Pfad/zu/DBGL.app
 
 Dies ist eine Alpha-Version. Bitte Sicherungen der Spiele und des
-DBGL-Ordners behalten (Menue Datei > Sicherungen verwalten).
+DBGL-Ordners behalten, auf dem Mac auch von ~/Library/dbgl (Menue Datei >
+Sicherungen verwalten).
 
 Wer schon DBGL 0.92 bis 0.100 beta 17 oder eine fruehere DBGL Extended
-Edition 0.101 alpha benutzt, braucht dieses Paket nicht: Das Update-Paket
-(dbgl-<Version>-update.zip von derselben Download-Seite oder Hilfe > Nach
-Updates der Extended Edition suchen) behaelt Profile, Datenbank und
-Einstellungen. DBGL aelter als 0.92: zuerst auf das offizielle DBGL 0.92
-(dbgl.org) aktualisieren und einmal starten; das wandelt die Datenbank um.
+Edition 0.101 alpha benutzt:
+Windows und Linux: Dieses Paket ist nicht noetig. Das Update-Paket
+(dbgl-<Version>-update.zip von derselben Download-Seite) ueber den
+DBGL-Ordner entpacken; ab DBGL Extended Edition 0.101 alpha 46 erledigt
+das auch Hilfe > Nach Updates der DBGL Extended Edition suchen. Profile,
+Datenbank und Einstellungen bleiben erhalten. DBGL aelter als 0.92: zuerst
+auf das offizielle DBGL 0.92 (dbgl.org) aktualisieren und einmal starten;
+das wandelt die Datenbank um.
+macOS: statt des Updates dieses Paket nehmen (nur das Paket bringt DOSBox
+SVN mit) und seinen Ordner an die Stelle des alten setzen (gleicher Ort,
+gleicher Name); die Daten in ~/Library/dbgl bleiben, wie sie sind.
 
 Was neu ist: docs/whats-new-de.txt und docs/changelog-de.txt (auch im
 Hilfe-Menue). DBGL ist freie Software unter der GNU General Public License,
