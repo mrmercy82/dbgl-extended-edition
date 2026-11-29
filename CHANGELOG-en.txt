@@ -144,6 +144,9 @@ Changed
   why.
 
 Fixed
+- macOS: adding or editing a profile or a template opened its window only
+  the first time; afterwards nothing came (the pages without settings for
+  it were known already and hidden at once).
 - Dark mode: the warning "Drawbacks: ..." below "keep all DOSBox settings in
   the profile" (settings and profile) is orange instead of dark red, and
   coloured texts

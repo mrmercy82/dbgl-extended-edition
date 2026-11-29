@@ -191,8 +191,13 @@ public class EditMultiProfileDialog extends EditProfileDialog<List<Profile>> {
 
 		// MacOS does not automatically select the first entry in the tree, so do that now, manually 
 		if (SystemUtils.IS_OSX) {
-			tree_.setSelection(infoItem);
-			renderPage(profile_, infoItem);
+			// alpha 54 (TEST28, macOS): the tree may be built anew above (pages without settings hidden, known from before), then
+			// infoItem is gone and selecting it failed: the window did not open from the second time on; now its first entry
+			org.eclipse.swt.widgets.TreeItem first = !infoItem.isDisposed() ? infoItem: (tree_.getItemCount() > 0 ? tree_.getItem(0): null);
+			if (first != null) {
+				tree_.setSelection(first);
+				renderPage(profile_, first);
+			}
 		}
 
 		createOkCancelButtons();

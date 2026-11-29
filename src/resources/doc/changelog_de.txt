@@ -156,6 +156,9 @@ Geändert
   Seiten vorbereitet werden und warum.
 
 Fehler behoben
+- macOS: Profil hinzufügen, Profil bearbeiten und Vorlagen öffneten sich nur
+  beim ersten Mal; danach kam nichts mehr (die Seiten ohne passende
+  Einstellungen waren schon bekannt und wurden gleich ausgeblendet).
 - Dunkelmodus: Die Warnung „Nachteile: ...“ unter „alle
   DOSBox-Einstellungen im Profil speichern“ (Einstellungen und Profil) ist
   orange statt dunkelrot, und farbige Texte
