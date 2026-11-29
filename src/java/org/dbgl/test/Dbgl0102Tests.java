@@ -7100,6 +7100,24 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** alpha 54: ScummVM profiles get the 0.73 generation without a message, an unknown DOSBox version the message only once */
+	@Test
+	public void testGenerationMessageOnce() {
+		java.io.PrintStream before = System.err;
+		java.io.ByteArrayOutputStream err = new java.io.ByteArrayOutputStream();
+		System.setErr(new java.io.PrintStream(err, true));
+		try {
+			for (int i = 0; i < 3; i++)
+				assertEquals(Generation.official_073, gen(org.dbgl.util.Scummvm.FAMILY, "2.9.1"));
+			assertEquals("", err.toString());
+			for (int i = 0; i < 3; i++)
+				assertEquals(Generation.official_073, gen("Some DOSBox", "test-once"));
+			assertEquals(1, err.toString().split("could not be determined", -1).length - 1);
+		} finally {
+			System.setErr(before);
+		}
+	}
+
 	/** alpha 54: the output log: the console gets everything, the file at most MAX bytes and a line that says the rest is missing */
 	@Test
 	public void testOutputLogLimited() throws Exception {

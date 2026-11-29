@@ -1,21 +1,21 @@
-/*
- *  Copyright (C) 2026  mrmercy82 (DBGL Extended Edition, written with the help of AI)
- *  Part of a modified version of DBGL, Copyright (C) 2006-2025  Ronald Blankendaal
- *
- *  This program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2 of the License, or
- *  (at your option) any later version.
- *
- *  This program is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *  GNU General Public License for more details.
- *
- *  You should have received a copy of the GNU General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
- */
+/*
+ *  Copyright (C) 2026  mrmercy82 (DBGL Extended Edition, written with the help of AI)
+ *  Part of a modified version of DBGL, Copyright (C) 2006-2025  Ronald Blankendaal
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ */
 package org.dbgl.gui.dialog;
 
 import java.io.File;
@@ -319,8 +319,16 @@ public final class ScummvmDialog {
 		boolean[][] result = new boolean[1][];
 		ok.addListener(SWT.Selection, e -> {
 			boolean[] r = new boolean[games.size()];
-			for (TableItem item: table.getItems())
-				r[(Integer)item.getData()] = item.getChecked();
+			int again = 0;
+			for (TableItem item: table.getItems()) {
+				int index = (Integer)item.getData();
+				r[index] = item.getChecked();
+				if (r[index] && known.contains(games.get(index).target().toLowerCase(Locale.ROOT)))
+					again++;
+			}
+			// alpha 54: games ticked that have a profile already would get a second one: only when that is wanted
+			if (again > 0 && !Mess_.on(dlg).key("dialog.scummvmimport.confirm.again", new Object[] {again}).confirm())
+				return;
 			result[0] = r;
 			dlg.close();
 		});

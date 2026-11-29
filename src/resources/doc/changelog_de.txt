@@ -134,8 +134,10 @@ Geändert
   seine Spiele an den Prüfsummen ihrer Dateien). Spiele ohne Profil bietet
   es in einer Liste an; die markierten trägt es wie „Spiel hinzufügen“ in
   ScummVM ein und legt je ein Profil an. Die Liste des ScummVM-Imports ist
-  zu Beginn nach Titel sortiert. Ist ScummVM eingeschaltet, heißt der
-  Menüpunkt „DOSBox/ScummVM herunterladen...“ und bietet auch ScummVM an:
+  zu Beginn nach Titel sortiert; sind Spiele angehakt, die schon ein Profil
+  haben, fragt DBGL vorher, ob sie wirklich ein zweites bekommen sollen. Ist
+  ScummVM eingeschaltet, heißt der Menüpunkt „DOSBox/ScummVM
+  herunterladen...“ und bietet auch ScummVM an:
   unter Windows das portable ZIP von scummvm.org (mit Prüfsumme), das DBGL
   auspackt und einträgt (ein schon eingetragener ScummVM startet danach den
   neuen), sonst die Download-Seite; ebenso bei der täglichen Update-Suche.

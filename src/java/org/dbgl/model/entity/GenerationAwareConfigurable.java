@@ -60,6 +60,9 @@ public class GenerationAwareConfigurable extends Configurable {
 			{ Generation.x_08220, Generation.x_20240301, Generation.x_20241001 }
 	};
 
+	/** alpha 54: the unknown versions already reported (the message once per version) */
+	private static final java.util.Set<String> UNKNOWN_REPORTED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
 	protected DosboxVersion dosboxVersion_;
 	protected Generation gen_;
 	
@@ -139,7 +142,10 @@ public class GenerationAwareConfigurable extends Configurable {
 				return Integer.parseInt(x.group(1)) >= 83 ? Generation.x_20240301: Generation.x_08220;
 		}
 		
-		System.err.println("DOSBox generation could not be determined, assume official_073");
+		// alpha 54: ScummVM is no DOSBox, its profiles have no generation of their own (the 0.73 one, as before), without the
+		// message; for other unknown versions the message only once per version, not at every profile loaded
+		if (!org.dbgl.util.Scummvm.is(dosboxVersion) && UNKNOWN_REPORTED.add(fam + "|" + ver))
+			System.err.println("DOSBox generation could not be determined, assume official_073");
 		return Generation.official_073;
 	}
 		
