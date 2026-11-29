@@ -124,6 +124,14 @@ New
   profiles..." are gray.
 
 Changed
+- macOS: the configuration file of DOSBox SVN is kept in the data folder
+  (config), not in DBGL.app, so an update does not lose it. When macOS runs
+  DBGL from a read-only copy ("App Translocation" after a download), DBGL
+  says at the start what to do.
+- macOS: "Check profiles..." warns about profiles that start in full screen
+  with DOSBox 0.74-3, which closes on newer macOS when it goes to full
+  screen, and recommends switching to the included DOSBox SVN universal
+  build.
 - Backups (also the one before an update) now hold the folder config of the
   data: learned games, scummvm.ini and on the Mac the configuration of
   DOSBox SVN. Restoring brings it back too.
@@ -143,14 +151,6 @@ Changed
   now also in logs/dbgl-output.txt, that of the start before in
   dbgl-output-previous.txt; both in "Manage log files...". So an error can be
   sent on macOS and Windows too, without a terminal.
-- macOS: the configuration file of DOSBox SVN is kept in the data folder
-  (config), not in DBGL.app, so an update does not lose it. When macOS runs
-  DBGL from a read-only copy ("App Translocation" after a download), DBGL
-  says at the start what to do.
-- macOS: "Check profiles..." warns about profiles that start in full screen
-  with DOSBox 0.74-3, which closes on newer macOS when it goes to full
-  screen, and recommends switching to the included DOSBox SVN universal
-  build.
 - ScummVM in the import from a folder: when ScummVM is entered in DBGL, DBGL
   lets ScummVM look through the folder after the import (it recognizes its
   games by the checksums of their files). Games without a profile are

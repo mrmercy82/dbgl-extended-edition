@@ -138,6 +138,14 @@ Neu
   aus Windows 3.x als Profile...“ grau.
 
 Geändert
+- macOS: Die Konfigurationsdatei von DOSBox SVN liegt im Datenordner
+  (config), nicht in DBGL.app; so geht sie bei einem Update nicht verloren.
+  Startet macOS DBGL aus einer schreibgeschützten Kopie („App Translocation“
+  nach einem Download), erklärt DBGL beim Start, was zu tun ist.
+- macOS: „Profile prüfen...“ warnt bei Profilen, die mit DOSBox 0.74-3 im
+  Vollbild starten (0.74-3 beendet sich auf neuerem macOS beim Wechsel ins
+  Vollbild), und empfiehlt den Wechsel auf den mitgelieferten
+  Universal-Build von DOSBox SVN.
 - Sicherungen (auch die vor einem Update) enthalten jetzt den Ordner config
   der Daten: gemerkte Spiele, scummvm.ini und auf dem Mac die Konfiguration
   von DOSBox SVN. Beim Zurückspielen kommt er mit zurück.
@@ -157,14 +165,6 @@ Geändert
   steht jetzt auch in logs/dbgl-output.txt, das vom Start davor in
   dbgl-output-previous.txt; beide in „Logdateien verwalten...“. So kann man
   einen Fehler auch unter macOS und Windows ohne Terminal schicken.
-- macOS: Die Konfigurationsdatei von DOSBox SVN liegt im Datenordner
-  (config), nicht in DBGL.app; so geht sie bei einem Update nicht verloren.
-  Startet macOS DBGL aus einer schreibgeschützten Kopie („App Translocation“
-  nach einem Download), erklärt DBGL beim Start, was zu tun ist.
-- macOS: „Profile prüfen...“ warnt bei Profilen, die mit DOSBox 0.74-3 im
-  Vollbild starten (0.74-3 beendet sich auf neuerem macOS beim Wechsel ins
-  Vollbild), und empfiehlt den Wechsel auf den mitgelieferten
-  Universal-Build von DOSBox SVN.
 - ScummVM beim Import aus einem Ordner: Ist ScummVM in DBGL eingetragen,
   lässt DBGL nach dem Import ScummVM selbst im Ordner suchen (es erkennt
   seine Spiele an den Prüfsummen ihrer Dateien). Spiele ohne Profil bietet
