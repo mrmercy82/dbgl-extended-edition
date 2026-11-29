@@ -118,8 +118,9 @@ Neu
   „Hinweis beim Start“. Sein Text erscheint beim Start des Spiels 5 Sekunden
   lang unten rechts auf dem Bildschirm, über dem Fenster von DOSBox und
   ohne ihm die Tastatur wegzunehmen (ein Klick schließt ihn). Der Knopf
-  „CD-Wechsel“ trägt „CD-Wechsel: Strg+F4“ ein; hat ein Laufwerk mehrere
-  Images, schlägt das leere Feld das schon vor. Der Hinweis kommt beim
+  „CD-Wechsel“ trägt „CD-Wechsel: Strg+F4“ ein (bei DOSBox-X
+  Host-Taste+D); hat ein Laufwerk mehrere Images, schlägt das leere Feld das
+  schon vor. Der Hinweis kommt beim
   Duplizieren, Exportieren und Importieren mit und lässt sich rückgängig
   machen. Abschalten lässt sich die Anzeige in Einstellungen > Allgemein >
   DOSBox.
@@ -220,6 +221,9 @@ Fehler behoben
   orange statt dunkelrot, und farbige Texte
   wie „rot: jetzt, entfällt“ sind heller – auch wenn das System dunkel ist
   und DBGL nicht selbst (macOS).
+- Dunkelmodus: Graue Hinweise unter Feldern (etwa „Mehrere CDs: ...“ beim
+  Einbinden von Images, Über DBGL, unbekannte Zeilen) waren auf dunklem
+  Hintergrund schwarz.
 - Dunkelmodus unter Windows: Die Pfeile der Zahlenfelder (z. B. „Teil“ im
   Profil) waren hell. DBGL zeichnet sie jetzt selbst dunkel.
 - USB-Stick: Spiele von ScummVM kamen ohne ihren Ordner auf den Stick, und

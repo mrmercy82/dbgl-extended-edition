@@ -191,6 +191,14 @@ public class DarkTheme {
 	}
 
 	/**
+	 * alpha 54 (TEST32, macOS): the gray of hints below fields (COLOR_WIDGET_DARK_SHADOW) is black on a dark background: the
+	 * dim foreground of the dark theme there, the system color otherwise
+	 */
+	public static Color hintColor(org.eclipse.swt.widgets.Display display) {
+		return forced() || darkBackground(display) ? dimForeground: display.getSystemColor(org.eclipse.swt.SWT.COLOR_WIDGET_DARK_SHADOW);
+	}
+
+	/**
 	 * alpha 54 (TEST27, macOS): the windows are dark without DBGL making them so (the system in dark mode, DBGL set to light or to
 	 * the system before): the dark system colours of texts are as hard to read there
 	 */

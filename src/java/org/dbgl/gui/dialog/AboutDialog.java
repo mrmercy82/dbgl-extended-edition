@@ -108,7 +108,7 @@ public class AboutDialog extends BaseDialog<Object> {
 			fd.setHeight(Math.max(6, fd.getHeight() - 2));
 		Font small = new Font(label.getDisplay(), fontData);
 		label.setFont(small);
-		label.setForeground(label.getDisplay().getSystemColor(SWT.COLOR_WIDGET_DARK_SHADOW));
+		label.setForeground(org.dbgl.gui.controls.DarkTheme.hintColor(label.getDisplay())); // alpha 54: readable in dark mode
 		label.addListener(SWT.Dispose, e -> small.dispose());
 	}
 }

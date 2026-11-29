@@ -114,6 +114,12 @@ public abstract class EditProfileDialog<T> extends EditConfigurableDialog<T> {
 	/** alpha 54: the hint shown when the game starts */
 	protected Text startHint_;
 
+	/** alpha 54 (TEST32): DOSBox-X changes the CD with Host+D, the others with Ctrl+F4 */
+	static String cdChangeKey(TemplateProfileBase configurable) {
+		String family = (configurable == null) || (configurable.getDosboxVersion() == null) ? "": org.apache.commons.lang3.StringUtils.defaultString(configurable.getDosboxVersion().getFamily());
+		return family.toLowerCase(java.util.Locale.ROOT).contains("dosbox-x") ? "dialog.profile.starthint.cdchange.x": "dialog.profile.starthint.cdchange";
+	}
+
 	/** alpha 54: a drive with more than one image (CDs changed with Ctrl+F4) */
 	public static boolean severalImagesOnADrive(TemplateProfileBase configurable) {
 		if ((configurable == null) || (configurable.getConfiguration() == null))
@@ -205,9 +211,9 @@ public abstract class EditProfileDialog<T> extends EditConfigurableDialog<T> {
 		propose.setText(text_.get("dialog.profile.starthint.propose"));
 		propose.setToolTipText(text_.get("dialog.profile.starthint.propose.tooltip"));
 		propose.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, false, false));
-		propose.addListener(SWT.Selection, e -> startHint_.setText(text_.get("dialog.profile.starthint.cdchange")));
+		propose.addListener(SWT.Selection, e -> startHint_.setText(text_.get(cdChangeKey(configurable))));
 		if (severalImagesOnADrive(configurable))
-			startHint_.setMessage(text_.get("dialog.profile.starthint.cdchange"));
+			startHint_.setMessage(text_.get(cdChangeKey(configurable)));
 		
 		notes_ = Chain.on(composite).lbl(l -> l.key("dialog.profile.notes")).txt(t -> t.horSpan(5).multi().wrap()).profile(Profile::getNotes, Profile::setNotes).build(metaControls_).init(configurable).getText();
 		notes_.setFont(stringToFont(display_, settings_.getValues("gui", "notesfont"), notes_.getFont()));

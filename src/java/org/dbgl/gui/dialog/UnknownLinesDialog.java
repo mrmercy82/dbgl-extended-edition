@@ -78,7 +78,7 @@ public class UnknownLinesDialog extends SizeControlledButtonDialog<List<UnknownA
 		GridData data = new GridData(SWT.FILL, SWT.CENTER, true, false, span, 1);
 		data.horizontalIndent = 20;
 		where.setLayoutData(data);
-		where.setForeground(parent.getDisplay().getSystemColor(SWT.COLOR_WIDGET_DARK_SHADOW));
+		where.setForeground(org.dbgl.gui.controls.DarkTheme.hintColor(parent.getDisplay())); // alpha 54: readable in dark mode
 	}
 
 	@Override

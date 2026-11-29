@@ -185,7 +185,7 @@ public final class MountOptionSuggest {
 			if (options.isEmpty()) {
 				TableItem none = new TableItem(table_, SWT.NONE);
 				none.setText(text.get("dialog.mount.opt.none"));
-				none.setForeground(DarkTheme.forced() ? DarkTheme.dimForeground: field_.getDisplay().getSystemColor(SWT.COLOR_WIDGET_DARK_SHADOW));
+				none.setForeground(DarkTheme.hintColor(field_.getDisplay()));
 			} else {
 				table_.setSelection(0);
 			}

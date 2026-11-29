@@ -309,7 +309,7 @@ public final class ExtraSettings {
 			String summary = SettingPlacement.summary(help, 120);
 			description.setText(((conflicting ? "(" + conflictingText + ") ": "") + summary).replace("&", "&&"));
 			description.setToolTipText(tooltip);
-			description.setForeground(dialog_.display_.getSystemColor(SWT.COLOR_WIDGET_DARK_SHADOW));
+			description.setForeground(org.dbgl.gui.controls.DarkTheme.hintColor(dialog_.display_)); // alpha 54: readable in dark mode
 			GridData dd = new GridData(SWT.FILL, SWT.CENTER, true, false);
 			dd.widthHint = 200; // wraps within the width of the page instead of widening it
 			description.setLayoutData(dd);

@@ -106,8 +106,8 @@ New
   start". Its text appears for 5 seconds at the bottom right of the
   screen when the game starts, above the window of DOSBox and without
   taking the keyboard from it (a click closes it). The button "CD change"
-  fills in "CD change: Ctrl+F4"; when a drive has several images, the empty
-  field proposes it already. The hint goes along when duplicating,
+  fills in "CD change: Ctrl+F4" (with DOSBox-X Host+D); when a drive has
+  several images, the empty field proposes it already. The hint goes along when duplicating,
   exporting and importing, and can be undone. Settings > General > DOSBox
   turns the hints off.
 - Preview when saving: in Settings > General > Profile editor DBGL can show,
@@ -204,6 +204,9 @@ Fixed
   coloured texts
   such as "red: now, goes" are lighter – also when the system is dark and
   DBGL is not dark itself (macOS).
+- Dark mode: gray hints below fields (such as "Several CDs: ..." when
+  mounting images, About DBGL, unknown lines) were black on a dark
+  background.
 - Dark mode on Windows: the arrows of number fields (e.g. "Part" in the
   profile) were light. DBGL now draws them dark itself.
 - USB stick: games of ScummVM came onto the stick without their folder, and

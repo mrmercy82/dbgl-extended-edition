@@ -125,7 +125,7 @@ public class EditMountDialog extends SizeControlledButtonDialog<String> {
 		hintData.widthHint = 420;
 		imgSeriesHint.setLayoutData(hintData);
 		imgSeriesHint.setText(text_.get("dialog.mount.imageseries.hint3"));
-		imgSeriesHint.setForeground(shell_.getDisplay().getSystemColor(SWT.COLOR_WIDGET_DARK_SHADOW));
+		imgSeriesHint.setForeground(org.dbgl.gui.controls.DarkTheme.hintColor(shell_.getDisplay())); // alpha 54: readable in dark mode
 
 		Text imgMountImage = imgChain.getText();
 		// an empty formatted image, made here (alpha 48, like MAKEIMG of DOSBox Staging 0.83)
