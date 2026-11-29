@@ -4687,6 +4687,45 @@ public class Dbgl0102Tests {
 			assertEquals("WIN.COM", e.getMain().getName());
 			assertEquals("D:\\CDGAME.EXE", e.params_);
 			assertEquals(iso, e.cdImage_);
+
+			// TEST a55-2: WIN alone, the game from "run=" of WIN.INI, or from the startup group of the Program Manager
+			org.dbgl.model.aggregate.Profile alone = org.dbgl.model.factory.ProfileFactory.create((org.dbgl.model.aggregate.DosboxVersion)null, (org.dbgl.model.aggregate.Template)null);
+			alone.loadConfigurationData(GenericTextService.getInstance(), "[autoexec]\nmount C \"" + root.getPath() + "\"\nmount D \"" + iso.getPath() + "\" -t cdrom\nC:\ncd \\WINDOWS\nWIN.COM\nexit\n",
+				new File("game.conf"));
+			alone.setTitle("Ein Spiel auf CD");
+			assertNull(org.dbgl.util.OwnKnownGames.fromProfile(alone)); // Windows starts nothing of its own yet
+			File winIni = new File(win, "WIN.INI");
+			Files.writeString(winIni.toPath(), "[windows]\r\nrun=D:\\CDGAME.EXE\r\n", StandardCharsets.ISO_8859_1);
+			org.dbgl.util.OwnKnownGames.Entry byRun = org.dbgl.util.OwnKnownGames.fromProfile(alone);
+			assertNotNull(byRun);
+			assertTrue(byRun.main().cd() && md5.equals(byRun.main().md5()));
+			Files.delete(winIni.toPath());
+			File progman = new File(win, "PROGMAN.INI");
+			Files.writeString(progman.toPath(), "[Groups]\r\nGroup1=C:\\WINDOWS\\AUTOSTRT.GRP\r\n", StandardCharsets.ISO_8859_1);
+			Files.write(new File(win, "AUTOSTRT.GRP").toPath(), group("Autostart", new String[][] {{"Ein Spiel", "D:\\CDGAME.EXE"}}));
+			org.dbgl.util.OwnKnownGames.Entry byStartup = org.dbgl.util.OwnKnownGames.fromProfile(alone);
+			assertNotNull(byStartup);
+			assertTrue(byStartup.main().cd() && md5.equals(byStartup.main().md5()));
+			// imported: Windows starts it by itself, so WIN gets nothing (else it ran twice), the image is still D:
+			e = org.dbgl.gui.dialog.wizard.ImportDirDialog.unrecognizedFolders(root.getParentFile(), List.of(), List.of(), List.of(), null, null, List.of(learned), x -> "own").stream().filter(
+				g -> g.dir_.equals(root)).findFirst().orElse(null);
+			assertNotNull(e);
+			assertEquals("", e.params_);
+			assertEquals(iso, e.cdImage_);
+			Files.delete(progman.toPath());
+
+			// TEST a55-2: the image of the CD for DOSBox Staging 0.83 and newer as "mount D ... -t cdrom", for others as imgmount
+			File stagingDir = new File(root, "staging");
+			stagingDir.mkdirs();
+			Files.writeString(new File(stagingDir, "dosbox.conf").toPath(), "# This is the configuration file for DOSBox Staging (0.83.0).\n[dosbox]\nmemsize = 16\n[autoexec]\n");
+			org.dbgl.model.aggregate.DosboxVersion staging = DosboxVersionFactory.create("DOSBox Staging", SettingsService.STAGING_DOSBOX_FAM.title_, "0.83.0", false, false, false, null,
+				stagingDir.getPath(), "", "", new File(stagingDir, "dosbox.conf").getPath());
+			staging.resetAndLoadConfiguration();
+			org.dbgl.model.aggregate.Profile imported = org.dbgl.model.factory.ProfileFactory.create(staging, (org.dbgl.model.aggregate.Template)null);
+			imported.getConfiguration().getAutoexec().addMount("imgmount D \"" + iso.getPath() + "\" -t iso");
+			imported.adaptImageMountsToDosbox();
+			String mount = String.join("|", imported.getMountStringsForUI());
+			assertTrue(mount, mount.startsWith("mount D ") && mount.contains("-t cdrom"));
 			// another checksum on the CD: not this game
 			writeIso(iso, "CDGAME.EXE", "MZ another one".getBytes(StandardCharsets.ISO_8859_1));
 			assertNull(org.dbgl.util.OwnKnownGames.findOnCd(root, List.of(learned)));

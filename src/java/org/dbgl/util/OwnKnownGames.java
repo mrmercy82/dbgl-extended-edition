@@ -282,16 +282,37 @@ public final class OwnKnownGames {
 	}
 
 	/**
-	 * alpha 55: the program Windows 3.x is given to start by a profile ("WIN C:\\GAME\\SPIEL.EXE", "WIN /3 SPIEL.EXE"), found
-	 * through the drives of the profile and the folder of Windows; null if Windows is not started or given no program
+	 * alpha 55: the program Windows 3.x starts for a profile: the one after WIN ("WIN C:\\GAME\\SPIEL.EXE", "WIN /3 SPIEL.EXE"),
+	 * else "run=" and "load=" of WIN.INI, the shell of SYSTEM.INI (TEST a55-2: "run=D:\\CONGO.EXE") and the startup group of the
+	 * Program Manager, as DOS paths; empty if Windows is not started
 	 */
+	static List<String> windowsPrograms(Profile p) {
+		try {
+			Win3x.Started started = Win3x.of(p);
+			if (started == null)
+				return List.of();
+			List<String> result = new ArrayList<>(Win3x.started(started.install(), started.params()));
+			for (String s: Win3x.startupPrograms(started.install(), p.getNettoMountingPoints()))
+				if (!result.contains(s))
+					result.add(s);
+			return result;
+		} catch (RuntimeException e) {
+			return List.of();
+		}
+	}
+
+	/** alpha 55: the first of those programs found on a drive of a folder of the profile (with the folder of Windows); else null */
 	static File windowsProgram(Profile p) {
 		try {
 			Win3x.Started started = Win3x.of(p);
 			if (started == null)
 				return null;
-			String program = programOf(started.params());
-			return program == null ? null: Win3x.resolve(program, started.install().dir(), p.getNettoMountingPoints());
+			for (String program: windowsPrograms(p)) {
+				File f = Win3x.resolve(program, started.install().dir(), p.getNettoMountingPoints());
+				if ((f != null) && !DuplicateProfiles.startsWindows(f.getName()))
+					return f;
+			}
+			return null;
 		} catch (RuntimeException e) {
 			return null;
 		}
@@ -305,9 +326,16 @@ public final class OwnKnownGames {
 	 * name and checksum read from the image, marked as one of Windows on the CD; null if it is not on such a drive
 	 */
 	static KnownFile windowsProgramOnCd(Profile p) {
+		for (String program: windowsPrograms(p)) {
+			KnownFile f = windowsProgramOnCd(p, program);
+			if (f != null)
+				return f;
+		}
+		return null;
+	}
+
+	private static KnownFile windowsProgramOnCd(Profile p, String program) {
 		try {
-			Win3x.Started started = Win3x.of(p);
-			String program = started == null ? null: programOf(started.params());
 			if ((program == null) || (program.length() < 4) || (program.charAt(1) != ':'))
 				return null;
 			char drive = Character.toUpperCase(program.charAt(0));

@@ -299,6 +299,15 @@ public final class Win3x {
 	}
 
 	/** the name of the group Windows starts the programs of ([Settings] Startup=, else "StartUp" or the German "Autostart") */
+	/** alpha 55: what the startup group of the Program Manager ("Autostart", "StartUp") starts, as written (DOS paths) */
+	public static List<String> startupPrograms(Install in, List<Mount> mounts) {
+		List<String> result = new ArrayList<>();
+		for (GroupItem item: groups(in, mounts))
+			if (isStartupGroup(in, item.group()) && StringUtils.isNotBlank(item.program()) && !result.contains(item.program()))
+				result.add(item.program());
+		return result;
+	}
+
 	public static boolean isStartupGroup(Install in, String group) {
 		File progman = file(in.dir(), "PROGMAN.INI");
 		String startup = null;

@@ -25,7 +25,9 @@ Geändert
   bekommt einen Hinweis.
   Liegt das Programm auf der CD (z. B. WIN D:\CONGO.EXE mit einem ISO als D:),
   liest DBGL es aus dem Image; der Import findet es im Image im Spielordner
-  wieder und bindet es als D: ein.
+  wieder und bindet es als D: ein (bei DOSBox Staging ab 0.83 mit mount, sonst
+  mit imgmount). Statt hinter WIN darf das Spiel auch über run= oder load= in
+  WIN.INI, die Shell in SYSTEM.INI oder die Autostart-Gruppe starten.
 
 
 0.101 alpha 54 (2026-11-29)

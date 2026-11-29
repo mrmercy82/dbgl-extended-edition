@@ -24,7 +24,9 @@ Changed
   the game; without one the game is not ticked and gets a note.
   If the program is on the CD (e.g. WIN D:\CONGO.EXE with an ISO as D:), DBGL
   reads it from the image; the import finds it in the image in the folder of
-  the game again and mounts that as D:.
+  the game again and mounts that as D: (with mount for DOSBox Staging 0.83 and
+  newer, else with imgmount). Instead of after WIN the game may also be started
+  by run= or load= in WIN.INI, the shell in SYSTEM.INI or the startup group.
 
 
 0.101 alpha 54 (2026-11-29)

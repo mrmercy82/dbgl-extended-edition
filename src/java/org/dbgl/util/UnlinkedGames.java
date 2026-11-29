@@ -220,7 +220,7 @@ public final class UnlinkedGames {
 			Win3x.Install in = Win3x.of(f);
 			if (in == null)
 				continue;
-			if (!Win3x.started(in, "").isEmpty())
+			if (startsItself(in, dir)) // alpha 55: also the startup group
 				return new String[] {f.getPath(), ""};
 			List<Win3x.GroupItem> own = Win3x.ownPrograms(in, Win3x.groups(in, List.of()), List.of());
 			return new String[] {f.getPath(), own.size() == 1 ? own.get(0).program(): ""};
@@ -244,7 +244,7 @@ public final class UnlinkedGames {
 		String[] win = windowsStart(dir, winComs);
 		if (win == null)
 			return null;
-		if (!Win3x.started(Win3x.of(new File(win[0])), "").isEmpty()) // as the import of games without profile has it
+		if (win[1].isEmpty() && startsItself(Win3x.of(new File(win[0])), dir)) // as the import of games without profile has it
 			return new String[] {win[0], ""};
 		java.nio.file.Path rel;
 		try {
@@ -255,6 +255,24 @@ public final class UnlinkedGames {
 		if (rel.startsWith(".."))
 			return null;
 		return new String[] {win[0], "C:\\" + rel.toString().replace('/', '\\')};
+	}
+
+	/**
+	 * alpha 55: Windows starts a program by itself: run=, load=, a shell of its own, the startup group (its group file found with
+	 * the folder of the game as C:, as the import mounts it)
+	 */
+	static boolean startsItself(Win3x.Install in, File gameDir) {
+		if (in == null)
+			return false;
+		if (!Win3x.started(in, "").isEmpty())
+			return true;
+		List<Mount> mounts = new ArrayList<>();
+		try {
+			mounts.add(org.dbgl.model.factory.MountFactory.create("mount C \"" + gameDir.getPath() + "\""));
+		} catch (RuntimeException | org.dbgl.exception.InvalidMountstringException e) {
+			// the groups found without drives only
+		}
+		return !Win3x.startupPrograms(in, mounts).isEmpty();
 	}
 
 	/**
