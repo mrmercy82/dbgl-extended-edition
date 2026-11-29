@@ -792,6 +792,1944 @@
      "setup": true
     }
    ]
+  },
+  {
+   "title": "Golden Axe",
+   "developer": "Team Shinobi",
+   "publisher": "SEGA of America, Inc.",
+   "year": "1990",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "GOLD.EXE",
+     "md5": "c6c8a5dc0b05a02a3cb4d330914a28e6"
+    }
+   ]
+  },
+  {
+   "title": "Grand Prix 2",
+   "developer": "MicroProse Ltd.",
+   "publisher": "MicroProse Software, Inc.",
+   "year": "1995",
+   "genre": "Racing / Driving, Simulation, Sports",
+   "files": [
+    {
+     "name": "GP2.EXE",
+     "md5": "43f54e50ad5b0a19ef85d8a19b7a4a83"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "9339b6a20e5caebf00c5c585be70f7c5",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Grand Theft Auto (a.k.a. GTA)",
+   "developer": "DMA Design Limited",
+   "publisher": "ASC Games",
+   "year": "1997",
+   "genre": "Action, Racing / Driving",
+   "files": [
+    {
+     "name": "GTA.BAT",
+     "md5": "f7e77a885ffa381fb3128e246480e2bf"
+    }
+   ]
+  },
+  {
+   "title": "Gunship 2000: CD-ROM Edition",
+   "developer": "MicroProse Software, Inc.",
+   "publisher": "MicroProse Software, Inc.",
+   "year": "1993",
+   "genre": "Compilation, Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "GS2000.COM",
+     "md5": "76b2273e67910a322d593f4da9267eac"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "82447b73d3f018d13328a3f447fedfb0",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Helicopter Mission",
+   "developer": "Rauser Advertainment GmbH",
+   "publisher": "Bundeswehr",
+   "year": "1994",
+   "genre": "Action, Simulation",
+   "files": [
+    {
+     "name": "HELI.EXE",
+     "md5": "1ccf55e7b47ffe3b34cc1301f6a55b54"
+    }
+   ]
+  },
+  {
+   "title": "Heretic: Shadow of the Serpent Riders",
+   "developer": "Raven Software Corporation",
+   "publisher": "id Software, Inc.",
+   "year": "1996",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "HERETIC.EXE",
+     "md5": "8f7b6ba0ca9f78f5f9004a3ec946acd1"
+    },
+    {
+     "name": "setup.exe",
+     "md5": "498211447fa9f588a7bbdf09f13abb85",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Hexen: Beyond Heretic (a.k.a. Hexen)",
+   "developer": "Raven Software Corporation",
+   "publisher": "id Software, Inc.",
+   "year": "1995",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "hexen.exe",
+     "md5": "713319e8adbc34bca8e06dbaff96f86c"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "88c88bc09078b4d943c54893aea65b81",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Hi-Octane",
+   "developer": "Bullfrog Productions, Ltd.",
+   "publisher": "Electronic Arts, Inc.",
+   "year": "1995",
+   "genre": "Racing / Driving, Simulation, Sports",
+   "files": [
+    {
+     "name": "HIOCTANE.BAT",
+     "md5": "0108b1a8770a512846523291a1cd75ec"
+    },
+    {
+     "name": "SETSOUND.EXE",
+     "md5": "d6098996006c0bb5c884ded02a819ca1",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Hilfe für Amajambere",
+   "developer": "Art Department Werbeagentur GmbH",
+   "publisher": "BMZ",
+   "year": "1995",
+   "genre": "Adventure, Educational",
+   "files": [
+    {
+     "name": "BMZ.EXE",
+     "md5": "2b2c0052bb0957bb9c62be3936fa3dfa"
+    },
+    {
+     "name": "SOUND.EXE",
+     "md5": "e7dbcf6a4f119ef29356d765993d1730",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "IndyCar Racing",
+   "developer": "Papyrus Design Group, Inc.",
+   "publisher": "Papyrus Publishing, Inc.",
+   "year": "1993",
+   "genre": "Racing / Driving, Simulation, Sports",
+   "files": [
+    {
+     "name": "INDYCAR.EXE",
+     "md5": "08a74e70e254b702581e0992669d730f"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "dd1c4999e6e8fa69b093d4133b3f8807",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "IndyCar Racing II",
+   "developer": "Papyrus Design Group, Inc.",
+   "publisher": "Sierra On-Line, Inc.",
+   "year": "1996",
+   "genre": "Racing / Driving, Simulation",
+   "files": [
+    {
+     "name": "INDYCAR2.BAT",
+     "md5": "34e1b4f52fb43ff5a53c4386aedeb3bf"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "fc3bbe07788eb56ee470d1a2b1c2736b",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Iron Willy",
+   "developer": "DVS Media GmbH",
+   "publisher": "DVS Media GmbH",
+   "year": "1997",
+   "genre": "Action, Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "IRON.BAT",
+     "md5": "be53d0e78fdffe4cf07b2ee2379488c1"
+    },
+    {
+     "name": "SETUP.BAT",
+     "md5": "b5681e117f0aae4d411b4b0faa43358f",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Ishar 2: Messengers of Doom",
+   "developer": "Silmarils",
+   "publisher": "Silmarils",
+   "year": "1993",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "START.EXE",
+     "md5": "87bc31a52b754e27d5ed29a4675e88b5"
+    }
+   ]
+  },
+  {
+   "title": "Ishar 3: The Seven Gates of Infinity",
+   "developer": "Silmarils",
+   "publisher": "Silmarils",
+   "year": "1994",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "START.EXE",
+     "md5": "28e2cc1c261285ed9742bfa57a0a6bd0"
+    }
+   ]
+  },
+  {
+   "title": "Ishar: Legend of the Fortress",
+   "developer": "Silmarils",
+   "publisher": "Silmarils",
+   "year": "1992",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "START.EXE",
+     "md5": "de1b671638ec5ec9fc93e2304ce1df44"
+    }
+   ]
+  },
+  {
+   "title": "Jagged Alliance",
+   "developer": "Madlab Software",
+   "publisher": "Sir-tech Software, Inc.",
+   "year": "1995",
+   "genre": "Role-playing (RPG), Strategy",
+   "files": [
+    {
+     "name": "ja.exe",
+     "md5": "7a8628a42d012ab501fcc0914388ce20"
+    },
+    {
+     "name": "setsound.exe",
+     "md5": "7061f086f59dd2accdfa6eea8e97ef3d",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Joe & Mac: Caveman Ninja",
+   "developer": "Data East Corporation",
+   "publisher": "New World Computing, Inc.",
+   "year": "1991",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "START.COM",
+     "md5": "b4d4ef2b84b0863fde0cbf21d09e972d"
+    }
+   ]
+  },
+  {
+   "title": "Jungle Strike",
+   "developer": "Electronic Arts, Inc.",
+   "publisher": "Gremlin Interactive Ltd.",
+   "year": "1995",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "JUNGLE.EXE",
+     "md5": "06684cb0eec8b6dd8e76a35d746bc546"
+    }
+   ]
+  },
+  {
+   "title": "Jurassic Park",
+   "developer": "Ocean Software Ltd.",
+   "publisher": "Ocean of America, Inc.",
+   "year": "1993",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "JP.EXE",
+     "md5": "45b88633021beb5dbb6c9497e6f0999c"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "f6703fb0edcf3bb8875a30f3158f74e2",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Jurassic Park (CD-ROM)",
+   "developer": "Ocean Software Ltd.",
+   "publisher": "Ocean of America, Inc.",
+   "year": "1993",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "JP.BAT",
+     "md5": "2cf6d06ba4f7b4d3f153d46f787b88cc"
+    },
+    {
+     "name": "INSTALL.BAT",
+     "md5": "10c3ea0b5662bf64c443bd84a5656ff1",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "King's Quest VI: Heir Today, Gone Tomorrow",
+   "developer": "Sierra On-Line, Inc.",
+   "publisher": "Sierra On-Line, Inc.",
+   "year": "1992",
+   "genre": "Adventure",
+   "files": [
+    {
+     "name": "sierra.exe",
+     "md5": "d5f7397816ef6660bc5ec736f4a1109b"
+    },
+    {
+     "name": "install.exe",
+     "md5": "54114ce853585e2fc238308d82c4e838",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Lands of Lore: Götterdämmerung",
+   "developer": "Westwood Studios, Inc.",
+   "publisher": "Virgin Interactive Entertainment, Inc.",
+   "year": "1997",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "RUN.BAT",
+     "md5": "4d959ecbeb620708da1709867772d043"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "6947b46e6f7d31583a19acc879ee7db6",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Lost Eden",
+   "developer": "Cryo Interactive Entertainment",
+   "publisher": "Virgin Interactive Entertainment, Inc.",
+   "year": "1995",
+   "genre": "Adventure",
+   "files": [
+    {
+     "name": "EDEN.BAT",
+     "md5": "0812d92b8ec441b6f9a0ecc546a22a0a"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "2bdaa948b8de5c3cd4e62942293e4634",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Lure of the Temptress",
+   "developer": "Revolution Software Ltd.",
+   "publisher": "Virgin Games, Inc.",
+   "year": "1992",
+   "genre": "Adventure",
+   "files": [
+    {
+     "name": "Lure.exe",
+     "md5": "59b7c96e18f7c2d29c7989980be378a6"
+    }
+   ]
+  },
+  {
+   "title": "M.A.X.: Mechanized Assault & Exploration",
+   "developer": "Interplay Productions, Inc.",
+   "publisher": "Interplay Productions, Inc.",
+   "year": "1996",
+   "genre": "Strategy/Tactics",
+   "files": [
+    {
+     "name": "MAX.BAT",
+     "md5": "364c8527a9d1923d8a97977c21af9970"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "f5e9aef7e831dab8a3ec37b8ebf17902",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Master of Magic",
+   "developer": "SimTex, Inc.",
+   "publisher": "MicroProse Software, Inc.",
+   "year": "1994",
+   "genre": "Strategy/Tactics",
+   "files": [
+    {
+     "name": "magic.exe",
+     "md5": "cf63f685e6f12c4575fa43af9dbdaaac"
+    },
+    {
+     "name": "install.exe",
+     "md5": "88da0edb8fa778243471bf6707df1662",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Master of Orion",
+   "developer": "SimTex, Inc.",
+   "publisher": "MicroProse Software, Inc.",
+   "year": "1993",
+   "genre": "Strategy",
+   "files": [
+    {
+     "name": "ORION.EXE",
+     "md5": "b3d04fca9a7714bd92178b98c0119bc0"
+    },
+    {
+     "name": "install.exe",
+     "md5": "a9874882a0060a5e8a6aca4b5d4fa16a",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Master of Orion II: Battle at Antares",
+   "developer": "SimTex, Inc.",
+   "publisher": "MicroProse Software, Inc.",
+   "year": "1996",
+   "genre": "Strategy/Tactics",
+   "files": [
+    {
+     "name": "ORION150.EXE",
+     "md5": "f97231b8618ac3b09c81dd57cadfb230"
+    },
+    {
+     "name": "setsound.exe",
+     "md5": "c27dbc5d1c20bf066d93fe10551945a7",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "MegaRace 2",
+   "developer": "Cryo Interactive Entertainment",
+   "publisher": "Mindscape, Inc.",
+   "year": "1996",
+   "genre": "Racing / Driving, Simulation, Sports",
+   "files": [
+    {
+     "name": "MEGARACE.EXE",
+     "md5": "2ccae1eb0d20cf80a96741bf9ae082e6"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "afc1ec75b47fadb770f32747849418d5",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Menzoberranzan",
+   "developer": "DreamForge Intertainment, Inc.",
+   "publisher": "Strategic Simulations, Inc.",
+   "year": "1994",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "MENZO.BAT",
+     "md5": "456f21037251e4739c7ab971ba467376"
+    },
+    {
+     "name": "SOUND.BAT",
+     "md5": "9de9eabde5ed9f850e4f6c5c63b7c5cd",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Might and Magic II: Gates to Another World",
+   "developer": "New World Computing, Inc.",
+   "publisher": "New World Computing, Inc.",
+   "year": "1988",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "mm2.exe",
+     "md5": "6116e0adf179d873c4d82dc75f3faa7f"
+    }
+   ]
+  },
+  {
+   "title": "Might and Magic III: Isles of Terra",
+   "developer": "New World Computing, Inc.",
+   "publisher": "New World Computing, Inc.",
+   "year": "1991",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "MM3.EXE",
+     "md5": "8609632710f813f1a236bf3ff94972bb"
+    },
+    {
+     "name": "Install.exe",
+     "md5": "772cdba72452b5b1fa02941a40fa63f0",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Might and Magic: Book One - Secret of the Inner Sanctum",
+   "developer": "New World Computing, Inc.",
+   "publisher": "New World Computing, Inc.",
+   "year": "1987",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "MM.EXE",
+     "md5": "34e51d500291fb199a77d7764b84f28a"
+    },
+    {
+     "name": "GRAPHSET.EXE",
+     "md5": "dca944f0f60c3993b05a67b6a466fd38",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Might and Magic: World of Xeen",
+   "developer": "New World Computing, Inc.",
+   "publisher": "New World Computing, Inc.",
+   "year": "1994",
+   "genre": "Compilation, Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "XEEN.EXE",
+     "md5": "f64c316565b7b319366fa06c5dea0a79"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "88b7efc47180850a83c2b152aa8ee255",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Millennia: Altered Destinies",
+   "developer": "Take-Two Interactive Software, Inc.",
+   "publisher": "Take-Two Interactive Software, Inc.",
+   "year": "1995",
+   "genre": "Simulation, Strategy",
+   "files": [
+    {
+     "name": "MIL.BAT",
+     "md5": "4d95264beac9c8411e8f44892fe5d80e"
+    },
+    {
+     "name": "SETUP.BAT",
+     "md5": "174f1052b65ea1745060a9f4ede6ad18",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Mystic Towers",
+   "developer": "Animation F/X",
+   "publisher": "Apogee Software, Ltd.",
+   "year": "1994",
+   "genre": "Action, Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "towers.exe",
+     "md5": "29f2f447d18a86a7cae12667c6d4123b"
+    }
+   ]
+  },
+  {
+   "title": "NASCAR Racing",
+   "developer": "Papyrus Design Group, Inc.",
+   "publisher": "Papyrus Publishing, Inc.",
+   "year": "1994",
+   "genre": "Racing / Driving",
+   "files": [
+    {
+     "name": "NASCAR.EXE",
+     "md5": "179cde91ec3f2f0aa2e72b955f08bfa0"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "f7e6a22e7e396c3b98f876cc5fa5a0c0",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Pagan: Ultima VIII: Gold Edition",
+   "year": "1996",
+   "genre": "Compilation, Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "U8.EXE",
+     "md5": "48a16436073b41635ac1e8dbb683496a"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "aaa0aaabb730a7f12570fb3f7d1edbe6",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Panzer General",
+   "developer": "Strategic Simulations, Inc.",
+   "publisher": "Strategic Simulations, Inc.",
+   "year": "1994",
+   "genre": "Strategy/Tactics",
+   "files": [
+    {
+     "name": "pg.bat",
+     "md5": "bce2e9ee75bc87b340dbe068f8222094"
+    },
+    {
+     "name": "sound.bat",
+     "md5": "d0d5b2e4195ba1a818740a2ab0354a23",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Pinball Dreams",
+   "developer": "Digital Illusions CE AB",
+   "publisher": "21st Century Entertainment Ltd.",
+   "year": "1993",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "dreams.bat",
+     "md5": "d607a77f5f36fd3fbdd07518b55c85d4"
+    },
+    {
+     "name": "setsound.exe",
+     "md5": "81776ab82aab7771f54d9268d56b28ca",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Pirates! Gold",
+   "developer": "MPS Labs",
+   "publisher": "MicroProse Software, Inc.",
+   "year": "1993",
+   "genre": "Action, Strategy/Tactics",
+   "files": [
+    {
+     "name": "piratesg.exe",
+     "md5": "6cf9973044d16b7515cf0c700f709ec2"
+    },
+    {
+     "name": "install.exe",
+     "md5": "71227fa6190e867d9a6c532e2881def6",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Pizza Connection",
+   "developer": "Cybernetic Corporation",
+   "publisher": "MicroProse Software, Inc.",
+   "year": "1994",
+   "genre": "Simulation, Strategy/Tactics",
+   "files": [
+    {
+     "name": "PIZZA.BAT",
+     "md5": "d09fbea2848277701efafb59c82aa77e"
+    }
+   ]
+  },
+  {
+   "title": "Pool of Radiance",
+   "developer": "Strategic Simulations, Inc.",
+   "publisher": "Strategic Simulations, Inc.",
+   "year": "1988",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "start.exe",
+     "md5": "4c28d37e6d94930e865dd59b528f4cfc"
+    }
+   ]
+  },
+  {
+   "title": "Prince of Persia",
+   "developer": "Brøderbund Software, Inc.",
+   "publisher": "Brøderbund Software, Inc.",
+   "year": "1990",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "PRINCE.EXE",
+     "md5": "b5f6b025722a875a32643c800d244af1"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "a3fbd61d5e075040214230dd98fdc7e2",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Prince of Persia 2: The Shadow & The Flame",
+   "developer": "Brøderbund Software, Inc.",
+   "publisher": "Brøderbund Software, Inc.",
+   "year": "1993",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "PRINCE.EXE",
+     "md5": "8e04bed69cafc282d079aed160ba6078"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "a3fbd61d5e075040214230dd98fdc7e2",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Privateer 2: The Darkening",
+   "developer": "EA Manchester",
+   "publisher": "Electronic Arts, Inc.",
+   "year": "1996",
+   "genre": "Action, Simulation",
+   "files": [
+    {
+     "name": "DARK.EXE",
+     "md5": "93547fedee19bd79fc16bb678817a45b"
+    },
+    {
+     "name": "SETSOUND.EXE",
+     "md5": "4c7ad96537992b51781fa0a7fb2b3641",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Pro Pinball: The Web",
+   "developer": "Cunning Developments",
+   "publisher": "Empire Interactive Entertainment",
+   "year": "1995",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "WEB.EXE",
+     "md5": "c02b6c1c4309b8fac8d5a25701e62b15"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "47c6ec6ddbf381eca47c106b4f4f08de",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Pro Pinball: Timeshock!",
+   "developer": "Cunning Developments",
+   "publisher": "Empire Interactive Entertainment",
+   "year": "1997",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "SHOCK.EXE",
+     "md5": "24d12b9d801bd2e25ecd6e886ef0ff75"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "5782a9041fc529689d32a6706bb5313b",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Quake",
+   "developer": "id Software, Inc.",
+   "publisher": "id Software, Inc.",
+   "year": "1996",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "quake.exe",
+     "md5": "e3e7fcc920610a5fa66c1dd030939fac"
+    }
+   ]
+  },
+  {
+   "title": "Questron II",
+   "developer": "Westwood Associates",
+   "publisher": "Strategic Simulations, Inc.",
+   "year": "1988",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "START.EXE",
+     "md5": "cd16a1309bf775de36a2a658d0e1e5c3"
+    }
+   ]
+  },
+  {
+   "title": "R.O.M. Gold: Rings of Medusa",
+   "developer": "Starbyte Software",
+   "publisher": "General Admission Software",
+   "year": "1994",
+   "genre": "Action, Simulation, Strategy/Tactics",
+   "files": [
+    {
+     "name": "GOLD.EXE",
+     "md5": "e5ee8a108f61c3b3807ee07b2f3db0cf"
+    }
+   ]
+  },
+  {
+   "title": "Race-Car",
+   "developer": "Multi-System (China) Co., Ltd.",
+   "publisher": "Multi-System",
+   "year": "1993",
+   "genre": "Racing / Driving, Simulation, Sports",
+   "files": [
+    {
+     "name": "CAR.EXE",
+     "md5": "093cd5a2d42772711d444fd5296b5f2f"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "ec4cf7d030c3b11979956b545494785e",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "ranSoccer",
+   "developer": "Gremlin Interactive Limited",
+   "publisher": "Greenwood Entertainment Software GmbH",
+   "year": "1995",
+   "genre": "Sports",
+   "files": [
+    {
+     "name": "SOCCER.EXE",
+     "md5": "b13c1f16dfa5254bf890f5255ad7af15"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "bbd7d4d587496c4d656f67fd77f28f24",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "ranTrainer",
+   "developer": "Greenwood Entertainment Software GmbH",
+   "publisher": "Greenwood Entertainment Software GmbH",
+   "year": "1994",
+   "genre": "Simulation, Sports",
+   "files": [
+    {
+     "name": "RAN.EXE",
+     "md5": "da9e94d7c06442d350d857f473345fe8"
+    },
+    {
+     "name": "SNDSETUP.EXE",
+     "md5": "19d11749df6fdcb0109a4dd6b6dc447d",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Ravenloft: Stone Prophet",
+   "developer": "DreamForge Intertainment, Inc.",
+   "publisher": "Strategic Simulations, Inc.",
+   "year": "1995",
+   "genre": "Role-playing (RPG)",
+   "files": [
+    {
+     "name": "PROPHET.BAT",
+     "md5": "7fc98fd1981849e8dbb862559d89b466"
+    },
+    {
+     "name": "SOUND_PM.EXE",
+     "md5": "cb7b90ca4e876743f78449536842ac51",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Ravenloft: Strahd's Possession",
+   "developer": "DreamForge Intertainment, Inc.",
+   "publisher": "Softgold Computerspiele GmbH, Strategic Simulations, Inc.",
+   "year": "1994",
+   "genre": "Role-playing (RPG)",
+   "files": [
+    {
+     "name": "RLOFT.BAT",
+     "md5": "a8a4a794590a10c53fa3231c243da829"
+    },
+    {
+     "name": "SINSTALL.EXE",
+     "md5": "4cce68bff2bce8efd09f02f20a414109",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Red Baron",
+   "developer": "Dynamix, Inc.",
+   "publisher": "Sierra On-Line, Inc.",
+   "year": "1990",
+   "genre": "Simulation, Sports",
+   "files": [
+    {
+     "name": "BARON.COM",
+     "md5": "f6f29124caf9eda9b1f7611594659a0d"
+    },
+    {
+     "name": "INSTALL.COM",
+     "md5": "bd7a96fc91b3734cada9bf675aa71ba5",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Red Baron: Mission Builder",
+   "developer": "Dynamix, Inc.",
+   "publisher": "Sierra On-Line, Inc.",
+   "year": "1992",
+   "genre": "DLC / Add-on",
+   "files": [
+    {
+     "name": "RBMB.EXE",
+     "md5": "ddc2b2247d83046461510f7e4b146aab"
+    },
+    {
+     "name": "INSTALL.COM",
+     "md5": "bd7a96fc91b3734cada9bf675aa71ba5",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Reunion",
+   "developer": "Amnesty Design",
+   "publisher": "Merit Studios, Inc.",
+   "year": "1994",
+   "genre": "Strategy",
+   "files": [
+    {
+     "name": "RUN.BAT",
+     "md5": "c29d02a5533c65825f2b0a26bd95f886"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "d60efd4c1e797cc67bd5b5510093d48c",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Rise of the Triad: Dark War",
+   "developer": "Developers of Incredible Power, The",
+   "publisher": "FormGen, Inc.",
+   "year": "1994",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "setup.EXE",
+     "md5": "c645d5e8042a2219917848d9a3f276a9"
+    }
+   ]
+  },
+  {
+   "title": "Robinson's Requiem (CD-ROM)",
+   "developer": "Silmarils",
+   "publisher": "Silmarils",
+   "year": "1994",
+   "genre": "Role-playing (RPG), Simulation",
+   "files": [
+    {
+     "name": "START.EXE",
+     "md5": "475ff21bff5220ace7c036d66e894051"
+    }
+   ]
+  },
+  {
+   "title": "Rüsselsheim",
+   "developer": "Impressions Games",
+   "publisher": "Impressions Games",
+   "year": "1994",
+   "genre": "Simulation, Strategy/Tactics",
+   "files": [
+    {
+     "name": "RUSSELS.EXE",
+     "md5": "847a520fa68a227a47b6e59f161af227"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "35597c4045d8f7baf07bc7dbabc07ab3",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Shadow Warrior",
+   "developer": "3D Realms Entertainment",
+   "publisher": "GT Interactive Software Corp.",
+   "year": "1997",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "setup.EXE",
+     "md5": "faa2b2804f9fdafdd57ea9def319e19a"
+    }
+   ]
+  },
+  {
+   "title": "Sid Meier's Civilization",
+   "developer": "MPS Labs",
+   "publisher": "MicroProse Software, Inc.",
+   "year": "1991",
+   "genre": "Strategy",
+   "files": [
+    {
+     "name": "CIV.EXE",
+     "md5": "2ac30fabaeb0bb52c013a4e52b97b548"
+    }
+   ]
+  },
+  {
+   "title": "Sid Meier's Colonization",
+   "developer": "MicroProse Software, Inc.",
+   "publisher": "MicroProse Software, Inc.",
+   "year": "1994",
+   "genre": "Simulation, Strategy/Tactics",
+   "files": [
+    {
+     "name": "COLONIZE.BAT",
+     "md5": "0f599fa5537d6292f9516efd2784e7fc"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "6970cc29c471c058b1c806b69b713cc9",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Silent Service II",
+   "developer": "MPS Labs",
+   "publisher": "MicroProse Software, Inc.",
+   "year": "1990",
+   "genre": "Action, Simulation",
+   "files": [
+    {
+     "name": "SILENT.BAT",
+     "md5": "93f12c6a0ed9dd6a3279ced40f27d7c5"
+    }
+   ]
+  },
+  {
+   "title": "SimCity 2000",
+   "developer": "Maxis Software Inc.",
+   "publisher": "Maxis Software Inc.",
+   "year": "1993",
+   "genre": "Simulation, Strategy",
+   "files": [
+    {
+     "name": "SC2VESA.BAT",
+     "md5": "2780a021fbdd960a6374d329b8370a11"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "19c7a21c90534d0a65a2f9a97fdd34c3",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "SimCity 2000: CD Collection",
+   "developer": "Maxis Software Inc.",
+   "publisher": "Maxis Software Inc.",
+   "year": "1994",
+   "genre": "Simulation, Strategy",
+   "files": [
+    {
+     "name": "SC2000.EXE",
+     "md5": "80cbb339fef6e762231f7c4d93a9061a"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "19c7a21c90534d0a65a2f9a97fdd34c3",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Slicks 'n' Slide",
+   "developer": "Digitalfootmark",
+   "year": "1993",
+   "genre": "Action, Racing / Driving",
+   "files": [
+    {
+     "name": "Slicks.exe",
+     "md5": "7cc14a62b5c2781e8993ae09b0eeb7f7"
+    }
+   ]
+  },
+  {
+   "title": "Star Crusader (CD-ROM)",
+   "developer": "Take-Two Interactive Software, Inc.",
+   "publisher": "GameTek, Inc.",
+   "year": "1994",
+   "genre": "Simulation, Sports",
+   "files": [
+    {
+     "name": "SC.COM",
+     "md5": "07841e47b7825e660b9c595cab3c08cc"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "28352627338f994cb3c1c48130d74b75",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Star Trek: 25th Anniversary",
+   "developer": "Interplay Productions, Inc.",
+   "publisher": "Interplay Productions, Inc.",
+   "year": "1992",
+   "genre": "Adventure, Simulation",
+   "files": [
+    {
+     "name": "STARTREK.EXE",
+     "md5": "34941238daea5aa1c112be6bbfa44584"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "b9ff8f97e922920af4060de331932dbe",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Star Wars: Dark Forces",
+   "developer": "LucasArts Entertainment Company LLC",
+   "publisher": "LucasArts Entertainment Company LLC",
+   "year": "1995",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "DARK.EXE",
+     "md5": "43f1d2f9aed67613515a15de03ab4d35"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "50a41b6d8d0e4fd49d0482aa4023fc86",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Star Wars: Rebel Assault",
+   "developer": "LucasArts Entertainment Company LLC",
+   "publisher": "LucasArts Entertainment Company LLC",
+   "year": "1993",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "REB.BAT",
+     "md5": "bd17cea640305d8f2f0062d301923838"
+    }
+   ]
+  },
+  {
+   "title": "Star Wars: Rebel Assault II - The Hidden Empire",
+   "developer": "LucasArts Entertainment Company LLC",
+   "publisher": "LucasArts Entertainment Company LLC",
+   "year": "1995",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "REBEL2.BAT",
+     "md5": "bf13466b613fc83461bb8d6e322dd0e9"
+    }
+   ]
+  },
+  {
+   "title": "Star Wars: TIE Fighter (Collector's CD-ROM)",
+   "developer": "LucasArts Entertainment Company LLC",
+   "publisher": "LucasArts Entertainment Company LLC",
+   "year": "1995",
+   "genre": "Action, Simulation",
+   "files": [
+    {
+     "name": "TIE.EXE",
+     "md5": "f96b6593cb414ef5f425ae6e0492cd05"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "01f58dedee36cb3de7cce3855c8ec945",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Star Wars: X-Wing (Collector's CD-ROM)",
+   "developer": "LucasArts Entertainment Company LLC",
+   "publisher": "LucasArts Entertainment Company LLC",
+   "year": "1994",
+   "genre": "Action, Simulation",
+   "files": [
+    {
+     "name": "XWINGCD.BAT",
+     "md5": "5688dbfba97d6f462e8c091f512c5383"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "20e516b8bfc28df90d61b04276541617",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Stonekeep",
+   "developer": "Interplay Entertainment Corp.",
+   "publisher": "Interplay Entertainment Corp.",
+   "year": "1995",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "SK.BAT",
+     "md5": "1031e421e67680cf964aeab9f44e7ee1"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "1698cbf0ac79f47e2ca1c6aed32f0533",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Stunts (4D Sports Driving)",
+   "developer": "Distinctive Software, Inc.",
+   "publisher": "Brøderbund Software, Inc.",
+   "year": "1990",
+   "genre": "Racing / Driving, Simulation, Sports",
+   "files": [
+    {
+     "name": "STUNTS.COM",
+     "md5": "50c519b0f13613ee7f3dacafbdd25be9"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "f49cf56044aafe8e1316aa4d9013f710",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Swords of Xeen",
+   "year": "1995",
+   "genre": "Role-Playing (RPG), Add-on",
+   "files": [
+    {
+     "name": "SWORDS.EXE",
+     "md5": "20ca449c70073afe7b8937cfc100b585"
+    }
+   ]
+  },
+  {
+   "title": "Syndicate",
+   "developer": "Bullfrog Productions, Ltd.",
+   "publisher": "Electronic Arts, Inc.",
+   "year": "1993",
+   "genre": "Action, Strategy",
+   "files": [
+    {
+     "name": "SYND.BAT",
+     "md5": "d4ae6d9e6a654b5d10abf803ece25aca"
+    }
+   ]
+  },
+  {
+   "title": "System Shock: Enhanced Edition",
+   "developer": "Looking Glass Technologies, Inc.",
+   "publisher": "Electronic Arts, Inc.",
+   "year": "1994",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "CDSHOCK.BAT",
+     "md5": "3f721449fb1f1c52363d4fd428753bb6"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "ab8da894b5ca4524627cbcb41e2554c6",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Terminal Velocity",
+   "developer": "Terminal Reality, Inc.",
+   "publisher": "FormGen, Inc.",
+   "year": "1995",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "TV.EXE",
+     "md5": "5b5741b76325c90d1ba6cc25beb0a7a6"
+    },
+    {
+     "name": "setup.exe",
+     "md5": "c51a024a88d92aea87a1e3294968424c",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "The Chaos Engine",
+   "developer": "Bitmap Brothers, The",
+   "publisher": "Renegade Software",
+   "year": "1994",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "chaos.exe",
+     "md5": "0bbc13d0f01889a317db91391f82fc8c"
+    },
+    {
+     "name": "install.exe",
+     "md5": "3692289ee9430eda6866ae3b6cf1ed4e",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "The Elder Scrolls: Arena",
+   "developer": "Bethesda Softworks LLC",
+   "publisher": "Bethesda Softworks LLC",
+   "year": "1994",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "ARENA.BAT",
+     "md5": "f125209433385b76e6cdf10977bd1d6a"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "614528fce4b06d0c70ba76c36d47ce0f",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "The Elder Scrolls: Chapter II - Daggerfall",
+   "developer": "Bethesda Softworks LLC",
+   "publisher": "Bethesda Softworks LLC",
+   "year": "1996",
+   "genre": "Action, Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "FALL.EXE",
+     "md5": "a0c58576d83d27e93f39390e57cc1ce2"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "264be98a9f9d18cf84f1b7d0ca949019",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Their Finest Hour: The Battle of Britain",
+   "developer": "LucasArts Entertainment Company LLC",
+   "publisher": "LucasArts Entertainment Company LLC",
+   "year": "1989",
+   "genre": "Action, Simulation",
+   "files": [
+    {
+     "name": "bob.exe",
+     "md5": "54c3e6d4b82763d04075ee5b7203dfca"
+    },
+    {
+     "name": "install.bat",
+     "md5": "ae9a2748f8dadd7d8bc563fd5fcf6c82",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Theme Hospital",
+   "developer": "Bullfrog Productions, Ltd.",
+   "publisher": "Electronic Arts, Inc.",
+   "year": "1997",
+   "genre": "Simulation, Strategy/Tactics",
+   "files": [
+    {
+     "name": "HOSPITAL.EXE",
+     "md5": "a4a934ec18b66d131c53bdc71a429f93"
+    },
+    {
+     "name": "SETSOUND.EXE",
+     "md5": "308087b5a48bbe8aa5add06736b580bf",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Theme Park (CD-ROM)",
+   "developer": "Bullfrog Productions, Ltd.",
+   "publisher": "Electronic Arts, Inc.",
+   "year": "1994",
+   "genre": "Strategy",
+   "files": [
+    {
+     "name": "THEME.BAT",
+     "md5": "927bc89eb3149717eca810c94f96b516"
+    }
+   ]
+  },
+  {
+   "title": "Tom Long",
+   "developer": "Promotion Software GmbH",
+   "publisher": "McCain GmbH",
+   "year": "1994",
+   "genre": "Adventure",
+   "files": [
+    {
+     "name": "TOMLONG.BAT",
+     "md5": "59db00850e44a3f02710595fb229f46e"
+    },
+    {
+     "name": "CONFIG.EXE",
+     "md5": "7fa5bd6b2348485e80ea6a50147023ed",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Transworld",
+   "developer": "Starbyte Software",
+   "publisher": "Starbyte Software",
+   "year": "1990",
+   "genre": "Simulation",
+   "files": [
+    {
+     "name": "TW.BAT",
+     "md5": "55b6f9d3b74565d1f6a9725f86e49683"
+    }
+   ]
+  },
+  {
+   "title": "Turrican II: The Final Fight",
+   "developer": "Factor 5 GmbH",
+   "publisher": "Softgold Computerspiele GmbH",
+   "year": "1995",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "TURRICAN.BAT",
+     "md5": "4c6568cc35eca32817886b65f7ed4b52"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "611483e716acd9fef83044dfd79714c1",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Ultima IV: Quest of the Avatar",
+   "developer": "ORIGIN Systems, Inc.",
+   "publisher": "ORIGIN Systems, Inc.",
+   "year": "1987",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "ULTIMA.COM",
+     "md5": "10e3f755309e03a3e61819de8f61f6fa"
+    }
+   ]
+  },
+  {
+   "title": "Ultima Underworld II: Labyrinth of Worlds",
+   "developer": "Looking Glass Technologies, Inc.",
+   "publisher": "ORIGIN Systems, Inc.",
+   "year": "1993",
+   "genre": "Action, Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "UW2.EXE",
+     "md5": "0ee4f7c678ea98c103fef8f04eccc035"
+    },
+    {
+     "name": "UWSOUND.EXE",
+     "md5": "d3b957e03653a7c9ed99d44299457726",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Ultima Underworld: The Stygian Abyss and Labyrinth of Worlds",
+   "publisher": "ORIGIN Systems, Inc.",
+   "year": "1993",
+   "genre": "Action, Compilation, Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "UW.EXE",
+     "md5": "8afc3c29ef5667a3ab6667e8cbc8d63a"
+    },
+    {
+     "name": "UWSOUND.EXE",
+     "md5": "9bfbaedc49a45d2c2e17069e84249de2",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Ultima VII: Part Two - Serpent Isle + The Silver Seed",
+   "developer": "ORIGIN Systems, Inc.",
+   "publisher": "ORIGIN Systems, Inc.",
+   "year": "1993",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "SERPENT.COM",
+     "md5": "c6b1f19ddf384e10674deca5cbc19671"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "4c1f78d6b1b9d4339621fe3f6b6a89d2",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Ultima VII: The Black Gate + The Forge of Virtue",
+   "developer": "ORIGIN Systems, Inc.",
+   "publisher": "ORIGIN Systems, Inc.",
+   "year": "1992",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "ULTIMA7.COM",
+     "md5": "137be57bbaebdb3f0dc461e3b8d8b949"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "a5c8ea72b339415df1fd7dc2cfd47673",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Universe",
+   "developer": "Core Design Ltd.",
+   "publisher": "Core Design Ltd.",
+   "year": "1994",
+   "genre": "Adventure",
+   "files": [
+    {
+     "name": "universe.exe",
+     "md5": "ede6602da561c90af0312281b5bc7892"
+    }
+   ]
+  },
+  {
+   "title": "Veil of Darkness",
+   "developer": "Event Horizon Software, Inc.",
+   "publisher": "Strategic Simulations, Inc.",
+   "year": "1993",
+   "genre": "Action, Adventure, Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "VEIL.COM",
+     "md5": "854181bb979a9795ac755f3872add1b0"
+    },
+    {
+     "name": "SETUP.COM",
+     "md5": "ecba78d764e5a504173afee68f18cecf",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Vision: The 5 Dimension Utopia",
+   "developer": "Ad Games, Rainbow Arts Software GmbH",
+   "publisher": "Softgold Computerspiele GmbH",
+   "year": "1992",
+   "genre": "Action, Adventure, Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "VISION.BAT",
+     "md5": "d6929273aa3feda8db235679e59646cd"
+    }
+   ]
+  },
+  {
+   "title": "Vision²: Aufbruch ins Weltall",
+   "developer": "BBDO Interactive GmbH",
+   "publisher": "Ad Games",
+   "year": "1994",
+   "genre": "Adventure",
+   "files": [
+    {
+     "name": "VISION2.BAT",
+     "md5": "116f7e84d660e7f0d8be06cace252789"
+    },
+    {
+     "name": "SBSETUP.EXE",
+     "md5": "fe51c2c71c429e4215225edae9dd8c8c",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Warcraft II: Tides of Darkness + Beyond the Dark Portal",
+   "developer": "Blizzard Entertainment Inc.",
+   "publisher": "Blizzard Entertainment Inc.",
+   "year": "1995",
+   "genre": "Strategy",
+   "files": [
+    {
+     "name": "WAR2.EXE",
+     "md5": "9aa40a2949bd2d6bb101b627b3d3c253"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "c3f31d1b4d4d45c5b80669ff14fedea2",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "WaxWorks",
+   "developer": "Horror Soft Ltd.",
+   "publisher": "Accolade, Inc.",
+   "year": "1992",
+   "genre": "Adventure, Role-playing (RPG)",
+   "files": [
+    {
+     "name": "wax.bat",
+     "md5": "aeda2330f3a35ad247619bbea446352e"
+    },
+    {
+     "name": "setup.exe",
+     "md5": "5a57befc2975396b8b1a7442ca8f895c",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Wing Commander",
+   "developer": "ORIGIN Systems, Inc.",
+   "publisher": "ORIGIN Systems, Inc.",
+   "year": "1990",
+   "genre": "Action, Simulation",
+   "files": [
+    {
+     "name": "WC.EXE",
+     "md5": "31c2a81f312b8d1329b5a3ab2766e286"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "dc26db1c92dbd2d78fad7e1d5c0a561c",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Wing Commander Academy",
+   "developer": "ORIGIN Systems, Inc.",
+   "publisher": "ORIGIN Systems, Inc.",
+   "year": "1993",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "wca.exe",
+     "md5": "3e24901d30796e8cf78f75d188c29e6b"
+    },
+    {
+     "name": "install.exe",
+     "md5": "1eed54e75c85bffc12c7cfb90d23bb79",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Wing Commander II: Special Operations 1",
+   "developer": "ORIGIN Systems, Inc.",
+   "publisher": "ORIGIN Systems, Inc.",
+   "year": "1991",
+   "genre": "Simulation, Sports",
+   "files": [
+    {
+     "name": "SO1.EXE",
+     "md5": "3dc47036803a0d64eae1ed41c47c1f50"
+    },
+    {
+     "name": "INSTALL1.EXE",
+     "md5": "97bb4f147c70cd7f2b10758d139bbc8a",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Wing Commander II: Special Operations 2",
+   "developer": "ORIGIN Systems, Inc.",
+   "publisher": "ORIGIN Systems, Inc.",
+   "year": "1992",
+   "genre": "Simulation, Sports",
+   "files": [
+    {
+     "name": "SO2.EXE",
+     "md5": "a19a46cb9f5b244987df9272dca6ca29"
+    },
+    {
+     "name": "INSTALL2.EXE",
+     "md5": "f93890fb84d1ae4aa79eea97fb5606ff",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Wing Commander II: Vengeance of the Kilrathi",
+   "developer": "ORIGIN Systems, Inc.",
+   "publisher": "ORIGIN Systems, Inc.",
+   "year": "1991",
+   "genre": "Action, Simulation",
+   "files": [
+    {
+     "name": "WC2.EXE",
+     "md5": "debd82150203f5779489ebae5a4c4eb0"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "c5179a0863363c3177976b3f91c1b126",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Wing Commander III: Heart of the Tiger",
+   "developer": "ORIGIN Systems, Inc.",
+   "publisher": "ORIGIN Systems, Inc.",
+   "year": "1994",
+   "genre": "Simulation",
+   "files": [
+    {
+     "name": "WC3.bat",
+     "md5": "1673d47870cfee754e2e1f6593d6d4b4"
+    }
+   ]
+  },
+  {
+   "title": "Wing Commander IV: The Price of Freedom",
+   "developer": "ORIGIN Systems, Inc.",
+   "publisher": "Electronic Arts, Inc.",
+   "year": "1996",
+   "genre": "Action, Simulation",
+   "files": [
+    {
+     "name": "WC4.EXE",
+     "md5": "9664389da047c5f8beb5de573e3cc0d3"
+    },
+    {
+     "name": "INSTALL.BAT",
+     "md5": "94e76145b69c18b167c593bc33701a59",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Wing Commander: Armada",
+   "developer": "ORIGIN Systems, Inc.",
+   "publisher": "ORIGIN Systems, Inc.",
+   "year": "1994",
+   "genre": "Simulation, Strategy/Tactics",
+   "files": [
+    {
+     "name": "armada.bat",
+     "md5": "6ae54e68a6a0d4d36b1fd1d0cfc675ac"
+    },
+    {
+     "name": "install.exe",
+     "md5": "bcc1d0554a46f3b1b788197cac0a89c3",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Wings of Glory",
+   "developer": "ORIGIN Systems, Inc.",
+   "publisher": "Electronic Arts, Inc.",
+   "year": "1995",
+   "genre": "Simulation, Sports",
+   "files": [
+    {
+     "name": "WG.EXE",
+     "md5": "da7fbc1bd7b75d2a3578f9de4f43abfe"
+    },
+    {
+     "name": "INSTALL.EXE",
+     "md5": "f5037dd2ca0566bec1f1bd541d871444",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Wizardry: Bane of the Cosmic Forge",
+   "developer": "Sir-tech Software, Inc.",
+   "publisher": "Sir-tech Software, Inc.",
+   "year": "1990",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "wroot.exe",
+     "md5": "c77461634b40200f2482b4fcab81a318"
+    }
+   ]
+  },
+  {
+   "title": "Wizardry: Crusaders of the Dark Savant",
+   "developer": "Sir-tech Software, Inc.",
+   "publisher": "Sir-tech Software, Inc.",
+   "year": "1992",
+   "genre": "Role-Playing (RPG)",
+   "files": [
+    {
+     "name": "ds.exe",
+     "md5": "811958e59f75fa556880a0874a06ebca"
+    }
+   ]
+  },
+  {
+   "title": "Wolfenstein 3D",
+   "developer": "id Software, Inc.",
+   "publisher": "Apogee Software, Ltd.",
+   "year": "1992",
+   "genre": "Action",
+   "files": [
+    {
+     "name": "WOLF3D.EXE",
+     "md5": "9a1d0ba1e2224133966876993519806c"
+    }
+   ]
+  },
+  {
+   "title": "Worms und Reinforcements - Special Edition",
+   "developer": "Team 17",
+   "publisher": "Ocean Software Ltd., MicroProse Ltd.",
+   "year": "1996",
+   "genre": "Compilation, Special edition",
+   "files": [
+    {
+     "name": "worms.bat",
+     "md5": "50d37e99000b08150252e5d489a4e62c"
+    }
+   ]
+  },
+  {
+   "title": "X-COM: Terror from the Deep",
+   "developer": "MicroProse Ltd.",
+   "publisher": "MicroProse Software, Inc.",
+   "year": "1995",
+   "genre": "Strategy",
+   "files": [
+    {
+     "name": "TERROR.COM",
+     "md5": "64cb488082f978cb2386457f0d9549dc"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "7e0b03140e0feff389ee93e6461b5340",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "X-COM: UFO Enemy Unknown",
+   "developer": "Mythos Games Ltd.",
+   "publisher": "MicroProse Software, Inc.",
+   "year": "1994",
+   "genre": "Role-Playing (RPG), Strategy",
+   "files": [
+    {
+     "name": "UFO.BAT",
+     "md5": "ae57af6c1b716fe26e247291202beb80"
+    },
+    {
+     "name": "SETUP.EXE",
+     "md5": "7e0b03140e0feff389ee93e6461b5340",
+     "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Z",
+   "developer": "Bitmap Brothers, The",
+   "publisher": "Virgin Interactive Entertainment, Inc.",
+   "year": "1996",
+   "genre": "Strategy",
+   "files": [
+    {
+     "name": "Z.BAT",
+     "md5": "c0ff2874a61a4c2cd01ee4dab200cf3d"
+    },
+    {
+     "name": "UVCONFIG.EXE",
+     "md5": "fc479df07d927da41379a7f4e281d3df",
+     "setup": true
+    }
+   ]
   }
  ]
 }
