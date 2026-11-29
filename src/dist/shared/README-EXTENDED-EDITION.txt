@@ -42,7 +42,8 @@ Linux:    unpack the archive, then start ./dbgl. DOSBox is not included:
 macOS:    take the package for your Mac: "...-macos-arm" for Apple
           silicon (M1 and later), "...-macos-x86" for Intel (Apple menu >
           About This Mac shows the chip). Install Java 21 first: Eclipse
-          Temurin 21 as .pkg, "aarch64" for Apple silicon, "x64" for Intel:
+          Temurin 21, package type "JRE" (a JDK works too, it is only
+          larger), as .pkg, "aarch64" for Apple silicon, "x64" for Intel:
             https://adoptium.net/temurin/releases/?os=mac&version=21
           If DBGL.app does nothing at all when opened, Java is missing.
           Unpack the archive, then drag the folder with DBGL.app in the
@@ -120,7 +121,8 @@ Linux:    Archiv entpacken, dann ./dbgl starten. DOSBox liegt nicht bei:
 macOS:    Das passende Paket nehmen: "...-macos-arm" fuer Apple-Chips
           (M1 und neuer), "...-macos-x86" fuer Intel (Apple-Menue > Ueber
           diesen Mac zeigt den Chip). Vorher Java 21 installieren: Eclipse
-          Temurin 21 als .pkg, "aarch64" fuer Apple-Chips, "x64" fuer Intel:
+          Temurin 21, Pakettyp "JRE" (ein JDK geht auch, ist nur groesser),
+          als .pkg, "aarch64" fuer Apple-Chips, "x64" fuer Intel:
             https://adoptium.net/temurin/releases/?os=mac&version=21
           Tut DBGL.app beim Oeffnen gar nichts, fehlt Java.
           Archiv entpacken, den Ordner mit DBGL.app im Finder dorthin
