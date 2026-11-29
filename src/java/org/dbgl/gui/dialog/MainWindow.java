@@ -366,6 +366,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		});
 		display_.asyncExec(this::autoBackupIfDue);
 		display_.asyncExec(this::cleanUpAfterEditionUpdate);
+		display_.timerExec(PREPARE_PAGES_AFTER_MILLIS, this::prepareEditorPages); // alpha 55
 		applyScreenshotRule(); // alpha 49: shown or hidden as the settings say for this view
 		if (diskSpaceWanted())
 			scheduleDiskUsage(listed_); // alpha 49: the sizes of the game folders not known yet
@@ -484,6 +485,41 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			updateProfileListAfterEdit(index, profile);
 			displayProfileInformation(false);
 		}
+	}
+
+	/** alpha 55: how long after the start the pages of the profile editor are prepared, and the pause between two DOSBox versions */
+	private static final int PREPARE_PAGES_AFTER_MILLIS = 5000, PREPARE_PAGES_PAUSE_MILLIS = 2000, PREPARE_PAGES_VERSIONS = 5;
+
+	/**
+	 * alpha 55: after an update the profile editor builds all its pages the first time it opens for a DOSBox version, which
+	 * takes a few seconds. Here that is done beforehand, without a window, for the DOSBox versions most profiles use.
+	 */
+	private void prepareEditorPages() {
+		if (shell_.isDisposed() || (profilesList_ == null) || !settings_.getBooleanValue("gui", "prepareeditorpages"))
+			return;
+		java.util.Map<Integer, Long> uses = new java.util.HashMap<>();
+		java.util.Map<Integer, Profile> first = new java.util.LinkedHashMap<>();
+		for (Profile p: profilesList_) {
+			DosboxVersion v = p.getDosboxVersion();
+			if ((v == null) || org.dbgl.util.Scummvm.is(v))
+				continue;
+			uses.merge(v.getId(), 1L, Long::sum);
+			first.putIfAbsent(v.getId(), p);
+		}
+		java.util.Deque<Profile> todo = first.values().stream().sorted(java.util.Comparator.comparingLong((Profile p) -> uses.get(p.getDosboxVersion().getId())).reversed()).limit(
+			PREPARE_PAGES_VERSIONS).filter(p -> !org.dbgl.gui.abstractdialog.EditConfigurableDialog.pagesKnown(EditSingleProfileDialog.class, p.getDosboxVersion())).collect(
+				java.util.stream.Collectors.toCollection(java.util.ArrayDeque::new));
+		prepareEditorPages(todo);
+	}
+
+	private void prepareEditorPages(java.util.Deque<Profile> todo) {
+		Profile p = todo.poll();
+		if ((p == null) || shell_.isDisposed())
+			return;
+		new EditSingleProfileDialog(shell_, p, null, false).prepareHidden(() -> {
+			if (!display_.isDisposed())
+				display_.timerExec(PREPARE_PAGES_PAUSE_MILLIS, () -> prepareEditorPages(todo));
+		});
 	}
 
 	/** alpha 52: the profile editor opened at its page of the saved games */

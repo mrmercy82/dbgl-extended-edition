@@ -13,6 +13,10 @@ Geändert
 - Sicherung vor einem Update: ScummVM ist eine eigene Option neben den
   DOSBox-Versionen (bisher zählte es dort mit); die Zeile der DBGL-Daten
   nennt auch den Ordner config, der seit alpha 54 mitgesichert wird.
+- Profil-Editor: Nach einem Update baute er beim ersten Öffnen je DOSBox-Version
+  alle Seiten auf, was einige Sekunden dauerte. Das erledigt DBGL jetzt kurz
+  nach dem Start unsichtbar für die DOSBox-Versionen der Profile, in kleinen
+  Schritten und nur, solange kein anderes Fenster von DBGL offen ist.
 
 
 0.101 alpha 54 (2026-11-29)

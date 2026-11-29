@@ -309,12 +309,55 @@ public abstract class EditConfigurableDialog<T> extends SizeControlledPagedDialo
 	}
 
 	private String pageTreeCacheKey(TemplateProfileBase configurable) {
-		DosboxVersion dbversion = configurable.getDosboxVersion();
+		return pageTreeCacheKey(getClass(), configurable.getDosboxVersion(), supportsMoreSettingsPage());
+	}
+
+	/** alpha 55: also from outside, to tell whether the pages of a dialog for a DOSBox version are known already */
+	static String pageTreeCacheKey(Class<?> dialog, DosboxVersion dbversion, boolean moreSettings) {
 		if (dbversion == null)
 			return null;
 		String conf = dbversion.getConfigurationStringCached();
-		return getClass().getName() + '|' + dbversion.getId() + '|' + dbversion.getConfigurationCanonicalFile() + '|' + conf.length() + '|' + conf.hashCode() + '|'
-				+ SettingsService.getInstance().getBooleanValue("gui", "hideunsupportedsettings") + '|' + supportsMoreSettingsPage();
+		return dialog.getName() + '|' + dbversion.getId() + '|' + dbversion.getConfigurationCanonicalFile() + '|' + conf.length() + '|' + conf.hashCode() + '|'
+				+ SettingsService.getInstance().getBooleanValue("gui", "hideunsupportedsettings") + '|' + moreSettings;
+	}
+
+	/** alpha 55: the pages of this kind of dialog are known for that DOSBox version (it opens at once) */
+	public static boolean pagesKnown(Class<? extends EditConfigurableDialog<?>> dialog, DosboxVersion dbversion) {
+		String key = pageTreeCacheKey(dialog, dbversion, true);
+		return (key == null) || PageTreeCache.contains(key);
+	}
+
+	/**
+	 * alpha 55: the first time the dialog opens after an update (or for a DOSBox version not shown yet), it builds all its pages
+	 * once to find out which have content; that takes a few seconds. This does it beforehand: the dialog built without being
+	 * shown, its pages a few at a time while DBGL has nothing else to do, the result kept (PageTreeCache); then it goes again.
+	 *
+	 * @param done called when finished (also when there was nothing to do or it failed)
+	 */
+	public void prepareHidden(Runnable done) {
+		try {
+			if (!createHidden()) {
+				done.run();
+				return;
+			}
+		} catch (RuntimeException e) {
+			e.printStackTrace(); // only a preparation: the dialog then builds its pages when it opens, as before
+			if ((shell_ != null) && !shell_.isDisposed())
+				shell_.dispose();
+			done.run();
+			return;
+		}
+		Runnable finish = () -> {
+			if (!shell_.isDisposed() && !closedAhead_) {
+				closedAhead_ = true;
+				disposeInParts(shell_);
+			}
+			done.run();
+		};
+		if (stepwise_)
+			afterPages_.add(finish);
+		else
+			finish.run();
 	}
 
 	/** a progress bar while the controls are filled (that takes a moment with all pages), or null */
@@ -442,6 +485,10 @@ public abstract class EditConfigurableDialog<T> extends SizeControlledPagedDialo
 	private static final long SLICE_NANOS = 60_000_000L;
 	/** alpha 54: the bar is shown only when the pages take longer than this (no flicker when it is quick) */
 	private static final long PROGRESS_AFTER_NANOS = 300_000_000L;
+	/** alpha 55: prepared beforehand (see prepareHidden): shorter slices, longer pauses, and waiting while another window is open */
+	private static final long HIDDEN_SLICE_NANOS = 20_000_000L;
+	private static final int HIDDEN_PAUSE_MILLIS = 40;
+	private static final int HIDDEN_WAIT_MILLIS = 1000;
 	private long stepwiseStart_;
 	private int pagesTotal_;
 	private Composite pagesProgress_;
@@ -481,16 +528,33 @@ public abstract class EditConfigurableDialog<T> extends SizeControlledPagedDialo
 			pagesTotal_ = Math.max(1, pagesToCompute());
 		}
 		stepwise_ = true;
-		display_.timerExec(10, () -> { // a pause in between: what the user does, and painting, come first
+		display_.timerExec(hidden_ ? HIDDEN_PAUSE_MILLIS: 10, () -> { // a pause in between: what the user does, and painting, come first
 			if (shell_.isDisposed() || closedAhead_) { // closed meanwhile: its controls go away in parts
 				stepwise_ = false;
 				afterPages_.clear();
 				return;
 			}
-			showPagesProgress();
+			if (hidden_) {
+				// alpha 55: prepared beforehand (see prepareHidden): only while no other window of DBGL is open, and done when that
+				// dialog was opened meanwhile and found it out itself
+				String key = pageTreeCacheKey(currentConfigurable());
+				if ((key == null) || PageTreeCache.contains(key)) {
+					stepwise_ = false;
+					List<Runnable> after = new ArrayList<>(afterPages_);
+					afterPages_.clear();
+					after.forEach(Runnable::run);
+					return;
+				}
+				Shell active = display_.getActiveShell();
+				if ((active != null) && (active != getParent())) {
+					display_.timerExec(HIDDEN_WAIT_MILLIS, this::buildPagesStepwise);
+					return;
+				}
+			} else
+				showPagesProgress();
 			// alpha 54: as many pages as fit into a short time slice (one page per 20 ms took a few seconds until the empty pages
 			// went away); then a pause again, so that what the user does and painting still come in between
-			long until = System.nanoTime() + SLICE_NANOS;
+			long until = System.nanoTime() + (hidden_ ? HIDDEN_SLICE_NANOS: SLICE_NANOS);
 			boolean more;
 			do
 				more = computeNextPage(currentConfigurable());

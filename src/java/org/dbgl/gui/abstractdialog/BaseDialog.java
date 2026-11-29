@@ -137,6 +137,26 @@ public abstract class BaseDialog<T> extends Dialog {
 		return true;
 	}
 
+	/** alpha 55: built by createHidden, never shown */
+	protected boolean hidden_;
+
+	/**
+	 * alpha 55: the window built as open() builds it, but neither shown nor waited for: to prepare something while DBGL has
+	 * nothing else to do (see EditConfigurableDialog.prepareHidden). Not modal, so it is never in the way.
+	 *
+	 * @return false if it could not be built
+	 */
+	protected boolean createHidden() {
+		if (!prepare())
+			return false;
+		hidden_ = true;
+		shell_ = new Shell(getParent(), SWT.TITLE | SWT.RESIZE);
+		shell_.setText(getDialogTitle());
+		onShellInit();
+		onShellCreated();
+		return true;
+	}
+
 	/** where the window opens: in the middle of the window it belongs to (the main window: where it was) */
 	protected void placeShell() {
 		if (shellStyle_ != SWT.PRIMARY_MODAL)

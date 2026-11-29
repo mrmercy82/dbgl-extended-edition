@@ -85,7 +85,7 @@ public abstract class SizeControlledDialog<T> extends BaseDialog<T> {
 		shell_.addControlListener(new ControlAdapter() {
 			@Override
 			public void controlResized(ControlEvent event) {
-				if (listenerEnabled_) {
+				if (listenerEnabled_ && !hidden_) { // alpha 55: a window never shown keeps no size
 					boolean isMaximized = shell_.getMaximized();
 					if (!isMaximized) {
 						Rectangle rec = shell_.getBounds();

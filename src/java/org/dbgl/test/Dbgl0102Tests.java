@@ -2123,6 +2123,12 @@ public class Dbgl0102Tests {
 	}
 
 	@Test
+	public void testPagesKnownWithoutDosboxVersion() {
+		// alpha 55: a profile without a DOSBox version has nothing to prepare beforehand
+		assertTrue(org.dbgl.gui.abstractdialog.EditConfigurableDialog.pagesKnown(org.dbgl.gui.dialog.EditSingleProfileDialog.class, null));
+	}
+
+	@Test
 	public void testPlacementOfDaumAndEceSettings() throws IOException {
 		String[][] cases = {
 			{"dosbox", "allow 32bpp vesa modes", org.dbgl.gui.abstractdialog.SettingPlacement.VESA},
