@@ -60,7 +60,7 @@ public class KnownGamesDialog extends SizeControlledButtonDialog<Boolean> {
 	private Label info_;
 	private Label community_;
 	private boolean changed_;
-	private int sortColumn_ = -1; // alpha 54: -1 as learned (the newest last)
+	private int sortColumn_ = 0; // alpha 55 (TEST a55-3): by title at first (before: as learned, the newest at the end, hard to find)
 
 	public KnownGamesDialog(Shell parent) {
 		super(parent, "knowngamesdialog");
@@ -116,6 +116,10 @@ public class KnownGamesDialog extends SizeControlledButtonDialog<Boolean> {
 				sortColumn_ = column;
 				fill();
 			});
+			if (i == sortColumn_) {
+				table_.setSortColumn(c);
+				table_.setSortDirection(SWT.UP);
+			}
 		}
 		table_.addListener(SWT.DefaultSelection, e -> edit());
 

@@ -28,6 +28,8 @@ Geändert
   wieder und bindet es als D: ein (bei DOSBox Staging ab 0.83 mit mount, sonst
   mit imgmount). Statt hinter WIN darf das Spiel auch über run= oder load= in
   WIN.INI, die Shell in SYSTEM.INI oder die Autostart-Gruppe starten.
+- Gelernte Spiele: Die Liste ist beim Öffnen nach Titel sortiert (bisher in
+  der Reihenfolge des Lernens, neu gelernte Spiele standen am Ende).
 
 
 0.101 alpha 54 (2026-11-29)
