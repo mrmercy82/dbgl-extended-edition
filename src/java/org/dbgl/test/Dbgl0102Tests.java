@@ -4639,7 +4639,11 @@ public class Dbgl0102Tests {
 	/** alpha 55: a game of Windows 3.x on its CD ("WIN D:\CONGO.EXE", D: an image): learned from the image, imported with it */
 	@Test
 	public void testKnownWindowsGameOnCd() throws Exception {
-		File root = Files.createTempDirectory("dbgl-kwcd-").toFile();
+		// a folder of its own for the search, with its full path (Windows on GitHub: the temp folder is C:\Users\RUNNER~1\...,
+		// the import gives the full path of the game folders)
+		File base = Files.createTempDirectory("dbgl-kwcd-").toFile().getCanonicalFile();
+		File root = new File(base, "GAME");
+		root.mkdirs();
 		try {
 			File win = new File(root, "WINDOWS"), cd = new File(root, "CD");
 			win.mkdirs();
@@ -4680,7 +4684,7 @@ public class Dbgl0102Tests {
 			org.dbgl.util.OwnKnownGames.OnCd found = org.dbgl.util.OwnKnownGames.findOnCd(root, List.of(learned));
 			assertNotNull(found);
 			assertEquals(iso, found.image());
-			org.dbgl.model.repository.GameFilesRepository.GameDirEntry e = org.dbgl.gui.dialog.wizard.ImportDirDialog.unrecognizedFolders(root.getParentFile(), List.of(), List.of(), List.of(), null, null,
+			org.dbgl.model.repository.GameFilesRepository.GameDirEntry e = org.dbgl.gui.dialog.wizard.ImportDirDialog.unrecognizedFolders(base, List.of(), List.of(), List.of(), null, null,
 				List.of(learned), x -> "own").stream().filter(g -> g.dir_.equals(root)).findFirst().orElse(null);
 			assertNotNull(e);
 			assertEquals("Ein Spiel auf CD", e.webProfile_.getTitle());
@@ -4707,7 +4711,7 @@ public class Dbgl0102Tests {
 			assertNotNull(byStartup);
 			assertTrue(byStartup.main().cd() && md5.equals(byStartup.main().md5()));
 			// imported: Windows starts it by itself, so WIN gets nothing (else it ran twice), the image is still D:
-			e = org.dbgl.gui.dialog.wizard.ImportDirDialog.unrecognizedFolders(root.getParentFile(), List.of(), List.of(), List.of(), null, null, List.of(learned), x -> "own").stream().filter(
+			e = org.dbgl.gui.dialog.wizard.ImportDirDialog.unrecognizedFolders(base, List.of(), List.of(), List.of(), null, null, List.of(learned), x -> "own").stream().filter(
 				g -> g.dir_.equals(root)).findFirst().orElse(null);
 			assertNotNull(e);
 			assertEquals("", e.params_);
@@ -4730,7 +4734,7 @@ public class Dbgl0102Tests {
 			writeIso(iso, "CDGAME.EXE", "MZ another one".getBytes(StandardCharsets.ISO_8859_1));
 			assertNull(org.dbgl.util.OwnKnownGames.findOnCd(root, List.of(learned)));
 		} finally {
-			org.apache.commons.io.FileUtils.deleteQuietly(root);
+			org.apache.commons.io.FileUtils.deleteQuietly(base);
 		}
 	}
 
