@@ -14,6 +14,8 @@ New
   once, with the reasons (no Rosetta, no more crashing in full screen) and
   what it means for the profiles. Thanks to Dominus for keeping DOSBox alive
   on the Mac for years: https://www.vogons.org/viewtopic.php?t=88211
+  Thanks also to IIGS_User (VOGONS), who tested the Mac packages again and
+  again on an Intel Mac and a Mac with Apple silicon.
 - Start games from a ZIP, with every DOSBox version: Profiles > Import >
   "Import game(s) from ZIP file(s)..." (or dropping a ZIP on DBGL that is not
   an export of DBGL) opens a new profile with the archive as drive C: and its

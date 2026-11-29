@@ -96,7 +96,6 @@ Please compare the SHA-256 checksums of the downloads with those published next 
 
 - **Ronald Blankendaal** for [DBGL](https://dbgl.org), the foundation of this edition.
 - **DOSBox SVN for macOS:** the universal build by Dominus (DOSBox team), included unchanged in the macOS packages ([VOGONS thread](https://www.vogons.org/viewtopic.php?t=88211)).
-- **[IIGS_User](https://www.vogons.org/memberlist.php?mode=viewprofile&u=11116)** (VOGONS) for testing the macOS packages.
 
 ## License
 
@@ -110,4 +109,4 @@ Bundled libraries keep their own licenses (Eclipse SWT and Nebula Gallery: EPL; 
 
 ## Feedback
 
-Problems and test results: please open an issue. Tested on Windows and Linux, and on an Intel Mac and a Mac with Apple silicon by IIGS_User from VOGONS; reports from other Macs are welcome.
+Problems and test results: please open an issue. Tested on Windows and Linux, and on an Intel Mac and a Mac with Apple silicon by a tester from VOGONS; reports from other Macs are welcome.
