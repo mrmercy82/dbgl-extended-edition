@@ -109,4 +109,4 @@ Bundled libraries keep their own licenses (Eclipse SWT and Nebula Gallery: EPL; 
 
 ## Feedback
 
-Problems and test results: please open an issue. Tested on Windows and Linux; reports from macOS are especially welcome.
+Problems and test results: please open an issue. Tested on Windows and Linux, and on an Intel Mac by a tester from VOGONS; reports from Macs with Apple silicon are especially welcome.
