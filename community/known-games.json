@@ -155,6 +155,20 @@
    ]
   },
   {
+   "title": "Bad Mojo",
+   "developer": "Pulse Entertainment",
+   "publisher": "Acclaim Entertainment, Inc.",
+   "year": "1996",
+   "genre": "Adventure, Strategy",
+   "files": [
+    {
+     "name": "BADMOJO.EXE",
+     "md5": "1505cafb35dc416bc860289b52e401e9",
+     "windows": true
+    }
+   ]
+  },
+  {
    "title": "Battle Isle",
    "developer": "Blue Byte Software GmbH",
    "publisher": "Blue Byte Software GmbH",
@@ -326,6 +340,21 @@
      "name": "SETUP.EXE",
      "md5": "6018b11a53dbfb84b70f6c1fa39396fb",
      "setup": true
+    }
+   ]
+  },
+  {
+   "title": "Congo: The Movie - Descent into Zinj",
+   "developer": "Viacom New Media",
+   "publisher": "Funsoft",
+   "year": "1995",
+   "genre": "Adventure",
+   "files": [
+    {
+     "name": "CONGO.EXE",
+     "md5": "0cdfb3b1cfd6ac634ee4f026c20feee5",
+     "windows": true,
+     "cd": true
     }
    ]
   },
