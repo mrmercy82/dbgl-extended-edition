@@ -133,6 +133,8 @@ Neu
   bearbeiten...“ dessen SYSTEM.INI, WIN.INI, PROGMAN.INI und CONTROL.INI in
   DBGL. Gespeichert wird Byte für Byte wie von Windows, mit den bisherigen
   Zeilenenden; die vorige Fassung bleibt als NAME.INI.dbgl-bak daneben.
+  Startet das Profil kein Windows 3.x, sind dieser Eintrag und „Programme
+  aus Windows 3.x als Profile...“ grau.
 
 Geändert
 - Sicherungen (auch die vor einem Update) enthalten jetzt den Ordner config
@@ -203,6 +205,9 @@ Fehler behoben
   ZIP herum oder nichts Sinnvolles, auch wenn das ZIP schon gelöscht war.
   Jetzt zählen das ZIP und was das Spiel geschrieben hat; ohne ZIP steht
   keine Größe da.
+- Speicherplatz eines Spiels, dessen Laufwerk C: nur die Spielstände hat und
+  dessen Programm auf D: liegt: gezählt wurde nur C: (etwa 10 KB). Jetzt
+  zählt der eingebundene Ordner, in dem das Programm liegt.
 - DOSBox Staging 0.83 und neuer: Ein Image, das über „Hinzufügen...“ oder
   „Bearbeiten...“ bei den Laufwerken eingetragen wird, steht gleich als
   „mount“ in der Liste statt „imgmount“ (IMGMOUNT ist dort veraltet, MOUNT

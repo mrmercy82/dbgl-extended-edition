@@ -118,7 +118,9 @@ New
   context menu > Tools > "Edit the INI files of Windows 3.x..." opens its
   SYSTEM.INI, WIN.INI, PROGMAN.INI and CONTROL.INI in DBGL. They are saved
   byte for byte as Windows writes them, with the line ends they had; the
-  version before stays next to it as NAME.INI.dbgl-bak.
+  version before stays next to it as NAME.INI.dbgl-bak. When the profile
+  does not start Windows 3.x, this entry and "Programs of Windows 3.x as
+  profiles..." are gray.
 
 Changed
 - Backups (also the one before an update) now hold the folder config of the
@@ -188,6 +190,9 @@ Fixed
 - Disk space of games from a ZIP: the folder around the ZIP was counted, or
   nothing sensible, also when the ZIP had been deleted. Now the ZIP and what
   the game wrote count; without the ZIP no size is shown.
+- Disk space of a game whose drive C: holds only the saved games and whose
+  program is on D:: only C: was counted (some 10 KB). Now the mounted
+  folder that holds the program counts.
 - DOSBox Staging 0.83 and newer: an image entered with "Add..." or
   "Edit..." in the mounts shows as "mount" in the list right away instead
   of "imgmount" (IMGMOUNT is deprecated there, MOUNT takes images too).

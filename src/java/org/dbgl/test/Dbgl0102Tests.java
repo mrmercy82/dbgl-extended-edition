@@ -4483,6 +4483,27 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** alpha 54: the size of a game whose C: holds only its saved games and whose program is on D: (Crusaders of the Dark Savant) */
+	@Test
+	public void testDiskUsageFolderWithProgram() throws Exception {
+		File root = Files.createTempDirectory("dbgl-du-").toFile();
+		try {
+			File saves = new File(root, "Wiz7" + File.separator + "WIZ-CD"), game = new File(root, "W7");
+			saves.mkdirs();
+			game.mkdirs();
+			Files.write(new File(game, "DS.EXE").toPath(), new byte[5000]);
+			Files.write(new File(saves, "PCFILE.DBS").toPath(), new byte[10]);
+			org.dbgl.model.aggregate.Profile p = org.dbgl.model.factory.ProfileFactory.create((org.dbgl.model.aggregate.DosboxVersion)null, (org.dbgl.model.aggregate.Template)null);
+			p.loadConfigurationData(GenericTextService.getInstance(), "[autoexec]\nmount C \"" + new File(root, "Wiz7").getPath() + "\"\nmount d \"" + root.getPath() + "\"\nd:\ncd W7\nds\nexit\n",
+				new File("game.conf"));
+			File c = new File(root, "Wiz7").getCanonicalFile();
+			assertEquals(root.getCanonicalFile(), org.dbgl.util.DiskUsage.folderWithProgram(p, c, game.getCanonicalFile()).getCanonicalFile());
+			assertEquals(c, org.dbgl.util.DiskUsage.folderWithProgram(p, c, saves.getCanonicalFile()).getCanonicalFile()); // in C: itself: C: counts
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(root);
+		}
+	}
+
 	/** alpha 54: the INI files of Windows 3.x edited in DBGL: bytes as they were, line ends kept, the file before next to it */
 	@Test
 	public void testWin3IniWrite() throws Exception {

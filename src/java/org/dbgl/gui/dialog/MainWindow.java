@@ -3350,19 +3350,25 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		}).build();
 		MenuItem_.on(tools).build();
 		// alpha 53: the programs in the groups of the Program Manager of a Windows 3.x as profiles of their own (TEST22: in the tools, between lines)
-		MenuItem_.on(tools).key("dialog.main.profile.win3programs").image(ImageService.IMG_DUPLICATE).listen(new SelectionAdapter() {
+		MenuItem win3Programs = MenuItem_.on(tools).key("dialog.main.profile.win3programs").image(ImageService.IMG_DUPLICATE).listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
 				doWin3Programs();
 			}
 		}).build();
 		// alpha 54: SYSTEM.INI, WIN.INI and the other INI files of that Windows, to edit them in DBGL
-		MenuItem_.on(tools).key("dialog.main.profile.win3ini").image(ImageService.IMG_EDIT).listen(new SelectionAdapter() {
+		MenuItem win3Ini = MenuItem_.on(tools).key("dialog.main.profile.win3ini").image(ImageService.IMG_EDIT).listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
 				doWin3Ini();
 			}
 		}).build();
+		// alpha 54: both gray when the selected profile does not start Windows 3.x (read from a copy, the list stays as it is)
+		tools.addListener(SWT.Show, e -> {
+			boolean windows = startsWin3(profileTable_.getSelectionIndex());
+			win3Programs.setEnabled(windows);
+			win3Ini.setEnabled(windows);
+		});
 		MenuItem_.on(tools).build();
 		// alpha 53: as in the menu Profiles; alpha 54 (TEST9): right above Complete profiles, a line above the two
 		MenuItem_.on(tools).key("dialog.main.menu.learnknown").image(ImageService.IMG_IMPORT).listen(new SelectionAdapter() {
@@ -6572,6 +6578,19 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	 * copy of it, whose line that starts Windows starts the program right away ("win C:\\BADMOJO\\BADMOJO.EXE"), with the name
 	 * of the program item as title
 	 */
+	/** alpha 54: whether the profile at that index of the list starts Windows 3.x */
+	private boolean startsWin3(int index) {
+		if ((index < 0) || (index >= profilesList_.size()))
+			return false;
+		try {
+			Profile copy = org.dbgl.model.factory.ProfileFactory.create(profilesList_.get(index));
+			copy.resetAndLoadConfiguration();
+			return org.dbgl.util.Win3x.of(copy) != null;
+		} catch (IOException | RuntimeException ex) {
+			return false;
+		}
+	}
+
 	/** alpha 54: the INI files of the Windows 3.x the selected profile starts, to edit */
 	private void doWin3Ini() {
 		int index = profileTable_.getSelectionIndex();

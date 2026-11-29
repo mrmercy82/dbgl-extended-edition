@@ -287,6 +287,10 @@ public final class DiskUsage {
 					dir = Scummvm.gameDirOf(copy);
 					exeDir = null;
 				}
+				// alpha 54: the program on another drive than C: (C: only for the saved games, the game on D:): the folder mounted
+				// that holds the program counts, not the small one on C:
+				if ((dir != null) && (exeDir != null) && exeDir.isDirectory())
+					dir = folderWithProgram(copy, dir, exeDir);
 				if (dir != null) {
 					where[0] = dir.getCanonicalPath();
 					if ((exeDir != null) && exeDir.isDirectory())
@@ -340,6 +344,29 @@ public final class DiskUsage {
 		if (found > 0)
 			save();
 		return found;
+	}
+
+	/**
+	 * alpha 54: the folder of the game: the one found (mounted as C:) if it holds the program, else the folder mounted for
+	 * another drive that holds it (the innermost one)
+	 */
+	public static File folderWithProgram(Profile p, File dir, File exeDir) throws IOException {
+		String exe = exeDir.getCanonicalPath();
+		if (inside(exe, dir.getCanonicalPath()))
+			return dir;
+		File best = null;
+		for (org.dbgl.model.conf.mount.Mount m: p.getNettoMountingPoints())
+			if ((m instanceof org.dbgl.model.conf.mount.DirMount dm) && !(m instanceof org.dbgl.model.conf.mount.PhysFsMount) && !(m instanceof org.dbgl.model.conf.mount.OverlayMount)
+					&& !m.isUnmounted()) {
+				File f = dm.getCanonicalPath();
+				if ((f != null) && f.isDirectory() && inside(exe, f.getCanonicalPath()) && ((best == null) || (f.getCanonicalPath().length() > best.getCanonicalPath().length())))
+					best = f;
+			}
+		return best == null ? dir: best;
+	}
+
+	private static boolean inside(String inner, String dir) {
+		return inner.equals(dir) || inner.startsWith(dir.endsWith(java.io.File.separator) ? dir: dir + java.io.File.separator);
 	}
 
 	/** @return the name of the folder directly in dir that holds inner (inner is in dir), "" if inner is dir itself or not in it */
