@@ -115,13 +115,14 @@ Neu
   vervollständigen...“, durch Linien abgesetzt (auch im Kontextmenü unter
   Werkzeuge).
 - Hinweis beim Start: Auf der Info-Seite eines Profils steht ein neues Feld
-  „Hinweis beim Start“. Sein Text erscheint beim Start des Spiels für einige
-  Sekunden unten rechts auf dem Bildschirm, über dem Fenster von DOSBox und
+  „Hinweis beim Start“. Sein Text erscheint beim Start des Spiels 5 Sekunden
+  lang unten rechts auf dem Bildschirm, über dem Fenster von DOSBox und
   ohne ihm die Tastatur wegzunehmen (ein Klick schließt ihn). Der Knopf
   „CD-Wechsel“ trägt „CD-Wechsel: Strg+F4“ ein; hat ein Laufwerk mehrere
   Images, schlägt das leere Feld das schon vor. Der Hinweis kommt beim
   Duplizieren, Exportieren und Importieren mit und lässt sich rückgängig
-  machen.
+  machen. Abschalten lässt sich die Anzeige in Einstellungen > Allgemein >
+  DOSBox.
 - Vorschau beim Speichern: In Einstellungen > Allgemein > Profil-Editor
   lässt sich einschalten, dass DBGL vor dem Speichern eines bearbeiteten
   Profils zeigt, welche Zeilen der Konfigurationsdatei sich ändern, auch

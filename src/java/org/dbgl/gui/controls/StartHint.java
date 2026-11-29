@@ -39,7 +39,7 @@ import org.eclipse.swt.widgets.Shell;
 public final class StartHint {
 
 	/** how long the hint stays */
-	static final int SHOWN_MILLIS = 12000;
+	static final int SHOWN_MILLIS = 5000;
 
 	private StartHint() {
 	}
@@ -47,6 +47,8 @@ public final class StartHint {
 	/** the hint of the profile, if it has one; from any thread (shown in the thread of the windows) */
 	public static void show(Display display, Profile prof) {
 		if ((display == null) || display.isDisposed() || (prof == null) || StringUtils.isBlank(prof.getStartHint()))
+			return;
+		if (!org.dbgl.service.SettingsService.getInstance().getBooleanValue("gui", "showstarthint")) // turned off in the settings
 			return;
 		String title = StringUtils.defaultString(prof.getTitle()), hint = prof.getStartHint().strip();
 		if (Display.getCurrent() == display)

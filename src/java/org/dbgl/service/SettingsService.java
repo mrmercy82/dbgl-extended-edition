@@ -534,6 +534,7 @@ public class SettingsService {
 		settings_.setValue("gui", "showplaytimeintv", true); // alpha 48: play time below the chosen game in the TV mode
 		// alpha 49: the disk space of the game folder in the same three places, before the play time
 		settings_.setValue("gui", "showdiskspaceininfo", true);
+		settings_.setValue("gui", "showstarthint", true); // alpha 54: the hint of a profile when it starts
 		settings_.setValue("gui", "previewconfchanges", false); // alpha 54: no preview of the configuration file before saving
 		settings_.setValue("gui", "showdiskspaceinnotes", true);
 		settings_.setValue("gui", "showdiskspaceintv", true);

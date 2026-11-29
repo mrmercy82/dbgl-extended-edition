@@ -303,6 +303,9 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 		// "Do not ask again" in the question about the charset of a file (CharsetQuestion): asked again when ticked here
 		Button askCharset = Chain.on(dosboxGroup).lbl(l -> l.key("dialog.settings.askcharset")).but(b -> b.tooltip("dialog.settings.askcharset2.tooltip")
 				.select(!settings_.getBooleanValue(org.dbgl.gui.controls.CharsetQuestion.SECTION, org.dbgl.gui.controls.CharsetQuestion.ITEM))).button();
+		// alpha 54: the hint of a profile when it starts ("CD change: Ctrl+F4")
+		Button showStartHint = Chain.on(dosboxGroup).lbl(l -> l.key("dialog.settings.showstarthint")).but(b -> b.tooltip("dialog.settings.showstarthint.tooltip")
+				.select(settings_.getBooleanValue("gui", "showstarthint"))).button();
 		Button longToolTips = Chain.on(dosboxGroup).lbl(l -> l.key("dialog.settings.longtooltips")).but(b -> b.tooltip("dialog.settings.longtooltips.tooltip").select(settings_.getBooleanValue("gui", "longtooltips"))).button();
 		boolean askUnknown = org.dbgl.util.UnknownAutoexecLines.ASK.equals(settings_.getValue(org.dbgl.util.UnknownAutoexecLines.SECTION, org.dbgl.util.UnknownAutoexecLines.MODE));
 		Combo unknownMode = Chain.on(dosboxGroup).lbl(l -> l.key("dialog.settings.unknownlines.mode")).cmb(c -> c.items(new String[] {text_.get("dialog.settings.unknownlines.auto"),
@@ -1057,6 +1060,7 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 				settings_.setBooleanValue("gui", org.dbgl.util.Scummvm.SETTING, scummvmWanted.getSelection());
 				settings_.setBooleanValue("gui", "showdiskspaceininfo", showDiskSpace.getSelection());
 				settings_.setBooleanValue("gui", "previewconfchanges", previewConf.getSelection());
+				settings_.setBooleanValue("gui", "showstarthint", showStartHint.getSelection());
 				settings_.setBooleanValue("gui", "showdiskspaceinnotes", showDiskSpaceInNotes.getSelection());
 				settings_.setBooleanValue("gui", "showdiskspaceintv", tvDiskSpace.getSelection());
 				settings_.setValue("gui", "tvbackground", tvBack[0].red + "," + tvBack[0].green + "," + tvBack[0].blue); // alpha 52
