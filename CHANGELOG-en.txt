@@ -96,7 +96,8 @@ New
   where a game was recognized from. "Contribute..." saves the selected games
   as a file and opens a new issue on GitHub to attach it to. The files hold
   only titles, details, and names and checksums of the programs, no paths.
-  The list also shows the MD5 checksum of the start program, an export goes
+  The list also shows the MD5 checksum of the start program and is sorted
+  by a click on a column, an export goes
   to the folder export by default and is marked there, and the community
   list says when it was last loaded. The two menu entries for learned games
   are now above "Complete profiles...", set off by lines (also in the

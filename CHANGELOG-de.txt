@@ -107,7 +107,8 @@ Neu
   erkannt wurde. „Beitragen...“ speichert die markierten Spiele als Datei
   und öffnet eine neue Meldung auf GitHub zum Anhängen. Die Dateien
   enthalten nur Titel, Angaben sowie Namen und Prüfsummen der Programme,
-  keine Pfade. Die Liste zeigt auch die MD5-Prüfsumme des Startprogramms,
+  keine Pfade. Die Liste zeigt auch die MD5-Prüfsumme des Startprogramms
+  und lässt sich mit einem Klick auf eine Spalte sortieren,
   ein Export landet standardmäßig im Ordner export und wird dort markiert,
   und bei der Community-Liste steht, wann sie zuletzt geladen wurde. Die
   beiden Menüpunkte zum Merken stehen jetzt über „Profile

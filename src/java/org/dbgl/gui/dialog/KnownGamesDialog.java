@@ -60,6 +60,7 @@ public class KnownGamesDialog extends SizeControlledButtonDialog<Boolean> {
 	private Label info_;
 	private Label community_;
 	private boolean changed_;
+	private int sortColumn_ = -1; // alpha 54: -1 as learned (the newest last)
 
 	public KnownGamesDialog(Shell parent) {
 		super(parent, "knowngamesdialog");
@@ -104,6 +105,17 @@ public class KnownGamesDialog extends SizeControlledButtonDialog<Boolean> {
 			TableColumn c = new TableColumn(table_, SWT.NONE);
 			c.setText(heads[i]);
 			c.setWidth(widths[i]);
+			int column = i;
+			c.addListener(SWT.Selection, e -> { // alpha 54: a click on a column sorts by it, a second one the other way
+				if (table_.getSortColumn() == c)
+					table_.setSortDirection(table_.getSortDirection() == SWT.UP ? SWT.DOWN: SWT.UP);
+				else {
+					table_.setSortColumn(c);
+					table_.setSortDirection(SWT.UP);
+				}
+				sortColumn_ = column;
+				fill();
+			});
 		}
 		table_.addListener(SWT.DefaultSelection, e -> edit());
 
@@ -173,10 +185,18 @@ public class KnownGamesDialog extends SizeControlledButtonDialog<Boolean> {
 			if (!f.isEmpty() && !all.contains(f))
 				continue;
 			shown_.add(e);
-			TableItem item = new TableItem(table_, SWT.NONE);
-			item.setText(new String[] {e.title(), e.developer(), e.publisher(), e.year(), e.genre(), name(e.main()), md5(e.main()), name(e.setupFile())});
 		}
+		if (sortColumn_ >= 0) { // the selection, Edit and Forget go by shown_, so it is sorted itself
+			java.util.Comparator<Entry> by = (a, b) -> ScummvmDialog.naturalCompare(columns(a)[sortColumn_], columns(b)[sortColumn_]);
+			shown_.sort(table_.getSortDirection() == SWT.DOWN ? by.reversed(): by);
+		}
+		for (Entry e: shown_)
+			new TableItem(table_, SWT.NONE).setText(columns(e));
 		info_.setText(text_.get("dialog.knowngames.info", new Object[] {entries_.size(), shown_.size()}));
+	}
+
+	private static String[] columns(Entry e) {
+		return new String[] {e.title(), e.developer(), e.publisher(), e.year(), e.genre(), name(e.main()), md5(e.main()), name(e.setupFile())};
 	}
 
 	private static String name(KnownFile f) {
