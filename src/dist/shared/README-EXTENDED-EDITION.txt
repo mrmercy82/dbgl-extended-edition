@@ -10,6 +10,9 @@ nearly 20 years of development. This edition was made with AI assistance.
 This is NOT the official DBGL. Please report problems with it here, not to
 the original author:
   https://github.com/mrmercy82/dbgl-extended-edition/issues
+News, questions, problems and bug reports also in the thread of the
+Extended Edition on VOGONS:
+  https://www.vogons.org/viewtopic.php?t=113077
 
 
 What you need
@@ -97,6 +100,9 @@ mit KI-Unterstuetzung entstanden.
 Dies ist NICHT das offizielle DBGL. Probleme bitte hier melden, nicht beim
 urspruenglichen Autor:
   https://github.com/mrmercy82/dbgl-extended-edition/issues
+Neuigkeiten, Fragen, Probleme und Fehlerberichte auch im Thread der
+Extended Edition auf VOGONS:
+  https://www.vogons.org/viewtopic.php?t=113077
 
 Voraussetzung: unter Windows mit dem Paket "...-windows.zip" nichts, es
 bringt Java 21 mit (Eclipse Temurin, im Ordner "jre"), das das

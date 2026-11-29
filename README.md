@@ -9,6 +9,7 @@ Ronald Blankendaal developed DBGL up to version 0.100 beta 17 and is **not invol
 ## Links
 
 - **This edition:** https://github.com/mrmercy82/dbgl-extended-edition – source code, [downloads (releases)](https://github.com/mrmercy82/dbgl-extended-edition/releases), [reporting problems (issues)](https://github.com/mrmercy82/dbgl-extended-edition/issues)
+- **Discussion on VOGONS:** [the thread of the DBGL Extended Edition](https://www.vogons.org/viewtopic.php?t=113077) – news, questions, problems, bug reports and discussion
 - **The original DBGL by Ronald Blankendaal:** https://dbgl.org – official website; [announcement of 0.100 beta 17 on Vogons](https://www.vogons.org/viewtopic.php?p=1380082#p1380082)
 - **[Code signing policy and privacy](CODE_SIGNING_POLICY.md):** launch.exe is not code signed at present (Windows SmartScreen may warn); what would be signed, and what DBGL Extended Edition sends over the internet
 
@@ -110,4 +111,4 @@ Bundled libraries keep their own licenses (Eclipse SWT and Nebula Gallery: EPL; 
 
 ## Feedback
 
-Problems and test results: please open an issue. Tested on Windows and Linux, and on an Intel Mac and a Mac with Apple silicon by a tester from VOGONS; reports from other Macs are welcome.
+News, questions, problems and bug reports: the [thread of the DBGL Extended Edition on VOGONS](https://www.vogons.org/viewtopic.php?t=113077), or open an issue here. Tested on Windows and Linux, and on an Intel Mac and a Mac with Apple silicon by a tester from VOGONS; reports from other Macs are welcome.
