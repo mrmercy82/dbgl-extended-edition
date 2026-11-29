@@ -1796,6 +1796,9 @@ public class Dbgl0102Tests {
 			{"[autoexec]\nmount c /games\nmount m /mdf\nm:\nCALL SC55.BAT\nc:\ncd game\ngame.exe\n", "M:\ncd \\\nCALL SC55.BAT\nC:\ncd \\game\n"},
 			{"[autoexec]\nmount c /games\nc:\ncd util\nmouse.com\ncd \\game\ngame.exe\n", "cd \\util\nmouse.com\ncd \\game\n"},
 			{"[autoexec]\nmount c /games\nc:\ncd game\n", "c:\ncd game\n"},
+			// alpha 54: lines of one folder share one "cd" there and back, a line with full paths needs none
+			{"[autoexec]\nmount c /games\nc:\ncd util\nmouse.com\nset X=1\nsbfix 220\ncd \\game\ngame.exe\n", "cd \\util\nmouse.com\nset X=1\nsbfix 220\ncd \\game\ngame.exe\n"},
+			{"[autoexec]\nmount c /games\nc:\nC:\\SB16\\DIAGNOSE /S\nC:\\SB16\\DEVICE.COM C:\\WINDOWS\\IFSHLP.SYS\ncd game\ngame.exe\n", "cd \\game\nC:\\SB16\\DIAGNOSE /S\nC:\\SB16\\DEVICE.COM C:\\WINDOWS\\IFSHLP.SYS\ngame.exe\n"},
 			{"[sdl] ; Video\nfullscreen=true\n[autoexec]\nmount c /games\n", "[sdl] ; Video\n"}};
 		for (String[] c: cases) {
 			String text = c[0];
@@ -1810,6 +1813,16 @@ public class Dbgl0102Tests {
 				text = written;
 			}
 		}
+	}
+
+	/** alpha 54: which commands do the same in every folder */
+	@Test
+	public void testRunsAnywhere() {
+		assertTrue(org.dbgl.model.conf.Autoexec.runsAnywhere("C:\\SB16\\DEVICE.COM C:\\WINDOWS\\IFSHLP.SYS"));
+		assertTrue(org.dbgl.model.conf.Autoexec.runsAnywhere("C:\\SB16\\MIXERSET /P /Q"));
+		assertFalse(org.dbgl.model.conf.Autoexec.runsAnywhere("C:\\UTIL\\SB.EXE sound.cfg"));
+		assertFalse(org.dbgl.model.conf.Autoexec.runsAnywhere("mouse.com"));
+		assertFalse(org.dbgl.model.conf.Autoexec.runsAnywhere("C"));
 	}
 
 	private static String saved(String text) throws IOException {

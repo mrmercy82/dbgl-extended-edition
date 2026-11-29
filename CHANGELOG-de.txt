@@ -150,6 +150,11 @@ Geändert
   Startprogramme, keine Pfade, keine doppelten Einträge).
 - Prüfen: Lange Meldungen erscheinen ganz und umbrochen als Tooltip, wenn
   die Maus über ihrer Zeile steht; unten steht weiter die ganze Meldung.
+- Autoexec: Ein Befehl vor dem Spiel, der in einem anderen Ordner lief,
+  bekommt seit alpha 46 ein „cd“ dorthin und zurück. Befehle mit vollen
+  Pfaden (etwa „C:\SB16\DIAGNOSE /S“) brauchen das nicht mehr, und mehrere
+  Befehle hintereinander im selben Ordner teilen sich ein „cd“ hin und
+  eines zurück, statt jeder für sich.
 - USB-Stick: Das ZIP wird zuerst im Ordner export vorgeschlagen statt
   direkt im Datenordner.
 - Profil bearbeiten: Beim ersten Öffnen mit einer DOSBox-Version (nach einem

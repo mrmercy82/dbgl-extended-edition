@@ -138,6 +138,11 @@ Changed
   paths, no doubles).
 - Check: long messages show in full and wrapped as a tooltip when the mouse
   is over their line; the whole message is still shown below.
+- Autoexec: a command before the game that ran in another folder gets a
+  "cd" there and back since alpha 46. Commands with full paths (such as
+  "C:\SB16\DIAGNOSE /S") no longer need it, and several commands in a row
+  in the same folder share one "cd" there and one back, instead of each its
+  own.
 - USB stick: the ZIP is first proposed in the folder export instead of the
   data folder itself.
 - Edit profile: the first time it opens with a DOSBox version (once per

@@ -309,27 +309,65 @@ public class Autoexec {
 		return StringUtils.strip(FilenameUtils.separatorsToWindows(n == null ? directory: n), "\\");
 	}
 
+	/**
+	 * alpha 54: a command with the full path of its program and of all its files ("C:\SB16\DIAGNOSE /S", "C:\SB16\DEVICE.COM
+	 * C:\WINDOWS\IFSHLP.SYS") does the same in every folder: it needs no "cd" of its own
+	 */
+	public static boolean runsAnywhere(String line) {
+		String[] words = line.trim().split("\\s+");
+		if (!words[0].matches("(?i)^@?[a-z]:\\\\.*"))
+			return false;
+		for (int i = 1; i < words.length; i++)
+			if (!words[i].startsWith("/") && !words[i].startsWith("-") && !words[i].matches("(?i)^[a-z]:\\\\.*"))
+				return false;
+		return true;
+	}
+
+	/** a line that is the same wherever it runs, so it may stand between the lines of one folder */
+	private static boolean neutral(UnknownLine l) {
+		String first = l.text().trim().toLowerCase().split("\\s+")[0];
+		return ANYWHERE.contains(first) || runsAnywhere(l.text());
+	}
+
 	private void keepWhereTheyRan(java.util.Map<String, String> contextOf, char mainDrive, String mainDir) {
 		String main = mainDrive + "|" + mainDir;
 		for (int i = 0; i < unknownLines_.size(); i++) {
 			UnknownLine l = unknownLines_.get(i);
 			String ctx = contextOf.get(l.text());
-			String first = l.text().trim().toLowerCase().split("\\s+")[0];
-			if ((l.section() != 1) || (ctx == null) || ctx.equalsIgnoreCase(main) || ctx.startsWith("\0") || ANYWHERE.contains(first) || l.text().contains("\n"))
+			if ((l.section() != 1) || (ctx == null) || ctx.equalsIgnoreCase(main) || ctx.startsWith("\0") || neutral(l) || l.text().contains("\n"))
 				continue;
+			// alpha 54: the following lines of the same folder (and those that run anywhere between them) share one "cd" there and
+			// one way back, instead of a "cd" there and back around each line
+			int last = i;
+			for (int j = i + 1; j < unknownLines_.size(); j++) {
+				UnknownLine n = unknownLines_.get(j);
+				if ((n.section() != 1) || n.afterExit() || n.text().contains("\n"))
+					break;
+				if (neutral(n))
+					continue;
+				if (!ctx.equalsIgnoreCase(contextOf.get(n.text())))
+					break;
+				last = j;
+			}
 			char drive = ctx.charAt(0);
 			String dir = ctx.substring(2);
 			StringBuilder b = new StringBuilder();
 			if (drive != mainDrive)
 				b.append(drive).append(':').append(SystemUtils.EOLN);
 			b.append("cd \\").append(dir).append(SystemUtils.EOLN).append(l.text().trim());
+			if (last > i) { // the way back after the last line of the folder
+				unknownLines_.set(i, new UnknownLine(b.toString(), l.section(), l.afterExit()));
+				l = unknownLines_.get(last);
+				b = new StringBuilder(l.text().trim());
+			}
 			String there = b.toString();
 			b.append(SystemUtils.EOLN);
 			if (drive != mainDrive)
 				b.append(mainDrive).append(':').append(SystemUtils.EOLN);
 			b.append("cd \\").append(mainDir);
-			unknownLines_.set(i, new UnknownLine(b.toString(), l.section(), l.afterExit()));
+			unknownLines_.set(last, new UnknownLine(b.toString(), l.section(), l.afterExit()));
 			ranElsewhere_.add(new String[] {b.toString(), there, drive + ":"});
+			i = last;
 		}
 	}
 
