@@ -4448,6 +4448,50 @@ public class Dbgl0102Tests {
 		assertNull(org.dbgl.util.Win9x.linkTarget("MZ not a shortcut, long enough to be read as one, but no header of 0x4C at its start......".getBytes()));
 	}
 
+	/** alpha 54: the start sound of Windows 3.x with a program started at the same time; lines of the autoexec whose program is nowhere */
+	@Test
+	public void testWin3StartSoundAndMissingCommands() throws Exception {
+		File root = Files.createTempDirectory("dbgl-win3s-").toFile();
+		try {
+			File win = new File(root, "WINDOWS"), sb = new File(root, "SB16");
+			win.mkdirs();
+			sb.mkdirs();
+			Files.write(new File(win, "WIN.COM").toPath(), "MZ dos program".getBytes(StandardCharsets.ISO_8859_1));
+			Files.write(new File(sb, "DIAGNOSE.EXE").toPath(), "MZ".getBytes(StandardCharsets.ISO_8859_1));
+			Files.writeString(new File(win, "SYSTEM.INI").toPath(), "[boot]\r\nshell=progman.exe\r\n[drivers]\r\nWave=sb16snd.drv\r\n[sndblst.drv]\r\nPort=220\r\nInt=7\r\n", StandardCharsets.ISO_8859_1);
+			Files.writeString(new File(win, "WIN.INI").toPath(), "[windows]\r\nrun=D:\\congo.exe\r\n[Sounds]\r\nSystemStart=xylophon.wav, Windows-Start\r\n", StandardCharsets.ISO_8859_1);
+			org.dbgl.util.Win3x.Install in = org.dbgl.util.Win3x.of(new File(win, "WIN.COM"));
+			assertEquals("xylophon.wav", org.dbgl.util.Win3x.startSound(in));
+			List<org.dbgl.model.conf.mount.Mount> mounts = List.of(org.dbgl.model.factory.MountFactory.create("mount C \"" + root.getPath() + "\""));
+			List<org.dbgl.util.ProfileChecks.Problem> found = new java.util.ArrayList<>();
+			org.dbgl.util.Win3x.check(in, "", new Configuration(), mounts, found);
+			assertTrue(found.toString(), found.stream().anyMatch(p -> p.key().equals("win3startsound") && p.args()[1].equals("D:\\congo.exe")));
+			Files.writeString(new File(win, "WIN.INI").toPath(), "[windows]\r\nrun=D:\\congo.exe\r\n[Sounds]\r\nSystemStart=(Kein), Windows-Start\r\n", StandardCharsets.ISO_8859_1);
+			found.clear();
+			org.dbgl.util.Win3x.check(org.dbgl.util.Win3x.of(new File(win, "WIN.COM")), "", new Configuration(), mounts, found);
+			assertTrue(found.toString(), found.stream().noneMatch(p -> p.key().equals("win3startsound")));
+
+			// the line "C" (a typo for "C:"): on no drive; the others are there, commands of DOSBox, or found through PATH and "cd"
+			List<String> lines = List.of("@ECHO OFF", "keyb.com gr 850", "SET PATH=Z:\\;C:\\;C:\\WINDOWS;", "C:\\SB16\\DIAGNOSE /S", "C:\\SB16\\MIXERSET /P /Q", "C", "cd \\SB16",
+				"diagnose", "win", "D:", "setup");
+			assertEquals(List.of("C:\\SB16\\MIXERSET /P /Q", "C"), org.dbgl.util.ProfileChecks.missingCommands(lines, mounts, win));
+			// on a drive of an image nothing is told: DBGL cannot look into it
+			List<org.dbgl.model.conf.mount.Mount> withCd = List.of(mounts.get(0), org.dbgl.model.factory.MountFactory.create("mount D \"" + new File(root, "cd.iso").getPath() + "\" -t iso"));
+			assertEquals(List.of("C:\\SB16\\MIXERSET /P /Q", "C"), org.dbgl.util.ProfileChecks.missingCommands(lines, withCd, win));
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(root);
+		}
+	}
+
+	/** alpha 54: the preview of the configuration file before saving: what goes and what comes, nothing when only empty lines differ */
+	@Test
+	public void testConfPreviewLines() {
+		List<String> lines = org.dbgl.gui.dialog.EditSingleProfileDialog.confPreviewLines("[cpu]\ncycles=max\n[autoexec]\nmount c .\nC\nwin.com\n",
+			"[cpu]\ncycles=max\n[autoexec]\nmount c .\nwin.com\n");
+		assertTrue(lines.toString(), lines.contains("- C") && lines.contains("[autoexec]") && lines.stream().noneMatch(l -> l.startsWith("+ ")));
+		assertTrue(org.dbgl.gui.dialog.EditSingleProfileDialog.confPreviewLines("[cpu]\ncycles=max\n", "[cpu]\n\ncycles=max\n").isEmpty());
+	}
+
 	@Test
 	public void testWin3x() throws Exception {
 		File root = Files.createTempDirectory("dbgl-win3-").toFile();

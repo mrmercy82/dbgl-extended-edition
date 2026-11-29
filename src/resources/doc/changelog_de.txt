@@ -114,8 +114,31 @@ Neu
   beiden Menüpunkte zum Merken stehen jetzt über „Profile
   vervollständigen...“, durch Linien abgesetzt (auch im Kontextmenü unter
   Werkzeuge).
+- Hinweis beim Start: Auf der Info-Seite eines Profils steht ein neues Feld
+  „Hinweis beim Start“. Sein Text erscheint beim Start des Spiels für einige
+  Sekunden unten rechts auf dem Bildschirm, über dem Fenster von DOSBox und
+  ohne ihm die Tastatur wegzunehmen (ein Klick schließt ihn). Der Knopf
+  „CD-Wechsel“ trägt „CD-Wechsel: Strg+F4“ ein; hat ein Laufwerk mehrere
+  Images, schlägt das leere Feld das schon vor. Der Hinweis kommt beim
+  Duplizieren, Exportieren und Importieren mit und lässt sich rückgängig
+  machen.
+- Vorschau beim Speichern: In Einstellungen > Allgemein > Profil-Editor
+  lässt sich einschalten, dass DBGL vor dem Speichern eines bearbeiteten
+  Profils zeigt, welche Zeilen der Konfigurationsdatei sich ändern, auch
+  die, die DBGL selbst ändert (etwa „cd“-Zeilen im [autoexec]). Mit
+  „Zurück“ bleibt man im Editor. Standardmäßig aus.
 
 Geändert
+- Profile prüfen: Startet das Windows 3.x eines Profils zugleich ein
+  Programm (WIN SPIEL.EXE, „run=“, „load=“) und spielt seinen Startklang,
+  gibt es einen Hinweis. Der Treiber des Sound Blaster spielt nur einen
+  Klang zur Zeit; ein Programm, das gerade dann nach der Soundkarte fragt,
+  meldet womöglich „keine digitale Soundkarte“, obwohl der Ton geht. Dazu
+  steht, wie man den Startklang abschaltet.
+- Profile prüfen: Ein Hinweis nennt eigene Zeilen des Autoexec, deren
+  Programm auf keinem Laufwerk des Profils liegt (etwa eine Zeile „C“ statt
+  „C:“, auf die DOSBox nur „Illegal command“ sagt). Befehle von DOSBox,
+  Programme in PATH und Zeilen auf dem Laufwerk eines Images zählen nicht.
 - Begrüßungsassistent: Bei den ersten Spielen gibt es auch „Aus
   ZIP-Dateien...“ und „DFendX...“.
 - Was DBGL in seine Konsole schreibt (Meldungen, Fehler mit Einzelheiten),

@@ -101,6 +101,11 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 	private static final String ADD_SERIES_QRY = "INSERT INTO SERIES(GAME_ID, NAME, PART) VALUES(?, ?, ?)";
 	private static final String LIST_SERIES_NAMES_QRY = "SELECT DISTINCT NAME FROM SERIES ORDER BY LOWER(NAME)";
 	private static final String REMOVED_SERIES_WHERE = " FROM SERIES WHERE GAME_ID NOT IN (SELECT ID FROM GAMES)";
+	// alpha 54: the hint at the start, in a table of its own as the series
+	private static final String READ_HINTS_QRY = "SELECT GAME_ID, HINT FROM STARTHINTS";
+	private static final String DEL_HINT_QRY = "DELETE FROM STARTHINTS WHERE GAME_ID = ?";
+	private static final String ADD_HINT_QRY = "INSERT INTO STARTHINTS(GAME_ID, HINT) VALUES(?, ?)";
+	private static final String REMOVED_HINTS_WHERE = " FROM STARTHINTS WHERE GAME_ID NOT IN (SELECT ID FROM GAMES)";
 	private static final String REGISTER_SETUP_QRY = "UPDATE GAMES SET STATS_LASTSETUP = CURRENT_TIMESTAMP, STATS_SETUPS = (STATS_SETUPS + 1) WHERE ID = ?";
 
 	public ProfileRepository() {
@@ -219,6 +224,7 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 			while (rs.next())
 				profilesList.add(toProfile(con, rs, dosboxVersions, nativeCommands));
 			readSeries(con, profilesList);
+			readStartHints(con, profilesList);
 			return profilesList;
 		} catch (SQLException e) {
 			e.printStackTrace();
@@ -410,6 +416,35 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 			profile.updateMapperFileInConfigByIdentifiers();
 		}
 		writeSeries(transaction, profile.getId(), profile.getSeries(), profile.getSeriesPart());
+		writeStartHint(transaction, profile.getId(), profile.getStartHint());
+	}
+
+	/** alpha 54: the hints at the start of the profiles just read (one query for all) */
+	private static void readStartHints(Connection con, List<Profile> profiles) throws SQLException {
+		Map<Integer, String> hints = new java.util.HashMap<>();
+		try (Statement stmt = con.createStatement(); ResultSet rs = stmt.executeQuery(READ_HINTS_QRY)) {
+			while (rs.next())
+				hints.put(rs.getInt(1), rs.getString(2));
+		}
+		for (Profile p: profiles)
+			p.setStartHint(hints.getOrDefault(p.getId(), ""));
+	}
+
+	/** the hint of a profile as it is to be: null leaves it as it is (not read), "" removes it */
+	private static void writeStartHint(Transaction transaction, int profileId, String hint) throws SQLException {
+		if (hint == null)
+			return;
+		try (PreparedStatement del = transaction.prepareStatement(DEL_HINT_QRY)) {
+			del.setInt(1, profileId);
+			del.executeUpdate();
+		}
+		if (hint.isBlank())
+			return;
+		try (PreparedStatement add = transaction.prepareStatement(ADD_HINT_QRY)) {
+			add.setInt(1, profileId);
+			add.setString(2, StringUtils.left(hint.strip(), 1024));
+			add.executeUpdate();
+		}
 	}
 
 	/** alpha 49: the series of the profiles just read (one query for all) */
@@ -504,6 +539,7 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 			actionOnEntity(transaction, DEL_NTVCMD_QRY, "remove profile native commands", profile);
 			actionOnEntity(transaction, DEL_SESSIONS_QRY, "remove profile play sessions", profile);
 			actionOnEntity(transaction, DEL_SERIES_QRY, "remove profile series", profile);
+			actionOnEntity(transaction, DEL_HINT_QRY, "remove profile start hint", profile);
 			actionOnEntity(transaction, DEL_QRY, "remove profile", profile);
 			log(transaction, LogEntry.Event.REMOVE, LogEntry.EntityType.PROFILE, profile);
 			if (removeConfig) {
@@ -658,6 +694,7 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 		try (Transaction transaction = dbService_.startTransaction(); Statement stmt = transaction.createStatement()) {
 			stmt.executeUpdate("DELETE" + REMOVED_SESSIONS_WHERE);
 			stmt.executeUpdate("DELETE" + REMOVED_SERIES_WHERE); // alpha 49: of profiles removed with an older DBGL
+			stmt.executeUpdate("DELETE" + REMOVED_HINTS_WHERE); // alpha 54
 			stmt.executeUpdate("DELETE" + REMOVED_LOG_WHERE);
 			transaction.commit();
 		}
@@ -703,6 +740,7 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 				if (resultset.next()) {
 					Profile profile = toProfile(con, resultset, dosboxVersions);
 					readSeries(con, List.of(profile));
+					readStartHints(con, List.of(profile));
 					return profile;
 				}
 			}

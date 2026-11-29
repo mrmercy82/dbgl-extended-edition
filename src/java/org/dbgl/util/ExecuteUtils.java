@@ -376,8 +376,11 @@ public class ExecuteUtils {
 
 	public static void doRunProfile(ProfileRunMode mode, Profile prof, DosboxVersion dosboxVersion, boolean prepareOnly, Display display) throws IOException {
 		if (Scummvm.is(dosboxVersion)) { // alpha 52: a game of ScummVM, no DOSBox at all
-			if (!prepareOnly)
+			if (!prepareOnly) {
 				runScummvm(prof, dosboxVersion, mode == ProfileRunMode.NORMAL ? prof.getId(): -1, display);
+				if (mode == ProfileRunMode.NORMAL)
+					org.dbgl.gui.controls.StartHint.show(display, prof); // alpha 54
+			}
 			return;
 		}
 		Profile preparedProfile = prof;
@@ -464,6 +467,9 @@ public class ExecuteUtils {
 					(!prepareOnly && (mode != ProfileRunMode.SETUP)) ? prof.getId(): -1).saveDir(usesOwnSavestates(dosboxVersion) ? savestatesDir(prof): null).unpacked(unpacked);
 			lastStarted_ = executor;
 			executor.start();
+			// alpha 54: the hint of the profile (e.g. how to change the CD), above the window of DOSBox for a while
+			if ((mode == ProfileRunMode.NORMAL) && !prepareOnly)
+				org.dbgl.gui.controls.StartHint.show(display, prof);
 		}
 	}
 

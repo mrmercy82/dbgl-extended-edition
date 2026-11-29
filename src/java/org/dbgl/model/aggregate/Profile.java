@@ -76,6 +76,27 @@ public class Profile extends TemplateProfileBase {
 		super();
 	}
 
+	/** alpha 54: the hint shown when the profile starts ("" none; null: not read, left as it is when saving) */
+	private String startHint_;
+
+	/** @return the hint shown at the start, null if it was not read from the database */
+	public String getStartHint() {
+		return startHint_;
+	}
+
+	public void setStartHint(String hint) {
+		startHint_ = hint == null ? null: hint.strip();
+	}
+
+	/** the hint as the field of the profile dialog shows it: "" if none */
+	public String getStartHintText() {
+		return startHint_ == null ? "": startHint_;
+	}
+
+	public void setStartHintText(String hint) {
+		startHint_ = hint == null ? "": hint.strip();
+	}
+
 	/** @return the game series ("" if none), null if it was not read from the database */
 	public String getSeries() {
 		return series_;

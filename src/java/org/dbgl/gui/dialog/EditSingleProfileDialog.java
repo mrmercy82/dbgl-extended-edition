@@ -286,6 +286,45 @@ public class EditSingleProfileDialog extends EditProfileDialog<Profile> {
 	}
 
 	/**
+	 * alpha 54: before saving, the lines of the configuration file that change (also those DBGL changes itself, e.g. "cd"
+	 * lines of the [autoexec]), as in the other previews. Nothing changes: saved without asking.
+	 *
+	 * @return true to save, false to go back to the editor
+	 */
+	private boolean previewConfChanges() {
+		try {
+			byte[] before = org.dbgl.util.ProfileHistory.read(original_);
+			byte[] after = profile_.configurationBytesToSave();
+			if ((before == null) || java.util.Arrays.equals(before, after))
+				return true;
+			List<String> lines = confPreviewLines(decoded(before), decoded(after));
+			if (lines.isEmpty()) // only line ends or empty lines differ
+				return true;
+			return org.dbgl.gui.controls.ChangePreview.confirm(shell_, text_.get("dialog.profile.confpreview", new Object[] {profile_.getTitle()}), lines, "dbgl-conf-preview");
+		} catch (IOException | RuntimeException e) {
+			e.printStackTrace();
+			return true; // no preview is no reason not to save
+		}
+	}
+
+	/** the changes in the lines of the previews: "- " gone, "+ " new, sections and the rest as they are */
+	public static List<String> confPreviewLines(String before, String after) {
+		List<String> lines = new java.util.ArrayList<>();
+		for (org.dbgl.util.ProfileFindings.DiffLine d: org.dbgl.util.ProfileFindings.diff(before, after))
+			lines.add(((d.kind() == '-') || (d.kind() == '+')) ? d.kind() + " " + d.text(): d.text());
+		return lines.stream().anyMatch(l -> l.startsWith("- ") || l.startsWith("+ ")) ? lines: List.of();
+	}
+
+	/** the text of a configuration file: UTF-8 if it is, else Windows-1252 (umlauts of older files) */
+	private static String decoded(byte[] bytes) {
+		try {
+			return java.nio.charset.StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString();
+		} catch (java.nio.charset.CharacterCodingException e) {
+			return new String(bytes, java.nio.charset.Charset.forName("windows-1252"));
+		}
+	}
+
+	/**
 	 * alpha 49: before the profile is switched to another DOSBox version in the editor, what that changes: the preview of the
 	 * other switches, for this one profile (worked out on a copy; the profile itself as the fields say it now).
 	 *
@@ -892,6 +931,10 @@ public class EditSingleProfileDialog extends EditProfileDialog<Profile> {
 					else if (!(editing_ && org.dbgl.model.conf.MountLines.onlyMountsDiffer(autoexecAtOpen_, autoexecText(profile_))))
 						askUnknownAutoexecLines(); // kept lines go straight into the configuration saved below
 					// (only mounts changed: only those lines of [autoexec] change, the others stay as written, no question either)
+
+					// alpha 54: what changes in the configuration file, if wanted (Settings > General > Profile editor); back to the editor
+					if (editing_ && settings_.getBooleanValue("gui", "previewconfchanges") && !previewConfChanges())
+						return;
 
 					// saving (database, configuration file, history, extras) in the background: with a progress bar when it takes a moment
 					// (without Cancel: half saved is worse than waiting)

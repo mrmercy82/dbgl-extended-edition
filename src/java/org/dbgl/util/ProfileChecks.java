@@ -569,6 +569,11 @@ public final class ProfileChecks {
 				Win3x.check(win3, s.params(), prof.getCombinedConfigurationForReading(), netto, result);
 			}
 		}
+		// alpha 54: own lines of the autoexec whose program is on none of the drives (a typo such as a line "C" for "C:")
+		File mainDir = StringUtils.isBlank(autoexec.getMainWhereDosboxLooks()) ? null
+				: new FileLocation(autoexec.getMainWhereDosboxLooks(), FileLocationService.getInstance().dosrootRelative()).getCanonicalFile().getParentFile();
+		for (String line: missingCommands(ownLines(autoexec), netto, mainDir))
+			result.add(new Problem("autoexecmissing", line));
 		// alpha 53: Windows 95/98 booted from a hard disk image ("imgmount 2 ... -t hdd", "boot -l C"): the programs of its Start
 		// menu and of its startup folder, read from the image without changing it
 		if ((win3 == null) && (autoexec.isBooter() || ownLines(autoexec).stream().anyMatch(l -> BOOT_LINE.matcher(l.strip()).matches())))
@@ -1433,6 +1438,119 @@ public final class ProfileChecks {
 			l = l.substring(1).trim();
 		return l.isEmpty() || l.equals("echo off") || l.equals("echo on") || l.equals("cls") || l.equals("exit") || l.startsWith("rem ") || l.equals("rem") || l.startsWith("::")
 			|| l.startsWith("echo ") || l.startsWith("echo.") || l.startsWith("mount ") || l.startsWith("imgmount ") || l.matches("[a-z]:");
+	}
+
+	/** commands of DOSBox (also of Staging and DOSBox-X) and the programs on its drive Z: */
+	private static final Set<String> BUILT_IN = Set.of("attrib", "autotype", "boot", "break", "call", "cd", "chdir", "choice", "cls", "color", "config", "copy", "ctty", "date",
+		"del", "deltree", "device", "dir", "dx-capture", "echo", "erase", "exit", "find", "for", "goto", "help", "if", "imgmake", "imgmount", "imgswap", "intro", "keyb", "label",
+		"lh", "loadfix", "loadhigh", "loadrom", "ls", "md", "mem", "mixer", "mkdir", "mode", "more", "mount", "mousectl", "move", "path", "pause", "prompt", "rd", "rem", "ren",
+		"rename", "rescan", "rmdir", "serial", "set", "shift", "showgui", "sort", "start", "subst", "time", "tree", "truename", "type", "ver", "verify", "vol", "xcopy", "25",
+		"28", "50", "a20gate", "addkey", "append", "biostest", "buffers", "capmouse", "cgasnow", "clip", "country", "debug", "dsxmenu", "emsmagic", "eval", "fcbs", "files",
+		"hexmem", "int2fdbg", "lastdrive", "lastdriv", "ne2000", "nmitest", "parallel", "print", "setcolor", "sys", "utf8", "utf16", "vesamoed", "vfrcrate", "mouse",
+		"setver", "command", "4dos", "edit", "zip", "unzip", "ipx", "ipxnet", "pc98util");
+
+	private static final String[] RUNNABLE = {"", ".com", ".exe", ".bat"};
+
+	/** the file of a program in a folder, by its name with or without its extension; null if none */
+	private static File programIn(File dir, String name) {
+		if (dir == null)
+			return null;
+		boolean withExt = name.matches("(?i).*\\.(com|exe|bat)$");
+		for (String ext: withExt ? new String[] {""}: RUNNABLE)
+			if (!ext.isEmpty() || withExt) {
+				File f = Win3x.file(dir, name + ext);
+				if ((f != null) && f.isFile())
+					return f;
+			}
+		return null;
+	}
+
+	/** the folder of a mount for a drive, null if it is no folder (an image, a ZIP: DBGL cannot look) */
+	private static File folderOf(char drive, List<Mount> mounts) {
+		File base = null;
+		for (Mount m: mounts)
+			if (!m.isUnmounted() && m.matchesDrive(drive))
+				base = (m instanceof DirMount dm) && !(m instanceof PhysFsMount) && !(m instanceof OverlayMount) ? dm.getCanonicalPath(): null;
+		return base;
+	}
+
+	/**
+	 * alpha 54: the own lines of the autoexec that start a program which is nowhere: not a command of DOSBox, not in the folder
+	 * of the game, not in the root of the drive, nor in a folder of PATH or one the lines go to with "cd" (where a line runs is
+	 * not known exactly, so all of these count). Lines on a drive DBGL cannot look into (an image) are left out, as are batch
+	 * logic, variables and paths given without a drive.
+	 */
+	public static List<String> missingCommands(List<String> lines, List<Mount> mounts, File mainDir) {
+		List<String> result = new ArrayList<>();
+		Set<File> dirs = new LinkedHashSet<>();
+		if (mainDir != null)
+			dirs.add(mainDir);
+		Character drive = null; // at first the drive of the game: DBGL goes there before the own lines
+		for (Mount m: mounts) {
+			File folder = m.isUnmounted() ? null: folderOf(m.getDrive(), mounts);
+			if (folder != null) {
+				dirs.add(folder);
+				if ((mainDir != null) && (mainDir.getPath() + File.separator).startsWith(folder.getPath() + File.separator))
+					drive = Character.toUpperCase(m.getDrive());
+			}
+		}
+		for (String raw: lines) { // first the folders: PATH and the targets of "cd"
+			String l = raw.strip();
+			Matcher p = Pattern.compile("(?i)^@?(?:set\\s+path\\s*=|path\\s+|path=)(.*)$").matcher(l);
+			if (p.find())
+				for (String entry: p.group(1).split(";"))
+					if (entry.strip().matches("(?i)^[a-y]:.*")) {
+						File d = Win3x.resolvePath(entry.strip(), null, mounts);
+						if (d != null)
+							dirs.add(d);
+					}
+		}
+		for (String raw: lines) {
+			String l = raw.strip();
+			if (l.startsWith("@"))
+				l = l.substring(1).strip();
+			if (l.isEmpty() || l.startsWith(":") || l.contains("%") || l.contains("=") || l.contains("|") || l.contains(">") || l.contains("<"))
+				continue;
+			String[] words = l.split("\\s+");
+			String w = words[0];
+			if (w.matches("(?i)^[a-z]:\\\\?$")) { // a change of the drive
+				drive = Character.toUpperCase(w.charAt(0));
+				continue;
+			}
+			String lower = w.toLowerCase(Locale.ROOT);
+			if ((lower.equals("cd") || lower.equals("chdir")) && (words.length > 1)) {
+				String target = words[1];
+				File d = target.matches("(?i)^[a-z]:.*") ? Win3x.resolvePath(target, null, mounts)
+						: drive == null ? null: Win3x.resolvePath(drive + ":\\" + org.apache.commons.lang3.Strings.CS.removeStart(target, "\\"), null, mounts);
+				if (d != null)
+					dirs.add(d);
+				continue;
+			}
+			if ((lower.equals("lh") || lower.equals("loadhigh") || lower.equals("call") || lower.equals("loadfix")) && (words.length > 1)) {
+				w = words[words.length > 2 && words[1].startsWith("-") ? 2: 1];
+				lower = w.toLowerCase(Locale.ROOT);
+			}
+			if (BUILT_IN.contains(lower.replaceFirst("\\.(com|exe)$", "")) || lower.startsWith("-") || lower.startsWith("/"))
+				continue;
+			if (w.matches("(?i)^[a-z]:\\\\.+")) { // with its full path
+				File base = folderOf(Character.toUpperCase(w.charAt(0)), mounts);
+				if ((base == null) || (Character.toUpperCase(w.charAt(0)) == 'Z'))
+					continue; // not a folder of the profile: an image, Z: or a drive DOSBox mounts itself
+				int cut = w.lastIndexOf('\\');
+				File folder = Win3x.resolvePath(w.substring(0, cut + 1), null, mounts);
+				if ((folder == null) || (programIn(folder, w.substring(cut + 1)) == null))
+					result.add(raw.strip());
+				continue;
+			}
+			if (w.contains("\\") || w.contains(":") || w.contains("/"))
+				continue; // a path without its drive: where it starts is not clear
+			if ((drive == null) || (folderOf(drive, mounts) == null))
+				continue; // on a drive of an image (or not known which): DBGL cannot look
+			String name = w;
+			if (dirs.stream().noneMatch(d -> programIn(d, name) != null))
+				result.add(raw.strip());
+		}
+		return result;
 	}
 
 	static List<String> ownLines(Autoexec autoexec) {

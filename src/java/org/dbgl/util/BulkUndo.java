@@ -416,6 +416,7 @@ public final class BulkUndo {
 			put.accept("customint" + i, String.valueOf(ints[i]));
 		put.accept("series", p.getSeries());
 		put.accept("seriespart", String.valueOf(p.getSeriesPart()));
+		put.accept("starthint", p.getStartHint()); // alpha 54
 		return f;
 	}
 
@@ -488,6 +489,8 @@ public final class BulkUndo {
 			} catch (NumberFormatException e) {
 				p.setSeries(f.getProperty("series"), 0);
 			}
+		if (f.containsKey("starthint"))
+			p.setStartHint(f.getProperty("starthint"));
 	}
 
 	/** forget the last remembered change (when it is undone); the one before is then the last */

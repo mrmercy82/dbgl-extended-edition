@@ -176,7 +176,7 @@ public final class Win3x {
 	}
 
 	/** a file of the folder, the name in any case */
-	static File file(File dir, String name) {
+	public static File file(File dir, String name) {
 		String[] names = dir == null ? null: dir.list();
 		if (names != null)
 			for (String n: names)
@@ -222,7 +222,7 @@ public final class Win3x {
 	}
 
 	/** as resolve, a folder as well */
-	static File resolvePath(String dosPath, File windowsDir, List<Mount> mounts) {
+	public static File resolvePath(String dosPath, File windowsDir, List<Mount> mounts) {
 		String p = dosPath.replace('/', '\\');
 		File base;
 		String rest;
@@ -393,6 +393,13 @@ public final class Win3x {
 		return result;
 	}
 
+	/** alpha 54: the sound Windows plays when it starts (WIN.INI [sounds] SystemStart), null for none ("(Kein)", "<none>") */
+	public static String startSound(Install in) {
+		String v = in.win() == null ? null: in.win().get("sounds", "systemstart");
+		String file = StringUtils.defaultString(v).split(",")[0].strip();
+		return file.toLowerCase(Locale.ROOT).endsWith(".wav") ? file: null;
+	}
+
 	/** true for a display driver of S3 (s3vsnd.drv, s3trio.drv, ...): it needs the S3 card of DOSBox */
 	public static boolean s3Display(Install in) {
 		String drv = StringUtils.defaultString(in.system().get("boot", "display.drv")).toLowerCase(Locale.ROOT);
@@ -525,6 +532,11 @@ public final class Win3x {
 		if (!gone.isEmpty())
 			result.add(new Problem("win3itemsgone", shortList(gone)));
 		Map<String, String> sound = sound(in);
+		// alpha 54: the start sound of Windows and a program started with it at the same time: the driver of the Sound Blaster
+		// plays one sound at a time, so the program finds the card busy and may say there is none (Congo: "no digital sound card")
+		String startSound = startSound(in);
+		if (!sound.isEmpty() && (startSound != null) && !started.isEmpty())
+			result.add(new Problem("win3startsound", startSound, String.join(", ", started)));
 		if (!sound.isEmpty()) {
 			String sbtype = StringUtils.trimToEmpty(applies.getValue("sblaster", "sbtype")).toLowerCase(Locale.ROOT);
 			String wave = StringUtils.defaultString(in.system().get("drivers", "wave")).toLowerCase(Locale.ROOT);

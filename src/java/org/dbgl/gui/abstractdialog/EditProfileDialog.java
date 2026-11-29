@@ -111,6 +111,17 @@ public abstract class EditProfileDialog<T> extends EditConfigurableDialog<T> {
 	protected org.eclipse.swt.widgets.Combo series_;
 	protected org.eclipse.swt.widgets.Spinner seriesPart_;
 
+	/** alpha 54: the hint shown when the game starts */
+	protected Text startHint_;
+
+	/** alpha 54: a drive with more than one image (CDs changed with Ctrl+F4) */
+	public static boolean severalImagesOnADrive(TemplateProfileBase configurable) {
+		if ((configurable == null) || (configurable.getConfiguration() == null))
+			return false;
+		return configurable.getConfiguration().getAutoexec().getMountingpoints().stream().anyMatch(
+			m -> (m instanceof org.dbgl.model.conf.mount.ImageMount im) && (im.getImgPaths() != null) && (im.getImgPaths().length > 1));
+	}
+
 	/** alpha 49: the names of the game series there are */
 	private static List<String> seriesNames() {
 		try {
@@ -185,6 +196,18 @@ public abstract class EditProfileDialog<T> extends EditConfigurableDialog<T> {
 		Chain favorite = Chain.on(composite).lbl(l -> l.key("dialog.profile.favorite.short")).but(b -> b.layoutData(new GridData(SWT.FILL, SWT.CENTER, true, false))).lbl(l -> l).profile(Profile::getFavorite,
 			Profile::setFavorite).build(metaControls_).init(configurable);
 		favorite.getLabel().setToolTipText(text_.get("dialog.profile.favorite"));
+
+		// alpha 54: a hint shown when the game starts (e.g. how to change the CD), proposed for a game with several images on a drive
+		startHint_ = Chain.on(composite).lbl(l -> l.key("dialog.profile.starthint")).txt(t -> t.horSpan(4)).profile(Profile::getStartHintText, Profile::setStartHintText).build(metaControls_)
+				.init(configurable).getText();
+		startHint_.setToolTipText(text_.get("dialog.profile.starthint.tooltip"));
+		org.eclipse.swt.widgets.Button propose = new org.eclipse.swt.widgets.Button(composite, SWT.PUSH);
+		propose.setText(text_.get("dialog.profile.starthint.propose"));
+		propose.setToolTipText(text_.get("dialog.profile.starthint.propose.tooltip"));
+		propose.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, false, false));
+		propose.addListener(SWT.Selection, e -> startHint_.setText(text_.get("dialog.profile.starthint.cdchange")));
+		if (severalImagesOnADrive(configurable))
+			startHint_.setMessage(text_.get("dialog.profile.starthint.cdchange"));
 		
 		notes_ = Chain.on(composite).lbl(l -> l.key("dialog.profile.notes")).txt(t -> t.horSpan(5).multi().wrap()).profile(Profile::getNotes, Profile::setNotes).build(metaControls_).init(configurable).getText();
 		notes_.setFont(stringToFont(display_, settings_.getValues("gui", "notesfont"), notes_.getFont()));

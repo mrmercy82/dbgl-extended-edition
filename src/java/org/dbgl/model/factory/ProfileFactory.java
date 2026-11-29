@@ -111,6 +111,7 @@ public class ProfileFactory {
 	public static Profile createCopy(Profile prof) {
 		Profile copy = createCopyWithoutSeries(prof);
 		copy.setSeries(prof.getSeries(), prof.getSeriesPart()); // alpha 49
+		copy.setStartHint(prof.getStartHint()); // alpha 54
 		return copy;
 	}
 

@@ -102,8 +102,29 @@ New
   list says when it was last loaded. The two menu entries for learned games
   are now above "Complete profiles...", set off by lines (also in the
   context menu under Tools).
+- Hint at start: the Info page of a profile has a new field "Hint at
+  start". Its text appears for a few seconds at the bottom right of the
+  screen when the game starts, above the window of DOSBox and without
+  taking the keyboard from it (a click closes it). The button "CD change"
+  fills in "CD change: Ctrl+F4"; when a drive has several images, the empty
+  field proposes it already. The hint goes along when duplicating,
+  exporting and importing, and can be undone.
+- Preview when saving: in Settings > General > Profile editor DBGL can show,
+  before an edited profile is saved, which lines of its configuration file
+  change, also those DBGL changes itself (such as "cd" lines in
+  [autoexec]). "Back" stays in the editor. Off by default.
 
 Changed
+- Check profiles: when the Windows 3.x of a profile starts a program
+  (WIN GAME.EXE, "run=", "load=") and plays its start sound at the same
+  time, a hint says so. The Sound Blaster driver plays one sound at a time;
+  a program that asks for the sound card just then may report "no digital
+  sound card" although the sound works. The hint says how to turn the start
+  sound off.
+- Check profiles: a hint names own lines of the autoexec whose program is on
+  none of the drives of the profile (such as a line "C" instead of "C:", to
+  which DOSBox only says "Illegal command"). Commands of DOSBox, programs in
+  PATH and lines on the drive of an image do not count.
 - Welcome wizard: the first games can also come "From ZIP files..." and
   from "DFendX...".
 - What DBGL writes to its console (messages, errors with their details) is

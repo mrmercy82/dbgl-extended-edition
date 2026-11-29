@@ -189,6 +189,10 @@ public class ImportExportProfilesService {
 				}
 				profile.setSeries(series, part);
 			}
+			// alpha 54: the hint at the start, if the export has it
+			String hint = XmlUtils.getTextValue(metainfo, "start-hint");
+			if (StringUtils.isNotBlank(hint))
+				profile.setStartHint(hint);
 			GamePackEntry impProfile = new GamePackEntry(id, profile, packageData, captures, mapperfile, gameDir, fullConfig, incrConfig);
 
 			packageData.getEntries().add(impProfile);
@@ -291,6 +295,8 @@ public class ImportExportProfilesService {
 			XmlUtils.addCDataElement(meta, "series", profile.getSeries());
 			XmlUtils.addElement(meta, "series-part", String.valueOf(profile.getSeriesPart()));
 		}
+		if (StringUtils.isNotBlank(profile.getStartHint())) // alpha 54: only for profiles with one
+			XmlUtils.addCDataElement(meta, "start-hint", profile.getStartHint());
 		int fields = Profile.NR_OF_CUSTOM_STRING_DROPDOWNS + Profile.NR_OF_CUSTOM_STRING_FIELDS_1;
 		for (int i = 0; i < fields; i++) {
 			XmlUtils.addCDataElement(meta, "custom" + (i + 1), profile.getCustomStrings()[i]);
