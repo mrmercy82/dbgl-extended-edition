@@ -7,6 +7,9 @@ Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source cod
 0.101 alpha 55 (in progress)
 ----------------------------
 Changed
+- macOS: if Java 21 is missing, DBGL.app now says so in a window and offers
+  the download page of Eclipse Temurin (before, nothing happened when it was
+  opened).
 - Backup before an update: ScummVM is an option of its own next to the
   DOSBox versions (it counted among them before); the line of the DBGL data
   names the folder config too, which is backed up since alpha 54.

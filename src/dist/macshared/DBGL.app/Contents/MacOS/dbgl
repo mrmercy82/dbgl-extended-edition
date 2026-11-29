@@ -1,7 +1,38 @@
 #!/bin/sh
 BASEDIR=`dirname "$0"`
 cd "$BASEDIR"
-exec java \
+# DBGL Extended Edition 0.101 alpha 55: find Java 21 or newer (JAVA_HOME, the Java macOS knows, else java on the PATH); without one, say so
+# and offer the download, instead of DBGL.app doing nothing at all ("/usr/bin/java" is only a stub on macOS)
+JAVA=""
+if [ -n "$JAVA_HOME" ] && [ -x "$JAVA_HOME/bin/java" ]; then
+  JAVA="$JAVA_HOME/bin/java"
+fi
+if [ -z "$JAVA" ] && [ -x /usr/libexec/java_home ]; then
+  JHOME=`/usr/libexec/java_home -v 21+ 2>/dev/null`
+  if [ -n "$JHOME" ] && [ -x "$JHOME/bin/java" ]; then
+    JAVA="$JHOME/bin/java"
+  fi
+fi
+if [ -z "$JAVA" ] && command -v java >/dev/null 2>&1 && java -version >/dev/null 2>&1; then
+  JAVA="java"
+fi
+if [ -z "$JAVA" ]; then
+  if [ "`uname -m`" = "arm64" ]; then ARCH="aarch64"; else ARCH="x64"; fi
+  case "`defaults read -g AppleLocale 2>/dev/null`" in
+    de*)
+      MSG="DBGL Extended Edition braucht Java 21 oder neuer, auf diesem Mac wurde aber keins gefunden. Auf der Download-Seite Eclipse Temurin 21 als JRE für $ARCH (.pkg) wählen, installieren und DBGL dann neu starten."
+      DOWNLOAD="Java herunterladen"; CANCEL="Abbrechen";;
+    *)
+      MSG="DBGL Extended Edition needs Java 21 or newer, but none was found on this Mac. On the download page choose Eclipse Temurin 21 as JRE for $ARCH (.pkg), install it and start DBGL again."
+      DOWNLOAD="Download Java"; CANCEL="Cancel";;
+  esac
+  ANSWER=`osascript -e "display dialog \"$MSG\" buttons {\"$CANCEL\", \"$DOWNLOAD\"} default button 2 with icon caution with title \"DBGL Extended Edition\"" 2>/dev/null`
+  case "$ANSWER" in
+    *"$DOWNLOAD"*) open "https://adoptium.net/temurin/releases/?os=mac&version=21";;
+  esac
+  exit 1
+fi
+exec "$JAVA" \
   -XstartOnFirstThread \
   -Ddbgl.data.userhome=true \
   -Djdk.util.zip.disableZip64ExtraFieldValidation=true \
