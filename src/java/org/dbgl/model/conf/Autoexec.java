@@ -732,6 +732,8 @@ public class Autoexec {
 
 	/** @return false if DBGL cannot read the mount command (e.g. "mount D a.iso b.iso -t cdrom"), so it is not added */
 	private boolean tryAddMount(String mount, File baseDir) {
+		if (mount == null) // TEST a55-7: no mount needed (the file is on a drive already, see Profile.getRequiredMount): nothing to add
+			return false;
 		try {
 			Mount mnt = MountFactory.create(mount);
 			if (baseDir != null)

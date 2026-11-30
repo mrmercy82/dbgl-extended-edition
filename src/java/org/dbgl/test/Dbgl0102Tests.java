@@ -4590,6 +4590,25 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** TEST a55-7: a start program on a drive already (WINDOWS\WIN.COM with the game folder as C:): no second mount, no error */
+	@Test
+	public void testRequiredMountAlreadyThere() throws Exception {
+		File game = Files.createTempDirectory("dbgl-mnt-").toFile().getCanonicalFile();
+		try {
+			File win = new File(game, "WINDOWS");
+			win.mkdirs();
+			Files.write(new File(win, "WIN.COM").toPath(), "MZ".getBytes(StandardCharsets.ISO_8859_1));
+			org.dbgl.model.aggregate.Profile p = org.dbgl.model.factory.ProfileFactory.create((org.dbgl.model.aggregate.DosboxVersion)null, (org.dbgl.model.aggregate.Template)null);
+			p.addRequiredMount(false, new File(game, "WIN.COM").getPath(), false); // the game folder as C:, as the import does
+			p.addRequiredMount(false, new File(win, "WIN.COM").getPath(), false); // on C: already
+			assertEquals(1, p.getNettoMountingPoints().size());
+			p.getConfiguration().getAutoexec().addMount(null); // nothing to add
+			assertEquals(1, p.getNettoMountingPoints().size());
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(game);
+		}
+	}
+
 	/** TEST a55-6: the folder of one game chosen for the import (WINDOWS, CD, SB16 ... in it): asked, and then one game */
 	@Test
 	public void testImportFolderAsOneGame() throws Exception {

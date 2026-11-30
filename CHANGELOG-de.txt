@@ -48,6 +48,13 @@ Fehler behoben
 - Import aus einem Ordner: Mit DOSBox Staging ab 0.82 als Standard-Version
   öffnete sich das Fenster nicht (es blitzte nur kurz auf). Staging nennt die
   Zyklen cpu_cycles statt cycles; das Feld dafür nimmt jetzt diese Einstellung.
+- Import aus einem Ordner: Lag das Startprogramm in einem Unterordner des
+  Spielordners (z. B. WINDOWS\WIN.COM), brach der Import des Spiels mit einem
+  Fehler ab ("this.text is null"). Ein Laufwerk, das nicht nötig ist, wird
+  jetzt einfach nicht angelegt.
+- Import eines einzelnen Spiels: Im Protokoll steht nur noch die Zeile mit den
+  Zahlen zu den gemerkten Spielen, ohne die Listen aller anderen und ohne
+  Fenster.
 
 
 0.101 alpha 54 (2026-11-29)

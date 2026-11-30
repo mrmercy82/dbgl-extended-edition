@@ -61,6 +61,8 @@ public class MountFactory {
 	 *         with MOUNT (IMGMOUNT is an alias there)
 	 */
 	static boolean isMountOfImages(String mount) {
+		if (mount == null) // TEST a55-7
+			return false;
 		Matcher m = MOUNT_PATHS_PATRN.matcher(mount);
 		if (!m.matches())
 			return false;

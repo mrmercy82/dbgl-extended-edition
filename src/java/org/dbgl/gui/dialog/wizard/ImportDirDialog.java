@@ -412,7 +412,10 @@ public class ImportDirDialog extends JobWizardDialog<Object> {
 					Collections.sort(games_);
 
 					// alpha 53 (TEST24): what became of the learned games, to see why one was not recognized
-					String ownReport = ownReport(own, fileMd5s, games_);
+					String fullReport = ownReport(own, fileMd5s, games_);
+					// TEST a55-7: for one game only the line with the numbers, in the log (not the lists of all learned games not in it)
+					String ownReport = (!single_ || (fullReport == null)) ? fullReport
+							: "\u0000" + StringUtils.substringBefore(fullReport.startsWith("\u0000") ? fullReport.substring(1): fullReport, "\n\n");
 
 					display_.syncExec(() -> {
 						scanInfo_.append(text_.get("dialog.importdir.notice.foundgames", new Object[] {games_.size()}).concat(scanInfo_.getLineDelimiter()));

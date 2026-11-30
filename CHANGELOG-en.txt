@@ -48,6 +48,11 @@ Fixed
   version the window did not open (it only flashed up). Staging calls the
   cycles cpu_cycles instead of cycles; the field for them now takes that
   setting.
+- Import from a folder: with the start program in a folder below the game
+  folder (e.g. WINDOWS\WIN.COM) the import of the game ended with an error
+  ("this.text is null"). A drive that is not needed is now just not made.
+- Import of one game: the log only has the line with the numbers about the
+  learned games, without the lists of all the others and without a window.
 
 
 0.101 alpha 54 (2026-11-29)
