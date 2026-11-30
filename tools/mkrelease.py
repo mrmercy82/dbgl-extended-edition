@@ -200,10 +200,14 @@ def main():
         shutil.rmtree(jc + '/' + d, ignore_errors=True)
     run('java', '-cp', cp, 'org.dbgl.preprocess.CompactResourceBundles', jc + '/i18n', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     manifest = ('Main-Class: org.dbgl.gui.Start\nEnable-Native-Access: ALL-UNNAMED\nClass-Path: ' + ' '.join(['lib/' + l for l in libs]
-                + ['lib/swtwin64.jar', 'lib/swtlin64.jar', 'lib/swtmac64.jar', 'lib/swtmac64.jar', './']) + '\n')
+                + ['lib/swtwin64.jar', 'lib/swtlin64.jar', 'lib/swtmac64.jar', 'lib/swtmac64.jar', './']) + '\n'
+                + 'Created-By: DBGL Extended Edition (tools/mkrelease.py)\n')  # alpha 55: not the vendor of the JDK that packed it
     open(W + '/m.txt', 'w').write(manifest)
     jar = W + '/dbgl.jar'
-    run('jar', 'cfm', jar, W + '/m.txt', '-C', jc, '.')
+    # alpha 55: the same jar wherever it is built (the workflow "Release packages" and by hand): every entry with the time of the
+    # commit, not of packing (jar sorts the entries itself and keeps those of the folders)
+    run('jar', '-J-Duser.timezone=UTC', '--create', '--file', jar, '--manifest', W + '/m.txt',
+        '--date', time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(TS_EPOCH)), '-C', jc, '.')
     jarbytes = open(jar, 'rb').read()
 
     docs = {('docs/' + n): open(T + '/' + o, 'rb').read() for o, n in DOCS.items()}
