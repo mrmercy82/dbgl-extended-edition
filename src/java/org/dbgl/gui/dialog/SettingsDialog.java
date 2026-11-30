@@ -377,6 +377,9 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 		// alpha 52: on request with the screenshots and the backups of the saved games; their size is counted in the background
 		Button backupCaptures = Chain.on(backupGroup).lbl(l -> l.key("dialog.settings.autobackup.captures")).but(b -> b.select(settings_.getBooleanValue("backup", "captures"))).button();
 		Button backupSavegames = Chain.on(backupGroup).lbl(l -> l.key("dialog.settings.autobackup.savegames")).but(b -> b.select(settings_.getBooleanValue("backup", "savegames"))).button();
+		// alpha 55: settings.conf is in the folder config now; a copy at the top for older versions and the official DBGL
+		Button settingsCopy = Chain.on(backupGroup).lbl(l -> l.key("dialog.settings.settingscopy")).but(b -> b.tooltip("dialog.settings.settingscopy.tooltip")
+				.select(settings_.getBooleanValue("gui", "settingscopyforolder"))).button();
 		Thread sizes = indexOnly_ ? null: new Thread(() -> {
 			long[] size = org.dbgl.service.BackupService.capturesSizes();
 			if (!shell_.isDisposed())
@@ -1076,6 +1079,7 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 				setBackupDir(backupDirBefore, backupDir.getText().trim());
 				settings_.setBooleanValue("backup", "captures", backupCaptures.getSelection());
 				settings_.setBooleanValue("backup", "savegames", backupSavegames.getSelection());
+				settings_.setBooleanValue("gui", "settingscopyforolder", settingsCopy.getSelection()); // alpha 55
 				settings_.setValue(org.dbgl.util.SecondBackupPlace.SECTION, org.dbgl.util.SecondBackupPlace.PLACE, secondPlace.getText().trim());
 				settings_.setBooleanValue(org.dbgl.util.SecondBackupPlace.SECTION, org.dbgl.util.SecondBackupPlace.SAVEGAMES, secondSavegames.getSelection());
 				settings_.setBooleanValue(org.dbgl.util.SecondBackupPlace.SECTION, org.dbgl.util.SecondBackupPlace.AUTO, secondAuto.getSelection());

@@ -29,6 +29,14 @@ Changed
   by run= or load= in WIN.INI, the shell in SYSTEM.INI or the startup group.
 - Learned games: the list is sorted by title when it opens (before, in the
   order they were learned, newly learned games at the end).
+- The settings (settings.conf) are in the folder config now, next to the
+  learned games; the file moves there at the first start. If the data is in
+  another folder, it stays at the top, as it says where the data is. Older
+  versions and the official DBGL only look for it at the top: for switching,
+  the settings (Backup) offer a copy for older versions. If an older version
+  creates one at the top again, the settings in config stay, the other file is
+  renamed and DBGL says so. Backups still have settings.conf at the top of the
+  ZIP.
 
 
 0.101 alpha 54 (2026-11-29)

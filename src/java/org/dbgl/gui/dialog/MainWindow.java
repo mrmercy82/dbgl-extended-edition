@@ -367,6 +367,12 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		display_.asyncExec(this::autoBackupIfDue);
 		display_.asyncExec(this::cleanUpAfterEditionUpdate);
 		display_.timerExec(PREPARE_PAGES_AFTER_MILLIS, this::prepareEditorPages); // alpha 55
+		java.io.File olderSettings = settings_.olderSettingsRenamed(); // alpha 55: an older version ran meanwhile (settings.conf at the top)
+		if (olderSettings != null)
+			display_.asyncExec(() -> {
+				if (!shell_.isDisposed())
+					Mess_.on(shell_).key("dialog.main.notice.oldersettings", new Object[] {olderSettings.getPath()}).display();
+			});
 		applyScreenshotRule(); // alpha 49: shown or hidden as the settings say for this view
 		if (diskSpaceWanted())
 			scheduleDiskUsage(listed_); // alpha 49: the sizes of the game folders not known yet

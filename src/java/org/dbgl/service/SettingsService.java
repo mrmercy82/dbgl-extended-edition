@@ -68,14 +68,24 @@ public class SettingsService {
 	private static final String IRQS = "3 5 7 9 10 11 12";
 	private static final String DMAS = "0 1 3 5 6 7";
 
+	/** alpha 55: the folder of the data the settings go into (as the learned games, scummvm.ini: see Scummvm.CONF_DIR) */
+	static final String CONF_DIR = "config";
+
 	private Settings settings_;
+	/** alpha 55: settings.conf at the top of the folder of DBGL, where older versions and the official DBGL look for it */
+	private File top_;
+	/** alpha 55: a settings.conf of an older version found at the top again and renamed at this start, else null */
+	private File olderRenamed_;
 
 	private SettingsService() {
 		settings_ = new Settings();
 		setDefaultSettings();
 
-		String conf = !SystemUtils.PORTABLE && (SystemUtils.USE_USER_HOME_DIR || !FilesUtils.isWritableDirectory(new File("."))) ? new File(SystemUtils.USER_DATA_DIR, SETTINGS_CONF).getPath(): SETTINGS_CONF; // alpha 48: portable
-		settings_.setFileLocation(new FileLocation(conf));
+		// alpha 48: portable; alpha 55: in the folder "config" (see place), read from the top as long as it is there
+		File base = !SystemUtils.PORTABLE && (SystemUtils.USE_USER_HOME_DIR || !FilesUtils.isWritableDirectory(new File("."))) ? SystemUtils.USER_DATA_DIR: null;
+		top_ = new File(base, SETTINGS_CONF);
+		File inConfig = new File(new File(base, CONF_DIR), SETTINGS_CONF);
+		settings_.setFileLocation(new FileLocation((inConfig.isFile() ? inConfig: top_).getPath()));
 
 		try {
 			String warnings = settings_.load(GenericTextService.getInstance());
@@ -83,6 +93,14 @@ public class SettingsService {
 				System.out.println(warnings);
 		} catch (IOException e) {
 			// if settings could not be read, use only the defaults
+		}
+		try {
+			Placement placed = place(top_, inConfig, settings_.getValue("directory", "data"), settings_.getBooleanValue("gui", "settingscopyforolder"),
+				new SimpleDateFormat("yyyyMMdd-HHmmss").format(new java.util.Date()));
+			settings_.setFileLocation(new FileLocation(placed.file().getPath()));
+			olderRenamed_ = placed.olderRenamed();
+		} catch (IOException e) {
+			System.err.println("settings.conf not moved into " + CONF_DIR + ": " + e); // it stays where it was read from
 		}
 		// alpha 48: settings the selected DOSBox does not have are hidden now by default, also for an existing settings.conf (once,
 		// the editor has a switch to show them all)
@@ -116,6 +134,49 @@ public class SettingsService {
 
 	public void save() throws IOException {
 		settings_.save();
+		// alpha 55: on request a copy at the top for older versions and the official DBGL (they look for it only there)
+		File file = settings_.getFile();
+		if (getBooleanValue("gui", "settingscopyforolder") && (file != null) && file.isFile() && !file.getAbsoluteFile().equals(top_.getAbsoluteFile()))
+			java.nio.file.Files.copy(file.toPath(), top_.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+	}
+
+	/** alpha 55: the settings.conf of an older version that was found at the top again and renamed at this start, else null */
+	public File olderSettingsRenamed() {
+		return olderRenamed_;
+	}
+
+	/** alpha 55: where the settings are kept from now on, and a settings.conf of an older version renamed (or null) */
+	public record Placement(File file, File olderRenamed) {
+	}
+
+	/**
+	 * alpha 55: settings.conf goes into the folder "config" of the data, next to the learned games and the rest; for that the
+	 * data must be in the folder of DBGL itself ([directory] data = ".", the default, also portable and on a Mac): otherwise it
+	 * stays at the top, where it says where the data is. At the first start it is moved. If one turns up at the top again
+	 * while the one in config is there, an older version (or the official DBGL) ran meanwhile and started with its defaults:
+	 * the one in config stays, the other is renamed (settings.conf.older-version-DATE), unless it is the copy kept for older
+	 * versions on request.
+	 */
+	public static Placement place(File top, File inConfig, String dataDir, boolean copyForOlder, String stamp) throws IOException {
+		boolean dataHere = StringUtils.isBlank(dataDir) || java.util.Set.of(".", "./", ".\\").contains(dataDir.strip());
+		if (inConfig.isFile()) {
+			if (top.isFile() && !copyForOlder) {
+				File renamed = new File(top.getPath() + ".older-version-" + stamp);
+				java.nio.file.Files.move(top.toPath(), renamed.toPath());
+				return new Placement(inConfig, renamed);
+			}
+			return new Placement(inConfig, null);
+		}
+		if (!dataHere)
+			return new Placement(top, null);
+		if (top.isFile()) {
+			java.nio.file.Files.createDirectories(inConfig.getAbsoluteFile().getParentFile().toPath());
+			if (copyForOlder)
+				java.nio.file.Files.copy(top.toPath(), inConfig.toPath());
+			else
+				java.nio.file.Files.move(top.toPath(), inConfig.toPath());
+		}
+		return new Placement(inConfig, null);
 	}
 
 	/** @return the file the settings are kept in */
@@ -536,7 +597,8 @@ public class SettingsService {
 		// alpha 49: the disk space of the game folder in the same three places, before the play time
 		settings_.setValue("gui", "showdiskspaceininfo", true);
 		settings_.setValue("gui", "showstarthint", true); // alpha 54: the hint of a profile when it starts
-		settings_.setValue("gui", "prepareeditorpages", true); // alpha 55: the pages of the profile editor prepared after the start
+		settings_.setValue("gui", "prepareeditorpages", true);
+		settings_.setValue("gui", "settingscopyforolder", false); // alpha 55: a copy of settings.conf at the top for older versions // alpha 55: the pages of the profile editor prepared after the start
 		settings_.setValue("gui", "previewconfchanges", false); // alpha 54: no preview of the configuration file before saving
 		settings_.setValue("gui", "showdiskspaceinnotes", true);
 		settings_.setValue("gui", "showdiskspaceintv", true);

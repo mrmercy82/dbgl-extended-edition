@@ -81,7 +81,8 @@ public final class BackupService {
 				count += addDir(zip, FileLocationService.getInstance().getProfilesDir(), PROFILES_DIR);
 				count += addDir(zip, FileLocationService.getInstance().getTemplatesDir(), TEMPLATES_DIR);
 				// alpha 54: the folder config of the data (learned games, scummvm.ini, the configuration of DOSBox SVN on a Mac)
-				count += addDir(zip, configDir(), CONFIG_DIR);
+				// alpha 55: without settings.conf, which is in it now: that goes at the top below, where older versions take it back
+				count += addDir(zip, configDir(), CONFIG_DIR, rel -> !rel.equalsIgnoreCase(SETTINGS));
 				File settings = SettingsService.getInstance().getSettingsFile();
 				if ((settings != null) && settings.isFile()) {
 					SettingsService.getInstance().save();

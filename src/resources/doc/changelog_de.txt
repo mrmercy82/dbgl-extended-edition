@@ -30,6 +30,14 @@ Geändert
   WIN.INI, die Shell in SYSTEM.INI oder die Autostart-Gruppe starten.
 - Gelernte Spiele: Die Liste ist beim Öffnen nach Titel sortiert (bisher in
   der Reihenfolge des Lernens, neu gelernte Spiele standen am Ende).
+- Die Einstellungen (settings.conf) liegen jetzt im Ordner config, neben den
+  gelernten Spielen; beim ersten Start zieht die Datei um. Liegen die Daten in
+  einem anderen Ordner, bleibt sie oben, denn dort steht, wo die Daten sind.
+  Ältere Versionen und das offizielle DBGL suchen sie nur oben: Für einen
+  Wechsel gibt es in den Einstellungen (Sicherung) eine Kopie für ältere
+  Versionen. Legt eine ältere Version oben wieder eine an, bleiben die
+  Einstellungen in config, die andere Datei wird umbenannt und DBGL sagt es.
+  Sicherungen enthalten settings.conf weiter oben im ZIP.
 
 
 0.101 alpha 54 (2026-11-29)

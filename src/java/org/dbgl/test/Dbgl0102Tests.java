@@ -4590,6 +4590,56 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** alpha 55: settings.conf moves into the folder config; older versions keep working as far as they can */
+	@Test
+	public void testSettingsIntoConfig() throws Exception {
+		File base = Files.createTempDirectory("dbgl-set-").toFile();
+		try {
+			File top = new File(base, "settings.conf"), inConfig = new File(new File(base, "config"), "settings.conf");
+			// the first start of alpha 55: moved, nothing left at the top
+			Files.writeString(top.toPath(), "[gui]\nold=1\n");
+			SettingsService.Placement p = SettingsService.place(top, inConfig, ".", false, "X");
+			assertEquals(inConfig, p.file());
+			assertNull(p.olderRenamed());
+			assertTrue(inConfig.isFile() && !top.isFile());
+			assertEquals("[gui]\nold=1\n", Files.readString(inConfig.toPath()));
+			// the next start: as it is
+			p = SettingsService.place(top, inConfig, ".", false, "X");
+			assertEquals(inConfig, p.file());
+			assertNull(p.olderRenamed());
+			// an older version ran meanwhile and wrote its defaults at the top: the one in config stays, the other is renamed
+			Files.writeString(top.toPath(), "[gui]\ndefaults=1\n");
+			p = SettingsService.place(top, inConfig, ".", false, "20261130-120000");
+			assertEquals(inConfig, p.file());
+			assertEquals(new File(base, "settings.conf.older-version-20261130-120000"), p.olderRenamed());
+			assertFalse(top.isFile());
+			assertEquals("[gui]\nold=1\n", Files.readString(inConfig.toPath()));
+			// with the copy for older versions: the one at the top is that copy and stays
+			Files.writeString(top.toPath(), "[gui]\nold=1\n");
+			p = SettingsService.place(top, inConfig, ".", true, "Y");
+			assertEquals(inConfig, p.file());
+			assertNull(p.olderRenamed());
+			assertTrue(top.isFile());
+			// the first start with the copy wanted (set in the old file): copied, the old one stays for the older versions
+			Files.delete(inConfig.toPath());
+			p = SettingsService.place(top, inConfig, ".", true, "Y");
+			assertEquals(inConfig, p.file());
+			assertTrue(top.isFile() && inConfig.isFile());
+			// the data in another folder: settings.conf says where, it stays at the top
+			Files.delete(inConfig.toPath());
+			p = SettingsService.place(top, inConfig, "D:\\DBGL-Daten", false, "Z");
+			assertEquals(top, p.file());
+			assertTrue(top.isFile() && !inConfig.isFile());
+			// a new installation (no settings yet, data as by default): into config from the start
+			Files.delete(top.toPath());
+			p = SettingsService.place(top, inConfig, ".", false, "Z");
+			assertEquals(inConfig, p.file());
+			assertFalse(inConfig.isFile()); // written when saved
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(base);
+		}
+	}
+
 	/** a CD image (ISO 9660) with one file in its root folder, for the tests */
 	static void writeIso(File iso, String name, byte[] data) throws IOException {
 		final int S = 2048;

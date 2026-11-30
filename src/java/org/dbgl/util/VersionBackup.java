@@ -131,8 +131,9 @@ public final class VersionBackup {
 				add(out, f, "db/" + f.getName());
 			addDir(out, fls.getProfilesDir(), "profiles/");
 			addDir(out, fls.getTemplatesDir(), "templates/");
-			addDir(out, new File(fls.getDataDir(), Scummvm.CONF_DIR), "config/"); // alpha 54: learned games, scummvm.ini, DOSBox SVN (Mac)
 			File settingsFile = SettingsService.getInstance().getSettingsFile();
+			// alpha 54: learned games, scummvm.ini, DOSBox SVN (Mac); alpha 55: without settings.conf (in it now), that goes at the top
+			addDir(out, new File(fls.getDataDir(), Scummvm.CONF_DIR), "config/", settingsFile);
 			if ((settingsFile != null) && settingsFile.isFile())
 				add(out, settingsFile, settingsFile.getName());
 		}
@@ -214,14 +215,18 @@ public final class VersionBackup {
 	}
 
 	private static void addDir(ZipOutputStream out, File dir, String prefix) throws IOException {
+		addDir(out, dir, prefix, null);
+	}
+
+	private static void addDir(ZipOutputStream out, File dir, String prefix, File without) throws IOException {
 		File[] files = dir.listFiles();
 		if (files == null)
 			return;
 		Arrays.sort(files);
 		for (File f: files)
 			if (f.isDirectory())
-				addDir(out, f, prefix + f.getName() + "/");
-			else if (f.isFile())
+				addDir(out, f, prefix + f.getName() + "/", without);
+			else if (f.isFile() && ((without == null) || !f.getCanonicalFile().equals(without.getCanonicalFile())))
 				add(out, f, prefix + f.getName());
 	}
 
