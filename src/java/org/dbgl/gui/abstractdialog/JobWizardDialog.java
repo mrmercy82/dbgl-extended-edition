@@ -38,6 +38,8 @@ public abstract class JobWizardDialog<T> extends WizardDialog<T> {
 	protected Label status_;
 	protected Text log_;
 	protected UIThread<?> job_;
+	/** TEST a55-9: copying and saving the log only once the report is there (at the end of the job) */
+	private org.eclipse.swt.widgets.Button copyLog_, saveLog_;
 
 	protected JobWizardDialog(Shell parent, String dialogName) {
 		super(parent, dialogName);
@@ -91,6 +93,10 @@ public abstract class JobWizardDialog<T> extends WizardDialog<T> {
 		copy.setText(text_.get("dialog.statuswindow.copy"));
 		org.eclipse.swt.widgets.Button save = new org.eclipse.swt.widgets.Button(row, org.eclipse.swt.SWT.PUSH);
 		save.setText(text_.get("dialog.statuswindow.save"));
+		copy.setEnabled(false); // TEST a55-9: until the report is there, see setReviewStatus
+		save.setEnabled(false);
+		copyLog_ = copy;
+		saveLog_ = save;
 		copy.addListener(org.eclipse.swt.SWT.Selection, e -> {
 			String chosen = log_.getSelectionCount() > 0 ? log_.getSelectionText(): log_.getText();
 			if (chosen.isEmpty())
@@ -110,6 +116,9 @@ public abstract class JobWizardDialog<T> extends WizardDialog<T> {
 	 * log stays empty, and the hint pointed to an empty box; now it says so.
 	 */
 	protected void setReviewStatus(String reviewKey) {
+		for (org.eclipse.swt.widgets.Button b: new org.eclipse.swt.widgets.Button[] {copyLog_, saveLog_}) // TEST a55-9: the report is there
+			if ((b != null) && !b.isDisposed())
+				b.setEnabled(true);
 		if ((log_ != null) && !log_.isDisposed() && log_.getText().isBlank()) {
 			String ok = text_.get("dialog.job.nothingtoreport");
 			log_.setText(ok);

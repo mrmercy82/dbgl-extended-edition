@@ -47,7 +47,8 @@ Geändert
   in der Liste markiert und sichtbar.
 - Protokolle speichern (Import und andere Assistenten, Fenster von DOSBox):
   Der Ordner export ist vorgewählt, wie bei den Berichten, und die gespeicherte
-  Datei wird danach markiert in ihrem Ordner gezeigt.
+  Datei wird danach markiert in ihrem Ordner gezeigt. Kopieren und Speichern
+  gehen erst, wenn der Bericht fertig ist.
 
 Fehler behoben
 - Import aus einem Ordner: Mit DOSBox Staging ab 0.82 als Standard-Version

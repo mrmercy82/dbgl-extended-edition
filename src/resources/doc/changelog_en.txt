@@ -46,7 +46,7 @@ Changed
   selected and shown in the list.
 - Saving logs (import and other wizards, window of DOSBox): the folder export
   is chosen at first, as for the reports, and the saved file is then shown
-  marked in its folder.
+  marked in its folder. Copying and saving only work once the report is done.
 
 Fixed
 - Import from a folder: with DOSBox Staging 0.82 or newer as the default
