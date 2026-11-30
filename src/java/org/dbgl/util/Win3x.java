@@ -190,25 +190,50 @@ public final class Win3x {
 	 * shell of SYSTEM.INI if it is not the Program Manager; as written (DOS paths)
 	 */
 	public static List<String> started(Install in, String params) {
-		List<String> result = new ArrayList<>();
+		return startedFrom(in, params, null).stream().map(From::program).toList();
+	}
+
+	/**
+	 * alpha 55 (W3-2): a program Windows starts and where that is set: kind "win" (after WIN), "run" or "load" (WIN.INI),
+	 * "shell" (SYSTEM.INI), "group" (the startup group of the Program Manager, its name in group)
+	 */
+	public record From(String program, String kind, String group) {
+	}
+
+	/** as started, with where each is set; with mounts (not null) also the startup group of the Program Manager */
+	public static List<From> startedFrom(Install in, String params, List<Mount> mounts) {
+		List<From> result = new ArrayList<>();
+		List<String> seen = new ArrayList<>();
 		String p = StringUtils.defaultString(params).strip();
 		if (!p.isEmpty()) {
 			String first = p.split("\\s+")[0];
-			if (!first.startsWith("/") && !first.startsWith("-") && !first.startsWith(":"))
-				result.add(first);
+			if (!first.startsWith("/") && !first.startsWith("-") && !first.startsWith(":")) {
+				result.add(new From(first, "win", null));
+				seen.add(first);
+			}
 		}
 		if (in.win() != null)
 			for (String key: new String[] {"run", "load"})
 				for (String s: StringUtils.defaultString(in.win().get("windows", key)).split("[\\s,]+"))
-					if (!s.isBlank() && !result.contains(s))
-						result.add(s);
+					if (!s.isBlank() && !seen.contains(s)) {
+						result.add(new From(s, key, null));
+						seen.add(s);
+					}
 		String shell = StringUtils.defaultString(in.system().get("boot", "shell")).strip();
 		if (!shell.isEmpty()) {
 			String prog = shell.split("\\s+")[0];
 			String name = new File(prog.replace('\\', '/')).getName().toLowerCase(Locale.ROOT);
-			if (!name.equals("progman.exe") && !name.equals("progman") && !result.contains(prog))
-				result.add(prog);
+			if (!name.equals("progman.exe") && !name.equals("progman") && !seen.contains(prog)) {
+				result.add(new From(prog, "shell", null));
+				seen.add(prog);
+			}
 		}
+		if (mounts != null)
+			for (GroupItem item: groups(in, mounts))
+				if (isStartupGroup(in, item.group()) && StringUtils.isNotBlank(item.program()) && !seen.contains(item.program())) {
+					result.add(new From(item.program(), "group", item.group()));
+					seen.add(item.program());
+				}
 		return result;
 	}
 
@@ -437,6 +462,18 @@ public final class Win3x {
 		if (in != null)
 			return new Started(in, StringUtils.defaultString(autoexec.getParameters()));
 		return fromAutoexec(ProfileChecks.ownLines(autoexec), netto, main == null ? null: main.getParentFile());
+	}
+
+	/** alpha 55 (W3-2): the installation of Windows 3.x a program as in the profile editor starts (WIN, WIN.COM), or null */
+	public static Install ofMain(String main) {
+		if (StringUtils.isBlank(main))
+			return null;
+		try {
+			File f = new org.dbgl.model.FileLocation(main, org.dbgl.service.FileLocationService.getInstance().dosrootRelative()).getCanonicalFile();
+			return of(ProfileChecks.programFile(f));
+		} catch (RuntimeException e) {
+			return null;
+		}
 	}
 
 	/** true if the profile starts Windows by its program WIN.COM (the program then goes into its parameters) */

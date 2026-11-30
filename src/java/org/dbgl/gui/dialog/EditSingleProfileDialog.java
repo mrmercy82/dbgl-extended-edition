@@ -820,8 +820,69 @@ public class EditSingleProfileDialog extends EditProfileDialog<Profile> {
 		for (int i = 0; i < Autoexec.BOOTER_IMAGES; i++) {
 			img_[i].addVerifyListener(addMountListener);
 		}
+		createWin3StartsControls();
 		
 		return composite;
+	}
+
+	private org.eclipse.swt.widgets.Label win3StartsSpace_, win3StartsLabel_, win3Starts_;
+	private org.eclipse.swt.widgets.Text mainParams_;
+
+	/**
+	 * alpha 55 (W3-2): below the parameters of the main program, if that starts Windows 3.x (WIN, WIN.COM), what Windows then
+	 * starts and where that is set: after WIN, run= or load= of WIN.INI, shell= of SYSTEM.INI, the startup group
+	 */
+	private void createWin3StartsControls() {
+		org.eclipse.swt.widgets.Composite dos = main_.getParent();
+		org.eclipse.swt.widgets.Control[] children = dos.getChildren();
+		String paramsLabel = text_.get("dialog.profile.mainparameters");
+		for (int i = 0; (i + 1 < children.length) && (mainParams_ == null); i++) // the first: those of the main program, not of setup
+			if ((children[i] instanceof org.eclipse.swt.widgets.Label l) && paramsLabel.equals(l.getText()) && (children[i + 1] instanceof org.eclipse.swt.widgets.Text t))
+				mainParams_ = t;
+		if (mainParams_ == null)
+			return;
+		win3StartsSpace_ = new org.eclipse.swt.widgets.Label(dos, SWT.NONE); // as the line of the parameters: from the second column
+		win3StartsSpace_.setLayoutData(new GridData());
+		win3StartsLabel_ = new org.eclipse.swt.widgets.Label(dos, SWT.NONE);
+		win3StartsLabel_.setText(text_.get("dialog.profile.win3starts"));
+		win3StartsLabel_.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false));
+		win3Starts_ = new org.eclipse.swt.widgets.Label(dos, SWT.WRAP);
+		GridData data = new GridData(SWT.FILL, SWT.CENTER, true, false, 5, 1);
+		data.widthHint = 400;
+		win3Starts_.setLayoutData(data);
+		win3Starts_.setToolTipText(text_.get("dialog.profile.win3starts.tooltip"));
+		win3StartsSpace_.moveBelow(mainParams_);
+		win3StartsLabel_.moveBelow(win3StartsSpace_);
+		win3Starts_.moveBelow(win3StartsLabel_);
+		main_.addModifyListener(e -> updateWin3Starts());
+		mainParams_.addModifyListener(e -> updateWin3Starts());
+		updateWin3Starts();
+	}
+
+	private void updateWin3Starts() {
+		if ((win3Starts_ == null) || win3Starts_.isDisposed())
+			return;
+		String text = null;
+		try {
+			org.dbgl.util.Win3x.Install in = org.dbgl.util.Win3x.ofMain(main_.getText());
+			if (in != null) {
+				java.util.List<org.dbgl.util.Win3x.From> from = org.dbgl.util.Win3x.startedFrom(in, mainParams_.getText(), profile_.getNettoMountingPoints());
+				text = from.isEmpty() ? text_.get("dialog.profile.win3starts.none")
+						: from.stream().map(f -> text_.get("dialog.profile.win3starts.from." + f.kind(), new Object[] {f.program(), StringUtils.defaultString(f.group())})).collect(
+							java.util.stream.Collectors.joining(", "));
+			}
+		} catch (RuntimeException e) {
+			text = null; // nothing to show
+		}
+		boolean show = text != null;
+		boolean changed = (((GridData)win3Starts_.getLayoutData()).exclude == show) || !StringUtils.equals(win3Starts_.getText(), StringUtils.defaultString(text));
+		win3Starts_.setText(StringUtils.defaultString(text));
+		for (org.eclipse.swt.widgets.Label l: new org.eclipse.swt.widgets.Label[] {win3StartsSpace_, win3StartsLabel_, win3Starts_}) {
+			((GridData)l.getLayoutData()).exclude = !show;
+			l.setVisible(show);
+		}
+		if (changed)
+			win3Starts_.getParent().getParent().layout(true, true);
 	}
 	
 	protected Composite createDosboxPage(TemplateProfileBase configurable, Composite parent) {

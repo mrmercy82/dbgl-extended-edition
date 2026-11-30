@@ -16,6 +16,9 @@ Neu
   an DOSBox an und startet Windows-Setup. Experimentell: S3-Grafiktreiber oder
   Sound-Blaster-16-Treiber aus dem Ordner SYSTEM eintragen. Vor jeder Änderung
   bleibt SYSTEM.INI als SYSTEM.INI.dbgl-bak erhalten.
+- Profileditor, Einbinden: Startet das Hauptprogramm Windows 3.x, zeigt die
+  Zeile „Windows startet:“, was Windows danach von selbst startet und woher
+  (nach WIN, WIN.INI run=/load=, SYSTEM.INI shell=, Autostart-Gruppe).
 
 Geändert
 - macOS: Fehlt Java 21, sagt DBGL.app das jetzt in einem Fenster und bietet

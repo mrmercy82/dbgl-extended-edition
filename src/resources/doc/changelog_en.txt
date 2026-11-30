@@ -16,6 +16,9 @@ New
   driver to DOSBox and starts Windows Setup. Experimental: enter the S3 display
   driver or the Sound Blaster 16 driver from the folder SYSTEM. Before each
   change SYSTEM.INI is kept as SYSTEM.INI.dbgl-bak.
+- Profile editor, Mounting: if the main program starts Windows 3.x, the line
+  “Windows starts:” shows what Windows then starts by itself and from where
+  (after WIN, WIN.INI run=/load=, SYSTEM.INI shell=, startup group).
 
 Changed
 - macOS: if Java 21 is missing, DBGL.app now says so in a window and offers

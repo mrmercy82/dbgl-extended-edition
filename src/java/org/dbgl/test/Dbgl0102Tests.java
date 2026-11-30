@@ -4590,6 +4590,32 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	@Test
+	public void testWin3StartedFrom() throws Exception {
+		// alpha 55 (W3-2): what Windows starts and where that is set, each program once, the Program Manager as shell left out
+		File root = Files.createTempDirectory("dbgl-w3s-").toFile().getCanonicalFile();
+		try {
+			File win = new File(root, "WINDOWS");
+			win.mkdirs();
+			Files.write(new File(win, "WIN.COM").toPath(), "MZ".getBytes(StandardCharsets.ISO_8859_1));
+			Files.writeString(new File(win, "SYSTEM.INI").toPath(), "[boot]\r\nshell=progman.exe\r\n", StandardCharsets.ISO_8859_1);
+			Files.writeString(new File(win, "WIN.INI").toPath(), "[windows]\r\nrun=CLOCK.EXE C:\\GAME\\GAME.EXE\r\nload=NOTES.EXE\r\n", StandardCharsets.ISO_8859_1);
+			org.dbgl.util.Win3x.Install in = org.dbgl.util.Win3x.of(new File(win, "WIN.COM"));
+			assertEquals("[From[program=C:\\GAME\\GAME.EXE, kind=win, group=null], From[program=CLOCK.EXE, kind=run, group=null], From[program=NOTES.EXE, kind=load, group=null]]",
+				org.dbgl.util.Win3x.startedFrom(in, "C:\\GAME\\GAME.EXE /x", List.of()).toString());
+			assertEquals(List.of("C:\\GAME\\GAME.EXE", "CLOCK.EXE", "NOTES.EXE"), org.dbgl.util.Win3x.started(in, "C:\\GAME\\GAME.EXE /x"));
+			Files.writeString(new File(win, "SYSTEM.INI").toPath(), "[boot]\r\nshell=C:\\GAME\\MENU.EXE /s\r\n", StandardCharsets.ISO_8859_1);
+			in = org.dbgl.util.Win3x.of(new File(win, "WIN.COM"));
+			assertEquals("[From[program=CLOCK.EXE, kind=run, group=null], From[program=C:\\GAME\\GAME.EXE, kind=run, group=null], From[program=NOTES.EXE, kind=load, group=null], From[program=C:\\GAME\\MENU.EXE, kind=shell, group=null]]",
+				org.dbgl.util.Win3x.startedFrom(in, "/3", null).toString());
+			// the program of the editor: WIN without its extension
+			assertEquals(win, org.dbgl.util.Win3x.ofMain(new File(win, "WIN").getPath()).dir());
+			assertNull(org.dbgl.util.Win3x.ofMain(new File(win, "SYSTEM.INI").getPath()));
+		} finally {
+			org.apache.commons.io.FileUtils.deleteDirectory(root);
+		}
+	}
+
 	/** alpha 55 (W3-3): SYSTEM.INI fitted to DOSBox: the values of the sound (safe), S3 and SB16 entered (experimental) */
 	@Test
 	public void testWin3Drivers() throws Exception {
