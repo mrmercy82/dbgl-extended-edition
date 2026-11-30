@@ -6,6 +6,12 @@ Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellco
 
 0.101 alpha 55 (in Arbeit)
 --------------------------
+Neu
+- Prüfen, Windows 3.x: Braucht das Spiel, das Windows startet, etwas, das
+  diesem Windows fehlt, sagt DBGL es: Win32s für ein 32-Bit-Programm, Video for
+  Windows für Videos AVI, QuickTime for Windows für Videos MOV (gesucht im
+  Ordner des Spiels oder auf seiner CD).
+
 Geändert
 - macOS: Fehlt Java 21, sagt DBGL.app das jetzt in einem Fenster und bietet
   die Download-Seite von Eclipse Temurin an (bisher passierte beim Öffnen gar

@@ -514,6 +514,142 @@ public final class Win3x {
 		return onImage(program, mounts) || (resolve(program, in.dir(), mounts) != null);
 	}
 
+	/** alpha 55 (W3-4): at most this much of a program is read from a CD image to see what it is */
+	static final int MAX_PROGRAM = 16 * 1024 * 1024;
+	/** alpha 55 (W3-4): at most this many files of the folder of a game are looked at for videos */
+	static final int MAX_MEDIA_FILES = 20000;
+
+	/** alpha 55 (W3-4): what a program, by its first bytes, is: "PE" a 32-bit one (Win32), "NE" one of Windows 3.x, "MZ" one of DOS */
+	public static String kind(byte[] head) {
+		if ((head == null) || (head.length < 0x40) || (head[0] != 'M') || (head[1] != 'Z'))
+			return null;
+		int at = (head[0x3c] & 0xff) | ((head[0x3d] & 0xff) << 8) | ((head[0x3e] & 0xff) << 16) | ((head[0x3f] & 0xff) << 24);
+		if ((at <= 0) || (at + 4 > head.length))
+			return "MZ";
+		if ((head[at] == 'P') && (head[at + 1] == 'E') && (head[at + 2] == 0) && (head[at + 3] == 0))
+			return "PE";
+		if ((head[at] == 'N') && (head[at + 1] == 'E'))
+			return "NE";
+		return "MZ";
+	}
+
+	/**
+	 * alpha 55 (W3-4): the programs Windows starts and the folders of their games: a 32-bit program needs Win32s, videos AVI
+	 * need Video for Windows, MOV QuickTime for Windows; told when this Windows lacks it (in its folder SYSTEM). Looked at on
+	 * drives of folders and in images of CDs (ISO, CUE)
+	 */
+	public static void needs(Install in, List<String> started, List<Mount> mounts, List<Problem> result) {
+		File system = folder(in.dir(), "SYSTEM");
+		boolean win32s = has(system, "W32SYS.DLL") || (folder(system, "WIN32S") != null);
+		boolean vfw = has(system, "MSVIDEO.DLL") && has(system, "MCIAVI.DRV");
+		boolean qt = has(system, "QTIM.DLL");
+		boolean toldWin32s = false, toldVfw = false, toldQt = false;
+		for (String s: started) {
+			Media m = media(s, in, mounts);
+			if (m == null)
+				continue;
+			if (!win32s && !toldWin32s && "PE".equals(m.kind())) {
+				result.add(new Problem("win3needwin32s", s));
+				toldWin32s = true;
+			}
+			if (!vfw && !toldVfw && (m.avi() != null)) {
+				result.add(new Problem("win3needvfw", s, m.avi()));
+				toldVfw = true;
+			}
+			if (!qt && !toldQt && (m.mov() != null)) {
+				result.add(new Problem("win3needqt", s, m.mov()));
+				toldQt = true;
+			}
+		}
+	}
+
+	/** alpha 55: a folder in a folder by its name in any case (as file does for files), or null */
+	static File folder(File dir, String name) {
+		String[] names = dir == null ? null: dir.list();
+		if (names != null)
+			for (String n: names)
+				if (n.equalsIgnoreCase(name) && new File(dir, n).isDirectory())
+					return new File(dir, n);
+		return null;
+	}
+
+	private static boolean has(File dir, String name) {
+		File f = dir == null ? null: file(dir, name);
+		return (f != null) && f.isFile();
+	}
+
+	/** alpha 55 (W3-4): of a program started by Windows: what it is, and a video AVI and MOV in the folder of its game (or null) */
+	record Media(String kind, String avi, String mov) {
+	}
+
+	static Media media(String program, Install in, List<Mount> mounts) {
+		File f = resolve(program, in.dir(), mounts);
+		if ((f != null) && f.isFile()) {
+			byte[] head = new byte[4096];
+			int n;
+			try (java.io.InputStream is = Files.newInputStream(f.toPath())) {
+				n = is.readNBytes(head, 0, head.length);
+			} catch (IOException e) {
+				return null;
+			}
+			String avi = null, mov = null;
+			File dir = f.getParentFile();
+			if ((dir != null) && !sameFile(dir, in.dir())) // the folder of the game, not of Windows (whose programs it starts too)
+				try (java.util.stream.Stream<java.nio.file.Path> walk = Files.walk(dir.toPath(), 3)) {
+					for (java.nio.file.Path p: (Iterable<java.nio.file.Path>)walk.limit(MAX_MEDIA_FILES)::iterator) {
+						String name = p.getFileName().toString().toLowerCase(Locale.ROOT);
+						if ((avi == null) && name.endsWith(".avi"))
+							avi = p.getFileName().toString();
+						else if ((mov == null) && name.endsWith(".mov"))
+							mov = p.getFileName().toString();
+					}
+				} catch (IOException | java.io.UncheckedIOException e) {
+					// not looked at
+				}
+			return new Media(kind(java.util.Arrays.copyOf(head, n)), avi, mov);
+		}
+		// on the CD of the game: its image as drive of the profile
+		String p = StringUtils.defaultString(program);
+		if ((p.length() < 4) || (p.charAt(1) != ':'))
+			return null;
+		for (Mount m: mounts) {
+			if (!(m instanceof org.dbgl.model.conf.mount.ImageMount im) || m.isUnmounted() || !m.matchesDrive(p.charAt(0)) || (im.getCanonicalImgPaths() == null))
+				continue;
+			for (File image: im.getCanonicalImgPaths()) {
+				if ((image == null) || !image.isFile() || !FilesUtils.isCdImageFile(image.getName()))
+					continue;
+				try (org.dbgl.util.iso.ISO9660FileSystem iso = new org.dbgl.util.iso.ISO9660FileSystem(image)) {
+					byte[] data = iso.readFile(p.substring(2), MAX_PROGRAM);
+					if (data == null)
+						continue;
+					String avi = null, mov = null;
+					int count = 0;
+					for (org.dbgl.util.iso.ISO9660FileEntry e: iso) {
+						if (++count > MAX_MEDIA_FILES)
+							break;
+						String name = e.getPath().toLowerCase(Locale.ROOT);
+						if ((avi == null) && name.endsWith(".avi"))
+							avi = e.getPath().substring(e.getPath().lastIndexOf('/') + 1);
+						else if ((mov == null) && name.endsWith(".mov"))
+							mov = e.getPath().substring(e.getPath().lastIndexOf('/') + 1);
+					}
+					return new Media(kind(data), avi, mov);
+				} catch (IOException | RuntimeException e) {
+					// not an image DBGL can read
+				}
+			}
+		}
+		return null;
+	}
+
+	private static boolean sameFile(File a, File b) {
+		try {
+			return a.getCanonicalFile().equals(b.getCanonicalFile());
+		} catch (IOException e) {
+			return a.getAbsoluteFile().equals(b.getAbsoluteFile());
+		}
+	}
+
 	/** at most 12 entries, then "..." */
 	static String shortList(List<String> list) {
 		return list.size() <= 12 ? String.join(", ", list): String.join(", ", list.subList(0, 12)) + ", ...";
@@ -540,6 +676,7 @@ public final class Win3x {
 			result.add(new Problem("win3programs", shortList(there)));
 		if (!gone.isEmpty())
 			result.add(new Problem("win3itemsgone", shortList(gone)));
+		needs(in, started, mounts, result); // alpha 55 (W3-4): Win32s, Video for Windows, QuickTime
 		Map<String, String> sound = sound(in);
 		// alpha 54: the start sound of Windows and a program started with it at the same time: the driver of the Sound Blaster
 		// plays one sound at a time, so the program finds the card busy and may say there is none (Congo: "no digital sound card")

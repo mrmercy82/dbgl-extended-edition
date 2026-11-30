@@ -4590,6 +4590,70 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** a program file as Windows has it: MZ, the offset of the new header at 0x3C, there "PE\0\0" or "NE" */
+	static byte[] program(String kind) {
+		byte[] b = new byte[0x200];
+		b[0] = 'M';
+		b[1] = 'Z';
+		b[0x3c] = (byte)0x80;
+		if (kind.equals("PE")) {
+			b[0x80] = 'P';
+			b[0x81] = 'E';
+		} else if (kind.equals("NE")) {
+			b[0x80] = 'N';
+			b[0x81] = 'E';
+		}
+		return b;
+	}
+
+	/** alpha 55 (W3-4): a game that needs Win32s, Video for Windows or QuickTime, and a Windows 3.x that lacks or has them */
+	@Test
+	public void testWin3Needs() throws Exception {
+		assertEquals("PE", org.dbgl.util.Win3x.kind(program("PE")));
+		assertEquals("NE", org.dbgl.util.Win3x.kind(program("NE")));
+		assertEquals("MZ", org.dbgl.util.Win3x.kind(program("MZ")));
+		assertNull(org.dbgl.util.Win3x.kind("no program at all".getBytes(StandardCharsets.ISO_8859_1)));
+		File root = Files.createTempDirectory("dbgl-w3n-").toFile().getCanonicalFile();
+		try {
+			File win = new File(root, "WINDOWS"), system = new File(win, "SYSTEM"), game = new File(root, "GAME"), movies = new File(game, "MOVIES");
+			system.mkdirs();
+			movies.mkdirs();
+			Files.write(new File(win, "WIN.COM").toPath(), program("MZ"));
+			Files.writeString(new File(win, "SYSTEM.INI").toPath(), "[boot]\r\nshell=progman.exe\r\n", StandardCharsets.ISO_8859_1);
+			Files.write(new File(game, "GAME32.EXE").toPath(), program("PE"));
+			Files.write(new File(game, "GAME16.EXE").toPath(), program("NE"));
+			Files.write(new File(movies, "INTRO.AVI").toPath(), new byte[16]);
+			Files.write(new File(movies, "END.MOV").toPath(), new byte[16]);
+			org.dbgl.util.Win3x.Install in = org.dbgl.util.Win3x.of(new File(win, "WIN.COM"));
+			List<org.dbgl.model.conf.mount.Mount> mounts = List.of(org.dbgl.model.factory.MountFactory.create("mount C \"" + root.getPath() + "\""));
+			// lacking all three: told for the 32-bit program, its videos AVI and MOV
+			List<org.dbgl.util.ProfileChecks.Problem> found = new java.util.ArrayList<>();
+			org.dbgl.util.Win3x.needs(in, List.of("C:\\GAME\\GAME32.EXE"), mounts, found);
+			assertEquals(List.of("win3needwin32s", "win3needvfw", "win3needqt"), found.stream().map(org.dbgl.util.ProfileChecks.Problem::key).toList());
+			assertEquals("INTRO.AVI", found.get(1).args()[1]);
+			assertEquals("END.MOV", found.get(2).args()[1]);
+			// a program of Windows 3.x itself (NE): no Win32s needed
+			found.clear();
+			org.dbgl.util.Win3x.needs(in, List.of("C:\\GAME\\GAME16.EXE"), mounts, found);
+			assertFalse(found.stream().anyMatch(p -> p.key().equals("win3needwin32s")));
+			// with Win32s, Video for Windows and QuickTime in SYSTEM: nothing told
+			for (String f: new String[] {"W32SYS.DLL", "MSVIDEO.DLL", "MCIAVI.DRV", "QTIM.DLL"})
+				Files.write(new File(system, f).toPath(), new byte[4]);
+			found.clear();
+			org.dbgl.util.Win3x.needs(in, List.of("C:\\GAME\\GAME32.EXE"), mounts, found);
+			assertTrue(found.stream().map(p -> p.key() + java.util.Arrays.toString(p.args())).toList().toString(), found.isEmpty());
+			// a program of Windows (in its own folder): its programs are not looked at for videos of a game
+			Files.delete(new File(system, "MCIAVI.DRV").toPath());
+			Files.write(new File(win, "CLOCK.EXE").toPath(), program("NE"));
+			Files.write(new File(win, "DEMO.AVI").toPath(), new byte[16]);
+			found.clear();
+			org.dbgl.util.Win3x.needs(in, List.of("C:\\WINDOWS\\CLOCK.EXE"), mounts, found);
+			assertTrue(found.isEmpty());
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(root);
+		}
+	}
+
 	/** TEST a55-7: a start program on a drive already (WINDOWS\WIN.COM with the game folder as C:): no second mount, no error */
 	@Test
 	public void testRequiredMountAlreadyThere() throws Exception {
