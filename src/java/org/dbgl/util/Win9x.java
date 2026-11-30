@@ -313,4 +313,57 @@ public final class Win9x {
 		if (!gone.isEmpty())
 			result.add(new Problem("win9xgone", Win3x.shortList(gone)));
 	}
+
+	/** alpha 55 (W9-2): the most memory Windows 95/98 starts with as it was sold (more: "insufficient memory", it hangs) */
+	static final int MAX_MEMORY = 512, MIN_MEMORY = 16;
+
+	/**
+	 * alpha 55 (W9-2): the settings of DOSBox a Windows 95/98 booted from a hard disk image needs (args: the setting, the value
+	 * for Windows, the one of the profile): at least 16 MB and at most 512 MB, a CPU of at least a 486 (pentium as in the preset),
+	 * an SVGA card, and with DOSBox and DOSBox Staging the normal core (Windows 95/98 crashes with the dynamic core there; DOSBox-X
+	 * runs it with its dynamic core as well)
+	 */
+	public static void checkSettings(org.dbgl.model.conf.Configuration applies, org.dbgl.model.aggregate.DosboxVersion version, List<Problem> result) {
+		String memsize = StringUtils.trimToEmpty(applies.getValue("dosbox", "memsize"));
+		if (memsize.matches("\\d{1,5}")) {
+			int mb = Integer.parseInt(memsize);
+			if (mb < MIN_MEMORY)
+				result.add(new Problem("win9xmemory", "[dosbox] memsize", supported(version, "dosbox", "memsize", "64"), memsize));
+			else if (mb > MAX_MEMORY)
+				result.add(new Problem("win9xmemorylarge", "[dosbox] memsize", supported(version, "dosbox", "memsize", String.valueOf(MAX_MEMORY)), memsize));
+		}
+		String cputype = StringUtils.trimToEmpty(applies.getValue("cpu", "cputype")).toLowerCase(Locale.ROOT);
+		if (cputype.matches("8086.*|80186.*|186.*|286.*|386.*")) {
+			String to = supported(version, "cpu", "cputype", "pentium_mmx", "pentium", "pentium_slow", "486");
+			if (to != null)
+				result.add(new Problem("win9xcpu", "[cpu] cputype", to, cputype));
+		}
+		String machine = StringUtils.trimToEmpty(applies.getValue("dosbox", "machine")).toLowerCase(Locale.ROOT);
+		if (!machine.isEmpty() && !machine.startsWith("svga") && !machine.startsWith("vesa") && !machine.startsWith("pc98") && !machine.startsWith("pc-98")) {
+			String to = supported(version, "dosbox", "machine", "svga_s3", "svga_s3trio64");
+			if (to != null)
+				result.add(new Problem("win9xmachine", "[dosbox] machine", to, machine));
+		}
+		String core = StringUtils.trimToEmpty(applies.getValue("cpu", "core")).toLowerCase(Locale.ROOT);
+		boolean x = (version != null) && StringUtils.defaultString(version.getFamily()).toLowerCase(Locale.ROOT).contains("dosbox-x");
+		if (!x && core.startsWith("dynamic")) {
+			String to = supported(version, "cpu", "core", "normal");
+			if (to != null)
+				result.add(new Problem("win9xcore", "[cpu] core", to, core));
+		}
+	}
+
+	/** the first value the DOSBox version takes for the setting (all if it does not say), null if none */
+	static String supported(org.dbgl.model.aggregate.DosboxVersion version, String section, String item, String... candidates) {
+		org.dbgl.model.conf.ConfValueOptions.Options options = null;
+		try {
+			options = version == null ? null: version.getConfValueOptions().get(section, item);
+		} catch (RuntimeException e) {
+			// not known: any
+		}
+		for (String c: candidates)
+			if ((options == null) || options.isFreeForm() || options.getValues().stream().anyMatch(v -> v.equalsIgnoreCase(c)))
+				return c;
+		return null;
+	}
 }

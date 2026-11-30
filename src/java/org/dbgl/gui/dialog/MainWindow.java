@@ -3027,6 +3027,12 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				doImportDefaultTemplates(true);
 			}
 		}).build();
+		MenuItem_.on(templatesMenu).key("dialog.main.menu.addwin9xtemplate").image(ImageService.IMG_NEW).listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				doAddWindows9xTemplate();
+			}
+		}).build();
 
 		Menu filterMenu = createMenu(appMenuBar, "dialog.main.menu.filter");
 		MenuItem_.on(filterMenu).key("dialog.main.menu.search").image(ImageService.IMG_ZOOM).accel(SWT.F3).listen(new SelectionAdapter() {
@@ -7229,6 +7235,34 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		try {
 			ExecuteUtils.doCreateDosboxConf(dbversion);
 		} catch (IOException e) {
+			Mess_.on(shell_).exception(e).warning();
+		}
+	}
+
+	/**
+	 * alpha 55 (W9-2): a template for Windows 95/98 booted from a hard disk image: with DOSBox-X if there is one (the default one,
+	 * else the newest), the settings of the preset Windows 95/98 and an S3 card and a Sound Blaster 16, booting
+	 */
+	private void doAddWindows9xTemplate() {
+		DosboxVersion x = dbversionsList_.stream().filter(v -> StringUtils.defaultString(v.getFamily()).toLowerCase(java.util.Locale.ROOT).contains("dosbox-x"))
+				.max(java.util.Comparator.comparing(DosboxVersion::isDefault).thenComparing(v -> StringUtils.defaultString(v.getVersion()))).orElse(null);
+		DosboxVersion dbv = x != null ? x: requireDefaultDBVersion();
+		if (dbv == null)
+			return;
+		try {
+			dbv.resetAndLoadConfiguration();
+			Template template = org.dbgl.model.factory.TemplateFactory.create(text_.get("dialog.main.template.win9x.title"), dbv);
+			org.dbgl.util.Presets.Preset win9x = org.dbgl.util.Presets.BUILT_IN.stream().filter(p -> p.key().equals("dialog.preset.win9x")).findFirst().orElseThrow();
+			org.dbgl.util.Presets.apply(template, win9x);
+			org.dbgl.util.Presets.apply(template, new org.dbgl.util.Presets.Preset("win9xtemplate", true,
+				List.of(new org.dbgl.util.Presets.Entry("dosbox", "machine", "svga_s3", "svga_s3trio64"), new org.dbgl.util.Presets.Entry("sblaster", "sbtype", "sb16"))));
+			template.setBooter(true);
+			template = new TemplateRepository().add(template);
+			updateTemplateList(template);
+			String done = text_.get("dialog.main.template.win9x.done", new Object[] {template.getTitle(), dbv.getTitle(), text_.get("dialog.template.tab.mounting"),
+				text_.get("dialog.template.booter")});
+			Mess_.on(shell_).txt(x != null ? done: done + "\n\n" + text_.get("dialog.main.template.win9x.nox")).display();
+		} catch (SQLException | IOException | RuntimeException e) {
 			Mess_.on(shell_).exception(e).warning();
 		}
 	}

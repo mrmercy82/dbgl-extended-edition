@@ -631,8 +631,9 @@ public final class ProfileFindings {
 				solution = "setslirp";
 				fix = fix((p, vs) -> p.getConfiguration().setValue("ne2000", "backend", "slirp"), (p, t) -> t.setRaw("ne2000", "backend", "slirp"));
 			}
-			case "win3sound", "win3nosound", "win3display" -> {
-				// alpha 53: the setting of DOSBox the driver of Windows 3.x was set up with (Windows itself stays as it is)
+			case "win3sound", "win3nosound", "win3display", "win9xmemory", "win9xmemorylarge", "win9xcpu", "win9xmachine", "win9xcore" -> {
+				// alpha 53: the setting of DOSBox the driver of Windows 3.x was set up with (Windows itself stays as it is); alpha 55: the
+				// value Windows 95/98 needs
 				String value = String.valueOf(pr.args()[1]);
 				if (setting != null) {
 					solution = "setwin3";

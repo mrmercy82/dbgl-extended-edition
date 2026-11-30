@@ -19,6 +19,11 @@ New
 - Profile editor, Mounting: if the main program starts Windows 3.x, the line
   “Windows starts:” shows what Windows then starts by itself and from where
   (after WIN, WIN.INI run=/load=, SYSTEM.INI shell=, startup group).
+- Templates > Add template for Windows 95/98: Pentium, 64 MB, S3, SB16,
+  booter; with DOSBox-X if one is set up.
+- Check, Windows 95/98 from a hard disk image: too little or too much memory
+  (below 16 MB, above 512 MB), a CPU below a 486, no SVGA card, the dynamic core
+  outside DOSBox-X; each with a solution.
 
 Changed
 - macOS: if Java 21 is missing, DBGL.app now says so in a window and offers

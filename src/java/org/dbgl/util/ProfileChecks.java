@@ -581,6 +581,7 @@ public final class ProfileChecks {
 				Win9x.Report r = Win9x.read(img);
 				if (r != null) {
 					Win9x.check(r, result);
+					Win9x.checkSettings(prof.getCombinedConfigurationForReading(), prof.getDosboxVersion(), result); // alpha 55 (W9-2)
 					break;
 				}
 			}

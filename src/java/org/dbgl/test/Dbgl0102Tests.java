@@ -4590,6 +4590,34 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** alpha 55 (W9-2): the settings Windows 95/98 booted from an image needs */
+	@Test
+	public void testWin9xSettings() throws Exception {
+		org.dbgl.model.conf.Configuration c = new org.dbgl.model.conf.Configuration();
+		c.setValue("dosbox", "memsize", "8");
+		c.setValue("dosbox", "machine", "vgaonly");
+		c.setValue("cpu", "cputype", "386");
+		c.setValue("cpu", "core", "dynamic");
+		List<org.dbgl.util.ProfileChecks.Problem> found = new java.util.ArrayList<>();
+		org.dbgl.util.Win9x.checkSettings(c, null, found);
+		assertEquals("win9xmemory [dosbox] memsize 64 8|win9xcpu [cpu] cputype pentium_mmx 386|win9xmachine [dosbox] machine svga_s3 vgaonly|win9xcore [cpu] core normal dynamic",
+			found.stream().map(p -> p.key() + " " + java.util.Arrays.stream(p.args()).map(String::valueOf).collect(java.util.stream.Collectors.joining(" "))).collect(java.util.stream.Collectors.joining("|")));
+		// as Windows 95/98 wants it: nothing; more than 512 MB: too much
+		c.setValue("dosbox", "memsize", "1024");
+		c.setValue("dosbox", "machine", "svga_s3");
+		c.setValue("cpu", "cputype", "pentium_mmx");
+		c.setValue("cpu", "core", "normal");
+		found.clear();
+		org.dbgl.util.Win9x.checkSettings(c, null, found);
+		assertEquals(1, found.size());
+		assertEquals("win9xmemorylarge", found.get(0).key());
+		assertEquals("512", found.get(0).args()[1]);
+		c.setValue("dosbox", "memsize", "64");
+		found.clear();
+		org.dbgl.util.Win9x.checkSettings(c, null, found);
+		assertTrue(found.isEmpty());
+	}
+
 	@Test
 	public void testWin3StartedFrom() throws Exception {
 		// alpha 55 (W3-2): what Windows starts and where that is set, each program once, the Program Manager as shell left out
