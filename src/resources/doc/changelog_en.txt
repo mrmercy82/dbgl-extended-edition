@@ -38,6 +38,12 @@ Changed
   renamed and DBGL says so. Backups still have settings.conf at the top of the
   ZIP.
 
+Fixed
+- Import from a folder: with DOSBox Staging 0.82 or newer as the default
+  version the window did not open (it only flashed up). Staging calls the
+  cycles cpu_cycles instead of cycles; the field for them now takes that
+  setting.
+
 
 0.101 alpha 54 (2026-11-29)
 ---------------------------

@@ -1258,16 +1258,23 @@ public class ImportDirDialog extends JobWizardDialog<Object> {
 		}
 	}
 
+	/** TEST a55-5: DOSBox Staging 0.82 and newer have "cpu_cycles" instead of "cycles" (the import window did not open) */
+	private String cyclesItem_ = "cycles";
+
 	private void updateControlsByProfile() {
 		Configuration combinedConf = profile_.getCombinedConfiguration();
-		machine_.setText(combinedConf.getValue("dosbox", "machine"));
-		core_.setText(combinedConf.getValue("cpu", "core"));
-		cycles_.setText(combinedConf.getValue("cpu", "cycles"));
+		cyclesItem_ = !combinedConf.hasValue("cpu", "cycles") && combinedConf.hasValue("cpu", "cpu_cycles") ? "cpu_cycles": "cycles";
+		machine_.setText(StringUtils.defaultString(combinedConf.getValue("dosbox", "machine"))); // a value missing: empty, not an error
+		core_.setText(StringUtils.defaultString(combinedConf.getValue("cpu", "core")));
+		cycles_.setText(StringUtils.defaultString(combinedConf.getValue("cpu", cyclesItem_)));
 	}
 
 	private void updateProfileByControls() {
-		profile_.setValue("dosbox", "machine", machine_.getText());
-		profile_.setValue("cpu", "core", core_.getText());
-		profile_.setValue("cpu", "cycles", cycles_.getText());
+		if (StringUtils.isNotBlank(machine_.getText())) // TEST a55-5: an empty field (the DOSBox has no such setting) is not written
+			profile_.setValue("dosbox", "machine", machine_.getText());
+		if (StringUtils.isNotBlank(core_.getText()))
+			profile_.setValue("cpu", "core", core_.getText());
+		if (StringUtils.isNotBlank(cycles_.getText()))
+			profile_.setValue("cpu", cyclesItem_, cycles_.getText());
 	}
 }
