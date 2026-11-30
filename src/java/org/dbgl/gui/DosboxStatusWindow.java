@@ -18,10 +18,6 @@
  */
 package org.dbgl.gui;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -49,7 +45,6 @@ import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Display;
-import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 
@@ -227,20 +222,7 @@ public class DosboxStatusWindow {
 				clipboard.dispose();
 			}
 		});
-		save.addListener(SWT.Selection, e -> {
-			FileDialog dialog = new FileDialog(dlg, SWT.SAVE);
-			dialog.setFilterExtensions(new String[] {"*.txt", "*.log", "*.*"});
-			dialog.setFileName("dosbox-log-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", Locale.ROOT)) + ".txt");
-			dialog.setOverwrite(true);
-			String file = dialog.open();
-			if (file != null) {
-				try {
-					Files.writeString(new File(file).toPath(), content, StandardCharsets.UTF_8);
-				} catch (IOException ex) {
-					Mess_.on(dlg).exception(ex).warning();
-				}
-			}
-		});
+		save.addListener(SWT.Selection, e -> org.dbgl.gui.controls.ReportSave.saveLog(dlg, "dosbox-log", content)); // TEST a55-8: export, marked
 		close.addListener(SWT.Selection, e -> dlg.close());
 		dlg.setDefaultButton(close);
 		DarkTheme.apply(dlg);
@@ -465,18 +447,8 @@ public class DosboxStatusWindow {
 	}
 
 	private void saveToFile() {
-		FileDialog dialog = new FileDialog(shell_, SWT.SAVE);
-		dialog.setFilterExtensions(new String[] {"*.txt", "*.log", "*.*"});
-		dialog.setFileName("dosbox-log-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", Locale.ROOT)) + ".txt");
-		dialog.setOverwrite(true);
-		String file = dialog.open();
-		if (file == null)
-			return;
-		try {
-			Files.writeString(new File(file).toPath(), rawLog_.toString(), StandardCharsets.UTF_8); // complete, also the repeated lines
-		} catch (IOException e) {
-			Mess_.on(shell_).exception(e).warning();
-		}
+		// complete, also the repeated lines; TEST a55-8: in the folder export at first, then shown marked in its folder
+		org.dbgl.gui.controls.ReportSave.saveLog(shell_, "dosbox-log", rawLog_.toString());
 	}
 
 	private boolean isGone() {

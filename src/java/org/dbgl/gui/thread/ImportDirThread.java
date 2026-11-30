@@ -48,6 +48,8 @@ public class ImportDirThread extends UIThread<GameDirEntry> {
 	private final List<GameDirEntry> games_;
 	private final Profile profile_;
 	private final boolean consultConf_;
+	/** TEST a55-8: the profiles made, to select them in the list afterwards */
+	private final List<Integer> imported_ = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
 
 	public ImportDirThread(Text log, ProgressBar progressBar, Label status, List<GameDirEntry> games, Profile profile, boolean consultConf) {
 		super(log, progressBar, status, true);
@@ -121,12 +123,20 @@ public class ImportDirThread extends UIThread<GameDirEntry> {
 
 		ProfileRepository pRepo = new ProfileRepository();
 		prof = pRepo.add(prof);
+		imported_.add(prof.getId());
 
 		messageLog_.append(PREFIX_OK).append(
 			text_.get("dialog.import.notice.createddbentry", new Object[] {prof.getId(), prof.getConfigurationFile(), prof.getCapturesString(), prof.getDosboxVersion().getTitle()})).append(
 				StringUtils.LF);
 
 		return null;
+	}
+
+	/** TEST a55-8: the IDs of the profiles made */
+	public List<Integer> importedIds() {
+		synchronized (imported_) {
+			return List.copyOf(imported_);
+		}
 	}
 
 	@Override

@@ -120,6 +120,11 @@ public class ImportDirDialog extends JobWizardDialog<Object> {
 		this(parent, dir, exisitingProfiles, false);
 	}
 
+	/** TEST a55-8: the profiles the import made, to select them in the list when the window is closed */
+	public java.util.Set<Integer> importedIds() {
+		return job_ instanceof ImportDirThread t ? new java.util.LinkedHashSet<>(t.importedIds()): java.util.Set.of();
+	}
+
 	public ImportDirDialog(Shell parent, File dir, List<Profile> exisitingProfiles, boolean single) {
 		super(parent, "importdirdialog");
 		dir_ = dir;

@@ -42,6 +42,11 @@ Changed
   Then the folders in it (WINDOWS, CD, SB16 ...) are parts of that game; a
   learned game comes first. With No, a game is looked for in each folder in
   it, as before.
+- Import from a folder: when it is closed, the newly imported profiles are
+  selected and shown in the list.
+- Saving logs (import and other wizards, window of DOSBox): the folder export
+  is chosen at first, as for the reports, and the saved file is then shown
+  marked in its folder.
 
 Fixed
 - Import from a folder: with DOSBox Staging 0.82 or newer as the default

@@ -43,6 +43,11 @@ Geändert
   ein Spiel importiert werden soll. Dann gehören die Ordner darin (WINDOWS, CD,
   SB16 ...) zu diesem Spiel; ein gemerktes Spiel geht dabei vor. Mit Nein wird
   wie bisher in jedem Ordner darin ein Spiel gesucht.
+- Import aus einem Ordner: Nach dem Schließen sind die neu importierten Profile
+  in der Liste markiert und sichtbar.
+- Protokolle speichern (Import und andere Assistenten, Fenster von DOSBox):
+  Der Ordner export ist vorgewählt, wie bei den Berichten, und die gespeicherte
+  Datei wird danach markiert in ihrem Ordner gezeigt.
 
 Fehler behoben
 - Import aus einem Ordner: Mit DOSBox Staging ab 0.82 als Standard-Version

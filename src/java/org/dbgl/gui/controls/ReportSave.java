@@ -99,6 +99,34 @@ public final class ReportSave {
 		menu.setVisible(true);
 	}
 
+	/**
+	 * TEST a55-8: a log (of the import, of DOSBox) saved as a text file: in the folder export at first, as the reports, and
+	 * then shown marked in its folder
+	 *
+	 * @return the file written, or null
+	 */
+	public static File saveLog(Shell shell, String base, String content) {
+		FileDialog dialog = new FileDialog(shell, SWT.SAVE);
+		dialog.setFilterExtensions(new String[] {"*.txt", "*.log", "*.*"});
+		dialog.setFileName(base + "-" + LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", java.util.Locale.ROOT)) + ".txt");
+		File export = FileLocationService.getInstance().getExportDir();
+		if (export.isDirectory() || export.mkdirs())
+			dialog.setFilterPath(export.getPath());
+		dialog.setOverwrite(true);
+		String name = dialog.open();
+		if (name == null)
+			return null;
+		File file = new File(name);
+		try {
+			Files.writeString(file.toPath(), content, StandardCharsets.UTF_8);
+			SystemUtils.showInFolder(file, shell);
+			return file;
+		} catch (RuntimeException | IOException e) {
+			Mess_.on(shell).exception(e).warning();
+			return null;
+		}
+	}
+
 	private static void save(Shell shell, String base, String ending, Supplier<String> content) {
 		FileDialog dialog = new FileDialog(shell, SWT.SAVE);
 		dialog.setFilterExtensions(new String[] {"*." + ending, "*.*"});

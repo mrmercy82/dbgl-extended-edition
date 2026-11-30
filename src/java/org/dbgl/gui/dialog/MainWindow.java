@@ -6910,8 +6910,11 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			single = answer == SWT.YES;
 		}
 		List<Profile> loadedProfiles = new ProfileLoader(shell_, profilesList_).open();
-		if ((loadedProfiles != null) && (new ImportDirDialog(shell_, new File(dir), loadedProfiles, single).open() != null)) {
-			updateProfilesList(getSelectedProfileIds());
+		ImportDirDialog importDialog = loadedProfiles == null ? null: new ImportDirDialog(shell_, new File(dir), loadedProfiles, single);
+		if ((importDialog != null) && (importDialog.open() != null)) {
+			// TEST a55-8: the profiles imported selected (and shown) in the list, else the selection as it was
+			Set<Integer> imported = importDialog.importedIds();
+			updateProfilesList(imported.isEmpty() ? getSelectedProfileIds(): imported);
 			displayProfileInformation(false);
 			// alpha 54 (TEST14): then the games of ScummVM in that folder that have no profile yet (if a ScummVM is entered)
 			if (ScummvmDialog.importDetected(shell_, dbversionsList_, new File(dir), profilesList_) > 0) {

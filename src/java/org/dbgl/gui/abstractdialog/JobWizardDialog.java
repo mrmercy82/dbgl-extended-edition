@@ -102,20 +102,8 @@ public abstract class JobWizardDialog<T> extends WizardDialog<T> {
 				clipboard.dispose();
 			}
 		});
-		save.addListener(org.eclipse.swt.SWT.Selection, e -> {
-			org.eclipse.swt.widgets.FileDialog dialog = new org.eclipse.swt.widgets.FileDialog(shell_, org.eclipse.swt.SWT.SAVE);
-			dialog.setFilterExtensions(new String[] {"*.txt", "*.log", "*.*"});
-			dialog.setFileName("dbgl-log-" + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", java.util.Locale.ROOT)) + ".txt");
-			dialog.setOverwrite(true);
-			String file = dialog.open();
-			if (file == null)
-				return;
-			try {
-				java.nio.file.Files.writeString(new java.io.File(file).toPath(), log_.getText(), java.nio.charset.StandardCharsets.UTF_8);
-			} catch (java.io.IOException ex) {
-				org.dbgl.gui.controls.Mess_.on(shell_).exception(ex).warning();
-			}
-		});
+		// TEST a55-8: in the folder export at first, then shown marked in its folder
+		save.addListener(org.eclipse.swt.SWT.Selection, e -> org.dbgl.gui.controls.ReportSave.saveLog(shell_, "dbgl-log", log_.getText()));
 	}
 	/**
 	 * The status line at the end: "please review the log" only when the log says something. When everything went fine the
