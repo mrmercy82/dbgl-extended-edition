@@ -1,0 +1,72 @@
+# alpha 55: builds all packages of a release with tools/mkrelease.py, as they were built by hand before, and attaches them to
+# the run as an artifact ("release-packages") - to be checked and then attached to the release by hand. It publishes nothing.
+#
+# Started by hand (Actions > Release packages > Run workflow) with the tag or commit to build, e.g. v0.101-alpha55.
+#
+# What it takes, each checked by its SHA-256 below before use (a different file stops the run):
+#   - the Java 21 JRE for Windows (Eclipse Temurin), from the API of Adoptium
+#   - from the assets of the release "build-inputs" of this repository (uploaded once by hand):
+#       DOSBoxSVN.app.zip        DOSBox SVN r4484 for macOS by Dominus (signed, notarized; also checked against its signature
+#                                by tools/verify-macos-app.py inside mkrelease)
+#       dosbox-code-0-r4484.zip  the source of that DOSBox SVN (snapshot of r4484), put next to the packages (GPL)
+#       SDL_sound-1.0.3.tar.gz   the source of SDL_sound 1.0 it uses (LGPL)
+# A new version of one of them: put it there, and its name and SHA-256 here.
+name: Release packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Tag or commit to build (e.g. v0.101-alpha55)'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    env:
+      JRE_RELEASE: 'jdk-21.0.13.1+2'
+      JRE_FILE: 'OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip'
+      JRE_SHA256: 'e15ee1e54a5a3b38027a09cedfa87bc3348d7dd3ce50866dd3d9671d7fffc6c1'
+      SVN_MAC_SHA256: '771d0271d9c3122e60a120a741f2922e34e17afe36e208267362dd543443a3e5'
+      SVN_SOURCE_SHA256: 'bdf560ffe395b7bba728f35948ed601db768f1623157a2538ae188276b65d81b'
+      SDL_SOUND_SHA256: '3999fd0bbb485289a52be14b2f68b571cb84e380cc43387eadf778f64c79e6df'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0  # the source package holds a patch against DBGL 0.100 beta 17
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Get the inputs and check them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/inputs"
+          cd "$RUNNER_TEMP/inputs"
+          gh release download build-inputs -R "$GITHUB_REPOSITORY" -p DOSBoxSVN.app.zip -p dosbox-code-0-r4484.zip -p SDL_sound-1.0.3.tar.gz
+          curl -fsSL --retry 3 -o "$JRE_FILE" "https://api.adoptium.net/v3/binary/version/$(printf %s "$JRE_RELEASE" | sed 's/+/%2B/')/windows/x64/jre/hotspot/normal/eclipse"
+          {
+            echo "$JRE_SHA256  $JRE_FILE"
+            echo "$SVN_MAC_SHA256  DOSBoxSVN.app.zip"
+            echo "$SVN_SOURCE_SHA256  dosbox-code-0-r4484.zip"
+            echo "$SDL_SOUND_SHA256  SDL_sound-1.0.3.tar.gz"
+          } > pins.txt
+          sha256sum -c pins.txt
+      - name: Build the packages
+        run: |
+          I="$RUNNER_TEMP/inputs"
+          python3 -I tools/mkrelease.py --jre "$I/$JRE_FILE" --dosbox-svn-mac "$I/DOSBoxSVN.app.zip" \
+            --dosbox-svn-source "$I/dosbox-code-0-r4484.zip" --dosbox-svn-source "$I/SDL_sound-1.0.3.tar.gz" \
+            --out "$RUNNER_TEMP/out" HEAD
+          ls -l "$RUNNER_TEMP/out"
+          cat "$RUNNER_TEMP/out/SHA256SUMS.txt"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: release-packages
+          path: ${{ runner.temp }}/out/
+          retention-days: 14
