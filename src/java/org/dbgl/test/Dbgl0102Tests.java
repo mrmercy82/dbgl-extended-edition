@@ -4590,6 +4590,47 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** alpha 55 (W3-3): SYSTEM.INI fitted to DOSBox: the values of the sound (safe), S3 and SB16 entered (experimental) */
+	@Test
+	public void testWin3Drivers() throws Exception {
+		// writing into an INI file: a key where it is (any case, keeps the rest of the line before =), else at the end of its
+		// section, a new section at the end, "add" not twice, the line ends kept
+		String ini = "[boot]\r\nshell=progman.exe\r\nDisplay.drv=vga.drv\r\n\r\n[386Enh]\r\ndevice=*vpicd\r\n";
+		String out = org.dbgl.util.Win3Drivers.apply(ini, List.of(new org.dbgl.util.Win3Drivers.Change("boot", "display.drv", "s3vsnd.drv", false),
+			new org.dbgl.util.Win3Drivers.Change("boot", "386grabber", "s3911grb.3gr", false), new org.dbgl.util.Win3Drivers.Change("386Enh", "device", "vsbpd.386", true),
+			new org.dbgl.util.Win3Drivers.Change("386Enh", "device", "*vpicd", true), new org.dbgl.util.Win3Drivers.Change("sndblst.drv", "port", "220", false)));
+		assertEquals("[boot]\r\nshell=progman.exe\r\nDisplay.drv=s3vsnd.drv\r\n386grabber=s3911grb.3gr\r\n\r\n[386Enh]\r\ndevice=*vpicd\r\ndevice=vsbpd.386\r\n\r\n[sndblst.drv]\r\nport=220\r\n", out);
+
+		File root = Files.createTempDirectory("dbgl-w3d-").toFile().getCanonicalFile();
+		try {
+			File win = new File(root, "WINDOWS"), system = new File(win, "SYSTEM");
+			system.mkdirs();
+			Files.write(new File(win, "WIN.COM").toPath(), "MZ".getBytes(StandardCharsets.ISO_8859_1));
+			Files.writeString(new File(win, "SYSTEM.INI").toPath(),
+				"[boot]\r\ndisplay.drv=vga.drv\r\n[drivers]\r\nwave=sndblst2.drv\r\n[sndblst.drv]\r\nport=240\r\nint=5\r\ndmachannel=1\r\n", StandardCharsets.ISO_8859_1);
+			org.dbgl.util.Win3x.Install in = org.dbgl.util.Win3x.of(new File(win, "WIN.COM"));
+			java.util.Map<String, String> dosbox = java.util.Map.of("sbbase", "220", "irq", "7", "dma", "1", "hdma", "5");
+			// safe: port and IRQ to those of DOSBox, DMA as it is, no high DMA where the driver has none
+			assertEquals("[[sndblst.drv] port=220, [sndblst.drv] int=7]", org.dbgl.util.Win3Drivers.soundToDosbox(in, dosbox).toString());
+			// experimental, without the files of the drivers: nothing to offer
+			assertNull(org.dbgl.util.Win3Drivers.s3(in));
+			assertNull(org.dbgl.util.Win3Drivers.sb16(in, "sb16", dosbox)); // a Sound Blaster driver is there already
+			// with them: S3 with its grabber and the driver of the 386 mode
+			for (String f: new String[] {"S3VSND.DRV", "S3911GRB.3GR", "VDDS3VSN.386", "SB16SND.DRV", "SB16FM.DRV", "VSBPD.386"})
+				Files.write(new File(system, f).toPath(), new byte[4]);
+			assertEquals("[[boot] display.drv=s3vsnd.drv, [boot] 386grabber=s3911grb.3gr, [386Enh] display=vdds3vsn.386, [boot.description] display.drv=S3 (DBGL, s3vsnd.drv)]",
+				org.dbgl.util.Win3Drivers.s3(in).toString());
+			// SB16: only with no Sound Blaster driver in Windows and a Sound Blaster 16 in DOSBox
+			Files.writeString(new File(win, "SYSTEM.INI").toPath(), "[boot]\r\ndisplay.drv=vga.drv\r\n[drivers]\r\ntimer=timer.drv\r\n", StandardCharsets.ISO_8859_1);
+			in = org.dbgl.util.Win3x.of(new File(win, "WIN.COM"));
+			assertNull(org.dbgl.util.Win3Drivers.sb16(in, "sbpro2", dosbox));
+			assertEquals("[[drivers] wave=sb16snd.drv, [drivers] midi=sb16fm.drv, [sndblst.drv] port=220, [sndblst.drv] int=7, [sndblst.drv] dmachannel=1, [sndblst.drv] hdmachannel=5, [386Enh] device=vsbpd.386]",
+				org.dbgl.util.Win3Drivers.sb16(in, "sb16", dosbox).toString());
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(root);
+		}
+	}
+
 	/** a program file as Windows has it: MZ, the offset of the new header at 0x3C, there "PE\0\0" or "NE" */
 	static byte[] program(String kind) {
 		byte[] b = new byte[0x200];

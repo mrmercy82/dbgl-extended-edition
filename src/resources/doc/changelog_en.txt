@@ -11,6 +11,11 @@ New
   lacks, DBGL says so: Win32s for a 32-bit program, Video for Windows for AVI
   videos, QuickTime for Windows for MOV videos (looked for in the folder of the
   game or on its CD).
+- Profile > Drivers of Windows 3.x: shows the display and sound drivers of
+  Windows next to the settings of DOSBox; fits the values of the Sound Blaster
+  driver to DOSBox and starts Windows Setup. Experimental: enter the S3 display
+  driver or the Sound Blaster 16 driver from the folder SYSTEM. Before each
+  change SYSTEM.INI is kept as SYSTEM.INI.dbgl-bak.
 
 Changed
 - macOS: if Java 21 is missing, DBGL.app now says so in a window and offers

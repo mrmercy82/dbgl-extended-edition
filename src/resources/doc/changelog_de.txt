@@ -11,6 +11,11 @@ Neu
   diesem Windows fehlt, sagt DBGL es: Win32s für ein 32-Bit-Programm, Video for
   Windows für Videos AVI, QuickTime for Windows für Videos MOV (gesucht im
   Ordner des Spiels oder auf seiner CD).
+- Profil > Treiber von Windows 3.x: zeigt Grafik- und Sound-Treiber des Windows
+  neben den Einstellungen von DOSBox; gleicht die Werte des Sound-Blaster-Treibers
+  an DOSBox an und startet Windows-Setup. Experimentell: S3-Grafiktreiber oder
+  Sound-Blaster-16-Treiber aus dem Ordner SYSTEM eintragen. Vor jeder Änderung
+  bleibt SYSTEM.INI als SYSTEM.INI.dbgl-bak erhalten.
 
 Geändert
 - macOS: Fehlt Java 21, sagt DBGL.app das jetzt in einem Fenster und bietet

@@ -3405,11 +3405,19 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				doWin3Ini();
 			}
 		}).build();
-		// alpha 54: both gray when the selected profile does not start Windows 3.x (read from a copy, the list stays as it is)
+		// alpha 55 (W3-3): the drivers of that Windows next to DOSBox, SYSTEM.INI fitted to it, Windows Setup
+		MenuItem win3Drivers = MenuItem_.on(tools).key("dialog.main.profile.win3drivers").image(ImageService.IMG_SETTINGS).listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				doWin3Drivers();
+			}
+		}).build();
+		// alpha 54: gray when the selected profile does not start Windows 3.x (read from a copy, the list stays as it is)
 		tools.addListener(SWT.Show, e -> {
 			boolean windows = startsWin3(profileTable_.getSelectionIndex());
 			win3Programs.setEnabled(windows);
 			win3Ini.setEnabled(windows);
+			win3Drivers.setEnabled(windows);
 		});
 		MenuItem_.on(tools).build();
 		// alpha 53: as in the menu Profiles; alpha 54 (TEST9): right above Complete profiles, a line above the two
@@ -6651,6 +6659,28 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			return;
 		}
 		new Win3IniDialog(shell_, profile.getTitle(), started.install().dir()).open();
+		org.dbgl.util.ProfileWarnings.forget(profile.getId()); // what "Check profiles" says may differ now
+	}
+
+	/** alpha 55 (W3-3): the window of the drivers of the Windows 3.x the selected profile starts */
+	private void doWin3Drivers() {
+		int index = profileTable_.getSelectionIndex();
+		if (index == -1)
+			return;
+		Profile profile = profilesList_.get(index);
+		try {
+			profile.resetAndLoadConfiguration();
+		} catch (IOException e) {
+			Mess_.on(shell_).exception(e).warning();
+			return;
+		}
+		org.dbgl.util.Win3x.Started started = org.dbgl.util.Win3x.of(profile);
+		File winCom = started == null ? null: org.dbgl.util.Win3x.file(started.install().dir(), "WIN.COM");
+		if ((winCom == null) || (org.dbgl.util.Win3x.file(started.install().dir(), "SYSTEM.INI") == null)) {
+			Mess_.on(shell_).key("dialog.win3programs.nowindows", new Object[] {profile.getTitle()}).display();
+			return;
+		}
+		new Win3DriversDialog(shell_, profile, winCom).open();
 		org.dbgl.util.ProfileWarnings.forget(profile.getId()); // what "Check profiles" says may differ now
 	}
 

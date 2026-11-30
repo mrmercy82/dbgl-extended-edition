@@ -1,0 +1,218 @@
+/*
+ *  Copyright (C) 2026  mrmercy82 (DBGL Extended Edition, written with the help of AI)
+ *  Part of a modified version of DBGL, Copyright (C) 2006-2025  Ronald Blankendaal
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ */
+package org.dbgl.gui.dialog;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.apache.commons.lang3.StringUtils;
+import org.dbgl.gui.abstractdialog.SizeControlledButtonDialog;
+import org.dbgl.gui.controls.Button_;
+import org.dbgl.gui.controls.DarkTheme;
+import org.dbgl.gui.controls.Mess_;
+import org.dbgl.model.aggregate.Profile;
+import org.dbgl.model.conf.Configuration;
+import org.dbgl.util.Win3Drivers;
+import org.dbgl.util.Win3Drivers.Change;
+import org.dbgl.util.Win3x;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.layout.GridLayout;
+import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Group;
+import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Shell;
+
+
+/**
+ * alpha 55 (W3-3): the drivers of the Windows 3.x a profile starts (display, sound) next to what DOSBox is set to, and SYSTEM.INI
+ * fitted to DOSBox: the values of the sound (safe), Windows Setup started (SETUP.EXE under DOS, for display, keyboard, mouse),
+ * and - experimental - the S3 display driver or the SB16 sound driver entered from the folder SYSTEM. Before each change
+ * SYSTEM.INI as it was goes next to it (SYSTEM.INI.dbgl-bak, see Win3IniDialog.write).
+ */
+public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
+
+	private final Profile profile_;
+	private final File winCom_;
+	private Win3x.Install in_;
+	private Label display_, displayDosbox_, sound_, soundDosbox_, soundState_;
+	private Button sync_, setup_, s3_, sb16_;
+
+	public Win3DriversDialog(Shell parent, Profile profile, File winCom) {
+		super(parent, "win3driversdialog");
+		profile_ = profile;
+		winCom_ = winCom;
+	}
+
+	@Override
+	protected String getDialogTitle() {
+		return text_.get("dialog.win3drivers.title");
+	}
+
+	@Override
+	protected boolean prepare() {
+		in_ = Win3x.of(winCom_);
+		return in_ != null;
+	}
+
+	@Override
+	protected void onShellCreated() {
+		contents_.setLayout(new GridLayout(1, false));
+		Label info = new Label(contents_, SWT.WRAP);
+		info.setText(text_.get("dialog.win3drivers.info", new Object[] {profile_.getTitle(), in_.dir().getPath()}));
+		GridData infoData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
+		infoData.widthHint = 640;
+		info.setLayoutData(infoData);
+
+		Group display = group("dialog.win3drivers.displaygroup");
+		display_ = label(display);
+		displayDosbox_ = label(display);
+
+		Group sound = group("dialog.win3drivers.soundgroup");
+		sound_ = label(sound);
+		soundDosbox_ = label(sound);
+		soundState_ = label(sound);
+		sync_ = button(sound, "dialog.win3drivers.syncsound", () -> write(Win3Drivers.soundToDosbox(in_, dosboxSound()), false));
+
+		Group setup = group("dialog.win3drivers.setupgroup");
+		Label setupInfo = label(setup);
+		setupInfo.setText(text_.get("dialog.win3drivers.setupinfo"));
+		setup_ = button(setup, "dialog.win3drivers.setup", this::startSetup);
+
+		Group experimental = group("dialog.win3drivers.experimentalgroup");
+		Label expInfo = label(experimental);
+		expInfo.setText(text_.get("dialog.win3drivers.experimental"));
+		s3_ = button(experimental, "dialog.win3drivers.s3", () -> write(Win3Drivers.s3(in_), true));
+		sb16_ = button(experimental, "dialog.win3drivers.sb16", () -> write(Win3Drivers.sb16(in_, Win3Drivers.dosboxSbtype(applies()), dosboxSound()), true));
+
+		Button close = Button_.on(okCancelButtons_).text().key("button.close").listen(new org.eclipse.swt.events.SelectionAdapter() {
+			@Override
+			public void widgetSelected(org.eclipse.swt.events.SelectionEvent event) {
+				shell_.close();
+			}
+		}).ctrl();
+		setLayoutDataButtons(close);
+		refresh();
+		// all of it visible on opening (the size saved, or 800x600 at first, may be too low for the four groups)
+		org.eclipse.swt.graphics.Point size = shell_.getSize();
+		int want = shell_.computeSize(size.x, SWT.DEFAULT).y;
+		int max = shell_.getDisplay().getClientArea().height - 40;
+		if (want > size.y)
+			shell_.setSize(size.x, Math.min(want, Math.max(size.y, max)));
+		DarkTheme.apply(shell_);
+	}
+
+	private Group group(String key) {
+		Group g = new Group(contents_, SWT.NONE);
+		g.setText(text_.get(key));
+		g.setLayout(new GridLayout(1, false));
+		g.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, true, false));
+		return g;
+	}
+
+	private static Label label(Group g) {
+		Label l = new Label(g, SWT.WRAP);
+		GridData d = new GridData(SWT.FILL, SWT.CENTER, true, false);
+		d.widthHint = 600;
+		l.setLayoutData(d);
+		return l;
+	}
+
+	private Button button(Group g, String key, Runnable action) {
+		Button b = new Button(g, SWT.PUSH);
+		b.setText(text_.get(key));
+		b.addListener(SWT.Selection, e -> action.run());
+		return b;
+	}
+
+	private Configuration applies() {
+		return profile_.getCombinedConfigurationForReading();
+	}
+
+	private Map<String, String> dosboxSound() {
+		return Win3Drivers.dosboxSound(applies());
+	}
+
+	/** what Windows and DOSBox are set to now, and which buttons there is something to do for */
+	private void refresh() {
+		in_ = Win3x.of(winCom_);
+		String drv = StringUtils.defaultIfBlank(in_.system().get("boot", "display.drv"), "-");
+		String desc = in_.system().get("boot.description", "display.drv");
+		display_.setText(text_.get("dialog.win3drivers.display", new Object[] {StringUtils.isBlank(desc) ? drv: drv + " (" + desc.strip() + ")"}));
+		displayDosbox_.setText(text_.get("dialog.win3drivers.dosbox", new Object[] {"[dosbox] machine=" + StringUtils.defaultString(applies().getValue("dosbox", "machine"))}));
+		String wave = StringUtils.defaultIfBlank(in_.system().get("drivers", "wave"), "-");
+		Map<String, String> windows = Win3x.sound(in_), dosbox = dosboxSound();
+		sound_.setText(text_.get("dialog.win3drivers.sound", new Object[] {windows.isEmpty() ? wave + " - " + text_.get("dialog.win3drivers.nosb"): wave + ", " + values(windows)}));
+		soundDosbox_.setText(text_.get("dialog.win3drivers.dosbox", new Object[] {"[sblaster] sbtype=" + Win3Drivers.dosboxSbtype(applies()) + ", " + values(dosbox)}));
+		List<Change> sync = Win3Drivers.soundToDosbox(in_, dosbox);
+		soundState_.setText(windows.isEmpty() ? "": sync.isEmpty() ? text_.get("dialog.win3drivers.soundsame"): text_.get("dialog.win3drivers.soundother", new Object[] {lines(sync)}));
+		sync_.setEnabled(!sync.isEmpty());
+		setup_.setEnabled(Win3x.file(in_.dir(), "SETUP.EXE") != null);
+		s3_.setEnabled(Win3Drivers.s3(in_) != null);
+		sb16_.setEnabled(Win3Drivers.sb16(in_, Win3Drivers.dosboxSbtype(applies()), dosbox) != null);
+		contents_.layout(true, true);
+		shell_.layout(true, true);
+	}
+
+	private String values(Map<String, String> m) {
+		return m.entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).collect(Collectors.joining(", "));
+	}
+
+	private static String lines(List<Change> changes) {
+		return changes.stream().map(Change::toString).collect(Collectors.joining("\n"));
+	}
+
+	/** the changes into SYSTEM.INI after asking (experimental: said so), the file as it was next to it */
+	private void write(List<Change> changes, boolean experimental) {
+		if ((changes == null) || changes.isEmpty())
+			return;
+		File ini = Win3x.file(in_.dir(), "SYSTEM.INI");
+		if (ini == null)
+			return;
+		String key = experimental ? "dialog.win3drivers.confirmexperimental": "dialog.win3drivers.confirm";
+		if (!Mess_.on(shell_).key(key, new Object[] {ini.getName() + Win3IniDialog.BACKUP, lines(changes)}).confirm())
+			return;
+		try {
+			File backup = Win3IniDialog.write(ini, Win3Drivers.apply(Win3IniDialog.read(ini), changes));
+			Mess_.on(shell_).key("dialog.win3drivers.done", new Object[] {backup.getName(), lines(changes)}).display();
+			result_ = Boolean.TRUE;
+		} catch (IOException e) {
+			Mess_.on(shell_).exception(e).warning();
+		}
+		refresh();
+	}
+
+	/** SETUP.EXE of this Windows under DOS, in the profile as it is (a copy of it for this start, the profile stays as it is) */
+	private void startSetup() {
+		File setup = Win3x.file(in_.dir(), "SETUP.EXE");
+		if (setup == null)
+			return;
+		try {
+			Profile copy = org.dbgl.model.factory.ProfileFactory.create(profile_); // with its configuration, as the editor has it
+			copy.setSetupFileLocation(setup.getPath());
+			copy.setSetupParams(StringUtils.EMPTY);
+			org.dbgl.util.ExecuteUtils.doRunProfile(org.dbgl.util.ExecuteUtils.ProfileRunMode.SETUP, copy, false, shell_.getDisplay());
+			result_ = Boolean.TRUE;
+		} catch (IOException | RuntimeException e) {
+			Mess_.on(shell_).exception(e).warning();
+		}
+	}
+}
