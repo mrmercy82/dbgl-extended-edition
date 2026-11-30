@@ -24,6 +24,10 @@ New
 - Check, Windows 95/98 from a hard disk image: too little or too much memory
   (below 16 MB, above 512 MB), a CPU below a 486, no SVGA card, the dynamic core
   outside DOSBox-X; each with a solution.
+- Profiles > Import > Game with a shared Windows 3.x: one Windows for many
+  games. It stays as it is; what Windows and the game write goes into a folder
+  of each profile (overlay, DOSBox Staging or DOSBox-X). The INI editor and the
+  window of the drivers tell for such profiles that changes count for all games.
 
 Changed
 - macOS: if Java 21 is missing, DBGL.app now says so in a window and offers

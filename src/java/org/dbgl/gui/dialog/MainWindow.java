@@ -2767,6 +2767,13 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				doAddGameFromZip();
 			}
 		}).build();
+		// alpha 55 (W3-1): a game of Windows 3.x with a Windows shared by many games (an overlay per profile)
+		MenuItem_.on(imports).key("dialog.main.menu.win3shared").image(ImageService.IMG_NEW).listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				doAddWin3SharedGame();
+			}
+		}).build();
 		MenuItem_.on(imports).build();
 		MenuItem_.on(imports).key("dialog.main.menu.importstoregames").image(ImageService.IMG_IMPORT).listen(new SelectionAdapter() {
 			@Override
@@ -6664,8 +6671,26 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			Mess_.on(shell_).key("dialog.win3programs.nowindows", new Object[] {profile.getTitle()}).display();
 			return;
 		}
+		if (!sharedWindowsConfirmed(profile))
+			return;
 		new Win3IniDialog(shell_, profile.getTitle(), started.install().dir()).open();
 		org.dbgl.util.ProfileWarnings.forget(profile.getId()); // what "Check profiles" says may differ now
+	}
+
+	/**
+	 * alpha 55 (W3-1): a profile with a shared Windows (an overlay on its drive): changes there are for all games that share it,
+	 * and a file the game changed itself is in its overlay and counts first; true if that is all right (or no shared Windows)
+	 */
+	private boolean sharedWindowsConfirmed(Profile profile) {
+		org.dbgl.util.Win3Shared.Shared shared = org.dbgl.util.Win3Shared.of(profile);
+		return (shared == null) || Mess_.on(shell_).key("dialog.win3shared.confirmedit", new Object[] {shared.drive().getPath(), shared.overlay().getPath()}).confirm();
+	}
+
+	/** alpha 55 (W3-1): Profiles > Import > game with a shared Windows 3.x; the new profile selected */
+	private void doAddWin3SharedGame() {
+		Profile profile = new Win3SharedDialog(shell_, dbversionsList_).open();
+		if (profile != null)
+			updateProfilesList(java.util.Set.of(profile.getId()));
 	}
 
 	/** alpha 55 (W3-3): the window of the drivers of the Windows 3.x the selected profile starts */
@@ -6686,6 +6711,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			Mess_.on(shell_).key("dialog.win3programs.nowindows", new Object[] {profile.getTitle()}).display();
 			return;
 		}
+		if (!sharedWindowsConfirmed(profile))
+			return;
 		new Win3DriversDialog(shell_, profile, winCom).open();
 		org.dbgl.util.ProfileWarnings.forget(profile.getId()); // what "Check profiles" says may differ now
 	}

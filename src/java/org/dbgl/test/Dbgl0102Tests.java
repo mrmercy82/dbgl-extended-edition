@@ -4590,6 +4590,48 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** alpha 55 (W3-1): one Windows 3.x for many games, an overlay per profile */
+	@Test
+	public void testWin3Shared() throws Exception {
+		File root = Files.createTempDirectory("dbgl-w3sh-").toFile().getCanonicalFile();
+		try {
+			File drive = new File(root, "WIN31"), win = new File(drive, "WINDOWS"), game = new File(root, "games/CONGO"), inC = new File(drive, "GAMES/MYST");
+			win.mkdirs();
+			game.mkdirs();
+			inC.mkdirs();
+			Files.write(new File(win, "WIN.COM").toPath(), "MZ".getBytes(StandardCharsets.ISO_8859_1));
+			Files.write(new File(game, "Congo.exe").toPath(), "MZ".getBytes(StandardCharsets.ISO_8859_1));
+			Files.write(new File(inC, "MYST.EXE").toPath(), "MZ".getBytes(StandardCharsets.ISO_8859_1));
+			// Windows: the folder chosen, or WINDOWS in it
+			assertEquals(win, org.dbgl.util.Win3Shared.windowsDir(drive));
+			assertEquals(win, org.dbgl.util.Win3Shared.windowsDir(win));
+			assertNull(org.dbgl.util.Win3Shared.windowsDir(game));
+			// the overlay folder by the title, a number if it is there
+			File overlays = new File(root, "WIN3OVL");
+			assertEquals(new File(overlays, "Congo_Descent"), org.dbgl.util.Win3Shared.newOverlayDir(overlays, "Congo: Descent"));
+			new File(overlays, "Congo_Descent").mkdirs();
+			assertEquals(new File(overlays, "Congo_Descent_2"), org.dbgl.util.Win3Shared.newOverlayDir(overlays, "Congo: Descent"));
+			// a game elsewhere: D:
+			org.dbgl.util.Win3Shared.Plan plan = org.dbgl.util.Win3Shared.plan(drive, new File(game, "Congo.exe"), new File(overlays, "Congo"));
+			assertEquals(drive, plan.drive());
+			assertEquals(game, plan.gameDir());
+			assertEquals("D:\\CONGO.EXE", org.dbgl.util.Win3Shared.dosPath(plan, new File(game, "Congo.exe")));
+			List<org.dbgl.model.conf.mount.Mount> mounts = org.dbgl.util.Win3Shared.mounts(plan);
+			assertEquals(3, mounts.size());
+			assertTrue(mounts.get(1) instanceof org.dbgl.model.conf.mount.OverlayMount);
+			assertEquals('C', Character.toUpperCase(mounts.get(1).getDrive()));
+			assertEquals('D', Character.toUpperCase(mounts.get(2).getDrive()));
+			// a game in the folder of Windows: on C:, no D:
+			plan = org.dbgl.util.Win3Shared.plan(win, new File(inC, "MYST.EXE"), new File(overlays, "Myst"));
+			assertTrue(plan.gameOnC());
+			assertEquals("C:\\GAMES\\MYST\\MYST.EXE", org.dbgl.util.Win3Shared.dosPath(plan, new File(inC, "MYST.EXE")));
+			assertEquals(2, org.dbgl.util.Win3Shared.mounts(plan).size());
+			assertNull(org.dbgl.util.Win3Shared.plan(game, new File(game, "Congo.exe"), overlays)); // no Windows
+		} finally {
+			org.apache.commons.io.FileUtils.deleteDirectory(root);
+		}
+	}
+
 	/** alpha 55 (W9-2): the settings Windows 95/98 booted from an image needs */
 	@Test
 	public void testWin9xSettings() throws Exception {
