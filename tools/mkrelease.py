@@ -24,7 +24,7 @@ DBGL.app/Contents/Resources/DOSBoxSVN.app unchanged, after tools/verify-macos-ap
 packages, as the GPL and LGPL ask for with the program; without them there is no macOS package with DOSBox SVN.
 Since alpha 53 (rebuilt then and checked against the update packages of alpha 52).
 """
-import argparse, glob, hashlib, io, os, shutil, subprocess, sys, tarfile, tempfile, time, zipfile
+import argparse, contextlib, glob, gzip, hashlib, io, os, shutil, subprocess, sys, tarfile, tempfile, time, zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEXTS = os.path.join(REPO, 'tools', 'release')
@@ -84,7 +84,13 @@ class Tree:
                 z.writestr(zi, data, compresslevel=9)
 
     def tar(self, path, mode, top=''):
-        with tarfile.open(path, mode) as t:
+        with contextlib.ExitStack() as stack:
+            if mode == 'w:gz':  # alpha 55: the gzip header with the time of the commit (tarfile puts in the time of packing), no name
+                raw = stack.enter_context(open(path, 'wb'))
+                gz = stack.enter_context(gzip.GzipFile(filename='', mode='wb', compresslevel=9, fileobj=raw, mtime=TS_EPOCH))
+                t = stack.enter_context(tarfile.open(fileobj=gz, mode='w'))
+            else:
+                t = stack.enter_context(tarfile.open(path, mode))
             def info(name, typ, m, size=0):
                 ti = tarfile.TarInfo(name); ti.type = typ; ti.mode = m; ti.size = size; ti.mtime = TS_EPOCH; ti.uname = ti.gname = ''; return ti
             seen = set()
