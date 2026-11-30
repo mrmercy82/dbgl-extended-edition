@@ -113,10 +113,18 @@ public class ImportDirDialog extends JobWizardDialog<Object> {
 	private Combo machine_, core_, cycles_, mapper_;
 	private Button consultConf_;
 
+	/** TEST a55-6: the chosen folder is one game (asked when it looks like one), the folders in it are parts of it */
+	private final boolean single_;
+
 	public ImportDirDialog(Shell parent, File dir, List<Profile> exisitingProfiles) {
+		this(parent, dir, exisitingProfiles, false);
+	}
+
+	public ImportDirDialog(Shell parent, File dir, List<Profile> exisitingProfiles, boolean single) {
 		super(parent, "importdirdialog");
 		dir_ = dir;
 		existingProfiles_ = exisitingProfiles;
+		single_ = single;
 	}
 
 	@Override
@@ -365,7 +373,10 @@ public class ImportDirDialog extends JobWizardDialog<Object> {
 							games_.add(gameDirEntry);
 					}
 					games_ = nestedOnce(games_); // TEST26: the same start program in a folder and one below it: one game, the upper one
-					games_ = markRoot(games_, dir_); // TEST27: a game found in the chosen folder itself (loose files there): told, not ticked
+					// TEST27: a game found in the chosen folder itself (loose files there): told, not ticked; TEST a55-6: unless the
+					// chosen folder is the one game (made of all found in it, below)
+					if (!single_)
+						games_ = markRoot(games_, dir_);
 					// alpha 53 (TEST24): one import from a folder: also the game folders not recognized by their files (as "Games without
 					// profile from folder" had them), the title from their text files or CD images if the database of MobyGames has it,
 					// else from the name of the folder
@@ -376,11 +387,11 @@ public class ImportDirDialog extends JobWizardDialog<Object> {
 					int recognized = games_.size();
 					List<GameDirEntry> extra;
 					try {
-						extra = unrecognizedFolders(dir_, games_, existingProfiles_, dosboxDirs, cached(org.dbgl.util.ProfileCompletion.databaseLookup()),
+						extra = unrecognizedFolders(dir_, single_ ? List.of(): games_, existingProfiles_, dosboxDirs, cached(org.dbgl.util.ProfileCompletion.databaseLookup()),
 							(n, of, name) -> display_.asyncExec(() -> {
 								if (!scanStatus_.isDisposed())
 									scanStatus_.setText(text_.get("dialog.importdir.notice.folderat", new Object[] {n, of, name}));
-							}), known, sourceOf);
+							}), known, sourceOf, single_);
 					} catch (RuntimeException e) { // TEST26: told, not lost in the thread; the games recognized stay
 						e.printStackTrace();
 						extra = List.of();
@@ -391,6 +402,8 @@ public class ImportDirDialog extends JobWizardDialog<Object> {
 							scanStatus_.setText("");
 					});
 					games_.addAll(extra);
+					if (single_) // TEST a55-6: the chosen folder is the one game: the best of what was found in it
+						games_ = asOneGame(games_, dir_);
 					long fromText = extra.stream().filter(g -> g.score_ > 0).count();
 					int extras = extra.size();
 					display_.asyncExec(() -> scanInfo_.append(text_.get("dialog.importdir.notice.foldersfound", new Object[] {extras, fromText, recognized}).concat(
@@ -493,6 +506,24 @@ public class ImportDirDialog extends JobWizardDialog<Object> {
 	}
 
 	/**
+	 * TEST a55-6: the chosen folder is the one game: of what was recognized in it (by its files), the best one (score, then the
+	 * shortest path), for the chosen folder (mounted as C:, so a Windows next to it is found); the others are parts of it
+	 */
+	public static List<GameDirEntry> asOneGame(List<GameDirEntry> games, File root) {
+		if (games.isEmpty())
+			return games;
+		// a learned game first (it was checked by someone), then by score, then the shortest path
+		GameDirEntry best = games.stream().sorted(java.util.Comparator.comparing((GameDirEntry g) -> !g.learned_).thenComparingInt(g -> -g.score_).thenComparingInt(
+			g -> g.dir_.getPath().length())).findFirst().get();
+		GameDirEntry one = new GameDirEntry(root, best.getOptMain(), best.getOptSetup(), best.executables_, best.webProfile_, best.score_, best.explanation_);
+		one.params_ = best.params_;
+		one.cdImage_ = best.cdImage_;
+		one.learned_ = best.learned_;
+		one.notes_.addAll(best.notes_);
+		return new ArrayList<>(List.of(one));
+	}
+
+	/**
 	 * TEST28: games found with the same title in several folders (copies of a game, an installer folder next to the game): each
 	 * gets a note on the other folders; only one stays ticked: the one with the highest score, then the shortest folder path
 	 * (the copy with the plainer name: "PRINCE" before "PRINCE - Kopie")
@@ -567,6 +598,7 @@ public class ImportDirDialog extends JobWizardDialog<Object> {
 		GameDirEntry entry = new GameDirEntry(dir, Optional.of(winCom), Optional.empty(), exes, web, 35, e.main().name() + " (35, " + onCd.image().getName() + ") - " + source);
 		entry.params_ = win[1];
 		entry.cdImage_ = onCd.image();
+		entry.learned_ = true;
 		entry.notes_.add(entry.explanation_);
 		entry.notes_.add(org.dbgl.service.TextService.getInstance().get("dialog.importdir.windowsgame", new Object[] {StringUtils.defaultIfBlank(win[1], "-")}));
 		return entry;
@@ -586,12 +618,19 @@ public class ImportDirDialog extends JobWizardDialog<Object> {
 	public static List<GameDirEntry> unrecognizedFolders(File dir, List<GameDirEntry> recognized, List<Profile> existing, List<File> dosboxDirs,
 			java.util.function.Function<String, List<org.dbgl.model.WebProfile>> lookup, Progress progress, List<org.dbgl.util.OwnKnownGames.Entry> known,
 			java.util.function.Function<org.dbgl.util.OwnKnownGames.Entry, String> sourceOf) {
+		return unrecognizedFolders(dir, recognized, existing, dosboxDirs, lookup, progress, known, sourceOf, false);
+	}
+
+	/** TEST a55-6: single, the chosen folder is the one game folder */
+	public static List<GameDirEntry> unrecognizedFolders(File dir, List<GameDirEntry> recognized, List<Profile> existing, List<File> dosboxDirs,
+			java.util.function.Function<String, List<org.dbgl.model.WebProfile>> lookup, Progress progress, List<org.dbgl.util.OwnKnownGames.Entry> known,
+			java.util.function.Function<org.dbgl.util.OwnKnownGames.Entry, String> sourceOf, boolean single) {
 		List<GameDirEntry> result = new ArrayList<>();
 		File[] top = dir.listFiles(File::isDirectory);
 		int of = top == null ? 0: top.length;
 		int[] n = {0};
-		org.dbgl.util.UnlinkedGames.Result found = org.dbgl.util.UnlinkedGames.find(dir, org.dbgl.util.UnlinkedGames.usedBy(existing), dosboxDirs,
-			progress == null ? null: f -> progress.at(++n[0], of, f.getName()), null);
+		org.dbgl.util.UnlinkedGames.Result found = single ? org.dbgl.util.UnlinkedGames.findSingle(dir, org.dbgl.util.UnlinkedGames.usedBy(existing), dosboxDirs)
+				: org.dbgl.util.UnlinkedGames.find(dir, org.dbgl.util.UnlinkedGames.usedBy(existing), dosboxDirs, progress == null ? null: f -> progress.at(++n[0], of, f.getName()), null);
 		var text = org.dbgl.service.TextService.getInstance();
 		int at = 0;
 		for (org.dbgl.util.UnlinkedGames.Game g: found.games()) {
@@ -764,9 +803,10 @@ public class ImportDirDialog extends JobWizardDialog<Object> {
 					+ org.dbgl.service.TextService.getInstance().get("dialog.importdir.ownchanged"));
 		String explanation = main.get().getName() + " (35)" + (setup.isPresent() ? ", " + setup.get().getName() + " (15)": StringUtils.EMPTY) + " - "
 				+ source;
-		if (entry.main().windows())
-			return windowsGame(dir, main.get(), setup, exes, web, setup.isPresent() ? 50: 35, explanation);
-		return new GameDirEntry(dir, main, setup, exes, web, setup.isPresent() ? 50: 35, explanation);
+		GameDirEntry learned = entry.main().windows() ? windowsGame(dir, main.get(), setup, exes, web, setup.isPresent() ? 50: 35, explanation)
+				: new GameDirEntry(dir, main, setup, exes, web, setup.isPresent() ? 50: 35, explanation);
+		learned.learned_ = true; // TEST a55-6
+		return learned;
 	}
 
 	/**

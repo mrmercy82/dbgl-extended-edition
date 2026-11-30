@@ -135,6 +135,42 @@ public final class UnlinkedGames {
 	 * not a game: games of GOG and Steam have their DOSBox in a folder below and are counted as such).
 	 */
 	public static Result find(File chosen, List<File> used, List<File> programs, Consumer<File> progress, BooleanSupplier cancelled) {
+		return find(chosen, used, programs, progress, cancelled, false);
+	}
+
+	/**
+	 * TEST a55-6: the chosen folder itself as the one game folder ("Import games from folder" on the folder of a game): the
+	 * folders in it are parts of the game (WINDOWS, CD, SB16 ...), not games of their own
+	 */
+	public static Result findSingle(File chosen, List<File> used, List<File> programs) {
+		return find(chosen, used, programs, null, null, true);
+	}
+
+	/**
+	 * TEST a55-6: the chosen folder looks like one game rather than a folder of games: programs right in it, a Windows in a folder
+	 * right in it (WIN.COM with its SYSTEM.INI), or an image of a CD right in it or in a folder right in it. Asked then
+	 */
+	public static boolean looksLikeOneGame(File dir) {
+		File[] files = dir == null ? null: dir.listFiles();
+		if (files == null)
+			return false;
+		for (File f: files) {
+			String name = f.getName().toLowerCase(java.util.Locale.ROOT);
+			if (f.isFile() && (name.matches(".*\\.(exe|com|bat)") || name.matches(".*\\.(iso|cue)")))
+				return true;
+			if (f.isDirectory()) {
+				File winCom = Win3x.file(f, "WIN.COM"), systemIni = Win3x.file(f, "SYSTEM.INI");
+				if ((winCom != null) && winCom.isFile() && (systemIni != null) && systemIni.isFile())
+					return true;
+				File[] in = f.listFiles(g -> g.isFile() && g.getName().toLowerCase(java.util.Locale.ROOT).matches(".*\\.(iso|cue)"));
+				if ((in != null) && (in.length > 0))
+					return true;
+			}
+		}
+		return false;
+	}
+
+	private static Result find(File chosen, List<File> used, List<File> programs, Consumer<File> progress, BooleanSupplier cancelled, boolean single) {
 		File root;
 		try {
 			root = chosen.getCanonicalFile();
@@ -163,7 +199,8 @@ public final class UnlinkedGames {
 		}
 		List<Game> games = new ArrayList<>();
 		int linked = 0, windows = 0, store = 0, empty = 0;
-		File[] dirs = root.listFiles(f -> f.isDirectory() && !f.getName().startsWith(".") && !Files.isSymbolicLink(f.toPath()));
+		File[] dirs = single ? new File[] {root}: root.listFiles(f -> f.isDirectory() && !f.getName().startsWith(".") && !Files.isSymbolicLink(f.toPath()));
+		File top = single && (root.getParentFile() != null) ? root.getParentFile(): root; // the folder the game folders are in
 		if (dirs == null)
 			return new Result(games, 0, 0, 0, 0);
 		java.util.Arrays.sort(dirs, Comparator.comparing(File::getName, String.CASE_INSENSITIVE_ORDER));
@@ -175,7 +212,7 @@ public final class UnlinkedGames {
 			java.nio.file.Path d = dir.toPath();
 			if (emulators.stream().anyMatch(p -> p.startsWith(d) || d.startsWith(p)) || emulatorAtTop(dir))
 				continue;
-			if (linked(dir, root, canonicalUsed)) {
+			if (linked(dir, top, canonicalUsed)) {
 				linked++;
 				continue;
 			}

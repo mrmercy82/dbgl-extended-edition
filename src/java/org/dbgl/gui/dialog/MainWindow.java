@@ -6900,8 +6900,17 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		if (requireDefaultDBVersion() == null)
 			return;
 
+		// TEST a55-6: the folder of one game chosen (a Windows in it, programs or a CD image right in it): as that one game?
+		boolean single = false;
+		if (org.dbgl.util.UnlinkedGames.looksLikeOneGame(new File(dir))) {
+			int answer = Mess_.on(shell_).key("dialog.main.confirm.importonegame", new Object[] {new File(dir).getName()}).choose(
+				SWT.ICON_QUESTION | SWT.YES | SWT.NO | SWT.CANCEL, text_.get("dialog.importdir.title2"));
+			if (answer == SWT.CANCEL)
+				return;
+			single = answer == SWT.YES;
+		}
 		List<Profile> loadedProfiles = new ProfileLoader(shell_, profilesList_).open();
-		if ((loadedProfiles != null) && (new ImportDirDialog(shell_, new File(dir), loadedProfiles).open() != null)) {
+		if ((loadedProfiles != null) && (new ImportDirDialog(shell_, new File(dir), loadedProfiles, single).open() != null)) {
 			updateProfilesList(getSelectedProfileIds());
 			displayProfileInformation(false);
 			// alpha 54 (TEST14): then the games of ScummVM in that folder that have no profile yet (if a ScummVM is entered)

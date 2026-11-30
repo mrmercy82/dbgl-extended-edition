@@ -4590,6 +4590,65 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** TEST a55-6: the folder of one game chosen for the import (WINDOWS, CD, SB16 ... in it): asked, and then one game */
+	@Test
+	public void testImportFolderAsOneGame() throws Exception {
+		File base = Files.createTempDirectory("dbgl-one-").toFile().getCanonicalFile();
+		try {
+			File game = new File(base, "congo2"), win = new File(game, "WINDOWS"), cd = new File(game, "CD"), sb = new File(game, "SB16"), tool = new File(game, "BATSH220");
+			for (File d: new File[] {win, cd, sb, tool, new File(game, "CONGO")})
+				d.mkdirs();
+			Files.write(new File(win, "WIN.COM").toPath(), "MZ dos program".getBytes(StandardCharsets.ISO_8859_1));
+			Files.writeString(new File(win, "SYSTEM.INI").toPath(), "[boot]\r\nshell=progman.exe\r\n", StandardCharsets.ISO_8859_1);
+			Files.write(new File(sb, "DIAGNOSE.EXE").toPath(), "MZ sound".getBytes(StandardCharsets.ISO_8859_1));
+			Files.write(new File(tool, "BATSH.EXE").toPath(), "MZ tool".getBytes(StandardCharsets.ISO_8859_1));
+			Files.writeString(new File(new File(game, "CONGO"), "README.TXT").toPath(), "read me");
+			byte[] exe = "MZ the game on its cd".getBytes(StandardCharsets.ISO_8859_1);
+			File iso = new File(cd, "congo.iso");
+			writeIso(iso, "CDGAME.EXE", exe);
+			String md5 = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("MD5").digest(exe));
+			org.dbgl.util.OwnKnownGames.Entry learned = new org.dbgl.util.OwnKnownGames.Entry("Ein Spiel auf CD", "", "", "1995", "Adventure",
+				List.of(new org.dbgl.util.OwnKnownGames.KnownFile("CDGAME.EXE", md5, false, true, true)));
+
+			// it looks like one game; the folder above it does not
+			assertTrue(org.dbgl.util.UnlinkedGames.looksLikeOneGame(game));
+			assertFalse(org.dbgl.util.UnlinkedGames.looksLikeOneGame(base));
+
+			// as before (No): each folder in it a game of its own
+			List<org.dbgl.model.repository.GameFilesRepository.GameDirEntry> each = org.dbgl.gui.dialog.wizard.ImportDirDialog.unrecognizedFolders(game, List.of(), List.of(), List.of(), null, null,
+				List.of(learned), x -> "own", false);
+			assertTrue(each.size() >= 2);
+
+			// as one game (Yes): the folder itself, Windows starting the learned game from its CD
+			List<org.dbgl.model.repository.GameFilesRepository.GameDirEntry> one = org.dbgl.gui.dialog.wizard.ImportDirDialog.unrecognizedFolders(game, List.of(), List.of(), List.of(), null, null,
+				List.of(learned), x -> "own", true);
+			assertEquals(1, one.size());
+			assertEquals(game, one.get(0).dir_);
+			assertEquals("Ein Spiel auf CD", one.get(0).webProfile_.getTitle());
+			assertEquals("WIN.COM", one.get(0).getMain().getName());
+			assertEquals("D:\\CDGAME.EXE", one.get(0).params_);
+			assertEquals(iso, one.get(0).cdImage_);
+			// one game without a learned one: Windows in it as the start program, the title from the folder
+			one = org.dbgl.gui.dialog.wizard.ImportDirDialog.unrecognizedFolders(game, List.of(), List.of(), List.of(), null, null, List.of(), x -> "own", true);
+			assertEquals(1, one.size());
+			assertEquals(game, one.get(0).dir_);
+			assertEquals("WIN.COM", one.get(0).getMain().getName());
+
+			// of several found in it, a learned one wins over others (a program of the sound card recognized by the database)
+			org.dbgl.model.repository.GameFilesRepository.GameDirEntry other = new org.dbgl.model.repository.GameFilesRepository.GameDirEntry(sb, java.util.Optional.of(new File(sb, "DIAGNOSE.EXE")),
+				java.util.Optional.empty(), List.of(), new org.dbgl.model.WebProfile(), 90, "database");
+			org.dbgl.model.repository.GameFilesRepository.GameDirEntry fromCd = org.dbgl.gui.dialog.wizard.ImportDirDialog.unrecognizedFolders(game, List.of(), List.of(), List.of(), null, null,
+				List.of(learned), x -> "own", true).get(0);
+			List<org.dbgl.model.repository.GameFilesRepository.GameDirEntry> merged = org.dbgl.gui.dialog.wizard.ImportDirDialog.asOneGame(new java.util.ArrayList<>(List.of(other, fromCd)), game);
+			assertEquals(1, merged.size());
+			assertEquals(game, merged.get(0).dir_);
+			assertEquals("WIN.COM", merged.get(0).getMain().getName());
+			assertEquals(iso, merged.get(0).cdImage_);
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(base);
+		}
+	}
+
 	/** alpha 55: settings.conf moves into the folder config; older versions keep working as far as they can */
 	@Test
 	public void testSettingsIntoConfig() throws Exception {

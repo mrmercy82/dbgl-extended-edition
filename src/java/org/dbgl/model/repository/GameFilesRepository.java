@@ -131,6 +131,8 @@ public class GameFilesRepository {
 		public String params_ = "";
 		/** EE alpha 55: an image of the CD of the game in its folder, mounted as D: (a learned game of Windows on CD) */
 		public File cdImage_;
+		/** EE TEST a55-6: recognized as a learned game (own or of the community list), comes first when a folder is one game */
+		public boolean learned_;
 		/** EE TEST28: not ticked at first in the import (the same title found more than once, a game in the chosen folder itself) */
 		public boolean untick_;
 		/** EE TEST29: notes shown in a column of the import (the same title elsewhere, a copy below, Windows in the folder ...) */

@@ -37,6 +37,11 @@ Changed
   creates one at the top again, the settings in config stay, the other file is
   renamed and DBGL says so. Backups still have settings.conf at the top of the
   ZIP.
+- Import from a folder: if the chosen folder looks like one game (programs, a
+  Windows or a CD image in it), DBGL asks whether to import it as one game.
+  Then the folders in it (WINDOWS, CD, SB16 ...) are parts of that game; a
+  learned game comes first. With No, a game is looked for in each folder in
+  it, as before.
 
 Fixed
 - Import from a folder: with DOSBox Staging 0.82 or newer as the default
