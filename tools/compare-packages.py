@@ -10,9 +10,10 @@ alpha 55: compares two sets of release packages (as tools/mkrelease.py makes the
   python3 -I tools/compare-packages.py FOLDER_A FOLDER_B
 
 For each package in both folders (ZIP, JAR, tar.gz, tar.xz): every file in it with its name, content, time and mode, the
-archives in it (dbgl.jar in the ZIP) the same way, and the order. What is left out is only how the data is compressed: zlib
-and zlib-ng (the Python of some systems) pack the same data into slightly different bytes, so SHA256SUMS.txt of two builds
-on different systems can differ although the packages hold exactly the same.
+archives in it (dbgl.jar in the ZIP, the libraries) the same way by what is in them, and the order. What is left out is
+only how the data is compressed: zlib, zlib-ng (the Python of some systems) and the zlib in Java pack the same data into
+slightly different bytes, so SHA256SUMS.txt of two builds on different systems can differ although the packages hold
+exactly the same (on one system two builds of a commit are the same byte for byte).
 
 Exit code 0 if every package in both folders has the same content, 1 otherwise. Nothing is unpacked to the disk.
 """
@@ -28,15 +29,18 @@ def content(name, data):
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             for i in z.infolist():
                 d = z.read(i)
-                lines.append('%s|zip|%s|%s|%o' % (i.filename, hashlib.sha256(d).hexdigest(), i.date_time, i.external_attr >> 16))
-                if i.filename.lower().endswith(NESTED):
+                nested = i.filename.lower().endswith(NESTED) and zipfile.is_zipfile(io.BytesIO(d))
+                # an archive within (dbgl.jar): by what is in it, not by its packed bytes (Java packs it with its own zlib)
+                lines.append('%s|zip|%s|%s|%o' % (i.filename, 'archive' if nested else hashlib.sha256(d).hexdigest(), i.date_time, i.external_attr >> 16))
+                if nested:
                     lines += ['  ' + l for l in content(i.filename, d)]
     elif '.tar' in name.lower():
         with tarfile.open(fileobj=io.BytesIO(data)) as t:
             for m in t.getmembers():
                 d = t.extractfile(m).read() if m.isfile() else b''
-                lines.append('%s|tar%s|%s|%d|%o|%s' % (m.name, m.type.decode(), hashlib.sha256(d).hexdigest(), m.mtime, m.mode, m.linkname))
-                if m.isfile() and m.name.lower().endswith(NESTED):
+                nested = m.isfile() and m.name.lower().endswith(NESTED) and zipfile.is_zipfile(io.BytesIO(d))
+                lines.append('%s|tar%s|%s|%d|%o|%s' % (m.name, m.type.decode(), 'archive' if nested else hashlib.sha256(d).hexdigest(), m.mtime, m.mode, m.linkname))
+                if nested:
                     lines += ['  ' + l for l in content(m.name, d)]
     else:
         lines.append('%s|file|%s' % (name, hashlib.sha256(data).hexdigest()))
