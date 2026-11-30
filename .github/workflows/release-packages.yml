@@ -10,6 +10,7 @@
 #                                by tools/verify-macos-app.py inside mkrelease)
 #       dosbox-code-0-r4484.zip  the source of that DOSBox SVN (snapshot of r4484), put next to the packages (GPL)
 #       SDL_sound-1.0.3.tar.gz   the source of SDL_sound 1.0 it uses (LGPL)
+#     (the two sources may also be named as in the release packages: source-dosbox-code-0-r4484.zip, source-SDL_sound-1.0.3.tar.gz)
 # A new version of one of them: put it there, and its name and SHA-256 here.
 name: Release packages
 
@@ -48,7 +49,9 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/inputs"
           cd "$RUNNER_TEMP/inputs"
-          gh release download build-inputs -R "$GITHUB_REPOSITORY" -p DOSBoxSVN.app.zip -p dosbox-code-0-r4484.zip -p SDL_sound-1.0.3.tar.gz
+          # the sources also under the names of the release packages ("source-..."), as attached to the releases
+          gh release download build-inputs -R "$GITHUB_REPOSITORY" -p '*DOSBoxSVN.app.zip' -p '*dosbox-code-0-r4484.zip' -p '*SDL_sound-1.0.3.tar.gz'
+          for f in source-*; do [ -e "$f" ] && mv -f "$f" "${f#source-}"; done
           curl -fsSL --retry 3 -o "$JRE_FILE" "https://api.adoptium.net/v3/binary/version/$(printf %s "$JRE_RELEASE" | sed 's/+/%2B/')/windows/x64/jre/hotspot/normal/eclipse"
           {
             echo "$JRE_SHA256  $JRE_FILE"
