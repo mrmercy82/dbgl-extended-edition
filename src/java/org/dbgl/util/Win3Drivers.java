@@ -85,6 +85,15 @@ public final class Win3Drivers {
 		return result;
 	}
 
+	/** alpha 55: the values of the Sound Blaster of DOSBox as lines of [sndblst.drv], for a Sound Blaster driver just entered */
+	public static List<Change> soundValues(Map<String, String> dosbox) {
+		List<Change> result = new ArrayList<>();
+		for (String[] k: SOUND)
+			if (dosbox.containsKey(k[0]))
+				result.add(new Change("sndblst.drv", k[1], dosbox.get(k[0]), false));
+		return result;
+	}
+
 	/** the file in the folder SYSTEM of that Windows whose name fits (any case), or null */
 	static File systemFile(Win3x.Install in, String regex) {
 		for (File system: Win3x.folders(in, "SYSTEM")) { // alpha 55: the overlay of the profile first (a shared Windows)

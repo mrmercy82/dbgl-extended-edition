@@ -60,6 +60,12 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	private File over_;
 	private Label display_, displayDosbox_, displayState_, sound_, soundDosbox_, soundState_;
 	private Button sync_, setup_, s3_, sb16_;
+	// alpha 55: the drivers the setup files offer (SETUP.INF of Windows, OEMSETUP.INF of a driver disk)
+	private org.eclipse.swt.widgets.Combo infDisplay_, infSound_;
+	private Button infDisplayEnter_, infSoundEnter_;
+	private Label infState_;
+	private final List<File> infFolders_ = new java.util.ArrayList<>();
+	private List<org.dbgl.util.Win3Inf.Driver> infDisplays_ = List.of(), infSounds_ = List.of();
 
 	public Win3DriversDialog(Shell parent, Profile profile, File winCom) {
 		super(parent, "win3driversdialog");
@@ -108,6 +114,44 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		Label setupInfo = label(setup);
 		setupInfo.setText(text_.get("dialog.win3drivers.setupinfo"));
 		setup_ = button(setup, "dialog.win3drivers.setup", this::startSetup);
+
+		Group inf = group("dialog.win3drivers.infgroup");
+		Label infInfo = label(inf);
+		infInfo.setText(text_.get("dialog.win3drivers.infinfo"));
+		org.eclipse.swt.widgets.Composite rows = new org.eclipse.swt.widgets.Composite(inf, SWT.NONE);
+		GridLayout rl = new GridLayout(3, false);
+		rl.marginWidth = 0;
+		rl.marginHeight = 0;
+		rows.setLayout(rl);
+		rows.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+		new Label(rows, SWT.NONE).setText(text_.get("dialog.win3drivers.displaygroup"));
+		infDisplay_ = new org.eclipse.swt.widgets.Combo(rows, SWT.READ_ONLY);
+		infDisplay_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+		infDisplayEnter_ = new Button(rows, SWT.PUSH);
+		infDisplayEnter_.setText(text_.get("dialog.win3drivers.infenter"));
+		infDisplayEnter_.addListener(SWT.Selection, e -> enterFromInf(infDisplays_, infDisplay_, false));
+		new Label(rows, SWT.NONE).setText(text_.get("dialog.win3drivers.soundgroup"));
+		infSound_ = new org.eclipse.swt.widgets.Combo(rows, SWT.READ_ONLY);
+		infSound_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+		infSoundEnter_ = new Button(rows, SWT.PUSH);
+		infSoundEnter_.setText(text_.get("dialog.win3drivers.infenter"));
+		infSoundEnter_.addListener(SWT.Selection, e -> enterFromInf(infSounds_, infSound_, true));
+		infState_ = label(inf);
+		button(inf, "dialog.win3drivers.inffolder", () -> {
+			org.eclipse.swt.widgets.DirectoryDialog d = new org.eclipse.swt.widgets.DirectoryDialog(shell_);
+			d.setFilterPath(in_.dir().getPath());
+			String dir = d.open();
+			if (dir != null) {
+				File folder = new File(dir);
+				if (org.dbgl.util.Win3Inf.infs(folder).isEmpty())
+					Mess_.on(shell_).key("dialog.win3drivers.infnone", new Object[] {dir}).display();
+				else if (!infFolders_.contains(folder))
+					infFolders_.add(folder);
+				refresh();
+			}
+		});
+		infDisplay_.addListener(SWT.Selection, e -> infButtons());
+		infSound_.addListener(SWT.Selection, e -> infButtons());
 
 		Group experimental = group("dialog.win3drivers.experimentalgroup");
 		Label expInfo = label(experimental);
@@ -190,8 +234,115 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		setup_.setEnabled(Win3x.file(in_.dir(), "SETUP.EXE") != null);
 		s3_.setEnabled(Win3Drivers.s3(in_) != null);
 		sb16_.setEnabled(Win3Drivers.sb16(in_, Win3Drivers.dosboxSbtype(applies()), dosbox) != null);
+		loadInfs();
 		contents_.layout(true, true);
 		shell_.layout(true, true);
+	}
+
+	/** the drivers of the setup files: of the folder SYSTEM (and its overlay), of Windows itself and of the folders chosen */
+	private void loadInfs() {
+		List<File> folders = new java.util.ArrayList<>(Win3x.folders(in_, "SYSTEM"));
+		if (over_ != null)
+			folders.add(over_);
+		folders.add(in_.dir());
+		folders.addAll(infFolders_);
+		String fonts = null; // SETUP.INF of Windows has the fonts for each resolution; a driver disk often has none
+		List<org.dbgl.util.Win3Inf.Driver> displays = new java.util.ArrayList<>(), sounds = new java.util.ArrayList<>();
+		java.util.Map<File, String> texts = new java.util.LinkedHashMap<>();
+		for (File folder: folders)
+			for (File f: org.dbgl.util.Win3Inf.infs(folder))
+				try {
+					String text = org.dbgl.util.Win3Inf.read(f);
+					texts.putIfAbsent(f, text);
+					if ((fonts == null) && f.getName().equalsIgnoreCase("SETUP.INF"))
+						fonts = text;
+				} catch (IOException e) {
+					// not to be read: as not there
+				}
+		java.util.Set<String> seen = new java.util.HashSet<>();
+		for (java.util.Map.Entry<File, String> e: texts.entrySet()) {
+			for (org.dbgl.util.Win3Inf.Driver d: org.dbgl.util.Win3Inf.displays(e.getValue(), fonts, e.getKey()))
+				if (seen.add("d|" + d.description().toLowerCase(java.util.Locale.ROOT) + "|" + d.changes()))
+					displays.add(d);
+			for (org.dbgl.util.Win3Inf.Driver d: org.dbgl.util.Win3Inf.installable(e.getValue(), e.getKey()))
+				if (seen.add("s|" + d.description().toLowerCase(java.util.Locale.ROOT) + "|" + d.changes()))
+					sounds.add(d);
+		}
+		infDisplays_ = displays;
+		infSounds_ = sounds;
+		fill(infDisplay_, displays);
+		fill(infSound_, sounds);
+		infState_.setText(displays.isEmpty() && sounds.isEmpty() ? text_.get("dialog.win3drivers.infempty")
+				: text_.get("dialog.win3drivers.inffound", new Object[] {texts.keySet().stream().map(File::getName).distinct().collect(Collectors.joining(", "))}));
+		infButtons();
+	}
+
+	/** the drivers by their description, those whose files are not all there marked; the one chosen before stays chosen */
+	private void fill(org.eclipse.swt.widgets.Combo combo, List<org.dbgl.util.Win3Inf.Driver> drivers) {
+		String was = combo.getText();
+		List<File> system = systemFolders();
+		String[] items = drivers.stream().map(d -> org.dbgl.util.Win3Inf.files(d, system).complete() ? d.description()
+				: text_.get("dialog.win3drivers.infincomplete", new Object[] {d.description()})).toArray(String[]::new);
+		combo.setItems(items);
+		int i = java.util.Arrays.asList(items).indexOf(was);
+		if (i >= 0)
+			combo.select(i);
+		combo.setEnabled(items.length > 0);
+	}
+
+	private List<File> systemFolders() {
+		return Win3x.folders(in_, "SYSTEM");
+	}
+
+	private void infButtons() {
+		infDisplayEnter_.setEnabled(infDisplay_.getSelectionIndex() >= 0);
+		infSoundEnter_.setEnabled(infSound_.getSelectionIndex() >= 0);
+	}
+
+	/**
+	 * the driver chosen as Windows Setup would enter it: its files copied into the folder SYSTEM if they are next to the setup
+	 * file (not packed), then its lines into SYSTEM.INI; for a Sound Blaster driver also its values from DOSBox
+	 */
+	private void enterFromInf(List<org.dbgl.util.Win3Inf.Driver> drivers, org.eclipse.swt.widgets.Combo combo, boolean sound) {
+		int i = combo.getSelectionIndex();
+		if ((i < 0) || (i >= drivers.size()))
+			return;
+		org.dbgl.util.Win3Inf.Driver driver = drivers.get(i);
+		org.dbgl.util.Win3Inf.Files_ files = org.dbgl.util.Win3Inf.files(driver, systemFolders());
+		if (!files.complete()) {
+			Mess_.on(shell_).key("dialog.win3drivers.infmissing", new Object[] {driver.description(), String.join(", ", files.missing()), String.join(", ", files.packed())}).display();
+			return;
+		}
+		List<Change> changes = new java.util.ArrayList<>(driver.changes());
+		String name = driver.files().isEmpty() ? "": driver.files().get(0);
+		if (sound && (name.startsWith("sb") || name.startsWith("sndblst")))
+			changes.addAll(Win3Drivers.soundValues(dosboxSound()));
+		File seen = Win3x.file(in_, "SYSTEM.INI");
+		if (seen == null)
+			return;
+		String copies = files.toCopy().isEmpty() ? "": "\n\n" + text_.get("dialog.win3drivers.infcopy",
+			new Object[] {files.toCopy().stream().map(File::getName).collect(Collectors.joining(", ")), driver.inf().getParent()});
+		if (!Mess_.on(shell_).txt(text_.get("dialog.win3drivers.infconfirm", new Object[] {driver.description(), driver.inf().getName(), seen.getName() + Win3IniDialog.BACKUP, lines(changes)}) + copies
+				+ "\n\n" + text_.get("dialog.win3drivers.infgoon")).confirm())
+			return;
+		try {
+			if (!files.toCopy().isEmpty()) {
+				// into SYSTEM of the overlay with a shared Windows, else of Windows itself
+				File base = over_ != null ? over_: in_.dir();
+				File system = Win3x.folder(base, "SYSTEM") != null ? Win3x.folder(base, "SYSTEM"): new File(base, "SYSTEM");
+				java.nio.file.Files.createDirectories(system.toPath());
+				for (File f: files.toCopy())
+					java.nio.file.Files.copy(f.toPath(), new File(system, f.getName().toUpperCase(java.util.Locale.ROOT)).toPath());
+			}
+			File ini = Win3IniDialog.forWriting(seen, over_);
+			File backup = Win3IniDialog.write(ini, Win3Drivers.apply(Win3IniDialog.read(ini), changes));
+			Mess_.on(shell_).txt(text_.get("dialog.win3drivers.done", new Object[] {backup.getName(), lines(changes)}) + "\n\n"
+					+ text_.get("dialog.win3drivers.orig", new Object[] {ini.getName() + Win3IniDialog.ORIGINAL})).display();
+			result_ = Boolean.TRUE;
+		} catch (IOException e) {
+			Mess_.on(shell_).exception(e).warning();
+		}
+		refresh();
 	}
 
 	private String values(Map<String, String> m) {

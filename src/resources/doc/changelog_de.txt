@@ -18,6 +18,11 @@ Neu
   Sound-Blaster-16-Treiber aus dem Ordner SYSTEM eintragen. Vor jeder Änderung
   bleibt SYSTEM.INI als SYSTEM.INI.dbgl-bak erhalten, die Datei vor der ersten
   Änderung zusätzlich als SYSTEM.INI.dbgl-orig.
+- Treiber von Windows 3.x, „Treiber aus einer Setup-Datei“: DBGL liest SETUP.INF
+  von Windows und OEMSETUP.INF einer Treiberdiskette und trägt den gewählten
+  Grafik- oder Soundtreiber mit den Zeilen des Herstellers ein (Treiber,
+  Grabber, Schriften, Auflösung), wie es Windows-Setup täte. Fehlende oder nur
+  gepackte Dateien werden genannt.
 - Profileditor, Laufwerke: Startet das Hauptprogramm Windows 3.x, zeigt die
   Zeile „Windows startet:“, was Windows danach von selbst startet und woher
   (nach WIN, WIN.INI run=/load=, SYSTEM.INI shell=, Autostart-Gruppe). Ebenso
@@ -39,8 +44,10 @@ Neu
   gemeinsame Windows. Beim Löschen eines solchen Profils lässt sich sein
   Änderungsordner mitlöschen.
 - Profil, Info: neue Felder „Version“ (frei, z. B. „gepatcht 1.07“, „CD“) und
-  „Sprachen“ („De“ oder „De,En,Fr“; DBGL schreibt sie einheitlich). Beide als
-  Spalten der Profilliste (Einstellungen > Spalten), zum Sortieren, im Filter
+  „Sprachen“: Kürzel nach ISO 639-1 („De“ oder „De,En,Fr“), getippt oder aus
+  einer Liste angekreuzt, ohne Doppelte und für alle Profile in derselben
+  Reihenfolge. Beide als Spalten der Profilliste (anfangs sichtbar;
+  Einstellungen > Spalten), zum Sortieren, im Filter
   (jede Sprache einzeln), im Export/Import, auf dem USB-Stick, bei mehreren
   Profilen auf einmal und in „Rückgängig“. Eigene Tabelle in der Datenbank
   (Version 0.106); ältere DBGL-Versionen übergehen sie.
@@ -97,6 +104,12 @@ Geändert
   gehen erst, wenn der Bericht fertig ist.
 
 Fehler behoben
+- Profileditor mit DOSBox-X: Das erste Setzen vieler Einstellungen auf einmal
+  (Voreinstellung, „Empfohlene Windows 9x-Einstellungen“) dauerte viele
+  Sekunden, weil jede weitere Einstellung ihre Gruppe neu anordnete.
+- Laufwerk hinzufügen: Ein Programm (z. B. WIN.COM) als Abbild gewählt ergab
+  „imgmount ... -t cdrom“. DBGL sagt jetzt, dass es kein Abbild ist und wie
+  ein Ordner zum Laufwerk wird.
 - Startet ein Profil WIN ohne Endung, konnte DBGL je nach Dateisystem WIN.INI
   statt WIN.COM für das Programm halten (Windows dann nicht erkannt). Jetzt in
   der Reihenfolge von DOS: .COM, .EXE, .BAT.

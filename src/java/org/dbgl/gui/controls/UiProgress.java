@@ -37,7 +37,7 @@ public final class UiProgress implements AutoCloseable {
 
 	private final Shell parent_;
 	private final String message_;
-	private final int total_;
+	private int total_;
 	private final long start_ = System.currentTimeMillis();
 	private int done_;
 	private Shell shell_;
@@ -47,6 +47,16 @@ public final class UiProgress implements AutoCloseable {
 		parent_ = parent;
 		message_ = message;
 		total_ = Math.max(1, total);
+	}
+
+	/** alpha 55: the work still to do is known better now: that many parts are left after those done */
+	public void left(int parts) {
+		total_ = Math.max(1, done_ + Math.max(0, parts));
+		if ((bar_ != null) && !bar_.isDisposed()) {
+			bar_.setMaximum(total_);
+			bar_.setSelection(done_);
+			shell_.update();
+		}
 	}
 
 	/** one part of the work is done */

@@ -223,6 +223,11 @@ public abstract class SizeControlledPagedDialog<T> extends SizeControlledButtonD
 		return false;
 	}
 
+	/** alpha 55: how many pages there are, built or not (for a progress bar) */
+	protected int pageCount() {
+		return pageGenerators_.size();
+	}
+
 	/** how many pages are not built yet (for a progress bar) */
 	protected int pagesToCompute() {
 		return (int)pageGenerators_.keySet().stream().filter(k -> !pages_.containsKey(k)).count();

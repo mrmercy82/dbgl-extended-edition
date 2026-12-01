@@ -689,11 +689,16 @@ public abstract class EditConfigurableDialog<T> extends SizeControlledPagedDialo
 		TemplateProfileBase configurable = currentConfigurable();
 		var text = TextService.getInstance();
 		// the pages not built yet are built first (all settings count): with a bar, it can take a moment
-		try (org.dbgl.gui.controls.UiProgress progress = new org.dbgl.gui.controls.UiProgress(shell_, text.get("dialog.profile.working"), pagesToCompute() + 2)) {
+		// (the further settings of each page count as much as the page itself: with DOSBox-X they are most of the work)
+		// how many pages have further settings is known only when the pages are there: as many as pages for a start
+		boolean extras = supportsMoreSettingsPage();
+		try (org.dbgl.gui.controls.UiProgress progress = new org.dbgl.gui.controls.UiProgress(shell_, text.get("dialog.profile.working"),
+				pagesToCompute() + (extras ? pageCount(): 0) + 1)) {
 			computeAllPages(configurable, progress);
-			if (supportsMoreSettingsPage())
-				extras_.buildAll(configurable);
-			progress.step();
+			if (extras) {
+				progress.left(extras_.pagesToBuild(configurable) + 1);
+				extras_.buildAll(configurable, progress::step);
+			}
 			updateConfigurableByControls(configurable);
 			progress.step();
 		}

@@ -167,7 +167,30 @@ public abstract class EditProfileDialog<T> extends EditConfigurableDialog<T> {
 			Profile::setGameVersionText).build(metaControls_).init(configurable);
 		Chain.on(composite).lbl(l -> l.key("dialog.profile.languages")).txt(t -> t.tooltip("dialog.profile.languages.tooltip")).profile(Profile::getLanguagesText, Profile::setLanguagesText).build(
 			metaControls_).init(configurable);
-		new org.eclipse.swt.widgets.Label(composite, SWT.NONE);
+		// codes of ISO 639-1 only, none twice, in one order for all profiles: typed (put into that form on leaving the field,
+		// what is no code is taken out and told) or ticked in a list
+		org.eclipse.swt.widgets.Control[] soFar = composite.getChildren();
+		final Text languages = (Text)soFar[soFar.length - 1];
+		languages.addListener(SWT.FocusOut, e -> {
+			String typed = languages.getText();
+			if (typed.isBlank() || typed.equals(Profile.normalizeLanguages(typed)))
+				return;
+			java.util.List<String> not = Profile.invalidLanguages(typed);
+			languages.setText(Profile.normalizeLanguages(typed));
+			if (!not.isEmpty())
+				languages.getDisplay().asyncExec(() -> {
+					if (!languages.isDisposed())
+						Mess_.on(shell_).key("dialog.profile.languages.invalid", new Object[] {String.join(", ", not)}).display();
+				});
+		});
+		org.eclipse.swt.widgets.Button chooseLanguages = new org.eclipse.swt.widgets.Button(composite, SWT.PUSH);
+		chooseLanguages.setText("...");
+		chooseLanguages.setToolTipText(text_.get("dialog.profile.languages.choose"));
+		chooseLanguages.addListener(SWT.Selection, e -> {
+			String chosen = new org.dbgl.gui.dialog.LanguagesDialog(shell_, languages.getText()).open();
+			if (chosen != null)
+				languages.setText(chosen);
+		});
 
 		// alpha 48: as wide as the page allows, not as wide as the longest name in the list (the page had to be scrolled sideways)
 		for (org.eclipse.swt.widgets.Combo combo: new org.eclipse.swt.widgets.Combo[] {developer_, publisher_, genre_, year_, series})

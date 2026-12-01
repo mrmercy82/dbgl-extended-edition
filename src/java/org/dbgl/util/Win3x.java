@@ -94,7 +94,7 @@ public final class Win3x {
 	}
 
 	/** alpha 55: the folders of that name in the Windows folder and in its overlay (SYSTEM), those that are there */
-	static List<File> folders(Install in, String name) {
+	public static List<File> folders(Install in, String name) {
 		List<File> result = new ArrayList<>();
 		File over = in.over() == null ? null: folder(in.over(), name);
 		if (over != null)
@@ -702,7 +702,7 @@ public final class Win3x {
 	}
 
 	/** alpha 55: a folder in a folder by its name in any case (as file does for files), or null */
-	static File folder(File dir, String name) {
+	public static File folder(File dir, String name) {
 		String[] names = dir == null ? null: dir.list();
 		if (names != null)
 			for (String n: names)

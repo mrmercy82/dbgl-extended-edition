@@ -226,10 +226,24 @@ public final class ExtraSettings {
 
 	/** the search looks through all pages, so all settings must exist */
 	void buildAll(TemplateProfileBase configurable) {
+		buildAll(configurable, null);
+	}
+
+	/** alpha 55: with a step (of a progress bar) after each page built */
+	void buildAll(TemplateProfileBase configurable, Runnable step) {
 		compute(configurable);
 		for (String key: byPage_.keySet())
-			if (builtFor_.get(key) != configurable.getDosboxVersion())
+			if (builtFor_.get(key) != configurable.getDosboxVersion()) {
 				build(configurable, key);
+				if (step != null)
+					step.run();
+			}
+	}
+
+	/** alpha 55: how many pages buildAll would build (for a progress bar) */
+	int pagesToBuild(TemplateProfileBase configurable) {
+		compute(configurable);
+		return (int)byPage_.keySet().stream().filter(key -> builtFor_.get(key) != configurable.getDosboxVersion()).count();
 	}
 
 	/**
@@ -368,7 +382,9 @@ public final class ExtraSettings {
 		if (g.label().isDisposed())
 			return;
 		boolean changed = g.isChanged();
-		if (Boolean.valueOf(changed).equals(g.label().getData(BOLD)))
+		// alpha 55: a label not marked yet is not bold - so far the first time counted as a change for every setting, with a new
+		// layout of its group each (17 seconds for the settings of DOSBox-X when all were set at once)
+		if (changed == Boolean.TRUE.equals(g.label().getData(BOLD)))
 			return;
 		if (changed && (bold_ == null)) {
 			FontData[] fd = g.label().getFont().getFontData();

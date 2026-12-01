@@ -18,6 +18,10 @@ New
   driver or the Sound Blaster 16 driver from the folder SYSTEM. Before each
   change SYSTEM.INI is kept as SYSTEM.INI.dbgl-bak, the file before the first
   change also as SYSTEM.INI.dbgl-orig.
+- Drivers of Windows 3.x, “Drivers from a setup file”: DBGL reads SETUP.INF of
+  Windows and OEMSETUP.INF of a driver disk and enters the display or sound
+  driver chosen with the lines of its maker (driver, grabbers, fonts,
+  resolution), as Windows Setup would. Files missing or only packed are told.
 - Profile editor, Mounting: if the main program starts Windows 3.x, the line
   “Windows starts:” shows what Windows then starts by itself and from where
   (after WIN, WIN.INI run=/load=, SYSTEM.INI shell=, startup group). The same
@@ -39,8 +43,10 @@ New
   the shared Windows. When such a profile is deleted, its folder of changes
   can be deleted with it.
 - Profile, Info: new fields “Version” (free text, e.g. “patched 1.07”, “CD”)
-  and “Languages” (“De” or “De,En,Fr”; DBGL writes them in one form). Both as
-  columns of the profile list (Settings > Columns), for sorting, in the filter
+  and “Languages”: codes of ISO 639-1 (“De” or “De,En,Fr”), typed or ticked in
+  a list, none twice and in the same order for all profiles. Both as columns
+  of the profile list (shown at first; Settings > Columns), for sorting, in the
+  filter
   (each language on its own), in export/import, on the USB stick, for several
   profiles at once and in “Undo”. A table of its own in the database (version
   0.106); older DBGL versions pass it over.
@@ -95,6 +101,12 @@ Changed
   marked in its folder. Copying and saving only work once the report is done.
 
 Fixed
+- Profile editor with DOSBox-X: setting many settings at once for the first
+  time (a preset, “recommended Windows 9x settings”) took many seconds, as
+  each further setting laid out its group again.
+- Add a drive: a program (e.g. WIN.COM) chosen as an image gave “imgmount ...
+  -t cdrom”. DBGL now says that it is no image and how a folder becomes a
+  drive.
 - If a profile starts WIN without its extension, DBGL could take WIN.INI for
   the program instead of WIN.COM, depending on the file system (Windows then
   not recognized). Now in the order of DOS: .COM, .EXE, .BAT.

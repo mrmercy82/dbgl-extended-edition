@@ -442,8 +442,8 @@ public class SettingsService {
 		settings_.setValue("gui", "column33visible", false);
 		settings_.setValue("gui", "column34visible", false);
 		settings_.setValue("gui", "column35visible", false);
-		settings_.setValue("gui", "column36visible", false);
-		settings_.setValue("gui", "column37visible", false);
+		settings_.setValue("gui", "column36visible", true); // alpha 55: the version of the game and its languages, shown until hidden
+		settings_.setValue("gui", "column37visible", true);
 		settings_.setValue("gui", "column2_1width", "300");
 		settings_.setValue("gui", "column2_2width", "250");
 		settings_.setValue("gui", "column2_3width", "250");

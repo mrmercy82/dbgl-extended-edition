@@ -390,6 +390,13 @@ public class EditMountDialog extends SizeControlledButtonDialog<String> {
 		} else if (mountImageButton.getSelection()) {
 			if (StringUtils.isBlank(imgMountImage.getText()))
 				mess.key("dialog.mount.required.image").bind(imgMountImage);
+			else {
+				// alpha 55: a program (WIN.COM) is no image - "imgmount C WIN.COM -t cdrom" is not what was meant, its folder as a drive is
+				String first = imgMountImage.getText().split("\\R")[0].strip();
+				String lower = first.toLowerCase(java.util.Locale.ROOT);
+				if (java.util.Arrays.stream(org.dbgl.util.FilesUtils.dosExecutables()).anyMatch(lower::endsWith))
+					mess.key("dialog.mount.notanimage", new Object[] {new java.io.File(first).getName(), text_.get("dialog.mount.mountdir")}).bind(imgMountImage);
+			}
 			if (imgMountFs.getText().equalsIgnoreCase("none") && StringUtils.isBlank(imgMountSize.getText()))
 				offerGeometry(imgMountImage, imgMountSize); // read from the image, if it says (alpha 48)
 			if (imgMountFs.getText().equalsIgnoreCase("none") && StringUtils.isBlank(imgMountSize.getText()))

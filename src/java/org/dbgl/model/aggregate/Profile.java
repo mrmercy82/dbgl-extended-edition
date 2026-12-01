@@ -120,18 +120,32 @@ public class Profile extends TemplateProfileBase {
 		languages_ = languages == null ? "": normalizeLanguages(languages);
 	}
 
+	/** the language codes of ISO 639-1 (two letters), lower case */
+	public static final java.util.Set<String> ISO_LANGUAGES = java.util.Arrays.stream(java.util.Locale.getISOLanguages()).filter(c -> c.length() == 2).collect(
+		java.util.stream.Collectors.toCollection(java.util.TreeSet::new));
+
 	/**
-	 * the languages in one form: separated by a comma without a blank, each with a capital first letter, none twice ("de, EN;
-	 * fr" - "De,En,Fr")
+	 * the languages in one form: codes of ISO 639-1 only, each with a capital first letter, none twice, by the alphabet and
+	 * separated by a comma without a blank - the same for every profile ("en, DE; fr" and "fr de en" are both "De,En,Fr").
+	 * What is no such code is left out (see invalidLanguages).
 	 */
 	public static String normalizeLanguages(String languages) {
-		java.util.Set<String> result = new java.util.LinkedHashSet<>();
+		java.util.Set<String> result = new java.util.TreeSet<>();
 		for (String s: languages.split("[,;/|\\s]+")) {
-			String t = s.strip();
-			if (!t.isEmpty())
-				result.add(t.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + t.substring(1).toLowerCase(java.util.Locale.ROOT));
+			String t = s.strip().toLowerCase(java.util.Locale.ROOT);
+			if (ISO_LANGUAGES.contains(t))
+				result.add(t.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + t.substring(1));
 		}
 		return String.join(",", result);
+	}
+
+	/** what of the text is no language code of ISO 639-1 ("deutsch", "ger"), as typed */
+	public static java.util.List<String> invalidLanguages(String languages) {
+		java.util.List<String> result = new java.util.ArrayList<>();
+		for (String s: org.apache.commons.lang3.StringUtils.defaultString(languages).split("[,;/|\\s]+"))
+			if (!s.isBlank() && !ISO_LANGUAGES.contains(s.strip().toLowerCase(java.util.Locale.ROOT)))
+				result.add(s.strip());
+		return result;
 	}
 
 	/** @return the hint shown at the start, null if it was not read from the database */

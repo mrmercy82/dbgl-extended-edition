@@ -4595,6 +4595,61 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** alpha 55: the drivers of a setup file of Windows 3.x and the lines of SYSTEM.INI for them */
+	@Test
+	public void testWin3Inf() throws Exception {
+		String setup = "[display]\r\n; profile = driver, description, resolution, 286 grabber, logo code, VDD, 386 grabber, ega.sys, logo data, work section\r\n"
+				+ "vga      = 2:vga.drv,     \"VGA\",    \"100,96,96\",   2:vgacolor.2gr, 2:vgalogo.lgo, 2:*vddvga,   2:vga.3gr,   , 2:vgalogo.rle\r\n"
+				+ "8514     = 1:8514.drv,    \"8514/A\", \"100,120,120\", 2:vgacolor.2gr, 2:vgalogo.lgo, 2:vdd8514.386, 2:8514.3gr, , 2:vgalogo.rle ; a comment\r\n"
+				+ "[sysfonts]\r\n1:vgasys.fon,\"VGA (640x480) resolution System Font\", \"100,96,96\"\r\n1:8514sys.fon,\"8514/a System Font\", \"100,120,120\"\r\n"
+				+ "[fixedfonts]\r\n1:vgafix.fon,\"VGA Fixed\", \"100,96,96\"\r\n[oemfonts]\r\n1:vgaoem.fon,\"VGA Terminal\", \"100,96,96\"\r\n";
+		String oem = "[disks]\r\n1 = ., \"S3 Drivers, Disk 1\", disk1\r\n[display]\r\n"
+				+ "s3-800-8 = 1:s3.drv, \"S3 800x600, 256 colors; small fonts\", \"100,96,96\", 1:vgacolor.2gr, 1:vgalogo.lgo, 1:vdds3.386, 1:s3.3gr, , 1:vgalogo.rle, s3-800-8\r\n"
+				+ "[s3-800-8]\r\n1:s3helper.dll,0:system,,,,\r\n,,system.ini,s3.drv,\"WIDTH=\",\"WIDTH=800\"\r\n,,system.ini,s3.drv,\"COLORS=\",\"COLORS=256\"\r\n,,win.ini,x,\"a=\",\"a=1\"\r\n"
+				+ "[Installable.Drivers]\r\nsb16snd = 1:sb16snd.drv, \"Wave,MIDI,Aux,Mixer\", \"Creative Sound Blaster 16 Wave and MIDI\", \"1:vsbpd.386\",,\r\n";
+		// the drivers of Windows itself: its fonts by the resolution, the VDD within WIN386 is no file
+		List<org.dbgl.util.Win3Inf.Driver> own = org.dbgl.util.Win3Inf.displays(setup, null, null);
+		assertEquals(List.of("VGA", "8514/A"), own.stream().map(d -> d.description()).toList());
+		assertEquals("[[boot] display.drv=vga.drv, [boot] 386grabber=vga.3gr, [boot] 286grabber=vgacolor.2gr, [boot] fonts.fon=vgasys.fon, [boot] fixedfon.fon=vgafix.fon, "
+				+ "[boot] oemfonts.fon=vgaoem.fon, [386Enh] display=*vddvga, [boot.description] display.drv=VGA]", own.get(0).changes().toString());
+		assertEquals(List.of("vga.drv", "vga.3gr", "vgacolor.2gr", "vgasys.fon", "vgafix.fon", "vgaoem.fon"), own.get(0).files());
+		assertTrue(own.get(1).files().contains("vdd8514.386"));
+		assertTrue(own.get(1).changes().toString().contains("fonts.fon=8514sys.fon"));
+		// a driver disk: a comma and a semicolon within the description, the fonts from Windows, the work section
+		List<org.dbgl.util.Win3Inf.Driver> s3 = org.dbgl.util.Win3Inf.displays(oem, setup, new File("OEMSETUP.INF"));
+		assertEquals(1, s3.size());
+		assertEquals("S3 800x600, 256 colors; small fonts", s3.get(0).description());
+		String lines = s3.get(0).changes().toString();
+		assertTrue(lines, lines.contains("[boot] display.drv=s3.drv") && lines.contains("[boot] 386grabber=s3.3gr") && lines.contains("[386Enh] display=vdds3.386")
+				&& lines.contains("[boot] fonts.fon=vgasys.fon") && lines.contains("[s3.drv] WIDTH=800") && lines.contains("[s3.drv] COLORS=256") && !lines.contains("a=1"));
+		assertTrue(s3.get(0).files().containsAll(List.of("s3.drv", "s3.3gr", "vdds3.386", "s3helper.dll")));
+		// the sound driver: a line of [drivers] for each type, its VxD as one more device=
+		List<org.dbgl.util.Win3Inf.Driver> sound = org.dbgl.util.Win3Inf.installable(oem, null);
+		assertEquals("[[drivers] Wave=sb16snd.drv, [drivers] MIDI=sb16snd.drv, [drivers] Aux=sb16snd.drv, [drivers] Mixer=sb16snd.drv, [386Enh] device=vsbpd.386]",
+			sound.get(0).changes().toString());
+		assertEquals("Creative Sound Blaster 16 Wave and MIDI", sound.get(0).description());
+		// the files: in SYSTEM, next to the setup file (to copy), only packed, or nowhere
+		File root = Files.createTempDirectory("dbgl-inf-").toFile().getCanonicalFile();
+		try {
+			File system = new File(root, "SYSTEM"), disk = new File(root, "disk");
+			system.mkdirs();
+			disk.mkdirs();
+			for (String n: new String[] {"VGACOLOR.2GR", "VGASYS.FON", "VGAFIX.FON", "VGAOEM.FON"})
+				Files.write(new File(system, n).toPath(), new byte[] {0});
+			for (String n: new String[] {"OEMSETUP.INF", "S3.DRV", "s3.3gr", "VDDS3.38_"})
+				Files.write(new File(disk, n).toPath(), new byte[] {0});
+			assertEquals(List.of(new File(disk, "OEMSETUP.INF")), org.dbgl.util.Win3Inf.infs(disk));
+			org.dbgl.util.Win3Inf.Driver d = org.dbgl.util.Win3Inf.displays(oem, setup, new File(disk, "OEMSETUP.INF")).get(0);
+			org.dbgl.util.Win3Inf.Files_ files = org.dbgl.util.Win3Inf.files(d, List.of(system));
+			assertEquals(List.of(new File(disk, "S3.DRV"), new File(disk, "s3.3gr")), files.toCopy());
+			assertEquals(List.of("VDDS3.386"), files.packed());
+			assertEquals(List.of("S3HELPER.DLL"), files.missing());
+			assertFalse(files.complete());
+		} finally {
+			org.apache.commons.io.FileUtils.deleteDirectory(root);
+		}
+	}
+
 	/** alpha 55 (W3-1): one Windows 3.x for many games, an overlay per profile */
 	@Test
 	public void testWin3Shared() throws Exception {
@@ -6633,6 +6688,11 @@ public class Dbgl0102Tests {
 		assertEquals("De,En,Fr", org.dbgl.model.aggregate.Profile.normalizeLanguages("de, EN; fr"));
 		assertEquals("De", org.dbgl.model.aggregate.Profile.normalizeLanguages(" DE "));
 		assertEquals("De,En", org.dbgl.model.aggregate.Profile.normalizeLanguages("De/En De"));
+		// the same order for every profile, and codes of ISO 639-1 only
+		assertEquals("De,En,Fr", org.dbgl.model.aggregate.Profile.normalizeLanguages("fr en de"));
+		assertEquals("De", org.dbgl.model.aggregate.Profile.normalizeLanguages("deutsch, de, ger, xx"));
+		assertEquals(List.of("deutsch", "ger", "xx"), org.dbgl.model.aggregate.Profile.invalidLanguages("deutsch, de, ger, xx"));
+		assertTrue(org.dbgl.model.aggregate.Profile.invalidLanguages("De,En").isEmpty());
 		assertEquals("", org.dbgl.model.aggregate.Profile.normalizeLanguages(" , "));
 		org.dbgl.model.aggregate.Profile p = new org.dbgl.model.aggregate.Profile();
 		assertNull(p.getGameVersion()); // not read: left as it is when saving
@@ -6640,7 +6700,7 @@ public class Dbgl0102Tests {
 		p.setGameVersionText(" patched 1.07 ");
 		p.setLanguagesText("en,de");
 		assertEquals("patched 1.07", p.getGameVersion());
-		assertEquals("En,De", p.getLanguages());
+		assertEquals("De,En", p.getLanguages());
 	}
 
 	/** alpha 50: the condition of a filter in words */
