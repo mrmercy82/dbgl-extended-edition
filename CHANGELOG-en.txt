@@ -52,6 +52,10 @@ New
   0.106); older DBGL versions pass it over.
 
 Changed
+- About window: “initiated by mrmercy82”; below the GitHub link there is the
+  link to the thread of the Extended Edition in the VOGONS forum.
+- Presets in the profile editor: the progress bar also while the values go
+  into all fields.
 - Profile editor: the button “Settings for Windows 9x” is now “Set recommended
   Windows 9x settings...”, shows a progress bar while it prepares and no
   longer sets the values at

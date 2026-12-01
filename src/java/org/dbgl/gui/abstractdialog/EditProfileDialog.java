@@ -184,7 +184,8 @@ public abstract class EditProfileDialog<T> extends EditConfigurableDialog<T> {
 				});
 		});
 		org.eclipse.swt.widgets.Button chooseLanguages = new org.eclipse.swt.widgets.Button(composite, SWT.PUSH);
-		chooseLanguages.setText("...");
+		chooseLanguages.setText(text_.get("dialog.profile.languages") + "...");
+		chooseLanguages.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false)); // right next to the field
 		chooseLanguages.setToolTipText(text_.get("dialog.profile.languages.choose"));
 		chooseLanguages.addListener(SWT.Selection, e -> {
 			String chosen = new org.dbgl.gui.dialog.LanguagesDialog(shell_, languages.getText()).open();

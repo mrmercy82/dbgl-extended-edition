@@ -716,12 +716,26 @@ public abstract class EditConfigurableDialog<T> extends SizeControlledPagedDialo
 	/** set the values of a preset, as far as the DOSBox version has the settings and accepts the values */
 	protected void applyPreset(org.dbgl.util.Presets.Preset preset) {
 		TemplateProfileBase configurable = currentConfigurable();
-		computeAllPages(configurable);
-		if (supportsMoreSettingsPage())
-			extras_.buildAll(configurable); // a preset may set settings without a field of their own, on pages not shown yet
-		updateConfigurableByControls(configurable);
-		int applied = org.dbgl.util.Presets.apply(configurable, preset);
-		updateControlsByConfigurable(configurable);
+		boolean extras = supportsMoreSettingsPage();
+		int applied;
+		// alpha 55: with a progress bar all the way - building the pages not built yet, and putting the values into all fields
+		// (the first time that takes seconds with the many settings of DOSBox Staging and DOSBox-X)
+		try (org.dbgl.gui.controls.UiProgress progress = new org.dbgl.gui.controls.UiProgress(shell_, TextService.getInstance().get("dialog.profile.working"),
+				pagesToCompute() + (extras ? pageCount(): 0) + 2 + controlsUpdateSteps())) {
+			computeAllPages(configurable, progress);
+			if (extras) {
+				progress.left(extras_.pagesToBuild(configurable) + 2 + controlsUpdateSteps());
+				extras_.buildAll(configurable, progress::step); // a preset may set settings without a field of their own, on pages not shown yet
+			}
+			updateConfigurableByControls(configurable);
+			progress.step();
+			applied = org.dbgl.util.Presets.apply(configurable, preset);
+			progress.step();
+			uiProgress_ = progress;
+			updateControlsByConfigurable(configurable);
+		} finally {
+			uiProgress_ = null;
+		}
 		if (applied == 0)
 			Mess_.on(shell_).key("dialog.template.presets.nothing").display();
 	}

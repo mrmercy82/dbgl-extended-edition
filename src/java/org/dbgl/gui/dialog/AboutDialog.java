@@ -83,6 +83,8 @@ public class AboutDialog extends BaseDialog<Object> {
 		editionBy.setText(text_.get("dialog.about.editionby2", new Object[] {"DBGL " + Constants.EDITION_NAME}));
 		smallGray(editionBy);
 		createLink(group, "<a href=\"" + Constants.EDITION_URL + "\">" + text_.get("dialog.about.website.edition", new Object[] {Constants.EDITION_NAME}) + "</a>", browseAdapter);
+		// alpha 55: its thread in the Vogons forum: news, questions, discussion
+		createLink(group, "<a href=\"https://www.vogons.org/viewtopic.php?t=113077\">" + text_.get("dialog.about.website.vogons", new Object[] {Constants.EDITION_NAME}) + "</a>", browseAdapter);
 
 		Label separator2 = new Label(group, SWT.SEPARATOR | SWT.HORIZONTAL);
 		separator2.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));

@@ -53,6 +53,10 @@ Neu
   (Version 0.106); ältere DBGL-Versionen übergehen sie.
 
 Geändert
+- Über-Fenster: „initiiert durch mrmercy82“; unter dem GitHub-Link steht der
+  Link zum Thema der Extended Edition im VOGONS-Forum.
+- Voreinstellungen im Profileditor: Fortschrittsbalken auch beim Eintragen der
+  Werte in alle Felder.
 - Profileditor: Der Knopf „Einstellungen für Windows 9x“ heißt jetzt „Empfohlene
   Windows 9x-Einstellungen setzen...“, zeigt beim Vorbereiten einen
   Fortschrittsbalken und setzt die Werte nicht mehr
