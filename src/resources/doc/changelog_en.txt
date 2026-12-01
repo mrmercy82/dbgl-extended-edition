@@ -67,8 +67,9 @@ Changed
   it, as before.
 - Import from a folder: when it is closed, the newly imported profiles are
   selected and shown in the list.
-- Context menu of a profile: “Edit the INI files of Windows 3.x...” is under
-  View now, right below the configuration file of the profile.
+- Context menu of a profile: “Edit the INI files of Windows 3.x...” is called
+  “INI files of Windows 3.x...” now and is under View, right below the
+  configuration file of the profile.
 - About window: “initiated by mrmercy82”; below the GitHub link there is the
   link to the thread of the Extended Edition in the VOGONS forum.
 - Presets in the profile editor: the progress bar also while the values go

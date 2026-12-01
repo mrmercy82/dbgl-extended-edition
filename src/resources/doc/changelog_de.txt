@@ -68,8 +68,9 @@ Geändert
   wie bisher in jedem Ordner darin ein Spiel gesucht.
 - Import aus einem Ordner: Nach dem Schließen sind die neu importierten Profile
   in der Liste markiert und sichtbar.
-- Kontextmenü des Profils: „INI-Dateien von Windows 3.x bearbeiten...“ steht
-  jetzt unter Anzeigen, direkt unter der Profil-Konfigurationsdatei.
+- Kontextmenü des Profils: „INI-Dateien von Windows 3.x bearbeiten...“ heißt
+  jetzt „INI-Dateien von Windows 3.x...“ und steht unter Anzeigen, direkt unter
+  der Profil-Konfigurationsdatei.
 - Über-Fenster: „initiiert durch mrmercy82“; unter dem GitHub-Link steht der
   Link zum Thema der Extended Edition im VOGONS-Forum.
 - Voreinstellungen im Profileditor: Fortschrittsbalken auch beim Eintragen der
