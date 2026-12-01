@@ -13,12 +13,15 @@ New
   game or on its CD).
 - Profile > Drivers of Windows 3.x: shows the display and sound drivers of
   Windows next to the settings of DOSBox; fits the values of the Sound Blaster
-  driver to DOSBox and starts Windows Setup. Experimental: enter the S3 display
+  driver to DOSBox and starts Windows Setup; a tick or a cross tells whether
+  the sound and display drivers fit DOSBox. Experimental: enter the S3 display
   driver or the Sound Blaster 16 driver from the folder SYSTEM. Before each
   change SYSTEM.INI is kept as SYSTEM.INI.dbgl-bak.
 - Profile editor, Mounting: if the main program starts Windows 3.x, the line
   “Windows starts:” shows what Windows then starts by itself and from where
-  (after WIN, WIN.INI run=/load=, SYSTEM.INI shell=, startup group).
+  (after WIN, WIN.INI run=/load=, SYSTEM.INI shell=, startup group). The same
+  for Windows 95/98 in a hard disk image of the profile, also with “Booter”
+  (startup folder and WIN.INI, read from the image).
 - Templates > Add template for Windows 95/98: Pentium, 64 MB, S3, SB16,
   booter; with DOSBox-X if one is set up.
 - Check, Windows 95/98 from a hard disk image: too little or too much memory
@@ -30,6 +33,9 @@ New
   window of the drivers tell for such profiles that changes count for all games.
 
 Changed
+- Profile editor, “Settings for Windows 9x...”: no longer sets the values at
+  once, but first shows which values of the profile change, asks, and tells
+  the way back (Cancel, Undo).
 - macOS: if Java 21 is missing, DBGL.app now says so in a window and offers
   the download page of Eclipse Temurin (before, nothing happened when it was
   opened).

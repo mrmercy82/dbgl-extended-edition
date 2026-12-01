@@ -684,7 +684,23 @@ public abstract class EditConfigurableDialog<T> extends SizeControlledPagedDialo
 	 * normal (most compatible) CPU core and no EMS of the built-in DOS. Only values the DOSBox version supports are set.
 	 */
 	protected void applyWindows9xSettings() {
-		applyPreset(org.dbgl.util.Presets.BUILT_IN.get(0));
+		// alpha 55: not at once - first told which values change, and that it can be taken back
+		org.dbgl.util.Presets.Preset preset = org.dbgl.util.Presets.BUILT_IN.get(0);
+		TemplateProfileBase configurable = currentConfigurable();
+		computeAllPages(configurable);
+		if (supportsMoreSettingsPage())
+			extras_.buildAll(configurable);
+		updateConfigurableByControls(configurable);
+		java.util.List<String[]> changes = org.dbgl.util.Presets.preview(configurable, preset);
+		var text = TextService.getInstance();
+		if (changes.isEmpty()) {
+			Mess_.on(shell_).key("dialog.profile.win9xsettings.same").display();
+			return;
+		}
+		String lines = changes.stream().map(c -> text.get("dialog.profile.win9xsettings.change", new Object[] {c[0], c[1].isEmpty() ? "-": c[1], c[2]})).collect(
+			java.util.stream.Collectors.joining("\n"));
+		if (Mess_.on(shell_).key("dialog.profile.win9xsettings.confirm", new Object[] {lines}).confirm())
+			applyPreset(preset);
 	}
 
 	/** set the values of a preset, as far as the DOSBox version has the settings and accepts the values */

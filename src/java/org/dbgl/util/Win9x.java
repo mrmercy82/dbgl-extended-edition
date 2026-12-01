@@ -284,6 +284,23 @@ public final class Win9x {
 		return true;
 	}
 
+	/**
+	 * alpha 55 (W3-2 for Windows 95/98): the programs the Windows in the image starts by itself and where that is set: kind
+	 * "startup" (a shortcut in its startup folder, the folder in group) or "winini" (run= or load= of its WIN.INI). What its
+	 * registry starts (Run) is not read.
+	 */
+	public static List<Win3x.From> startedFrom(Report r) {
+		List<Win3x.From> result = new ArrayList<>();
+		for (Shortcut s: r.shortcuts()) {
+			String lower = s.target().toLowerCase(Locale.ROOT);
+			if (s.startup() && (lower.endsWith(".exe") || lower.endsWith(".com") || lower.endsWith(".bat") || lower.endsWith(".pif")))
+				result.add(new Win3x.From(s.target(), "startup", s.name()));
+		}
+		for (String s: r.run())
+			result.add(new Win3x.From(s, "winini", null));
+		return result;
+	}
+
 	/** the notes of "Check profiles" for a profile that boots Windows 9x from this image */
 	public static void check(Report r, List<Problem> result) {
 		List<String> programs = new ArrayList<>(), startup = new ArrayList<>(), gone = new ArrayList<>();

@@ -13,12 +13,15 @@ Neu
   Ordner des Spiels oder auf seiner CD).
 - Profil > Treiber von Windows 3.x: zeigt Grafik- und Sound-Treiber des Windows
   neben den Einstellungen von DOSBox; gleicht die Werte des Sound-Blaster-Treibers
-  an DOSBox an und startet Windows-Setup. Experimentell: S3-Grafiktreiber oder
+  an DOSBox an und startet Windows-Setup; ein Haken oder Kreuz zeigt, ob Sound-
+  und Grafikkartentreiber zu DOSBox passen. Experimentell: S3-Grafiktreiber oder
   Sound-Blaster-16-Treiber aus dem Ordner SYSTEM eintragen. Vor jeder Änderung
   bleibt SYSTEM.INI als SYSTEM.INI.dbgl-bak erhalten.
 - Profileditor, Laufwerke: Startet das Hauptprogramm Windows 3.x, zeigt die
   Zeile „Windows startet:“, was Windows danach von selbst startet und woher
-  (nach WIN, WIN.INI run=/load=, SYSTEM.INI shell=, Autostart-Gruppe).
+  (nach WIN, WIN.INI run=/load=, SYSTEM.INI shell=, Autostart-Gruppe). Ebenso
+  für Windows 95/98 in einem Festplattenabbild des Profils, auch bei „Booter“
+  (Autostart-Ordner und WIN.INI, aus dem Abbild gelesen).
 - Vorlagen > Vorlage für Windows 95/98 anlegen: Pentium, 64 MB, S3, SB16,
   Booter; mit DOSBox-X, wenn eines eingerichtet ist.
 - Prüfen, Windows 95/98 aus einem Festplattenabbild: zu wenig oder zu viel
@@ -31,6 +34,9 @@ Neu
   Änderungen für alle Spiele gelten.
 
 Geändert
+- Profileditor, „Einstellungen für Windows 9x...“: setzt die Werte nicht mehr
+  sofort, sondern zeigt erst, welche Werte des Profils sich ändern, fragt nach
+  und nennt den Weg zurück (Abbrechen, Rückgängig).
 - macOS: Fehlt Java 21, sagt DBGL.app das jetzt in einem Fenster und bietet
   die Download-Seite von Eclipse Temurin an (bisher passierte beim Öffnen gar
   nichts).

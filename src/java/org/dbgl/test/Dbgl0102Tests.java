@@ -4430,6 +4430,11 @@ public class Dbgl0102Tests {
 		assertTrue(byName.get("Tool").startup());
 		assertFalse(byName.get("EarthSiege 2").startup());
 		assertEquals(List.of("C:\\TOOLS\\CLOCK.EXE"), r.run());
+		// alpha 55: what it starts by itself, for the profile editor: the startup folder, then WIN.INI
+		List<org.dbgl.util.Win3x.From> starts = org.dbgl.util.Win9x.startedFrom(r);
+		assertEquals(2, starts.size());
+		assertEquals(new org.dbgl.util.Win3x.From(byName.get("Tool").target(), "startup", "Tool"), starts.get(0));
+		assertEquals(new org.dbgl.util.Win3x.From("C:\\TOOLS\\CLOCK.EXE", "winini", null), starts.get(1));
 		List<org.dbgl.util.ProfileChecks.Problem> found = new java.util.ArrayList<>();
 		org.dbgl.util.Win9x.check(r, found);
 		java.util.Map<String, String> byKey = new java.util.HashMap<>();

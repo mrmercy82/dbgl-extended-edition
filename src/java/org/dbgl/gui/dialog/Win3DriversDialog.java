@@ -50,10 +50,13 @@ import org.eclipse.swt.widgets.Shell;
  */
 public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 
+	/** before a line that says whether Windows and DOSBox fit: yes, no */
+	private static final String YES = "\u2713 ", NO = "\u2717 ";
+
 	private final Profile profile_;
 	private final File winCom_;
 	private Win3x.Install in_;
-	private Label display_, displayDosbox_, sound_, soundDosbox_, soundState_;
+	private Label display_, displayDosbox_, displayState_, sound_, soundDosbox_, soundState_;
 	private Button sync_, setup_, s3_, sb16_;
 
 	public Win3DriversDialog(Shell parent, Profile profile, File winCom) {
@@ -85,6 +88,7 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		Group display = group("dialog.win3drivers.displaygroup");
 		display_ = label(display);
 		displayDosbox_ = label(display);
+		displayState_ = label(display);
 
 		Group sound = group("dialog.win3drivers.soundgroup");
 		sound_ = label(sound);
@@ -163,7 +167,17 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		sound_.setText(text_.get("dialog.win3drivers.sound", new Object[] {windows.isEmpty() ? wave + " - " + text_.get("dialog.win3drivers.nosb"): wave + ", " + values(windows)}));
 		soundDosbox_.setText(text_.get("dialog.win3drivers.dosbox", new Object[] {"[sblaster] sbtype=" + Win3Drivers.dosboxSbtype(applies()) + ", " + values(dosbox)}));
 		List<Change> sync = Win3Drivers.soundToDosbox(in_, dosbox);
-		soundState_.setText(windows.isEmpty() ? "": sync.isEmpty() ? text_.get("dialog.win3drivers.soundsame"): text_.get("dialog.win3drivers.soundother", new Object[] {lines(sync)}));
+		soundState_.setText(windows.isEmpty() ? "": sync.isEmpty() ? YES + text_.get("dialog.win3drivers.soundsame"): NO + text_.get("dialog.win3drivers.soundother", new Object[] {lines(sync)}));
+		// the display: an S3 driver needs the S3 card of DOSBox; the drivers of Windows for VGA run on every card of DOSBox since VGA
+		String machine = StringUtils.defaultString(applies().getValue("dosbox", "machine")).toLowerCase(java.util.Locale.ROOT);
+		String d = drv.toLowerCase(java.util.Locale.ROOT);
+		boolean vgaCard = machine.startsWith("svga") || machine.startsWith("vga") || machine.startsWith("vesa");
+		if (Win3x.s3Display(in_))
+			displayState_.setText(machine.startsWith("svga_s3") ? YES + text_.get("dialog.win3drivers.displaysame"): NO + text_.get("dialog.win3drivers.displayother", new Object[] {drv}));
+		else if ((d.equals("vga.drv") || d.equals("supervga.drv") || d.equals("vgamono.drv")) && vgaCard)
+			displayState_.setText(YES + text_.get("dialog.win3drivers.displaysame"));
+		else
+			displayState_.setText(text_.get("dialog.win3drivers.displayunknown", new Object[] {drv}));
 		sync_.setEnabled(!sync.isEmpty());
 		setup_.setEnabled(Win3x.file(in_.dir(), "SETUP.EXE") != null);
 		s3_.setEnabled(Win3Drivers.s3(in_) != null);

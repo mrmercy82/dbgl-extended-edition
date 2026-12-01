@@ -825,12 +825,18 @@ public class EditSingleProfileDialog extends EditProfileDialog<Profile> {
 		return composite;
 	}
 
-	private org.eclipse.swt.widgets.Label win3StartsSpace_, win3StartsLabel_, win3Starts_;
+	private org.eclipse.swt.widgets.Label win3StartsSpace_, win3StartsLabel_, win3Starts_, win9xStartsLabel_, win9xStarts_;
 	private org.eclipse.swt.widgets.Text mainParams_;
+	/** the last look into the images for Windows 95/98: only its result is shown */
+	private int win9xLook_;
+	/** images looked into already (path, size and time), with what their Windows 95/98 starts; empty for no Windows 95/98 */
+	private static final java.util.Map<String, java.util.Optional<java.util.List<org.dbgl.util.Win3x.From>>> WIN9X_SEEN = new java.util.concurrent.ConcurrentHashMap<>();
 
 	/**
 	 * alpha 55 (W3-2): below the parameters of the main program, if that starts Windows 3.x (WIN, WIN.COM), what Windows then
-	 * starts and where that is set: after WIN, run= or load= of WIN.INI, shell= of SYSTEM.INI, the startup group
+	 * starts and where that is set: after WIN, run= or load= of WIN.INI, shell= of SYSTEM.INI, the startup group. The same for
+	 * Windows 95/98 in a hard disk image of the profile (a drive of it, or an image of "Booter"), read from the image: its
+	 * startup folder and its WIN.INI - shown below the main program and below the images of the booter, whichever is chosen
 	 */
 	private void createWin3StartsControls() {
 		org.eclipse.swt.widgets.Composite dos = main_.getParent();
@@ -850,12 +856,25 @@ public class EditSingleProfileDialog extends EditProfileDialog<Profile> {
 		GridData data = new GridData(SWT.FILL, SWT.CENTER, true, false, 5, 1);
 		data.widthHint = 400;
 		win3Starts_.setLayoutData(data);
-		win3Starts_.setToolTipText(text_.get("dialog.profile.win3starts.tooltip"));
 		win3StartsSpace_.moveBelow(mainParams_);
 		win3StartsLabel_.moveBelow(win3StartsSpace_);
 		win3Starts_.moveBelow(win3StartsLabel_);
+		// the booter: below its images, drive letter and the button of the settings for Windows 9x (4 columns)
+		org.eclipse.swt.widgets.Composite booter = img_[0].getParent();
+		win9xStartsLabel_ = new org.eclipse.swt.widgets.Label(booter, SWT.NONE);
+		win9xStartsLabel_.setText(text_.get("dialog.profile.win3starts"));
+		win9xStartsLabel_.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false));
+		win9xStarts_ = new org.eclipse.swt.widgets.Label(booter, SWT.WRAP);
+		GridData data9x = new GridData(SWT.FILL, SWT.CENTER, true, false, 3, 1);
+		data9x.widthHint = 400;
+		win9xStarts_.setLayoutData(data9x);
+		win9xStarts_.setToolTipText(text_.get("dialog.profile.win3starts.tooltip9x"));
 		main_.addModifyListener(e -> updateWin3Starts());
 		mainParams_.addModifyListener(e -> updateWin3Starts());
+		for (org.eclipse.swt.widgets.Text img: img_)
+			img.addModifyListener(e -> updateWin3Starts());
+		dosRadio_.addListener(SWT.Selection, e -> updateWin3Starts());
+		booterRadio_.addListener(SWT.Selection, e -> updateWin3Starts());
 		updateWin3Starts();
 	}
 
@@ -867,19 +886,88 @@ public class EditSingleProfileDialog extends EditProfileDialog<Profile> {
 			org.dbgl.util.Win3x.Install in = org.dbgl.util.Win3x.ofMain(main_.getText());
 			if (in != null) {
 				java.util.List<org.dbgl.util.Win3x.From> from = org.dbgl.util.Win3x.startedFrom(in, mainParams_.getText(), profile_.getNettoMountingPoints());
-				text = from.isEmpty() ? text_.get("dialog.profile.win3starts.none")
-						: from.stream().map(f -> text_.get("dialog.profile.win3starts.from." + f.kind(), new Object[] {f.program(), StringUtils.defaultString(f.group())})).collect(
-							java.util.stream.Collectors.joining(", "));
+				text = from.isEmpty() ? text_.get("dialog.profile.win3starts.none"): win3StartsText(from);
 			}
 		} catch (RuntimeException e) {
 			text = null; // nothing to show
 		}
-		boolean show = text != null;
-		boolean changed = (((GridData)win3Starts_.getLayoutData()).exclude == show) || !StringUtils.equals(win3Starts_.getText(), StringUtils.defaultString(text));
-		win3Starts_.setText(StringUtils.defaultString(text));
-		for (org.eclipse.swt.widgets.Label l: new org.eclipse.swt.widgets.Label[] {win3StartsSpace_, win3StartsLabel_, win3Starts_}) {
-			((GridData)l.getLayoutData()).exclude = !show;
-			l.setVisible(show);
+		if (text != null) {
+			win9xLook_++; // a look into images still running: not shown
+			showWin3Starts(text, null, text_.get("dialog.profile.win3starts.tooltip"));
+			return;
+		}
+		// Windows 95/98: the hard disk images of the drives and of the booter, looked into beside the window (an image is big)
+		java.util.List<File> images = new java.util.ArrayList<>();
+		try {
+			for (org.eclipse.swt.widgets.Text img: img_)
+				if (StringUtils.isNotBlank(img.getText())) {
+					File f = new org.dbgl.model.FileLocation(img.getText(), org.dbgl.service.FileLocationService.getInstance().dosrootRelative()).getCanonicalFile();
+					if (f.isFile() && org.dbgl.util.FilesUtils.isFatImage(f.getName()))
+						images.add(f);
+				}
+			images.addAll(org.dbgl.util.Win9x.hddImages(profile_.getNettoMountingPoints()));
+		} catch (RuntimeException e) {
+			// not to be read: none
+		}
+		final int look = ++win9xLook_;
+		if (images.isEmpty()) {
+			showWin3Starts(null, null, null);
+			return;
+		}
+		final org.eclipse.swt.widgets.Display display = win3Starts_.getDisplay();
+		Thread t = new Thread(() -> {
+			java.util.List<org.dbgl.util.Win3x.From> found = null;
+			for (File f: images) {
+				String key = f.getPath() + '|' + f.length() + '|' + f.lastModified();
+				java.util.Optional<java.util.List<org.dbgl.util.Win3x.From>> starts = WIN9X_SEEN.get(key);
+				if (starts == null) {
+					org.dbgl.util.Win9x.Report r = org.dbgl.util.Win9x.read(f);
+					starts = r == null ? java.util.Optional.empty(): java.util.Optional.of(org.dbgl.util.Win9x.startedFrom(r));
+					WIN9X_SEEN.put(key, starts);
+				}
+				if (starts.isPresent()) {
+					found = starts.get();
+					break;
+				}
+			}
+			final java.util.List<org.dbgl.util.Win3x.From> from = found;
+			display.asyncExec(() -> {
+				if ((look != win9xLook_) || win3Starts_.isDisposed())
+					return;
+				if (from == null) {
+					showWin3Starts(null, null, null);
+					return;
+				}
+				String shown = from.isEmpty() ? text_.get("dialog.profile.win3starts.none9x"): win3StartsText(from);
+				showWin3Starts(shown, shown, text_.get("dialog.profile.win3starts.tooltip9x"));
+			});
+		}, "dbgl-win9x-starts");
+		t.setDaemon(true);
+		t.start();
+	}
+
+	private String win3StartsText(java.util.List<org.dbgl.util.Win3x.From> from) {
+		return from.stream().map(f -> text_.get("dialog.profile.win3starts.from." + f.kind(), new Object[] {f.program(), StringUtils.defaultString(f.group())})).collect(
+			java.util.stream.Collectors.joining(", "));
+	}
+
+	/** the line below the main program (null: none) and the one below the images of the booter (null: none) */
+	private void showWin3Starts(String dos, String booter, String tooltip) {
+		boolean changed = false;
+		Object[][] rows = {{dos, new org.eclipse.swt.widgets.Label[] {win3StartsSpace_, win3StartsLabel_, win3Starts_}, win3Starts_},
+				{booter, new org.eclipse.swt.widgets.Label[] {win9xStartsLabel_, win9xStarts_}, win9xStarts_}};
+		for (Object[] row: rows) {
+			String text = (String)row[0];
+			org.eclipse.swt.widgets.Label value = (org.eclipse.swt.widgets.Label)row[2];
+			boolean show = text != null;
+			changed |= (((GridData)value.getLayoutData()).exclude == show) || !StringUtils.equals(value.getText(), StringUtils.defaultString(text));
+			value.setText(StringUtils.defaultString(text));
+			if (show && (value == win3Starts_))
+				value.setToolTipText(tooltip);
+			for (org.eclipse.swt.widgets.Label l: (org.eclipse.swt.widgets.Label[])row[1]) {
+				((GridData)l.getLayoutData()).exclude = !show;
+				l.setVisible(show);
+			}
 		}
 		if (changed)
 			win3Starts_.getParent().getParent().layout(true, true);

@@ -192,23 +192,51 @@ public final class Presets {
 		return applied;
 	}
 
+	/**
+	 * alpha 55: what applying the preset would change, without changing anything: for each setting that gets another value
+	 * than the one that counts now, "[section] item", the value now and the new one
+	 */
+	public static List<String[]> preview(org.dbgl.model.entity.TemplateProfileBase configurable, Preset preset) {
+		List<String[]> result = new ArrayList<>();
+		String needs = REQUIRES.get(preset.key());
+		if ((needs != null) && ((configurable.getDosboxVersion() == null)
+				|| !configurable.getDosboxVersion().getConfiguration().hasValue(needs.substring(0, needs.indexOf('/')), needs.substring(needs.indexOf('/') + 1))))
+			return result;
+		for (Entry entry: preset.entries()) {
+			String to = firstSupported(configurable, entry.section(), entry.item(), entry.candidates());
+			if (to == null)
+				continue;
+			String now = org.apache.commons.lang3.StringUtils.trimToEmpty(configurable.getCombinedConfigurationForReading().getValue(entry.section(), entry.item()));
+			if (!now.equalsIgnoreCase(to))
+				result.add(new String[] {"[" + entry.section() + "] " + entry.item(), now, to});
+		}
+		return result;
+	}
+
 	/** @return true if one of the values was set */
 	static boolean setFirstSupported(org.dbgl.model.entity.TemplateProfileBase configurable, String section, String item, String... candidates) {
-		if (configurable.getDosboxVersion() == null)
+		String candidate = firstSupported(configurable, section, item, candidates);
+		if (candidate == null)
 			return false;
+		configurable.setValue(section, item, candidate);
+		return true;
+	}
+
+	/** the first of the values the DOSBox version of the profile or template takes for the setting, null if none or it has no such setting */
+	static String firstSupported(org.dbgl.model.entity.TemplateProfileBase configurable, String section, String item, String... candidates) {
+		if (configurable.getDosboxVersion() == null)
+			return null;
 		org.dbgl.model.conf.Configuration dosboxConf = configurable.getDosboxVersion().getConfiguration();
 		if (!dosboxConf.hasValue(section, item))
-			return false;
+			return null;
 		org.dbgl.model.conf.ConfValueOptions.Options options = configurable.getDosboxVersion().getConfValueOptions().get(section, item);
 		for (String candidate: candidates) {
 			// a shader file of DOSBox Staging ("crt/crt-hyllian:monochrome-hires"): its configuration lists only the built-in ones
 			boolean shaderFile = "render".equals(section) && "shader".equals(item) && candidate.contains("/");
-			if ((options == null) || options.isFreeForm() || shaderFile || options.getValues().stream().anyMatch(v -> v.equalsIgnoreCase(candidate))) {
-				configurable.setValue(section, item, candidate);
-				return true;
-			}
+			if ((options == null) || options.isFreeForm() || shaderFile || options.getValues().stream().anyMatch(v -> v.equalsIgnoreCase(candidate)))
+				return candidate;
 		}
-		return false;
+		return null;
 	}
 
 	/** @return the file of an own preset as text, for editing */
