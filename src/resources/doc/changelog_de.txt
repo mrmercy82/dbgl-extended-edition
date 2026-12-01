@@ -125,7 +125,14 @@ Fehler behoben
   Spaltenreihenfolge anderer Länge wird jetzt angepasst statt abgelehnt.
 - Profileditor mit DOSBox-X: Das erste Setzen vieler Einstellungen auf einmal
   (Voreinstellung, „Empfohlene Windows 9x-Einstellungen“) dauerte viele
-  Sekunden, weil jede weitere Einstellung ihre Gruppe neu anordnete.
+  Sekunden, weil jede weitere Einstellung ihre Gruppe neu anordnete. Beim
+  Aufbau der Seiten wurden zudem mit jeder Seite die Werte aller Seiten neu
+  eingetragen; der Fortschrittsbalken geht dabei jetzt in kleineren Schritten.
+- Update mit einem Klick, „Changelog“: zeigt das Changelog der neuen Version
+  jetzt gegliedert wie unter Hilfe > Changelog (so seit alpha 52 gedacht; bisher
+  kam stattdessen der Text des Releases als schlichter Text).
+- Der Hinweis auf die Sicherung vor dem ersten Start einer neuen Version kam
+  nach dem Wechsel zwischen hellem und dunklem Modus noch einmal.
 - Laufwerk hinzufügen: Ein Programm (z. B. WIN.COM) als Abbild gewählt ergab
   „imgmount ... -t cdrom“. DBGL sagt jetzt, dass es kein Abbild ist und wie
   ein Ordner zum Laufwerk wird.

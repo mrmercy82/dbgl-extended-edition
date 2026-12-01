@@ -234,16 +234,20 @@ public final class ExtraSettings {
 		compute(configurable);
 		for (String key: byPage_.keySet())
 			if (builtFor_.get(key) != configurable.getDosboxVersion()) {
-				build(configurable, key);
+				build(configurable, key, step);
 				if (step != null)
 					step.run();
 			}
 	}
 
+	/** alpha 55: a step of the progress bar every that many settings built (a page of DOSBox-X can have a hundred) */
+	private static final int SETTINGS_PER_STEP = 20;
+
 	/** alpha 55: how many pages buildAll would build (for a progress bar) */
 	int pagesToBuild(TemplateProfileBase configurable) {
 		compute(configurable);
-		return (int)byPage_.keySet().stream().filter(key -> builtFor_.get(key) != configurable.getDosboxVersion()).count();
+		return byPage_.entrySet().stream().filter(e -> builtFor_.get(e.getKey()) != configurable.getDosboxVersion()).mapToInt(
+			e -> 1 + e.getValue().size() / SETTINGS_PER_STEP).sum();
 	}
 
 	/**
@@ -251,6 +255,10 @@ public final class ExtraSettings {
 	 * changes it), the field, a button to go back to the DOSBox default and a short description
 	 */
 	void build(TemplateProfileBase configurable, String key) {
+		build(configurable, key, null);
+	}
+
+	private void build(TemplateProfileBase configurable, String key, Runnable step) {
 		DosboxVersion dbversion = configurable.getDosboxVersion();
 		Composite area = areas_.get(key);
 		if ((dbversion == null) || (area == null) || area.isDisposed())
@@ -283,7 +291,11 @@ public final class ExtraSettings {
 		}
 
 		Map<String, Group> groups = new LinkedHashMap<>();
+		// alpha 55: only the settings made here get their values below (so far all of all pages, again with every page built)
+		int first = settings_.size(), made = 0;
 		for (String[] setting: settings) {
+			if ((++made % SETTINGS_PER_STEP == 0) && (step != null))
+				step.run();
 			String section = setting[0], item = setting[1];
 			Group group = groups.computeIfAbsent(section, s -> createGroup(area, key, s, settings, groupText, info, onlyExtras));
 			String defaultValue = dosboxConf.getValue(section, item);
@@ -349,7 +361,7 @@ public final class ExtraSettings {
 		}
 		builtFor_.put(key, dbversion);
 		area.setData(SizeControlledPagedDialog.HAS_CONTENT, groups.isEmpty() ? null: Boolean.TRUE);
-		setValues(configurable);
+		setValues(configurable, first);
 		applyFilter(key);
 		area.layout(true, true);
 	}
@@ -502,7 +514,11 @@ public final class ExtraSettings {
 
 	/** values: what the profile/template sets itself, empty means the DOSBox default */
 	void setValues(TemplateProfileBase configurable) {
-		for (int i = 0; i < settings_.size(); i++) {
+		setValues(configurable, 0);
+	}
+
+	private void setValues(TemplateProfileBase configurable, int from) {
+		for (int i = from; i < settings_.size(); i++) {
 			Setting g = settings_.get(i);
 			if (g.control().isDisposed())
 				continue;

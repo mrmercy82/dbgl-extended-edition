@@ -121,7 +121,14 @@ Fixed
   is fitted now instead of refused.
 - Profile editor with DOSBox-X: setting many settings at once for the first
   time (a preset, “recommended Windows 9x settings”) took many seconds, as
-  each further setting laid out its group again.
+  each further setting laid out its group again. While the pages were built,
+  each page also set the values of all pages again; the progress bar now moves
+  in smaller steps there.
+- Update with one click, “Changelog”: shows the changelog of the new version
+  laid out as under Help > Changelog now (meant so since alpha 52; so far the
+  text of the release came as plain text instead).
+- The notice about the backup before the first start of a new version came
+  once more after switching between light and dark mode.
 - Add a drive: a program (e.g. WIN.COM) chosen as an image gave “imgmount ...
   -t cdrom”. DBGL now says that it is no image and how a folder becomes a
   drive.

@@ -56,6 +56,11 @@ public final class VersionBackup {
 		return made_;
 	}
 
+	/** alpha 55: the user was told: not again when the main window opens anew (light/dark mode or the language changed) */
+	public static synchronized void told() {
+		made_ = null;
+	}
+
 	private VersionBackup() {
 	}
 

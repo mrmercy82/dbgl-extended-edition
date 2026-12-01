@@ -7180,6 +7180,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		File made = org.dbgl.util.VersionBackup.made();
 		if (shell_.isDisposed() || (made == null) || !made.isFile())
 			return;
+		org.dbgl.util.VersionBackup.told(); // alpha 55: once - it came again with the main window opened anew (light/dark mode)
 		Mess_.on(shell_).key("dialog.main.notice.versionbackup", new Object[] {org.dbgl.util.EditionUpdateChecker.readable(Constants.PROGRAM_VERSION), made.getPath(),
 			SettingsDialog.placeText(text_.get("dialog.backups.menu"))}).display();
 	}

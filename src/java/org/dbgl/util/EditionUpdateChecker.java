@@ -138,10 +138,21 @@ public final class EditionUpdateChecker {
 	}
 
 	/** alpha 52: where the changelog of a release is (its tag in the repository), in the language of DBGL (German or English) */
-	public static String changelogUrl(String tag, String language) {
+	public static String changelogUrl(String version, String language) {
+		// alpha 55: the version comes as it is shown ("0.101 alpha 54"), the tag is "v0.101-alpha54" - with the shown one there
+		// was no address, and the text of the release was shown plain instead of the changelog laid out
+		String tag = version == null ? null: tagOf(version);
 		if ((tag == null) || !tag.matches("[A-Za-z0-9._-]+") || !Constants.EDITION_URL.startsWith("https://github.com/"))
 			return null;
 		return Constants.EDITION_URL.replace("https://github.com/", "https://raw.githubusercontent.com/") + "/" + tag + "/CHANGELOG-" + ("de".equals(language) ? "de": "en") + ".txt";
+	}
+
+	/** "0.101 alpha 54" -> "v0.101-alpha54" (the tag of the release); a tag stays as it is */
+	public static String tagOf(String version) {
+		String v = version.trim();
+		if (!v.contains(" "))
+			return v;
+		return "v" + v.replaceFirst("^v", "").replaceAll("\\s+(?i)(alpha|beta|rc)\\s*(\\d)", "-$1$2").replaceAll("\\s+", "-");
 	}
 
 	/** the changelog since the version running, downloaded; null if there is none to show */

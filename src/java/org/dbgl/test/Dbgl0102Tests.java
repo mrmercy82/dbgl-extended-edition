@@ -5345,6 +5345,12 @@ public class Dbgl0102Tests {
 		assertNull(org.dbgl.util.EditionUpdateChecker.changelogUrl("v0.101-alpha52/../x", "de"));
 		assertTrue(org.dbgl.util.EditionUpdateChecker.changelogUrl("v0.101-alpha52", "de").endsWith("/v0.101-alpha52/CHANGELOG-de.txt"));
 		assertTrue(org.dbgl.util.EditionUpdateChecker.changelogUrl("v0.101-alpha52", "fr").endsWith("/CHANGELOG-en.txt"));
+		// alpha 55: the version as the update check gives it (as shown): the tag of the release again
+		assertEquals("v0.101-alpha54", org.dbgl.util.EditionUpdateChecker.tagOf("0.101 alpha 54"));
+		assertEquals("v0.101-alpha54", org.dbgl.util.EditionUpdateChecker.tagOf(org.dbgl.util.EditionUpdateChecker.readable("v0.101-alpha54")));
+		assertEquals("v0.101-alpha54", org.dbgl.util.EditionUpdateChecker.tagOf("v0.101-alpha54"));
+		assertTrue(org.dbgl.util.EditionUpdateChecker.changelogUrl("0.101 alpha 54", "de").endsWith("/v0.101-alpha54/CHANGELOG-de.txt"));
+		assertNull(org.dbgl.util.EditionUpdateChecker.changelogUrl("0.101 alpha 54/../x", "de"));
 
 		java.util.List<org.dbgl.gui.dialog.DocumentDialog.Block> blocks = org.dbgl.gui.dialog.DocumentDialog.blocks(log);
 		assertEquals(2, org.dbgl.gui.dialog.DocumentDialog.firstSections(blocks, 2).stream().filter(b -> b.kind() == org.dbgl.gui.dialog.DocumentDialog.Kind.SECTION).count());
