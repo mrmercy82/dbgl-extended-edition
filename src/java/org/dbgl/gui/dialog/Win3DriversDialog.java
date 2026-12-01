@@ -56,6 +56,8 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	private final Profile profile_;
 	private final File winCom_;
 	private Win3x.Install in_;
+	/** the folder over the Windows folder in the overlay of the profile, or null */
+	private File over_;
 	private Label display_, displayDosbox_, displayState_, sound_, soundDosbox_, soundState_;
 	private Button sync_, setup_, s3_, sb16_;
 
@@ -73,14 +75,20 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	@Override
 	protected boolean prepare() {
 		in_ = Win3x.of(winCom_);
-		return in_ != null;
+		if (in_ == null)
+			return false;
+		// alpha 55: a shared Windows - as the profile sees it through its overlay, and changes go into the overlay
+		over_ = Win3x.overlayOf(profile_, in_.dir());
+		in_ = Win3x.over(in_, over_);
+		return true;
 	}
 
 	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(1, false));
 		Label info = new Label(contents_, SWT.WRAP);
-		info.setText(text_.get("dialog.win3drivers.info", new Object[] {profile_.getTitle(), in_.dir().getPath()}));
+		info.setText(text_.get("dialog.win3drivers.info", new Object[] {profile_.getTitle(), in_.dir().getPath()})
+				+ (over_ == null ? "": "\n" + text_.get("dialog.win3shared.editinfo", new Object[] {over_.getPath()})));
 		GridData infoData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
 		infoData.widthHint = 640;
 		info.setLayoutData(infoData);
@@ -157,7 +165,7 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 
 	/** what Windows and DOSBox are set to now, and which buttons there is something to do for */
 	private void refresh() {
-		in_ = Win3x.of(winCom_);
+		in_ = Win3x.over(Win3x.of(winCom_), over_);
 		String drv = StringUtils.defaultIfBlank(in_.system().get("boot", "display.drv"), "-");
 		String desc = in_.system().get("boot.description", "display.drv");
 		display_.setText(text_.get("dialog.win3drivers.display", new Object[] {StringUtils.isBlank(desc) ? drv: drv + " (" + desc.strip() + ")"}));
@@ -198,13 +206,14 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	private void write(List<Change> changes, boolean experimental) {
 		if ((changes == null) || changes.isEmpty())
 			return;
-		File ini = Win3x.file(in_.dir(), "SYSTEM.INI");
-		if (ini == null)
+		File seen = Win3x.file(in_, "SYSTEM.INI");
+		if (seen == null)
 			return;
 		String key = experimental ? "dialog.win3drivers.confirmexperimental": "dialog.win3drivers.confirm";
-		if (!Mess_.on(shell_).key(key, new Object[] {ini.getName() + Win3IniDialog.BACKUP, lines(changes)}).confirm())
+		if (!Mess_.on(shell_).key(key, new Object[] {seen.getName() + Win3IniDialog.BACKUP, lines(changes)}).confirm())
 			return;
 		try {
+			File ini = Win3IniDialog.forWriting(seen, over_); // with a shared Windows: its copy in the overlay of the profile
 			File backup = Win3IniDialog.write(ini, Win3Drivers.apply(Win3IniDialog.read(ini), changes));
 			Mess_.on(shell_).txt(text_.get("dialog.win3drivers.done", new Object[] {backup.getName(), lines(changes)}) + "\n\n"
 					+ text_.get("dialog.win3drivers.orig", new Object[] {ini.getName() + Win3IniDialog.ORIGINAL})).display();

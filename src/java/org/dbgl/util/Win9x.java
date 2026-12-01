@@ -365,6 +365,9 @@ public final class Win9x {
 		}
 		String core = StringUtils.trimToEmpty(applies.getValue("cpu", "core")).toLowerCase(Locale.ROOT);
 		boolean staging = (version != null) && StringUtils.defaultString(version.getFamily()).toLowerCase(Locale.ROOT).contains("staging");
+		// its own guide: Windows 9x is outside the scope of DOSBox Staging and may corrupt the image - a note, with DOSBox-X named
+		if (staging)
+			result.add(new Problem("win9xstaging", version.getTitle()));
 		if (staging && (core.equals("normal") || core.equals("simple") || core.equals("full"))) {
 			String to = supported(version, "cpu", "core", "dynamic");
 			if (to != null)

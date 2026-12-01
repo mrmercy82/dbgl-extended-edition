@@ -4635,6 +4635,34 @@ public class Dbgl0102Tests {
 			assertEquals("C:\\GAMES\\MYST\\MYST.EXE", org.dbgl.util.Win3Shared.dosPath(plan, new File(inC, "MYST.EXE")));
 			assertEquals(2, org.dbgl.util.Win3Shared.mounts(plan).size());
 			assertNull(org.dbgl.util.Win3Shared.plan(game, new File(game, "Congo.exe"), overlays)); // no Windows
+			// the Windows folder as the profile sees it through its overlay: a file there counts first, changes go there
+			plan = org.dbgl.util.Win3Shared.plan(drive, new File(game, "Congo.exe"), new File(overlays, "Congo"));
+			mounts = org.dbgl.util.Win3Shared.mounts(plan);
+			Files.writeString(new File(win, "SYSTEM.INI").toPath(), "[boot]\r\ndisplay.drv=vga.drv\r\n", StandardCharsets.ISO_8859_1);
+			Files.writeString(new File(win, "WIN.INI").toPath(), "[windows]\r\nrun=\r\n", StandardCharsets.ISO_8859_1);
+			File over = org.dbgl.util.Win3x.overlayOf(win, mounts, false);
+			assertEquals(new File(overlays, "Congo/WINDOWS"), over);
+			assertEquals(new File(overlays, "Congo/C_DRIVE/WINDOWS"), org.dbgl.util.Win3x.overlayOf(win, mounts, true)); // DOSBox-X
+			org.dbgl.util.Win3x.Install in = org.dbgl.util.Win3x.over(org.dbgl.util.Win3x.of(new File(win, "WIN.COM")), over);
+			assertEquals("vga.drv", in.system().get("boot", "display.drv"));
+			// a change: the copy in the overlay is made and changed, the shared file stays
+			File seen = org.dbgl.util.Win3x.file(in, "SYSTEM.INI");
+			assertEquals(new File(win, "SYSTEM.INI"), seen);
+			File own = org.dbgl.gui.dialog.Win3IniDialog.forWriting(seen, over);
+			assertEquals(new File(over, "SYSTEM.INI"), own);
+			org.dbgl.gui.dialog.Win3IniDialog.write(own, "[boot]\r\ndisplay.drv=s3.drv\r\n");
+			assertTrue(Files.readString(new File(win, "SYSTEM.INI").toPath()).contains("vga.drv"));
+			in = org.dbgl.util.Win3x.over(org.dbgl.util.Win3x.of(new File(win, "WIN.COM")), over);
+			assertEquals("s3.drv", in.system().get("boot", "display.drv"));
+			assertEquals(own, org.dbgl.gui.dialog.Win3IniDialog.forWriting(org.dbgl.util.Win3x.file(in, "SYSTEM.INI"), over)); // no second copy
+			// DOS paths: a file from the overlay first, the folder of Windows from the drive itself
+			assertEquals(own, org.dbgl.util.Win3x.resolve("C:\\WINDOWS\\SYSTEM.INI", null, mounts));
+			assertEquals(new File(win, "WIN.INI"), org.dbgl.util.Win3x.resolve("C:\\WINDOWS\\WIN.INI", null, mounts));
+			assertEquals(win, org.dbgl.util.Win3x.resolvePath("C:\\WINDOWS", null, mounts));
+			// a driver the game installed into the overlay is found
+			new File(over, "SYSTEM").mkdirs();
+			Files.write(new File(over, "SYSTEM/SB16SND.DRV").toPath(), new byte[] {0});
+			assertNotNull(org.dbgl.util.Win3Drivers.sb16(in, "sb16", java.util.Map.of("sbbase", "220")));
 		} finally {
 			org.apache.commons.io.FileUtils.deleteDirectory(root);
 		}
@@ -4677,16 +4705,17 @@ public class Dbgl0102Tests {
 		org.dbgl.model.aggregate.DosboxVersion x = DosboxVersionFactory.create("x", "DOSBox-X", "2026.10.01", false, false, false, null, "", "", "", "");
 		found.clear();
 		org.dbgl.util.Win9x.checkSettings(c, staging, found);
-		assertEquals(1, found.size());
-		assertEquals("win9xcore", found.get(0).key());
-		assertEquals("dynamic", found.get(0).args()[1]);
+		// with DOSBox Staging always told: Windows 9x can corrupt the image there (its own guide)
+		assertEquals(List.of("win9xstaging", "win9xcore"), found.stream().map(p -> p.key()).toList());
+		assertEquals("dynamic", found.get(1).args()[1]);
 		found.clear();
 		org.dbgl.util.Win9x.checkSettings(c, x, found);
 		assertTrue(found.isEmpty());
 		for (String core: new String[] {"dynamic", "auto"}) {
 			c.setValue("cpu", "core", core);
+			found.clear();
 			org.dbgl.util.Win9x.checkSettings(c, staging, found);
-			assertTrue(core, found.isEmpty());
+			assertEquals(core, List.of("win9xstaging"), found.stream().map(p -> p.key()).toList());
 		}
 		// the preset Windows 95/98: the dynamic core with DOSBox Staging, as it is with others
 		org.dbgl.util.Presets.Preset win9x = org.dbgl.util.Presets.BUILT_IN.get(0);

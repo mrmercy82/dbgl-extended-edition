@@ -27,12 +27,17 @@ Neu
   Booter; mit DOSBox-X, wenn eines eingerichtet ist.
 - Prüfen, Windows 95/98 aus einem Festplattenabbild: zu wenig oder zu viel
   Speicher (unter 16 MB, über 512 MB), CPU unter 486, keine S3-Karte, mit
-  DOSBox Staging ein anderer als der dynamische Kern; jeweils mit Lösung.
+  DOSBox Staging ein anderer als der dynamische Kern; jeweils mit Lösung. Mit
+  DOSBox Staging außerdem der Hinweis aus dessen Anleitung, dass Windows 9x dort
+  das Festplattenabbild beschädigen kann, mit Empfehlung von DOSBox-X.
 - Profile > Importieren > Spiel mit gemeinsamem Windows 3.x: ein Windows für
   viele Spiele. Es bleibt, wie es ist; was Windows und das Spiel schreiben, geht
   in einen eigenen Ordner je Profil (Overlay, DOSBox Staging oder DOSBox-X).
-  INI-Editor und Treiber-Fenster weisen bei solchen Profilen darauf hin, dass
-  Änderungen für alle Spiele gelten.
+  INI-Editor, Treiber-Fenster, „Windows startet:“ und „Profile prüfen“ sehen
+  dieses Windows so wie das Spiel (Dateien im Änderungsordner gehen vor), und
+  Änderungen dort gehen in den Änderungsordner des Profils, nicht in das
+  gemeinsame Windows. Beim Löschen eines solchen Profils lässt sich sein
+  Änderungsordner mitlöschen.
 
 Geändert
 - Profileditor, „Einstellungen für Windows 9x...“: setzt die Werte nicht mehr

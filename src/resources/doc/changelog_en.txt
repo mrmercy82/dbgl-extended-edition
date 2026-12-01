@@ -27,11 +27,17 @@ New
   booter; with DOSBox-X if one is set up.
 - Check, Windows 95/98 from a hard disk image: too little or too much memory
   (below 16 MB, above 512 MB), a CPU below a 486, no S3 card, with DOSBox
-  Staging another core than the dynamic one; each with a solution.
+  Staging another core than the dynamic one; each with a solution. With DOSBox
+  Staging also the note of its own guide that Windows 9x can corrupt the hard
+  disk image there, recommending DOSBox-X.
 - Profiles > Import > Game with a shared Windows 3.x: one Windows for many
   games. It stays as it is; what Windows and the game write goes into a folder
-  of each profile (overlay, DOSBox Staging or DOSBox-X). The INI editor and the
-  window of the drivers tell for such profiles that changes count for all games.
+  of each profile (overlay, DOSBox Staging or DOSBox-X). The INI editor, the
+  window of the drivers, “Windows starts:” and “Check profiles” see that
+  Windows as the game does (files in the folder of changes count first), and
+  changes made there go into the folder of changes of the profile, not into
+  the shared Windows. When such a profile is deleted, its folder of changes
+  can be deleted with it.
 
 Changed
 - Profile editor, “Settings for Windows 9x...”: no longer sets the values at

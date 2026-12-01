@@ -72,6 +72,24 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 			composite.layout(true, true);
 		});
 
+		// alpha 55: the folders for changes of a shared Windows 3.x (WIN3OVL in the DOSroot), a choice of its own, not ticked;
+		// only there if a profile has one
+		java.util.Map<Profile, List<java.io.File>> overlays = new java.util.LinkedHashMap<>();
+		for (Profile prof: profilesToBeDeleted_) {
+			List<java.io.File> own = org.dbgl.util.Win3Shared.ownOverlays(prof, org.dbgl.util.Win3Shared.overlaysDir());
+			if (!own.isEmpty())
+				overlays.put(prof, own);
+		}
+		Button deleteOverlays = overlays.isEmpty() ? null: Chain.on(composite).lbl(l -> l.key("dialog.deleteprofiles.confirm.removewin3overlay")).but(b -> b.select(false)).button();
+		if (deleteOverlays != null) {
+			String paths = overlays.values().stream().flatMap(List::stream).limit(8).map(java.io.File::getPath).collect(java.util.stream.Collectors.joining("\n"));
+			deleteOverlays.setToolTipText(text_.get("dialog.deleteprofiles.confirm.removewin3overlay.tooltip", new Object[] {paths}));
+			org.eclipse.swt.widgets.Control[] all = composite.getChildren();
+			int pos = java.util.Arrays.asList(all).indexOf(deleteOverlays);
+			if (pos > 0)
+				all[pos - 1].setToolTipText(deleteOverlays.getToolTipText());
+		}
+
 		createOkCancelButtons(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
@@ -81,6 +99,13 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 					for (Profile prof: profilesToBeDeleted_) {
 						try {
 							new ProfileRepository().remove(prof, deleteConfs.getSelection(), deleteMapperfiles.getSelection(), deleteCaptures.getSelection(), deleteSavegames.getSelection());
+							if ((deleteOverlays != null) && deleteOverlays.getSelection())
+								for (java.io.File dir: overlays.getOrDefault(prof, List.of()))
+									try {
+										org.apache.commons.io.FileUtils.deleteDirectory(dir);
+									} catch (java.io.IOException e) {
+										Mess_.on(shell_).exception(e).warning();
+									}
 						} catch (SQLException e) {
 							Mess_.on(shell_).exception(e).warning();
 						}

@@ -6671,19 +6671,9 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			Mess_.on(shell_).key("dialog.win3programs.nowindows", new Object[] {profile.getTitle()}).display();
 			return;
 		}
-		if (!sharedWindowsConfirmed(profile))
-			return;
-		new Win3IniDialog(shell_, profile.getTitle(), started.install().dir()).open();
+		// alpha 55: a shared Windows - the files as the profile sees them, changes into its overlay
+		new Win3IniDialog(shell_, profile.getTitle(), started.install().dir(), started.install().over()).open();
 		org.dbgl.util.ProfileWarnings.forget(profile.getId()); // what "Check profiles" says may differ now
-	}
-
-	/**
-	 * alpha 55 (W3-1): a profile with a shared Windows (an overlay on its drive): changes there are for all games that share it,
-	 * and a file the game changed itself is in its overlay and counts first; true if that is all right (or no shared Windows)
-	 */
-	private boolean sharedWindowsConfirmed(Profile profile) {
-		org.dbgl.util.Win3Shared.Shared shared = org.dbgl.util.Win3Shared.of(profile);
-		return (shared == null) || Mess_.on(shell_).key("dialog.win3shared.confirmedit", new Object[] {shared.drive().getPath(), shared.overlay().getPath()}).confirm();
 	}
 
 	/** alpha 55 (W3-1): Profiles > Import > game with a shared Windows 3.x; the new profile selected */
@@ -6711,8 +6701,6 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			Mess_.on(shell_).key("dialog.win3programs.nowindows", new Object[] {profile.getTitle()}).display();
 			return;
 		}
-		if (!sharedWindowsConfirmed(profile))
-			return;
 		new Win3DriversDialog(shell_, profile, winCom).open();
 		org.dbgl.util.ProfileWarnings.forget(profile.getId()); // what "Check profiles" says may differ now
 	}
@@ -7288,7 +7276,9 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			updateTemplateList(template);
 			String done = text_.get("dialog.main.template.win9x.done", new Object[] {template.getTitle(), dbv.getTitle(), text_.get("dialog.template.tab.mounting"),
 				text_.get("dialog.template.booter")});
-			Mess_.on(shell_).txt(x != null ? done: done + "\n\n" + text_.get("dialog.main.template.win9x.nox")).display();
+			boolean staging = StringUtils.defaultString(dbv.getFamily()).toLowerCase(java.util.Locale.ROOT).contains("staging");
+			Mess_.on(shell_).txt(x != null ? done: done + "\n\n" + text_.get("dialog.main.template.win9x.nox")
+					+ (staging ? "\n\n" + text_.get("dialog.checkprofiles.win9xstaging", new Object[] {dbv.getTitle()}) + ".": "")).display();
 		} catch (SQLException | IOException | RuntimeException e) {
 			Mess_.on(shell_).exception(e).warning();
 		}

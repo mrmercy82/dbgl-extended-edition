@@ -63,15 +63,42 @@ public class Win3IniDialog extends SizeControlledButtonDialog<Boolean> {
 	private int shown_ = -1;
 	private String loaded_ = "";
 
+	/** alpha 55: the folder over the Windows folder in the overlay of the profile (a shared Windows), or null */
+	private final File over_;
+
 	public Win3IniDialog(Shell parent, String profileTitle, File windowsDir) {
+		this(parent, profileTitle, windowsDir, null);
+	}
+
+	/**
+	 * alpha 55: with the overlay of the profile over the Windows folder: a file is shown as Windows sees it (the one of the
+	 * overlay if there), and saved into the overlay - the shared Windows stays as it is
+	 */
+	public Win3IniDialog(Shell parent, String profileTitle, File windowsDir, File over) {
 		super(parent, "win3inidialog");
 		profileTitle_ = profileTitle;
 		windowsDir_ = windowsDir;
+		over_ = over;
 		for (String name: FILES) {
-			File f = Win3x.file(windowsDir, name);
+			File own = over == null ? null: Win3x.file(over, name);
+			File f = (own != null) && own.isFile() ? own: Win3x.file(windowsDir, name);
 			if ((f != null) && f.isFile())
 				files_.add(f);
 		}
+	}
+
+	/**
+	 * alpha 55: the file to change for a file of Windows: itself, or with an overlay its copy there (made now if it is not
+	 * there yet: the folder of Windows is shared and stays as it is)
+	 */
+	public static File forWriting(File f, File over) throws IOException {
+		if ((over == null) || org.dbgl.util.FilesUtils.samePath(f.getAbsoluteFile().getParentFile(), over))
+			return f;
+		Files.createDirectories(over.toPath());
+		File copy = new File(over, f.getName().toUpperCase(java.util.Locale.ROOT));
+		if (!copy.exists())
+			Files.copy(f.toPath(), copy.toPath());
+		return copy;
 	}
 
 	/** the INI files of Windows there are in that folder */
@@ -94,7 +121,8 @@ public class Win3IniDialog extends SizeControlledButtonDialog<Boolean> {
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(2, false));
 		Label info = new Label(contents_, SWT.WRAP);
-		info.setText(text_.get("dialog.win3ini.info", new Object[] {profileTitle_, windowsDir_.getPath()}));
+		info.setText(text_.get("dialog.win3ini.info", new Object[] {profileTitle_, windowsDir_.getPath()})
+				+ (over_ == null ? "": "\n" + text_.get("dialog.win3shared.editinfo", new Object[] {over_.getPath()})));
 		GridData infoData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 2, 1);
 		infoData.widthHint = 640;
 		info.setLayoutData(infoData);
@@ -189,8 +217,9 @@ public class Win3IniDialog extends SizeControlledButtonDialog<Boolean> {
 	private void save() {
 		if (shown_ < 0)
 			return;
-		File f = files_.get(shown_);
 		try {
+			File f = forWriting(files_.get(shown_), over_);
+			files_.set(shown_, f);
 			File backup = write(f, text_ini_.getText());
 			loaded_ = text_ini_.getText();
 			status_.setText(text_.get("dialog.win3ini.saved", new Object[] {f.getName(), backup.getName()}));

@@ -128,6 +128,32 @@ public final class Win3Shared {
 		return (plan.gameOnC() ? "C:\\": "D:\\") + dos.toUpperCase(Locale.ROOT);
 	}
 
+	/**
+	 * the folders for changes DBGL made for the profile (overlays of it within the folder WIN3OVL of the DOSroot; another
+	 * overlay is the user's own and not touched), to delete with the profile if wanted
+	 */
+	public static List<File> ownOverlays(Profile prof, File overlays) {
+		List<File> result = new ArrayList<>();
+		try {
+			if (prof.getConfiguration().getAutoexec().getMountingpoints().isEmpty())
+				prof.resetAndLoadConfiguration();
+			for (Mount m: prof.getNettoMountingPoints())
+				if ((m instanceof OverlayMount om) && !m.isUnmounted()) {
+					File dir = om.getCanonicalPath();
+					if (dir.isDirectory() && FilesUtils.areRelated(overlays, dir) && !result.contains(dir))
+						result.add(dir);
+				}
+		} catch (java.io.IOException | RuntimeException e) {
+			// not to be read: none
+		}
+		return result;
+	}
+
+	/** the folder WIN3OVL of the DOSroot */
+	public static File overlaysDir() {
+		return new File(org.dbgl.service.FileLocationService.getInstance().getDosroot(), OVERLAYS);
+	}
+
 	/** the overlay of a profile that uses a shared Windows: the drive of Windows and its overlay folder */
 	public record Shared(File drive, File overlay) {
 	}

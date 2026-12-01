@@ -885,6 +885,7 @@ public class EditSingleProfileDialog extends EditProfileDialog<Profile> {
 		try {
 			org.dbgl.util.Win3x.Install in = org.dbgl.util.Win3x.ofMain(main_.getText());
 			if (in != null) {
+				in = org.dbgl.util.Win3x.over(in, org.dbgl.util.Win3x.overlayOf(profile_, in.dir())); // a shared Windows: as the profile sees it
 				java.util.List<org.dbgl.util.Win3x.From> from = org.dbgl.util.Win3x.startedFrom(in, mainParams_.getText(), profile_.getNettoMountingPoints());
 				text = from.isEmpty() ? text_.get("dialog.profile.win3starts.none"): win3StartsText(from);
 			}

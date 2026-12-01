@@ -76,8 +76,89 @@ public final class Win3x {
 		}
 	}
 
-	/** an installation of Windows 3.x: its folder, SYSTEM.INI and (if there) WIN.INI */
-	public record Install(File dir, Ini system, Ini win) {
+	/**
+	 * an installation of Windows 3.x: its folder, SYSTEM.INI and (if there) WIN.INI. alpha 55: over is the folder that lies
+	 * over it in the overlay of the profile (a shared Windows, see Win3Shared), there or not yet; null without overlay. A file
+	 * in it counts before the one of the folder, as DOSBox shows it to Windows, and SYSTEM.INI and WIN.INI are read that way.
+	 */
+	public record Install(File dir, Ini system, Ini win, File over) {
+		public Install(File dir, Ini system, Ini win) {
+			this(dir, system, win, null);
+		}
+	}
+
+	/** alpha 55: a file of the Windows folder as Windows sees it: the one in the overlay if there, else the one of the folder */
+	public static File file(Install in, String name) {
+		File f = in.over() == null ? null: file(in.over(), name);
+		return f != null ? f: file(in.dir(), name);
+	}
+
+	/** alpha 55: the folders of that name in the Windows folder and in its overlay (SYSTEM), those that are there */
+	static List<File> folders(Install in, String name) {
+		List<File> result = new ArrayList<>();
+		File over = in.over() == null ? null: folder(in.over(), name);
+		if (over != null)
+			result.add(over);
+		File own = folder(in.dir(), name);
+		if (own != null)
+			result.add(own);
+		return result;
+	}
+
+	/** alpha 55: the installation with the overlay over it: SYSTEM.INI and WIN.INI read again, from the overlay where they are there */
+	public static Install over(Install in, File over) {
+		if ((in == null) || (over == null))
+			return in;
+		try {
+			Install with = new Install(in.dir(), in.system(), in.win(), over);
+			File system = file(with, "SYSTEM.INI"), win = file(with, "WIN.INI");
+			return new Install(in.dir(), system == null ? in.system(): Ini.read(system), win == null ? null: Ini.read(win), over);
+		} catch (IOException e) {
+			return in;
+		}
+	}
+
+	/**
+	 * alpha 55: the folder that lies over the Windows folder in an overlay of the profile ("mount C folder -t overlay" on the
+	 * drive of Windows), there or not yet; null without one. DOSBox-X keeps the files of the overlay in folder\C_DRIVE.
+	 */
+	public static File overlayOf(File windowsDir, List<Mount> mounts, boolean dosboxX) {
+		if (windowsDir == null)
+			return null;
+		File win = windowsDir.getAbsoluteFile();
+		for (Mount m: mounts) {
+			if (!(m instanceof DirMount dm) || (m instanceof org.dbgl.model.conf.mount.OverlayMount) || (m instanceof PhysFsMount) || m.isUnmounted())
+				continue;
+			File drive = dm.getCanonicalPath();
+			if (!FilesUtils.samePath(drive, win) && !FilesUtils.areRelated(drive, win))
+				continue;
+			for (Mount o: mounts)
+				if ((o instanceof org.dbgl.model.conf.mount.OverlayMount om) && !o.isUnmounted() && (Character.toUpperCase(o.getDrive()) == Character.toUpperCase(m.getDrive()))) {
+					File root = om.getCanonicalPath();
+					File xRoot = new File(root, Character.toUpperCase(o.getDrive()) + "_DRIVE");
+					if (dosboxX || xRoot.isDirectory())
+						root = xRoot;
+					File f = root;
+					for (java.nio.file.Path part: drive.getAbsoluteFile().toPath().relativize(win.toPath())) {
+						if (part.toString().isEmpty())
+							continue;
+						File there = dir(f, part.toString());
+						f = there != null ? there: new File(f, part.toString().toUpperCase(Locale.ROOT));
+					}
+					return f;
+				}
+		}
+		return null;
+	}
+
+	/** alpha 55: the overlay over the Windows folder for this profile (see overlayOf) */
+	public static File overlayOf(org.dbgl.model.aggregate.Profile prof, File windowsDir) {
+		try {
+			boolean x = (prof.getDosboxVersion() != null) && StringUtils.defaultString(prof.getDosboxVersion().getFamily()).toLowerCase(Locale.ROOT).contains("dosbox-x");
+			return overlayOf(windowsDir, prof.getNettoMountingPoints(), x);
+		} catch (RuntimeException e) {
+			return null;
+		}
 	}
 
 	/** a program item of the Program Manager: its group, name, command line and (if set) working folder */
@@ -249,22 +330,35 @@ public final class Win3x {
 	/** as resolve, a folder as well */
 	public static File resolvePath(String dosPath, File windowsDir, List<Mount> mounts) {
 		String p = dosPath.replace('/', '\\');
-		File base;
 		String rest;
 		if ((p.length() >= 2) && (p.charAt(1) == ':')) {
-			base = null;
+			// alpha 55: a drive can be a folder with an overlay over it (a shared Windows): the overlay first, as DOSBox shows
+			// it (so far the last mount of the drive alone counted - with an overlay that was the overlay, without Windows in it)
+			List<File> bases = new ArrayList<>();
 			for (Mount m: mounts)
-				if ((m instanceof DirMount dm) && !(m instanceof PhysFsMount) && !m.isUnmounted() && m.matchesDrive(p.charAt(0)))
-					base = dm.getCanonicalPath();
-			if (base == null)
-				return null;
+				if ((m instanceof DirMount dm) && !(m instanceof PhysFsMount) && !m.isUnmounted() && m.matchesDrive(p.charAt(0))) {
+					File root = dm.getCanonicalPath();
+					if (m instanceof org.dbgl.model.conf.mount.OverlayMount) {
+						File xRoot = new File(root, Character.toUpperCase(p.charAt(0)) + "_DRIVE");
+						bases.add(0, xRoot.isDirectory() ? xRoot: root);
+					} else
+						bases.add(root);
+				}
 			rest = org.apache.commons.lang3.Strings.CS.removeStart(p.substring(2), "\\");
-		} else {
-			base = windowsDir;
-			rest = p;
-			if (base == null)
-				return null;
+			File folder = null; // a folder: the one of the drive itself if it is there (Windows is in it), else the one of the overlay
+			for (File base: bases) {
+				File f = walk(base, rest);
+				if ((f != null) && !f.isDirectory())
+					return f;
+				if (f != null)
+					folder = f;
+			}
+			return folder;
 		}
+		return windowsDir == null ? null: walk(windowsDir, p);
+	}
+
+	private static File walk(File base, String rest) {
 		File f = base;
 		for (String part: rest.split("\\\\")) {
 			if (part.isEmpty() || part.equals("."))
@@ -305,7 +399,7 @@ public final class Win3x {
 	/** the program items of all groups of the Program Manager (PROGMAN.INI and its .GRP files); groups that cannot be read are left out */
 	public static List<GroupItem> groups(Install in, List<Mount> mounts) {
 		List<GroupItem> result = new ArrayList<>();
-		File progman = file(in.dir(), "PROGMAN.INI");
+		File progman = file(in, "PROGMAN.INI");
 		if (progman == null)
 			return result;
 		try {
@@ -334,7 +428,7 @@ public final class Win3x {
 	}
 
 	public static boolean isStartupGroup(Install in, String group) {
-		File progman = file(in.dir(), "PROGMAN.INI");
+		File progman = file(in, "PROGMAN.INI");
 		String startup = null;
 		try {
 			startup = progman == null ? null: Ini.read(progman).get("settings", "startup");
@@ -453,6 +547,12 @@ public final class Win3x {
 	 * WIN; null if it starts none
 	 */
 	public static Started of(org.dbgl.model.aggregate.Profile prof) {
+		Started started = ofFolder(prof);
+		// alpha 55: with the overlay of the profile over it, if it has one (a shared Windows)
+		return started == null ? null: new Started(over(started.install(), overlayOf(prof, started.install().dir())), started.params());
+	}
+
+	private static Started ofFolder(org.dbgl.model.aggregate.Profile prof) {
 		org.dbgl.model.conf.Autoexec autoexec = prof.getConfiguration().getAutoexec();
 		List<Mount> netto = prof.getNettoMountingPoints();
 		File main = null;
@@ -576,10 +676,11 @@ public final class Win3x {
 	 * drives of folders and in images of CDs (ISO, CUE)
 	 */
 	public static void needs(Install in, List<String> started, List<Mount> mounts, List<Problem> result) {
-		File system = folder(in.dir(), "SYSTEM");
-		boolean win32s = has(system, "W32SYS.DLL") || (folder(system, "WIN32S") != null);
-		boolean vfw = has(system, "MSVIDEO.DLL") && has(system, "MCIAVI.DRV");
-		boolean qt = has(system, "QTIM.DLL");
+		// alpha 55: also what a game installed into the overlay of the profile (a shared Windows)
+		List<File> system = folders(in, "SYSTEM");
+		boolean win32s = system.stream().anyMatch(s -> has(s, "W32SYS.DLL") || (folder(s, "WIN32S") != null));
+		boolean vfw = system.stream().anyMatch(s -> has(s, "MSVIDEO.DLL")) && system.stream().anyMatch(s -> has(s, "MCIAVI.DRV"));
+		boolean qt = system.stream().anyMatch(s -> has(s, "QTIM.DLL"));
 		boolean toldWin32s = false, toldVfw = false, toldQt = false;
 		for (String s: started) {
 			Media m = media(s, in, mounts);

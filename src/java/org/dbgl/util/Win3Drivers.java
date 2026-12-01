@@ -87,14 +87,15 @@ public final class Win3Drivers {
 
 	/** the file in the folder SYSTEM of that Windows whose name fits (any case), or null */
 	static File systemFile(Win3x.Install in, String regex) {
-		File system = Win3x.folder(in.dir(), "SYSTEM");
-		String[] names = system == null ? null: system.list();
-		if (names == null)
-			return null;
-		java.util.Arrays.sort(names, String.CASE_INSENSITIVE_ORDER);
-		for (String n: names)
-			if (n.toLowerCase(Locale.ROOT).matches(regex) && new File(system, n).isFile())
-				return new File(system, n);
+		for (File system: Win3x.folders(in, "SYSTEM")) { // alpha 55: the overlay of the profile first (a shared Windows)
+			String[] names = system.list();
+			if (names == null)
+				continue;
+			java.util.Arrays.sort(names, String.CASE_INSENSITIVE_ORDER);
+			for (String n: names)
+				if (n.toLowerCase(Locale.ROOT).matches(regex) && new File(system, n).isFile())
+					return new File(system, n);
+		}
 		return null;
 	}
 
