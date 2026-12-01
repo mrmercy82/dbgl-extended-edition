@@ -60,6 +60,8 @@ public class OrderingVector {
 		public String toString() {
 			if (column_ == SERIES_COLUMN)
 				return GAME_LIST_ORDER[column_] + (ascending_ ? " ASC NULLS LAST, ": " DESC NULLS LAST, ") + SERIES_PART_ORDER + (ascending_ ? " ASC": " DESC");
+			if ((column_ == VERSION_COLUMN) || (column_ == LANGUAGES_COLUMN)) // alpha 55: profiles without one last when ascending
+				return GAME_LIST_ORDER[column_] + (ascending_ ? " ASC NULLS LAST": " DESC NULLS LAST");
 			return GAME_LIST_ORDER[(column_ == 21) ? 9: column_] + (ascending_ ? " ASC": " DESC"); // order by db id
 		}
 	}
@@ -72,7 +74,10 @@ public class OrderingVector {
 			// alpha 49: the series (profiles without one last when ascending), in it by part
 			"(SELECT LOWER(SER.NAME) FROM SERIES SER WHERE SER.GAME_ID = GAM.ID)",
 			// alpha 49: the disk space is not in the database: the list is sorted by it afterwards (MainWindow.listProfiles)
-			"GAM.ID"};
+			"GAM.ID",
+			// alpha 55: the version of the game and its languages (table GAMEINFO)
+			"(SELECT NULLIF(LOWER(INF.VERSION), '') FROM GAMEINFO INF WHERE INF.GAME_ID = GAM.ID)", "(SELECT NULLIF(LOWER(INF.LANGUAGES), '') FROM GAMEINFO INF WHERE INF.GAME_ID = GAM.ID)"};
+	public static final int VERSION_COLUMN = 35, LANGUAGES_COLUMN = 36;
 	public static final int DISK_COLUMN = 34;
 	private static final int SERIES_COLUMN = 33;
 	private static final String SERIES_PART_ORDER = "(SELECT SER.PART FROM SERIES SER WHERE SER.GAME_ID = GAM.ID)";

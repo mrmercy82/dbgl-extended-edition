@@ -79,6 +79,61 @@ public class Profile extends TemplateProfileBase {
 	/** alpha 54: the hint shown when the profile starts ("" none; null: not read, left as it is when saving) */
 	private String startHint_;
 
+	/**
+	 * alpha 55: the version of the game ("1.2", "CD", "patched 1.07") and its languages ("De", "De,En,Fr"); "" none, null: not
+	 * read from the database, left as it is when saving
+	 */
+	private String gameVersion_, languages_;
+
+	/** @return the version of the game, null if it was not read from the database */
+	public String getGameVersion() {
+		return gameVersion_;
+	}
+
+	public void setGameVersion(String version) {
+		gameVersion_ = version == null ? null: version.strip();
+	}
+
+	/** the version as the field of the profile dialog and the list show it: "" if none */
+	public String getGameVersionText() {
+		return gameVersion_ == null ? "": gameVersion_;
+	}
+
+	public void setGameVersionText(String version) {
+		gameVersion_ = version == null ? "": version.strip();
+	}
+
+	/** @return the languages of the game ("De,En"), null if they were not read from the database */
+	public String getLanguages() {
+		return languages_;
+	}
+
+	public void setLanguages(String languages) {
+		languages_ = languages == null ? null: normalizeLanguages(languages);
+	}
+
+	public String getLanguagesText() {
+		return languages_ == null ? "": languages_;
+	}
+
+	public void setLanguagesText(String languages) {
+		languages_ = languages == null ? "": normalizeLanguages(languages);
+	}
+
+	/**
+	 * the languages in one form: separated by a comma without a blank, each with a capital first letter, none twice ("de, EN;
+	 * fr" - "De,En,Fr")
+	 */
+	public static String normalizeLanguages(String languages) {
+		java.util.Set<String> result = new java.util.LinkedHashSet<>();
+		for (String s: languages.split("[,;/|\\s]+")) {
+			String t = s.strip();
+			if (!t.isEmpty())
+				result.add(t.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + t.substring(1).toLowerCase(java.util.Locale.ROOT));
+		}
+		return String.join(",", result);
+	}
+
 	/** @return the hint shown at the start, null if it was not read from the database */
 	public String getStartHint() {
 		return startHint_;

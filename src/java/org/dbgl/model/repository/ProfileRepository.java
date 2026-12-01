@@ -106,6 +106,11 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 	private static final String DEL_HINT_QRY = "DELETE FROM STARTHINTS WHERE GAME_ID = ?";
 	private static final String ADD_HINT_QRY = "INSERT INTO STARTHINTS(GAME_ID, HINT) VALUES(?, ?)";
 	private static final String REMOVED_HINTS_WHERE = " FROM STARTHINTS WHERE GAME_ID NOT IN (SELECT ID FROM GAMES)";
+	// alpha 55: the version of the game and its languages, in a table of their own as the series
+	private static final String READ_INFO_QRY = "SELECT GAME_ID, VERSION, LANGUAGES FROM GAMEINFO";
+	private static final String DEL_INFO_QRY = "DELETE FROM GAMEINFO WHERE GAME_ID = ?";
+	private static final String ADD_INFO_QRY = "INSERT INTO GAMEINFO(GAME_ID, VERSION, LANGUAGES) VALUES(?, ?, ?)";
+	private static final String REMOVED_INFO_WHERE = " FROM GAMEINFO WHERE GAME_ID NOT IN (SELECT ID FROM GAMES)";
 	private static final String REGISTER_SETUP_QRY = "UPDATE GAMES SET STATS_LASTSETUP = CURRENT_TIMESTAMP, STATS_SETUPS = (STATS_SETUPS + 1) WHERE ID = ?";
 
 	public ProfileRepository() {
@@ -225,6 +230,7 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 				profilesList.add(toProfile(con, rs, dosboxVersions, nativeCommands));
 			readSeries(con, profilesList);
 			readStartHints(con, profilesList);
+			readGameInfo(con, profilesList);
 			return profilesList;
 		} catch (SQLException e) {
 			e.printStackTrace();
@@ -417,6 +423,40 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 		}
 		writeSeries(transaction, profile.getId(), profile.getSeries(), profile.getSeriesPart());
 		writeStartHint(transaction, profile.getId(), profile.getStartHint());
+		writeGameInfo(transaction, profile.getId(), profile.getGameVersion(), profile.getLanguages());
+	}
+
+	/** alpha 55: the version and the languages of the games of the profiles just read (one query for all) */
+	private static void readGameInfo(Connection con, List<Profile> profiles) throws SQLException {
+		Map<Integer, String[]> info = new java.util.HashMap<>();
+		try (Statement stmt = con.createStatement(); ResultSet rs = stmt.executeQuery(READ_INFO_QRY)) {
+			while (rs.next())
+				info.put(rs.getInt(1), new String[] {rs.getString(2), rs.getString(3)});
+		}
+		for (Profile p: profiles) {
+			String[] i = info.get(p.getId());
+			p.setGameVersion(i == null ? "": i[0]);
+			p.setLanguages(i == null ? "": i[1]);
+		}
+	}
+
+	/** the version and languages of a profile as they are to be: null leaves both as they are (not read), "" and "" removes the line */
+	private static void writeGameInfo(Transaction transaction, int profileId, String version, String languages) throws SQLException {
+		if ((version == null) && (languages == null))
+			return;
+		String v = StringUtils.left(StringUtils.defaultString(version).strip(), 256), l = StringUtils.left(StringUtils.defaultString(languages).strip(), 256);
+		try (PreparedStatement del = transaction.prepareStatement(DEL_INFO_QRY)) {
+			del.setInt(1, profileId);
+			del.executeUpdate();
+		}
+		if (v.isEmpty() && l.isEmpty())
+			return;
+		try (PreparedStatement add = transaction.prepareStatement(ADD_INFO_QRY)) {
+			add.setInt(1, profileId);
+			add.setString(2, v);
+			add.setString(3, l);
+			add.executeUpdate();
+		}
 	}
 
 	/** alpha 54: the hints at the start of the profiles just read (one query for all) */
@@ -540,6 +580,7 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 			actionOnEntity(transaction, DEL_SESSIONS_QRY, "remove profile play sessions", profile);
 			actionOnEntity(transaction, DEL_SERIES_QRY, "remove profile series", profile);
 			actionOnEntity(transaction, DEL_HINT_QRY, "remove profile start hint", profile);
+			actionOnEntity(transaction, DEL_INFO_QRY, "remove profile game info", profile);
 			actionOnEntity(transaction, DEL_QRY, "remove profile", profile);
 			log(transaction, LogEntry.Event.REMOVE, LogEntry.EntityType.PROFILE, profile);
 			if (removeConfig) {
@@ -695,6 +736,7 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 			stmt.executeUpdate("DELETE" + REMOVED_SESSIONS_WHERE);
 			stmt.executeUpdate("DELETE" + REMOVED_SERIES_WHERE); // alpha 49: of profiles removed with an older DBGL
 			stmt.executeUpdate("DELETE" + REMOVED_HINTS_WHERE); // alpha 54
+			stmt.executeUpdate("DELETE" + REMOVED_INFO_WHERE); // alpha 55
 			stmt.executeUpdate("DELETE" + REMOVED_LOG_WHERE);
 			transaction.commit();
 		}
@@ -741,6 +783,7 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 					Profile profile = toProfile(con, resultset, dosboxVersions);
 					readSeries(con, List.of(profile));
 					readStartHints(con, List.of(profile));
+					readGameInfo(con, List.of(profile));
 					return profile;
 				}
 			}

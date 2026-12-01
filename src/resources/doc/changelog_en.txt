@@ -38,6 +38,12 @@ New
   changes made there go into the folder of changes of the profile, not into
   the shared Windows. When such a profile is deleted, its folder of changes
   can be deleted with it.
+- Profile, Info: new fields “Version” (free text, e.g. “patched 1.07”, “CD”)
+  and “Languages” (“De” or “De,En,Fr”; DBGL writes them in one form). Both as
+  columns of the profile list (Settings > Columns), for sorting, in the filter
+  (each language on its own), in export/import, on the USB stick, for several
+  profiles at once and in “Undo”. A table of its own in the database (version
+  0.106); older DBGL versions pass it over.
 
 Changed
 - Profile editor, “Settings for Windows 9x...”: no longer sets the values at

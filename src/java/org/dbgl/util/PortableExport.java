@@ -1084,6 +1084,8 @@ public final class PortableExport {
 			st.executeUpdate("DELETE FROM NATIVECOMMANDS WHERE GAME_ID IS NOT NULL AND GAME_ID NOT IN (" + in + ")");
 			st.executeUpdate("DELETE FROM PLAYSESSIONS WHERE GAME_ID NOT IN (" + in + ")");
 			st.executeUpdate("DELETE FROM SERIES WHERE GAME_ID NOT IN (" + in + ")"); // alpha 49: the game series of the others
+			st.executeUpdate("DELETE FROM STARTHINTS WHERE GAME_ID NOT IN (" + in + ")"); // alpha 55: so far they went along
+			st.executeUpdate("DELETE FROM GAMEINFO WHERE GAME_ID NOT IN (" + in + ")"); // alpha 55: version and languages of the others
 			st.executeUpdate("DELETE FROM LOG WHERE ENTITY_TYPE = " + org.dbgl.model.entity.LogEntry.EntityType.PROFILE.ordinal() + " AND ENTITY_ID NOT IN (" + in + ")");
 			st.executeUpdate("DELETE FROM GAMES WHERE ID NOT IN (" + in + ")");
 			try (PreparedStatement ps = con.prepareStatement("UPDATE GAMES SET LINK1 = ?, LINK2 = ?, LINK3 = ?, LINK4 = ?, LINK5 = ?, LINK6 = ?, LINK7 = ?, LINK8 = ?, SETUP = ?, ALT1 = ?, ALT2 = ? WHERE ID = ?")) {

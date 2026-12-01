@@ -38,6 +38,12 @@ Neu
   Änderungen dort gehen in den Änderungsordner des Profils, nicht in das
   gemeinsame Windows. Beim Löschen eines solchen Profils lässt sich sein
   Änderungsordner mitlöschen.
+- Profil, Info: neue Felder „Version“ (frei, z. B. „gepatcht 1.07“, „CD“) und
+  „Sprachen“ („De“ oder „De,En,Fr“; DBGL schreibt sie einheitlich). Beide als
+  Spalten der Profilliste (Einstellungen > Spalten), zum Sortieren, im Filter
+  (jede Sprache einzeln), im Export/Import, auf dem USB-Stick, bei mehreren
+  Profilen auf einmal und in „Rückgängig“. Eigene Tabelle in der Datenbank
+  (Version 0.106); ältere DBGL-Versionen übergehen sie.
 
 Geändert
 - Profileditor, „Einstellungen für Windows 9x...“: setzt die Werte nicht mehr

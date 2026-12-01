@@ -403,7 +403,9 @@ public class SettingsService {
 		settings_.setValue("gui", "column33width", "70");
 		settings_.setValue("gui", "column34width", "160"); // alpha 49: the game series
 		settings_.setValue("gui", "column35width", "90"); // alpha 49: the disk space of the game folder
-		for (int i = 1; i <= 35; i++)
+		settings_.setValue("gui", "column36width", "90"); // alpha 55: the version of the game
+		settings_.setValue("gui", "column37width", "90"); // alpha 55: its languages
+		for (int i = 1; i <= 37; i++)
 			settings_.setValue("gui", "column" + i + "align", "0"); // alpha 49: 0 as built, 1 left, 2 centred, 3 right
 		settings_.setValue("gui", "column1visible", true);
 		settings_.setValue("gui", "column2visible", true);
@@ -440,6 +442,8 @@ public class SettingsService {
 		settings_.setValue("gui", "column33visible", false);
 		settings_.setValue("gui", "column34visible", false);
 		settings_.setValue("gui", "column35visible", false);
+		settings_.setValue("gui", "column36visible", false);
+		settings_.setValue("gui", "column37visible", false);
 		settings_.setValue("gui", "column2_1width", "300");
 		settings_.setValue("gui", "column2_2width", "250");
 		settings_.setValue("gui", "column2_3width", "250");

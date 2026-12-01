@@ -6627,12 +6627,28 @@ public class Dbgl0102Tests {
 		assertEquals("2026.10.01", org.dbgl.util.ProfileChecks.releaseOf("2026.10.01 SDL2"));
 		assertFalse(told.apply("r4483")); // no release number to compare
 	}
+	/** alpha 55: the languages of a game in one form, and the fields of a profile */
+	@Test
+	public void testGameVersionAndLanguages() {
+		assertEquals("De,En,Fr", org.dbgl.model.aggregate.Profile.normalizeLanguages("de, EN; fr"));
+		assertEquals("De", org.dbgl.model.aggregate.Profile.normalizeLanguages(" DE "));
+		assertEquals("De,En", org.dbgl.model.aggregate.Profile.normalizeLanguages("De/En De"));
+		assertEquals("", org.dbgl.model.aggregate.Profile.normalizeLanguages(" , "));
+		org.dbgl.model.aggregate.Profile p = new org.dbgl.model.aggregate.Profile();
+		assertNull(p.getGameVersion()); // not read: left as it is when saving
+		assertEquals("", p.getGameVersionText());
+		p.setGameVersionText(" patched 1.07 ");
+		p.setLanguagesText("en,de");
+		assertEquals("patched 1.07", p.getGameVersion());
+		assertEquals("En,De", p.getLanguages());
+	}
+
 	/** alpha 50: the condition of a filter in words */
 	@Test
 	public void testFilterInWords() {
 		org.dbgl.service.ITextService text = org.dbgl.service.TextService.getInstance();
 		java.util.Map<String, String> names = java.util.Map.of("GAM.TITLE", "Title", "DEV.NAME", "Developer", "GAM.FAVORITE", "Favorite", "GAM.SETUP", "Setup", "GAM.STATS_LASTRUN", "Last run", "SER.NAME",
-			"Series", "GAM.DBVERSION_ID", "DOSBox version", "YR.YEAR", "Year");
+			"Series", "GAM.DBVERSION_ID", "DOSBox version", "YR.YEAR", "Year", "INF.VERSION", "Version", "INF.LANGUAGES", "Languages");
 		java.util.function.Function<String, String> words = c -> org.dbgl.util.FilterText.readable(c, names::get, id -> id == 3 ? "Staging 0.83": null, text);
 		String and = text.get("dialog.filter.read.and"), or = text.get("dialog.filter.read.or");
 		assertEquals(text.get("dialog.filter.read.contains", new Object[] {"Title", "JURASSIC"}), words.apply("UPPER(GAM.TITLE) LIKE '%JURASSIC%'"));
@@ -6648,6 +6664,10 @@ public class Dbgl0102Tests {
 		assertEquals(text.get("dialog.filter.read.selected", new Object[] {"3"}), words.apply("GAM.ID IN (4,17,23)"));
 		assertEquals(text.get("dialog.filter.read.is", new Object[] {"Series", "Commander Keen"}), words.apply("GAM.ID IN (SELECT SER.GAME_ID FROM SERIES SER WHERE SER.NAME='Commander Keen')"));
 		assertEquals(text.get("dialog.filter.read.is", new Object[] {"DOSBox version", "Staging 0.83"}), words.apply("GAM.DBVERSION_ID=3"));
+		// alpha 55: the version of the game and one of its languages
+		assertEquals(text.get("dialog.filter.read.is", new Object[] {"Version", "patched 1.07"}), words.apply("GAM.ID IN (SELECT INF.GAME_ID FROM GAMEINFO INF WHERE INF.VERSION='patched 1.07')"));
+		assertEquals(text.get("dialog.filter.read.contains", new Object[] {"Languages", "De"}),
+			words.apply("GAM.ID IN (SELECT INF.GAME_ID FROM GAMEINFO INF WHERE ','||INF.LANGUAGES||',' LIKE '%,De,%')"));
 		assertEquals(text.get("dialog.filter.read.is", new Object[] {"DOSBox version", "8"}), words.apply("GAM.DBVERSION_ID=8")); // not known: its number
 		assertEquals(text.get("dialog.filter.read.is", new Object[] {"Year", "1993"}), words.apply("YR.YEAR='1993'"));
 		// joined as the window writes them, over several lines

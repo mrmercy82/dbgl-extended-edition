@@ -61,6 +61,11 @@ public final class FilterText {
 		s = replace(s, "\\(" + FIELD + " IS NULL OR \\1=''\\)", parts, m -> text.get("dialog.filter.read.empty", new Object[] {name.apply(m.group(1))}));
 		s = replace(s, "GAM\\.ID IN \\(SELECT SER\\.GAME_ID FROM SERIES SER WHERE SER\\.NAME=" + QUOTED + "\\)", parts,
 			m -> text.get("dialog.filter.read.is", new Object[] {name.apply("SER.NAME"), m.group(1).replace("''", "'")}));
+		// alpha 55: the version of the game and one of its languages
+		s = replace(s, "GAM\\.ID IN \\(SELECT INF\\.GAME_ID FROM GAMEINFO INF WHERE INF\\.VERSION=" + QUOTED + "\\)", parts,
+			m -> text.get("dialog.filter.read.is", new Object[] {name.apply("INF.VERSION"), m.group(1).replace("''", "'")}));
+		s = replace(s, "GAM\\.ID IN \\(SELECT INF\\.GAME_ID FROM GAMEINFO INF WHERE ','\\|\\|INF\\.LANGUAGES\\|\\|',' LIKE '%,((?:[^']|'')*),%'\\)", parts,
+			m -> text.get("dialog.filter.read.contains", new Object[] {name.apply("INF.LANGUAGES"), m.group(1).replace("''", "'")}));
 		s = replace(s, "GAM\\.ID IN \\(\\s*(\\d+(?:\\s*,\\s*\\d+)*)\\s*\\)", parts, m -> text.get("dialog.filter.read.selected", new Object[] {String.valueOf(m.group(1).split(",").length)}));
 		s = replace(s, "UPPER\\(" + FIELD + "\\) LIKE '%((?:[^']|'')*)%'", parts, m -> text.get("dialog.filter.read.contains", new Object[] {name.apply(m.group(1)), m.group(2).replace("''", "'")}));
 		s = replace(s, FIELD + "\\s*=\\s*" + QUOTED, parts, m -> m.group(2).isEmpty() ? text.get("dialog.filter.read.empty", new Object[] {name.apply(m.group(1))})

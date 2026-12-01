@@ -2657,7 +2657,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	}
 
 	private void initColumnIds() {
-		columnNames_ = new String[Constants.RO_COLUMN_NAMES + Constants.EDIT_COLUMN_NAMES + 8 + 3];
+		columnNames_ = new String[Constants.RO_COLUMN_NAMES + Constants.EDIT_COLUMN_NAMES + 8 + 3 + 2];
 
 		int c = 0;
 		columnNames_[c++] = text_.get("dialog.main.profiles.column.title");
@@ -2685,6 +2685,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		columnNames_[c++] = text_.get("dialog.main.generic.column.playtime");
 		columnNames_[c++] = text_.get("dialog.main.profiles.column.series"); // alpha 49
 		columnNames_[c++] = text_.get("dialog.main.profiles.column.diskspace"); // alpha 49
+		columnNames_[c++] = text_.get("dialog.main.profiles.column.gameversion"); // alpha 55
+		columnNames_[c++] = text_.get("dialog.main.profiles.column.languages");
 
 		columnIds_ = IntStream.range(0, c).filter(x -> settings_.getBooleanValue("gui", "column" + (x + 1) + "visible")).toArray();
 	}
@@ -5155,6 +5157,12 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				value = size == null ? StringUtils.EMPTY: org.dbgl.util.DiskUsage.format(size, uiLocale());
 				break;
 			}
+			case org.dbgl.model.OrderingVector.VERSION_COLUMN: // alpha 55
+				value = prof.getGameVersionText();
+				break;
+			case org.dbgl.model.OrderingVector.LANGUAGES_COLUMN:
+				value = prof.getLanguagesText();
+				break;
 			default:
 				value = StringUtils.EMPTY;
 		}

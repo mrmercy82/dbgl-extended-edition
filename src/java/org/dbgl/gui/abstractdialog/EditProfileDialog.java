@@ -162,6 +162,13 @@ public abstract class EditProfileDialog<T> extends EditConfigurableDialog<T> {
 			configurable).getSpinner();
 		new org.eclipse.swt.widgets.Label(composite, SWT.NONE); // the part is narrow: the third cell of its half stays empty
 
+		// alpha 55: the version of the game ("1.2", "CD", "patched 1.07") and its languages ("De" or "De,En,Fr"), both free text
+		Chain.on(composite).lbl(l -> l.key("dialog.profile.gameversion")).txt(t -> t.horSpan(2).tooltip("dialog.profile.gameversion.tooltip")).profile(Profile::getGameVersionText,
+			Profile::setGameVersionText).build(metaControls_).init(configurable);
+		Chain.on(composite).lbl(l -> l.key("dialog.profile.languages")).txt(t -> t.tooltip("dialog.profile.languages.tooltip")).profile(Profile::getLanguagesText, Profile::setLanguagesText).build(
+			metaControls_).init(configurable);
+		new org.eclipse.swt.widgets.Label(composite, SWT.NONE);
+
 		// alpha 48: as wide as the page allows, not as wide as the longest name in the list (the page had to be scrolled sideways)
 		for (org.eclipse.swt.widgets.Combo combo: new org.eclipse.swt.widgets.Combo[] {developer_, publisher_, genre_, year_, series})
 			if (combo.getLayoutData() instanceof GridData data) {

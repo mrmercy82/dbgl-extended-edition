@@ -80,6 +80,7 @@ public class BulkUndoDialog extends SizeControlledButtonDialog<Set<Integer>> {
 		int n = m.matches() && !m.group(2).isEmpty() ? Integer.parseInt(m.group(2)) + 1: 0;
 		return switch (base) {
 			case "title", "developer", "publisher", "genre", "year", "status", "favorite", "setup", "series" -> text_.get("dialog.main.profiles.column." + base);
+			case "gameversion", "languages" -> text_.get("dialog.main.profiles.column." + base); // alpha 55
 			case "notes" -> text_.get("dialog.profile.notes");
 			case "link" -> text_.get("dialog.profile.link", new Object[] {n});
 			case "alt" -> text_.get("dialog.profile.altexe", new Object[] {n});

@@ -193,6 +193,12 @@ public class ImportExportProfilesService {
 			String hint = XmlUtils.getTextValue(metainfo, "start-hint");
 			if (StringUtils.isNotBlank(hint))
 				profile.setStartHint(hint);
+			// alpha 55: the version of the game and its languages, if the export has them
+			String gameVersion = XmlUtils.getTextValue(metainfo, "game-version"), languages = XmlUtils.getTextValue(metainfo, "languages");
+			if (StringUtils.isNotBlank(gameVersion))
+				profile.setGameVersion(gameVersion);
+			if (StringUtils.isNotBlank(languages))
+				profile.setLanguages(languages);
 			GamePackEntry impProfile = new GamePackEntry(id, profile, packageData, captures, mapperfile, gameDir, fullConfig, incrConfig);
 
 			packageData.getEntries().add(impProfile);
@@ -297,6 +303,10 @@ public class ImportExportProfilesService {
 		}
 		if (StringUtils.isNotBlank(profile.getStartHint())) // alpha 54: only for profiles with one
 			XmlUtils.addCDataElement(meta, "start-hint", profile.getStartHint());
+		if (StringUtils.isNotBlank(profile.getGameVersion())) // alpha 55: only for profiles with them
+			XmlUtils.addCDataElement(meta, "game-version", profile.getGameVersion());
+		if (StringUtils.isNotBlank(profile.getLanguages()))
+			XmlUtils.addCDataElement(meta, "languages", profile.getLanguages());
 		int fields = Profile.NR_OF_CUSTOM_STRING_DROPDOWNS + Profile.NR_OF_CUSTOM_STRING_FIELDS_1;
 		for (int i = 0; i < fields; i++) {
 			XmlUtils.addCDataElement(meta, "custom" + (i + 1), profile.getCustomStrings()[i]);

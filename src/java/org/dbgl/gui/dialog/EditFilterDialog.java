@@ -268,13 +268,25 @@ public class EditFilterDialog extends SizeControlledTabbedDialog<Filter> {
 						if (StringUtils.isNotBlank(p.getSeries()))
 							values.add(new TreeNodeItem(p.getSeries(), "GAM.ID IN (SELECT SER.GAME_ID FROM SERIES SER WHERE SER.NAME='" + p.getSeries().replace("'", "''") + "')", null));
 					break;
+				case org.dbgl.model.OrderingVector.VERSION_COLUMN: // alpha 55: the version of the game
+					for (Profile p: profilesList_)
+						if (StringUtils.isNotBlank(p.getGameVersion()))
+							values.add(new TreeNodeItem(p.getGameVersion(), "GAM.ID IN (SELECT INF.GAME_ID FROM GAMEINFO INF WHERE INF.VERSION='" + p.getGameVersion().replace("'", "''") + "')", null));
+					break;
+				case org.dbgl.model.OrderingVector.LANGUAGES_COLUMN: // alpha 55: each language of its own ("De,En": under De and under En)
+					for (Profile p: profilesList_)
+						for (String l: StringUtils.defaultString(p.getLanguages()).split(","))
+							if (!l.isBlank())
+								values.add(new TreeNodeItem(l, "GAM.ID IN (SELECT INF.GAME_ID FROM GAMEINFO INF WHERE ','||INF.LANGUAGES||',' LIKE '%," + l.replace("'", "''") + ",%')", null));
+					break;
 				default:
 			}
 			for (TreeNodeItem v: values) {
 				TreeItem valueItem = new TreeItem(item, SWT.NONE);
 				valueItem.setText(v.value);
 				valueItem.setData(v.subQuery);
-				java.util.regex.Matcher field = java.util.regex.Pattern.compile(v.subQuery.contains("SER.NAME") ? "(SER\\.NAME)": "([A-Z]+\\.[A-Z_0-9]+)").matcher(v.subQuery);
+				java.util.regex.Matcher field = java.util.regex.Pattern.compile(v.subQuery.contains("SER.NAME") ? "(SER\\.NAME)"
+						: v.subQuery.contains("INF.VERSION") ? "(INF\\.VERSION)": v.subQuery.contains("INF.LANGUAGES") ? "(INF\\.LANGUAGES)": "([A-Z]+\\.[A-Z_0-9]+)").matcher(v.subQuery);
 				if (field.find())
 					fieldNames.putIfAbsent(field.group(1), columnNames_[i]); // for the condition in words
 				valueItem.setGrayed(true);

@@ -417,6 +417,8 @@ public final class BulkUndo {
 		put.accept("series", p.getSeries());
 		put.accept("seriespart", String.valueOf(p.getSeriesPart()));
 		put.accept("starthint", p.getStartHint()); // alpha 54
+		put.accept("gameversion", p.getGameVersion()); // alpha 55
+		put.accept("languages", p.getLanguages());
 		return f;
 	}
 
@@ -491,6 +493,10 @@ public final class BulkUndo {
 			}
 		if (f.containsKey("starthint"))
 			p.setStartHint(f.getProperty("starthint"));
+		if (f.containsKey("gameversion"))
+			p.setGameVersion(f.getProperty("gameversion"));
+		if (f.containsKey("languages"))
+			p.setLanguages(f.getProperty("languages"));
 	}
 
 	/** forget the last remembered change (when it is undone); the one before is then the last */
