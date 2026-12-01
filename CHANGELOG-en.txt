@@ -107,6 +107,15 @@ Changed
   marked in its folder. Copying and saving only work once the report is done.
 
 Fixed
+- Import from a folder: with DOSBox Staging 0.82 or newer as the default
+  version the window did not open (it only flashed up). Staging calls the
+  cycles cpu_cycles instead of cycles; the field for them now takes that
+  setting.
+- Import from a folder: with the start program in a folder below the game
+  folder (e.g. WINDOWS\WIN.COM) the import of the game ended with an error
+  ("this.text is null"). A drive that is not needed is now just not made.
+- Import of one game: the log only has the line with the numbers about the
+  learned games, without the lists of all the others and without a window.
 - (only in the test builds of alpha 55) DBGL starts again with the new columns
   Version and Languages shown; a saved order of the columns of another length
   is fitted now instead of refused.
@@ -119,15 +128,6 @@ Fixed
 - If a profile starts WIN without its extension, DBGL could take WIN.INI for
   the program instead of WIN.COM, depending on the file system (Windows then
   not recognized). Now in the order of DOS: .COM, .EXE, .BAT.
-- Import from a folder: with DOSBox Staging 0.82 or newer as the default
-  version the window did not open (it only flashed up). Staging calls the
-  cycles cpu_cycles instead of cycles; the field for them now takes that
-  setting.
-- Import from a folder: with the start program in a folder below the game
-  folder (e.g. WINDOWS\WIN.COM) the import of the game ended with an error
-  ("this.text is null"). A drive that is not needed is now just not made.
-- Import of one game: the log only has the line with the numbers about the
-  learned games, without the lists of all the others and without a window.
 
 
 0.101 alpha 54 (2026-11-29)
