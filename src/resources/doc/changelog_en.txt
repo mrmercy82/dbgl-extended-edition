@@ -72,6 +72,9 @@ Changed
   marked in its folder. Copying and saving only work once the report is done.
 
 Fixed
+- If a profile starts WIN without its extension, DBGL could take WIN.INI for
+  the program instead of WIN.COM, depending on the file system (Windows then
+  not recognized). Now in the order of DOS: .COM, .EXE, .BAT.
 - Import from a folder: with DOSBox Staging 0.82 or newer as the default
   version the window did not open (it only flashed up). Staging calls the
   cycles cpu_cycles instead of cycles; the field for them now takes that

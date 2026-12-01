@@ -4678,7 +4678,10 @@ public class Dbgl0102Tests {
 			in = org.dbgl.util.Win3x.of(new File(win, "WIN.COM"));
 			assertEquals("[From[program=CLOCK.EXE, kind=run, group=null], From[program=C:\\GAME\\GAME.EXE, kind=run, group=null], From[program=NOTES.EXE, kind=load, group=null], From[program=C:\\GAME\\MENU.EXE, kind=shell, group=null]]",
 				org.dbgl.util.Win3x.startedFrom(in, "/3", null).toString());
-			// the program of the editor: WIN without its extension
+			// the program of the editor: WIN without its extension - WIN.COM, not WIN.INI or WIN.CNF next to it, in whichever
+			// order the file system lists them
+			Files.write(new File(win, "WIN.CNF").toPath(), new byte[] {0});
+			Files.write(new File(win, "WIN.BAT").toPath(), new byte[] {0});
 			assertEquals(win, org.dbgl.util.Win3x.ofMain(new File(win, "WIN").getPath()).dir());
 			assertNull(org.dbgl.util.Win3x.ofMain(new File(win, "SYSTEM.INI").getPath()));
 		} finally {

@@ -75,6 +75,9 @@ Geändert
   gehen erst, wenn der Bericht fertig ist.
 
 Fehler behoben
+- Startet ein Profil WIN ohne Endung, konnte DBGL je nach Dateisystem WIN.INI
+  statt WIN.COM für das Programm halten (Windows dann nicht erkannt). Jetzt in
+  der Reihenfolge von DOS: .COM, .EXE, .BAT.
 - Import aus einem Ordner: Mit DOSBox Staging ab 0.82 als Standard-Version
   öffnete sich das Fenster nicht (es blitzte nur kurz auf). Staging nennt die
   Zyklen cpu_cycles statt cycles; das Feld dafür nimmt jetzt diese Einstellung.

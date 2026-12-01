@@ -1722,9 +1722,12 @@ public final class ProfileChecks {
 			for (String n: names)
 				if (n.equalsIgnoreCase(name))
 					return new File(dir, n);
-			for (String n: names)
-				if (n.toLowerCase(Locale.ROOT).startsWith(base.toLowerCase(Locale.ROOT) + "."))
-					return new File(dir, n);
+			// alpha 55: as DOS looks for it, .com before .exe before .bat - not any file of that name (WIN.INI next to WIN.COM,
+			// whichever the file system listed first)
+			for (String ext: new String[] {".com", ".exe", ".bat"})
+				for (String n: names)
+					if (n.equalsIgnoreCase(base + ext))
+						return new File(dir, n);
 		}
 		return file;
 	}
