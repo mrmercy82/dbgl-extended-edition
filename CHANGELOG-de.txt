@@ -46,7 +46,9 @@ Neu
   (Version 0.106); ältere DBGL-Versionen übergehen sie.
 
 Geändert
-- Profileditor, „Einstellungen für Windows 9x...“: setzt die Werte nicht mehr
+- Profileditor: Der Knopf „Einstellungen für Windows 9x“ heißt jetzt „Empfohlene
+  Windows 9x-Einstellungen setzen...“, zeigt beim Vorbereiten einen
+  Fortschrittsbalken und setzt die Werte nicht mehr
   sofort, sondern zeigt erst, welche Werte des Profils sich ändern, fragt nach
   und nennt den Weg zurück (Abbrechen, Rückgängig). Mit DOSBox Staging setzt er
   den dynamischen Kern, wie es dessen Anleitung für Windows 9x verlangt (bisher

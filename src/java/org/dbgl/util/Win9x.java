@@ -85,6 +85,22 @@ public final class Win9x {
 
 	/** Windows 95/98 in this image: its shortcuts and WIN.INI; null if the image has no Windows 9x (no WINDOWS\SYSTEM\VMM32.VXD) */
 	public static Report read(File image) {
+		// alpha 55: an image looked into is remembered while it stays as it is (size and time): a big one takes seconds, and
+		// the profile editor, "Check profiles" and the check before a start all ask
+		String key = image.getPath() + '|' + image.length() + '|' + image.lastModified();
+		java.util.Optional<Report> seen = SEEN.get(key);
+		if (seen == null) {
+			seen = java.util.Optional.ofNullable(readNow(image));
+			if (SEEN.size() >= 32)
+				SEEN.clear();
+			SEEN.put(key, seen);
+		}
+		return seen.orElse(null);
+	}
+
+	private static final java.util.Map<String, java.util.Optional<Report>> SEEN = new java.util.concurrent.ConcurrentHashMap<>();
+
+	private static Report readNow(File image) {
 		try (Closer device = new Closer(new FileDisk(image))) {
 			FatLfnDirectory root = new FatFileSystem(device.device_).getRoot();
 			String winDir = windowsDir(root);

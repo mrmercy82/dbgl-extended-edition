@@ -46,7 +46,9 @@ New
   0.106); older DBGL versions pass it over.
 
 Changed
-- Profile editor, “Settings for Windows 9x...”: no longer sets the values at
+- Profile editor: the button “Settings for Windows 9x” is now “Set recommended
+  Windows 9x settings...”, shows a progress bar while it prepares and no
+  longer sets the values at
   once, but first shows which values of the profile change, asks, and tells
   the way back (Cancel, Undo). With DOSBox Staging it sets the dynamic core, as
   its guide for Windows 9x asks (so far always the normal one, after the guide

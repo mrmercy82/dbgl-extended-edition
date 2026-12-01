@@ -916,6 +916,9 @@ public class EditSingleProfileDialog extends EditProfileDialog<Profile> {
 			return;
 		}
 		final org.eclipse.swt.widgets.Display display = win3Starts_.getDisplay();
+		// a big image takes a moment: said so until it is read (the line is where its result will be)
+		if (images.stream().anyMatch(f -> !WIN9X_SEEN.containsKey(f.getPath() + '|' + f.length() + '|' + f.lastModified())))
+			showWin3Starts(text_.get("dialog.profile.win3starts.reading"), text_.get("dialog.profile.win3starts.reading"), null);
 		Thread t = new Thread(() -> {
 			java.util.List<org.dbgl.util.Win3x.From> found = null;
 			for (File f: images) {

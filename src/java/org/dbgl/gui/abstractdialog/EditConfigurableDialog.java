@@ -687,12 +687,17 @@ public abstract class EditConfigurableDialog<T> extends SizeControlledPagedDialo
 		// alpha 55: not at once - first told which values change, and that it can be taken back
 		org.dbgl.util.Presets.Preset preset = org.dbgl.util.Presets.BUILT_IN.get(0);
 		TemplateProfileBase configurable = currentConfigurable();
-		computeAllPages(configurable);
-		if (supportsMoreSettingsPage())
-			extras_.buildAll(configurable);
-		updateConfigurableByControls(configurable);
-		java.util.List<String[]> changes = org.dbgl.util.Presets.preview(configurable, preset);
 		var text = TextService.getInstance();
+		// the pages not built yet are built first (all settings count): with a bar, it can take a moment
+		try (org.dbgl.gui.controls.UiProgress progress = new org.dbgl.gui.controls.UiProgress(shell_, text.get("dialog.profile.working"), pagesToCompute() + 2)) {
+			computeAllPages(configurable, progress);
+			if (supportsMoreSettingsPage())
+				extras_.buildAll(configurable);
+			progress.step();
+			updateConfigurableByControls(configurable);
+			progress.step();
+		}
+		java.util.List<String[]> changes = org.dbgl.util.Presets.preview(configurable, preset);
 		if (changes.isEmpty()) {
 			Mess_.on(shell_).key("dialog.profile.win9xsettings.same").display();
 			return;

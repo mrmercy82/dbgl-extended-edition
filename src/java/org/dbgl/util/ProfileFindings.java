@@ -636,7 +636,7 @@ public final class ProfileFindings {
 				// value Windows 95/98 needs
 				String value = String.valueOf(pr.args()[1]);
 				if (setting != null) {
-					solution = "setwin3";
+					solution = pr.key().startsWith("win9x") ? "setwin9x": "setwin3"; // alpha 55: Windows 95/98 has no value of its own - the recommended one
 					fix = fix((p, vs) -> p.getConfiguration().setValue(setting[0], setting[1], value), (p, t) -> t.setRaw(setting[0], setting[1], value));
 				}
 			}
