@@ -4621,6 +4621,9 @@ public class Dbgl0102Tests {
 			assertEquals(drive, plan.drive());
 			assertEquals(game, plan.gameDir());
 			assertEquals("D:\\CONGO.EXE", org.dbgl.util.Win3Shared.dosPath(plan, new File(game, "Congo.exe")));
+			// a name DOS does not have: as DOSBox calls it
+			Files.write(new File(game, "Congo Descent.exe").toPath(), "MZ".getBytes(StandardCharsets.ISO_8859_1));
+			assertEquals("D:\\CONGOD~1.EXE", org.dbgl.util.Win3Shared.dosPath(plan, new File(game, "Congo Descent.exe")));
 			List<org.dbgl.model.conf.mount.Mount> mounts = org.dbgl.util.Win3Shared.mounts(plan);
 			assertEquals(3, mounts.size());
 			assertTrue(mounts.get(1) instanceof org.dbgl.model.conf.mount.OverlayMount);
@@ -4647,7 +4650,8 @@ public class Dbgl0102Tests {
 		c.setValue("cpu", "core", "dynamic");
 		List<org.dbgl.util.ProfileChecks.Problem> found = new java.util.ArrayList<>();
 		org.dbgl.util.Win9x.checkSettings(c, null, found);
-		assertEquals("win9xmemory [dosbox] memsize 64 8|win9xcpu [cpu] cputype pentium_mmx 386|win9xmachine [dosbox] machine svga_s3 vgaonly|win9xcore [cpu] core normal dynamic",
+		// the core is judged with DOSBox Staging only (its guide: the dynamic one), and there the normal one is the fault
+		assertEquals("win9xmemory [dosbox] memsize 64 8|win9xcpu [cpu] cputype pentium_mmx 386|win9xmachine [dosbox] machine svga_s3 vgaonly",
 			found.stream().map(p -> p.key() + " " + java.util.Arrays.stream(p.args()).map(String::valueOf).collect(java.util.stream.Collectors.joining(" "))).collect(java.util.stream.Collectors.joining("|")));
 		// as Windows 95/98 wants it: nothing; more than 512 MB: too much
 		c.setValue("dosbox", "memsize", "1024");
@@ -4663,6 +4667,32 @@ public class Dbgl0102Tests {
 		found.clear();
 		org.dbgl.util.Win9x.checkSettings(c, null, found);
 		assertTrue(found.isEmpty());
+		// a card Windows 98 has no driver for
+		c.setValue("dosbox", "machine", "svga_et4000");
+		org.dbgl.util.Win9x.checkSettings(c, null, found);
+		assertEquals("win9xmachine", found.get(0).key());
+		c.setValue("dosbox", "machine", "svga_s3");
+		// DOSBox Staging: the normal core is the fault, the dynamic one and auto are right; DOSBox-X: not judged
+		org.dbgl.model.aggregate.DosboxVersion staging = DosboxVersionFactory.create("st", SettingsService.STAGING_DOSBOX_FAM.title_, "0.83.0", false, false, false, null, "", "", "", "");
+		org.dbgl.model.aggregate.DosboxVersion x = DosboxVersionFactory.create("x", "DOSBox-X", "2026.10.01", false, false, false, null, "", "", "", "");
+		found.clear();
+		org.dbgl.util.Win9x.checkSettings(c, staging, found);
+		assertEquals(1, found.size());
+		assertEquals("win9xcore", found.get(0).key());
+		assertEquals("dynamic", found.get(0).args()[1]);
+		found.clear();
+		org.dbgl.util.Win9x.checkSettings(c, x, found);
+		assertTrue(found.isEmpty());
+		for (String core: new String[] {"dynamic", "auto"}) {
+			c.setValue("cpu", "core", core);
+			org.dbgl.util.Win9x.checkSettings(c, staging, found);
+			assertTrue(core, found.isEmpty());
+		}
+		// the preset Windows 95/98: the dynamic core with DOSBox Staging, as it is with others
+		org.dbgl.util.Presets.Preset win9x = org.dbgl.util.Presets.BUILT_IN.get(0);
+		java.util.function.Function<org.dbgl.util.Presets.Preset, String> coreOf = p -> p.entries().stream().filter(e -> e.item().equals("core")).findFirst().orElseThrow().candidates()[0];
+		assertEquals("dynamic", coreOf.apply(org.dbgl.util.Presets.forVersion(win9x, staging)));
+		assertEquals("normal", coreOf.apply(org.dbgl.util.Presets.forVersion(win9x, x)));
 	}
 
 	@Test

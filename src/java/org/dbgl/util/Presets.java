@@ -180,7 +180,8 @@ public final class Presets {
 	 *
 	 * @return the number of settings that were set
 	 */
-	public static int apply(org.dbgl.model.entity.TemplateProfileBase configurable, Preset preset) {
+	public static int apply(org.dbgl.model.entity.TemplateProfileBase configurable, Preset given) {
+		Preset preset = forVersion(given, configurable.getDosboxVersion());
 		String needs = REQUIRES.get(preset.key());
 		if ((needs != null) && ((configurable.getDosboxVersion() == null)
 				|| !configurable.getDosboxVersion().getConfiguration().hasValue(needs.substring(0, needs.indexOf('/')), needs.substring(needs.indexOf('/') + 1))))
@@ -193,10 +194,26 @@ public final class Presets {
 	}
 
 	/**
+	 * alpha 55: the preset as it is right for the DOSBox version. Windows 95/98: the guide of DOSBox-X says the normal core (at
+	 * least for installing), the one of DOSBox Staging the dynamic core ("any other cores will cause errors") - so with DOSBox
+	 * Staging the core is "dynamic", else as the preset says
+	 */
+	public static Preset forVersion(Preset preset, org.dbgl.model.aggregate.DosboxVersion version) {
+		if (!"dialog.preset.win9x".equals(preset.key()) || (version == null)
+				|| !org.apache.commons.lang3.StringUtils.defaultString(version.getFamily()).toLowerCase(java.util.Locale.ROOT).contains("staging"))
+			return preset;
+		List<Entry> entries = new ArrayList<>();
+		for (Entry entry: preset.entries())
+			entries.add("cpu".equals(entry.section()) && "core".equals(entry.item()) ? new Entry("cpu", "core", "dynamic"): entry);
+		return new Preset(preset.key(), preset.builtIn(), entries);
+	}
+
+	/**
 	 * alpha 55: what applying the preset would change, without changing anything: for each setting that gets another value
 	 * than the one that counts now, "[section] item", the value now and the new one
 	 */
-	public static List<String[]> preview(org.dbgl.model.entity.TemplateProfileBase configurable, Preset preset) {
+	public static List<String[]> preview(org.dbgl.model.entity.TemplateProfileBase configurable, Preset given) {
+		Preset preset = forVersion(given, configurable.getDosboxVersion());
 		List<String[]> result = new ArrayList<>();
 		String needs = REQUIRES.get(preset.key());
 		if ((needs != null) && ((configurable.getDosboxVersion() == null)

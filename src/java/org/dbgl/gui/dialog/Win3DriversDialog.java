@@ -206,7 +206,8 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 			return;
 		try {
 			File backup = Win3IniDialog.write(ini, Win3Drivers.apply(Win3IniDialog.read(ini), changes));
-			Mess_.on(shell_).key("dialog.win3drivers.done", new Object[] {backup.getName(), lines(changes)}).display();
+			Mess_.on(shell_).txt(text_.get("dialog.win3drivers.done", new Object[] {backup.getName(), lines(changes)}) + "\n\n"
+					+ text_.get("dialog.win3drivers.orig", new Object[] {ini.getName() + Win3IniDialog.ORIGINAL})).display();
 			result_ = Boolean.TRUE;
 		} catch (IOException e) {
 			Mess_.on(shell_).exception(e).warning();

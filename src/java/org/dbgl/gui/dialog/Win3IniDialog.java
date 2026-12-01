@@ -51,6 +51,8 @@ public class Win3IniDialog extends SizeControlledButtonDialog<Boolean> {
 	/** the files offered, in this order, if there */
 	static final String[] FILES = {"WIN.INI", "SYSTEM.INI", "PROGMAN.INI", "CONTROL.INI"};
 	static final String BACKUP = ".dbgl-bak";
+	/** alpha 55: the file as it was before the first change by DBGL, never replaced */
+	public static final String ORIGINAL = ".dbgl-orig";
 
 	private final String profileTitle_;
 	private final File windowsDir_;
@@ -217,6 +219,11 @@ public class Win3IniDialog extends SizeControlledButtonDialog<Boolean> {
 		if (crlf)
 			lines = lines.replace("\n", "\r\n");
 		File backup = new File(f.getParentFile(), f.getName() + BACKUP);
+		// alpha 55: the file as it was before the first change by DBGL stays too (.dbgl-orig): after two changes in a row the
+		// backup has the first of them, not the file Windows last ran with for sure
+		File first = new File(f.getParentFile(), f.getName() + ORIGINAL);
+		if (!first.exists())
+			Files.copy(f.toPath(), first.toPath());
 		Files.copy(f.toPath(), backup.toPath(), StandardCopyOption.REPLACE_EXISTING);
 		Files.write(f.toPath(), lines.getBytes(StandardCharsets.ISO_8859_1));
 		return backup;

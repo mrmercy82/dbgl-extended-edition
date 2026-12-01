@@ -337,8 +337,9 @@ public final class Win9x {
 	/**
 	 * alpha 55 (W9-2): the settings of DOSBox a Windows 95/98 booted from a hard disk image needs (args: the setting, the value
 	 * for Windows, the one of the profile): at least 16 MB and at most 512 MB, a CPU of at least a 486 (pentium as in the preset),
-	 * an SVGA card, and with DOSBox and DOSBox Staging the normal core (Windows 95/98 crashes with the dynamic core there; DOSBox-X
-	 * runs it with its dynamic core as well)
+	 * the S3 card (Windows 98 has no driver for the ET3000, ET4000 and Paradise cards of DOSBox), and with DOSBox Staging the
+	 * dynamic core (its guide for Windows 9x: "any other cores will cause errors"; "auto" is the dynamic one there). The core
+	 * of other versions is not judged: the guide of DOSBox-X has the normal core for installing and its dynamic one after.
 	 */
 	public static void checkSettings(org.dbgl.model.conf.Configuration applies, org.dbgl.model.aggregate.DosboxVersion version, List<Problem> result) {
 		String memsize = StringUtils.trimToEmpty(applies.getValue("dosbox", "memsize"));
@@ -356,15 +357,16 @@ public final class Win9x {
 				result.add(new Problem("win9xcpu", "[cpu] cputype", to, cputype));
 		}
 		String machine = StringUtils.trimToEmpty(applies.getValue("dosbox", "machine")).toLowerCase(Locale.ROOT);
-		if (!machine.isEmpty() && !machine.startsWith("svga") && !machine.startsWith("vesa") && !machine.startsWith("pc98") && !machine.startsWith("pc-98")) {
+		boolean noDriver = machine.startsWith("svga_et") || machine.startsWith("svga_paradise");
+		if (!machine.isEmpty() && (noDriver || (!machine.startsWith("svga") && !machine.startsWith("vesa") && !machine.startsWith("pc98") && !machine.startsWith("pc-98")))) {
 			String to = supported(version, "dosbox", "machine", "svga_s3", "svga_s3trio64");
 			if (to != null)
 				result.add(new Problem("win9xmachine", "[dosbox] machine", to, machine));
 		}
 		String core = StringUtils.trimToEmpty(applies.getValue("cpu", "core")).toLowerCase(Locale.ROOT);
-		boolean x = (version != null) && StringUtils.defaultString(version.getFamily()).toLowerCase(Locale.ROOT).contains("dosbox-x");
-		if (!x && core.startsWith("dynamic")) {
-			String to = supported(version, "cpu", "core", "normal");
+		boolean staging = (version != null) && StringUtils.defaultString(version.getFamily()).toLowerCase(Locale.ROOT).contains("staging");
+		if (staging && (core.equals("normal") || core.equals("simple") || core.equals("full"))) {
+			String to = supported(version, "cpu", "core", "dynamic");
 			if (to != null)
 				result.add(new Problem("win9xcore", "[cpu] core", to, core));
 		}

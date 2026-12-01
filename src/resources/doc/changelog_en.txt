@@ -16,7 +16,8 @@ New
   driver to DOSBox and starts Windows Setup; a tick or a cross tells whether
   the sound and display drivers fit DOSBox. Experimental: enter the S3 display
   driver or the Sound Blaster 16 driver from the folder SYSTEM. Before each
-  change SYSTEM.INI is kept as SYSTEM.INI.dbgl-bak.
+  change SYSTEM.INI is kept as SYSTEM.INI.dbgl-bak, the file before the first
+  change also as SYSTEM.INI.dbgl-orig.
 - Profile editor, Mounting: if the main program starts Windows 3.x, the line
   “Windows starts:” shows what Windows then starts by itself and from where
   (after WIN, WIN.INI run=/load=, SYSTEM.INI shell=, startup group). The same
@@ -25,8 +26,8 @@ New
 - Templates > Add template for Windows 95/98: Pentium, 64 MB, S3, SB16,
   booter; with DOSBox-X if one is set up.
 - Check, Windows 95/98 from a hard disk image: too little or too much memory
-  (below 16 MB, above 512 MB), a CPU below a 486, no SVGA card, the dynamic core
-  outside DOSBox-X; each with a solution.
+  (below 16 MB, above 512 MB), a CPU below a 486, no S3 card, with DOSBox
+  Staging another core than the dynamic one; each with a solution.
 - Profiles > Import > Game with a shared Windows 3.x: one Windows for many
   games. It stays as it is; what Windows and the game write goes into a folder
   of each profile (overlay, DOSBox Staging or DOSBox-X). The INI editor and the
@@ -35,7 +36,9 @@ New
 Changed
 - Profile editor, “Settings for Windows 9x...”: no longer sets the values at
   once, but first shows which values of the profile change, asks, and tells
-  the way back (Cancel, Undo).
+  the way back (Cancel, Undo). With DOSBox Staging it sets the dynamic core, as
+  its guide for Windows 9x asks (so far always the normal one, after the guide
+  of DOSBox-X).
 - macOS: if Java 21 is missing, DBGL.app now says so in a window and offers
   the download page of Eclipse Temurin (before, nothing happened when it was
   opened).

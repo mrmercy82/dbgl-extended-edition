@@ -16,7 +16,8 @@ Neu
   an DOSBox an und startet Windows-Setup; ein Haken oder Kreuz zeigt, ob Sound-
   und Grafikkartentreiber zu DOSBox passen. Experimentell: S3-Grafiktreiber oder
   Sound-Blaster-16-Treiber aus dem Ordner SYSTEM eintragen. Vor jeder Änderung
-  bleibt SYSTEM.INI als SYSTEM.INI.dbgl-bak erhalten.
+  bleibt SYSTEM.INI als SYSTEM.INI.dbgl-bak erhalten, die Datei vor der ersten
+  Änderung zusätzlich als SYSTEM.INI.dbgl-orig.
 - Profileditor, Laufwerke: Startet das Hauptprogramm Windows 3.x, zeigt die
   Zeile „Windows startet:“, was Windows danach von selbst startet und woher
   (nach WIN, WIN.INI run=/load=, SYSTEM.INI shell=, Autostart-Gruppe). Ebenso
@@ -25,8 +26,8 @@ Neu
 - Vorlagen > Vorlage für Windows 95/98 anlegen: Pentium, 64 MB, S3, SB16,
   Booter; mit DOSBox-X, wenn eines eingerichtet ist.
 - Prüfen, Windows 95/98 aus einem Festplattenabbild: zu wenig oder zu viel
-  Speicher (unter 16 MB, über 512 MB), CPU unter 486, keine SVGA-Karte,
-  dynamischer Kern außerhalb von DOSBox-X; jeweils mit Lösung.
+  Speicher (unter 16 MB, über 512 MB), CPU unter 486, keine S3-Karte, mit
+  DOSBox Staging ein anderer als der dynamische Kern; jeweils mit Lösung.
 - Profile > Importieren > Spiel mit gemeinsamem Windows 3.x: ein Windows für
   viele Spiele. Es bleibt, wie es ist; was Windows und das Spiel schreiben, geht
   in einen eigenen Ordner je Profil (Overlay, DOSBox Staging oder DOSBox-X).
@@ -36,7 +37,9 @@ Neu
 Geändert
 - Profileditor, „Einstellungen für Windows 9x...“: setzt die Werte nicht mehr
   sofort, sondern zeigt erst, welche Werte des Profils sich ändern, fragt nach
-  und nennt den Weg zurück (Abbrechen, Rückgängig).
+  und nennt den Weg zurück (Abbrechen, Rückgängig). Mit DOSBox Staging setzt er
+  den dynamischen Kern, wie es dessen Anleitung für Windows 9x verlangt (bisher
+  immer den normalen, nach der Anleitung von DOSBox-X).
 - macOS: Fehlt Java 21, sagt DBGL.app das jetzt in einem Fenster und bietet
   die Download-Seite von Eclipse Temurin an (bisher passierte beim Öffnen gar
   nichts).

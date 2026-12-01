@@ -122,8 +122,10 @@ public final class Win3Shared {
 	/** the program as Windows starts it (after WIN): its DOS path on C: or D: */
 	public static String dosPath(Plan plan, File program) {
 		File base = plan.gameOnC() ? plan.drive(): plan.gameDir();
-		String rel = base.getAbsoluteFile().toPath().relativize(program.getAbsoluteFile().toPath()).toString().replace('/', '\\');
-		return (plan.gameOnC() ? "C:\\": "D:\\") + rel.toUpperCase(Locale.ROOT);
+		File rel = base.getAbsoluteFile().toPath().relativize(program.getAbsoluteFile().toPath()).toFile();
+		// names DOS does not have (long, with spaces) as DOSBox calls them (CONGOD~1.EXE): Windows 3.x knows no other
+		String dos = String.join("\\", org.dbgl.model.conf.DosboxShortNames.toDosPath(base.getAbsoluteFile(), rel));
+		return (plan.gameOnC() ? "C:\\": "D:\\") + dos.toUpperCase(Locale.ROOT);
 	}
 
 	/** the overlay of a profile that uses a shared Windows: the drive of Windows and its overlay folder */
