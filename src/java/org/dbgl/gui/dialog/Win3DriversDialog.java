@@ -200,19 +200,25 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		refresh();
 	}
 
-	/** SETUP.EXE of this Windows under DOS, in the profile as it is (a copy of it for this start, the profile stays as it is) */
+	/**
+	 * SETUP.EXE of this Windows under DOS, in the profile as it is: for this start it is the setup program of the profile (the
+	 * start works on a copy of its own made right away), then the profile has its own setup again - nothing of it is saved
+	 */
 	private void startSetup() {
 		File setup = Win3x.file(in_.dir(), "SETUP.EXE");
 		if (setup == null)
 			return;
+		String wasSetup = profile_.hasSetup() ? profile_.getSetupString(): null, wasParams = profile_.getSetupParams();
 		try {
-			Profile copy = org.dbgl.model.factory.ProfileFactory.create(profile_); // with its configuration, as the editor has it
-			copy.setSetupFileLocation(setup.getPath());
-			copy.setSetupParams(StringUtils.EMPTY);
-			org.dbgl.util.ExecuteUtils.doRunProfile(org.dbgl.util.ExecuteUtils.ProfileRunMode.SETUP, copy, false, shell_.getDisplay());
+			profile_.setSetupFileLocation(setup.getPath());
+			profile_.setSetupParams(StringUtils.EMPTY);
+			org.dbgl.util.ExecuteUtils.doRunProfile(org.dbgl.util.ExecuteUtils.ProfileRunMode.SETUP, profile_, false, shell_.getDisplay());
 			result_ = Boolean.TRUE;
 		} catch (IOException | RuntimeException e) {
 			Mess_.on(shell_).exception(e).warning();
+		} finally {
+			profile_.setSetupFileLocation(wasSetup);
+			profile_.setSetupParams(wasParams);
 		}
 	}
 }
