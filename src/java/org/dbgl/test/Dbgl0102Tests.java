@@ -1310,12 +1310,17 @@ public class Dbgl0102Tests {
 		assertFalse(org.dbgl.gui.dialog.DocumentDialog.important("Neu"));
 		assertFalse(org.dbgl.gui.dialog.DocumentDialog.important("Fixed"));
 		// the changelog of this version starts with such a heading, and names the page Java 21 comes from
+		// alpha 55: the new features do without that note (the packages say what they need), and name the thread on VOGONS
 		for (String doc: new String[] {"changelog_de.txt", "changelog_en.txt", "whatsnew_de.txt", "whatsnew_en.txt"}) {
 			String text;
 			try (java.io.InputStream in = org.dbgl.gui.dialog.DocumentDialog.class.getResourceAsStream("/doc/" + doc)) {
 				text = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
 			} catch (java.io.IOException e) {
 				throw new IllegalStateException(e);
+			}
+			if (doc.startsWith("whatsnew")) {
+				assertTrue(doc, text.contains("https://www.vogons.org/viewtopic.php?t=113077"));
+				continue;
 			}
 			assertTrue(doc, org.dbgl.gui.dialog.DocumentDialog.blocks(text).stream().anyMatch(b -> (b.kind() != org.dbgl.gui.dialog.DocumentDialog.Kind.BULLET)
 					&& (b.kind() != org.dbgl.gui.dialog.DocumentDialog.Kind.PARAGRAPH) && org.dbgl.gui.dialog.DocumentDialog.important(b.text())));

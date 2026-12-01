@@ -14,16 +14,8 @@ Profile, Datenbank und Einstellungen bleiben beim Umstieg erhalten.
 Extended Edition (Quellcode, Downloads, Fehler melden):
 https://github.com/mrmercy82/dbgl-extended-edition
 
-
-WICHTIG: JAVA 21 IST NÖTIG
---------------------------
-  DBGL Extended Edition benötigt ab 0.101 alpha 51 Java 21 oder neuer und
-  öffnet sich mit einem älteren Java nicht mehr; es zeigt dann ein Fenster,
-  das sagt, welches Java gefunden wurde. Java 21 gibt es z. B. als Eclipse
-  Temurin:
-  https://adoptium.net/temurin/releases/?version=21
-  Bitte Java vor dem Update aktualisieren. Das eigenständige Paket für
-  Windows bringt Java 21 mit (ab 0.101 alpha 52).
+Thema der Extended Edition im VOGONS-Forum (Neuigkeiten, Fragen, Probleme):
+https://www.vogons.org/viewtopic.php?t=113077
 
 
 DAS NEUESTE IN 0.101 ALPHA 54
@@ -103,7 +95,7 @@ DAS NEUESTE IN 0.101 ALPHA 52
 
 DAS NEUESTE IN 0.101 ALPHA 51
 -----------------------------
-  - Java 21 ist jetzt nötig (siehe oben).
+  - Java 21 ist jetzt nötig (das Paket für Windows bringt es mit).
   - Eigenständige Pakete für Windows, Linux und macOS: DBGL Extended
     Edition lässt sich jetzt auch ohne DBGL 0.100 beta 17 installieren;
     unter Windows und macOS ist DOSBox 0.74-3 dabei.

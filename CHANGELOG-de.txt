@@ -7,6 +7,14 @@ Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellco
 0.101 alpha 55 (in Arbeit)
 --------------------------
 Neu
+- Profil, Info: neue Felder „Version“ (frei, z. B. „gepatcht 1.07“, „CD“) und
+  „Sprachen“: Kürzel nach ISO 639-1 („De“ oder „De,En,Fr“), getippt oder aus
+  einer Liste angekreuzt, ohne Doppelte und für alle Profile in derselben
+  Reihenfolge. Beide als Spalten der Profilliste (anfangs sichtbar;
+  Einstellungen > Spalten), zum Sortieren, im Filter
+  (jede Sprache einzeln), im Export/Import, auf dem USB-Stick, bei mehreren
+  Profilen auf einmal und in „Rückgängig“. Eigene Tabelle in der Datenbank
+  (Version 0.106); ältere DBGL-Versionen übergehen sie.
 - Prüfen, Windows 3.x: Braucht das Spiel, das Windows startet, etwas, das
   diesem Windows fehlt, sagt DBGL es: Win32s für ein 32-Bit-Programm, Video for
   Windows für Videos AVI, QuickTime for Windows für Videos MOV (gesucht im
@@ -43,16 +51,23 @@ Neu
   Änderungen dort gehen in den Änderungsordner des Profils, nicht in das
   gemeinsame Windows. Beim Löschen eines solchen Profils lässt sich sein
   Änderungsordner mitlöschen.
-- Profil, Info: neue Felder „Version“ (frei, z. B. „gepatcht 1.07“, „CD“) und
-  „Sprachen“: Kürzel nach ISO 639-1 („De“ oder „De,En,Fr“), getippt oder aus
-  einer Liste angekreuzt, ohne Doppelte und für alle Profile in derselben
-  Reihenfolge. Beide als Spalten der Profilliste (anfangs sichtbar;
-  Einstellungen > Spalten), zum Sortieren, im Filter
-  (jede Sprache einzeln), im Export/Import, auf dem USB-Stick, bei mehreren
-  Profilen auf einmal und in „Rückgängig“. Eigene Tabelle in der Datenbank
-  (Version 0.106); ältere DBGL-Versionen übergehen sie.
 
 Geändert
+- Die Einstellungen (settings.conf) liegen jetzt im Ordner config, neben den
+  gelernten Spielen; beim ersten Start zieht die Datei um. Liegen die Daten in
+  einem anderen Ordner, bleibt sie oben, denn dort steht, wo die Daten sind.
+  Ältere Versionen und das offizielle DBGL suchen sie nur oben: Für einen
+  Wechsel gibt es in den Einstellungen (Sicherung) eine Kopie für ältere
+  Versionen. Legt eine ältere Version oben wieder eine an, bleiben die
+  Einstellungen in config, die andere Datei wird umbenannt und DBGL sagt es.
+  Sicherungen enthalten settings.conf weiter oben im ZIP.
+- Import aus einem Ordner: Sieht der gewählte Ordner wie ein einzelnes Spiel
+  aus (Programme, ein Windows oder ein CD-Image darin), fragt DBGL, ob er als
+  ein Spiel importiert werden soll. Dann gehören die Ordner darin (WINDOWS, CD,
+  SB16 ...) zu diesem Spiel; ein gemerktes Spiel geht dabei vor. Mit Nein wird
+  wie bisher in jedem Ordner darin ein Spiel gesucht.
+- Import aus einem Ordner: Nach dem Schließen sind die neu importierten Profile
+  in der Liste markiert und sichtbar.
 - Kontextmenü des Profils: „INI-Dateien von Windows 3.x bearbeiten...“ steht
   jetzt unter Anzeigen, direkt unter der Profil-Konfigurationsdatei.
 - Über-Fenster: „initiiert durch mrmercy82“; unter dem GitHub-Link steht der
@@ -89,21 +104,6 @@ Geändert
   WIN.INI, die Shell in SYSTEM.INI oder die Autostart-Gruppe starten.
 - Gelernte Spiele: Die Liste ist beim Öffnen nach Titel sortiert (bisher in
   der Reihenfolge des Lernens, neu gelernte Spiele standen am Ende).
-- Die Einstellungen (settings.conf) liegen jetzt im Ordner config, neben den
-  gelernten Spielen; beim ersten Start zieht die Datei um. Liegen die Daten in
-  einem anderen Ordner, bleibt sie oben, denn dort steht, wo die Daten sind.
-  Ältere Versionen und das offizielle DBGL suchen sie nur oben: Für einen
-  Wechsel gibt es in den Einstellungen (Sicherung) eine Kopie für ältere
-  Versionen. Legt eine ältere Version oben wieder eine an, bleiben die
-  Einstellungen in config, die andere Datei wird umbenannt und DBGL sagt es.
-  Sicherungen enthalten settings.conf weiter oben im ZIP.
-- Import aus einem Ordner: Sieht der gewählte Ordner wie ein einzelnes Spiel
-  aus (Programme, ein Windows oder ein CD-Image darin), fragt DBGL, ob er als
-  ein Spiel importiert werden soll. Dann gehören die Ordner darin (WINDOWS, CD,
-  SB16 ...) zu diesem Spiel; ein gemerktes Spiel geht dabei vor. Mit Nein wird
-  wie bisher in jedem Ordner darin ein Spiel gesucht.
-- Import aus einem Ordner: Nach dem Schließen sind die neu importierten Profile
-  in der Liste markiert und sichtbar.
 - Protokolle speichern (Import und andere Assistenten, Fenster von DOSBox):
   Der Ordner export ist vorgewählt, wie bei den Berichten, und die gespeicherte
   Datei wird danach markiert in ihrem Ordner gezeigt. Kopieren und Speichern

@@ -7,6 +7,14 @@ Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source cod
 0.101 alpha 55 (in progress)
 ----------------------------
 New
+- Profile, Info: new fields “Version” (free text, e.g. “patched 1.07”, “CD”)
+  and “Languages”: codes of ISO 639-1 (“De” or “De,En,Fr”), typed or ticked in
+  a list, none twice and in the same order for all profiles. Both as columns
+  of the profile list (shown at first; Settings > Columns), for sorting, in the
+  filter
+  (each language on its own), in export/import, on the USB stick, for several
+  profiles at once and in “Undo”. A table of its own in the database (version
+  0.106); older DBGL versions pass it over.
 - Check, Windows 3.x: if the game Windows starts needs something this Windows
   lacks, DBGL says so: Win32s for a 32-bit program, Video for Windows for AVI
   videos, QuickTime for Windows for MOV videos (looked for in the folder of the
@@ -42,16 +50,23 @@ New
   changes made there go into the folder of changes of the profile, not into
   the shared Windows. When such a profile is deleted, its folder of changes
   can be deleted with it.
-- Profile, Info: new fields “Version” (free text, e.g. “patched 1.07”, “CD”)
-  and “Languages”: codes of ISO 639-1 (“De” or “De,En,Fr”), typed or ticked in
-  a list, none twice and in the same order for all profiles. Both as columns
-  of the profile list (shown at first; Settings > Columns), for sorting, in the
-  filter
-  (each language on its own), in export/import, on the USB stick, for several
-  profiles at once and in “Undo”. A table of its own in the database (version
-  0.106); older DBGL versions pass it over.
 
 Changed
+- The settings (settings.conf) are in the folder config now, next to the
+  learned games; the file moves there at the first start. If the data is in
+  another folder, it stays at the top, as it says where the data is. Older
+  versions and the official DBGL only look for it at the top: for switching,
+  the settings (Backup) offer a copy for older versions. If an older version
+  creates one at the top again, the settings in config stay, the other file is
+  renamed and DBGL says so. Backups still have settings.conf at the top of the
+  ZIP.
+- Import from a folder: if the chosen folder looks like one game (programs, a
+  Windows or a CD image in it), DBGL asks whether to import it as one game.
+  Then the folders in it (WINDOWS, CD, SB16 ...) are parts of that game; a
+  learned game comes first. With No, a game is looked for in each folder in
+  it, as before.
+- Import from a folder: when it is closed, the newly imported profiles are
+  selected and shown in the list.
 - Context menu of a profile: “Edit the INI files of Windows 3.x...” is under
   View now, right below the configuration file of the profile.
 - About window: “initiated by mrmercy82”; below the GitHub link there is the
@@ -87,21 +102,6 @@ Changed
   by run= or load= in WIN.INI, the shell in SYSTEM.INI or the startup group.
 - Learned games: the list is sorted by title when it opens (before, in the
   order they were learned, newly learned games at the end).
-- The settings (settings.conf) are in the folder config now, next to the
-  learned games; the file moves there at the first start. If the data is in
-  another folder, it stays at the top, as it says where the data is. Older
-  versions and the official DBGL only look for it at the top: for switching,
-  the settings (Backup) offer a copy for older versions. If an older version
-  creates one at the top again, the settings in config stay, the other file is
-  renamed and DBGL says so. Backups still have settings.conf at the top of the
-  ZIP.
-- Import from a folder: if the chosen folder looks like one game (programs, a
-  Windows or a CD image in it), DBGL asks whether to import it as one game.
-  Then the folders in it (WINDOWS, CD, SB16 ...) are parts of that game; a
-  learned game comes first. With No, a game is looked for in each folder in
-  it, as before.
-- Import from a folder: when it is closed, the newly imported profiles are
-  selected and shown in the list.
 - Saving logs (import and other wizards, window of DOSBox): the folder export
   is chosen at first, as for the reports, and the saved file is then shown
   marked in its folder. Copying and saving only work once the report is done.
