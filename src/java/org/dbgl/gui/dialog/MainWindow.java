@@ -3413,15 +3413,9 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				doWin3Programs();
 			}
 		}).build();
-		// alpha 54: SYSTEM.INI, WIN.INI and the other INI files of that Windows, to edit them in DBGL
-		MenuItem win3Ini = MenuItem_.on(tools).key("dialog.main.profile.win3ini").image(ImageService.IMG_EDIT).listen(new SelectionAdapter() {
-			@Override
-			public void widgetSelected(SelectionEvent event) {
-				doWin3Ini();
-			}
-		}).build();
+		// (alpha 55: the INI files of that Windows are under View now, below the configuration file of the profile)
 		// alpha 55 (W3-3): the drivers of that Windows next to DOSBox, SYSTEM.INI fitted to it, Windows Setup
-		MenuItem win3Drivers = MenuItem_.on(tools).key("dialog.main.profile.win3drivers").image(ImageService.IMG_SETTINGS).listen(new SelectionAdapter() {
+		MenuItem win3Drivers = MenuItem_.on(tools).key("dialog.main.profile.win3drivers").image(ImageService.IMG_TB_SETTINGS).listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
 				doWin3Drivers();
@@ -3431,7 +3425,6 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		tools.addListener(SWT.Show, e -> {
 			boolean windows = startsWin3(profileTable_.getSelectionIndex());
 			win3Programs.setEnabled(windows);
-			win3Ini.setEnabled(windows);
 			win3Drivers.setEnabled(windows);
 		});
 		MenuItem_.on(tools).build();
@@ -3711,8 +3704,19 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 							SystemUtils.openForEditing(prof.getConfigurationCanonicalFile(), getParent());
 						}
 					}).build();
+					// alpha 54: SYSTEM.INI, WIN.INI and the other INI files of the Windows 3.x of the profile, to edit them in DBGL;
+					// alpha 55: here, right below the configuration file (no line between), a line below; gray without Windows 3.x
+					MenuItem_.on(profileViewSubMenu).key("dialog.main.profile.win3ini").image(ImageService.IMG_EDIT).listen(new SelectionAdapter() {
+						@Override
+						public void widgetSelected(SelectionEvent evnt) {
+							doWin3Ini();
+						}
+					}).build().setEnabled(startsWin3(profileTable_.getSelectionIndex()));
 					// the output of the last start, when the profile saves it (DOSBox page of the profile)
 					File lastLog = org.dbgl.util.DosboxLog.latest(prof.getId());
+					boolean links = Stream.of(prof.getLinks()).anyMatch(l -> StringUtils.isNotBlank(l.getDestination()));
+					if ((lastLog != null) || links) // the line below the INI files, if something follows
+						MenuItem_.on(profileViewSubMenu).build();
 					if (lastLog != null) {
 						MenuItem_.on(profileViewSubMenu).key("dialog.main.profile.view.lastlog").image(ImageService.IMG_LOG).listen(new SelectionAdapter() {
 							@Override
@@ -3721,7 +3725,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 							}
 						}).build();
 					}
-					if (Stream.of(prof.getLinks()).anyMatch(l -> StringUtils.isNotBlank(l.getDestination())))
+					if (links && (lastLog != null)) // between the log and the links
 						MenuItem_.on(profileViewSubMenu).build();
 					for (org.dbgl.model.Link lnk: prof.getLinks()) {
 						String destination = lnk.getDestination();
