@@ -1297,7 +1297,8 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 			if (settings_.getBooleanValue("gui", "column" + (i + 1) + "visible"))
 				visibleColumnIds.add(i);
 		List<Integer> orderedVisibleColumnIds = new ArrayList<>();
-		int[] columnOrder = settings_.getIntValues("gui", "columnorder");
+		// alpha 55: fitted to the columns shown now (see ProfilesList.validOrder)
+		int[] columnOrder = org.dbgl.gui.controls.ProfilesList.validOrder(settings_.getIntValues("gui", "columnorder"), visibleColumnIds.size());
 		for (int element: columnOrder)
 			orderedVisibleColumnIds.add(visibleColumnIds.get(element));
 		List<Integer> remainingColumnIDs = new ArrayList<>();

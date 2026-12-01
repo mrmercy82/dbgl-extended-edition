@@ -171,6 +171,23 @@ public class ProfilesList {
 		TABLE, SMALL_TILES, MEDIUM_TILES, LARGE_TILES, SMALL_BOXES, MEDIUM_BOXES, LARGE_BOXES
 	}
 
+	/**
+	 * alpha 55: the order of the columns as saved, fitted to the columns there are now: a position that is not there (a column
+	 * hidden since) left out, columns the order does not know (new ones shown by default: version, languages) at the end.
+	 * The table takes only an order with each column once, and so far a saved order of another length stopped DBGL at its start.
+	 */
+	public static int[] validOrder(int[] saved, int columns) {
+		java.util.List<Integer> order = new java.util.ArrayList<>();
+		if (saved != null)
+			for (int i: saved)
+				if ((i >= 0) && (i < columns) && !order.contains(i))
+					order.add(i);
+		for (int i = 0; i < columns; i++)
+			if (!order.contains(i))
+				order.add(i);
+		return order.stream().mapToInt(Integer::intValue).toArray();
+	}
+
 	public ProfilesList(Composite composite, ProfilesListType type) {
 		this(composite, type, null, null, null);
 	}
@@ -220,7 +237,7 @@ public class ProfilesList {
 
 			table_.setSortColumn(table_.getColumn(findColumnById(columnIds, settings.getIntValues("gui", "sortcolumn")[0])));
 			table_.setSortDirection(settings.getBooleanValues("gui", "sortascending")[0] ? SWT.UP: SWT.DOWN);
-			table_.setColumnOrder(settings.getIntValues("gui", "columnorder"));
+			table_.setColumnOrder(validOrder(settings.getIntValues("gui", "columnorder"), columnIds.length));
 
 			for (int i = 0; i < columnIds.length; i++) {
 				if (columnIds[i] == 20) { // screenshot column

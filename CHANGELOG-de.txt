@@ -104,6 +104,9 @@ Geändert
   gehen erst, wenn der Bericht fertig ist.
 
 Fehler behoben
+- (nur in den Testständen von alpha 55) DBGL startet wieder, wenn die neuen
+  Spalten Version und Sprachen sichtbar sind; eine gespeicherte
+  Spaltenreihenfolge anderer Länge wird jetzt angepasst statt abgelehnt.
 - Profileditor mit DOSBox-X: Das erste Setzen vieler Einstellungen auf einmal
   (Voreinstellung, „Empfohlene Windows 9x-Einstellungen“) dauerte viele
   Sekunden, weil jede weitere Einstellung ihre Gruppe neu anordnete.

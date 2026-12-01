@@ -6694,6 +6694,10 @@ public class Dbgl0102Tests {
 		assertEquals(List.of("deutsch", "ger", "xx"), org.dbgl.model.aggregate.Profile.invalidLanguages("deutsch, de, ger, xx"));
 		assertTrue(org.dbgl.model.aggregate.Profile.invalidLanguages("De,En").isEmpty());
 		assertEquals("", org.dbgl.model.aggregate.Profile.normalizeLanguages(" , "));
+		// the two columns are shown by default: an order of the columns saved before them is fitted, not refused
+		org.junit.Assert.assertArrayEquals(new int[] {2, 0, 1, 3, 4}, org.dbgl.gui.controls.ProfilesList.validOrder(new int[] {2, 0, 1}, 5));
+		org.junit.Assert.assertArrayEquals(new int[] {1, 0}, org.dbgl.gui.controls.ProfilesList.validOrder(new int[] {3, 1, 1, 0, 7}, 2));
+		org.junit.Assert.assertArrayEquals(new int[] {0, 1, 2}, org.dbgl.gui.controls.ProfilesList.validOrder(null, 3));
 		org.dbgl.model.aggregate.Profile p = new org.dbgl.model.aggregate.Profile();
 		assertNull(p.getGameVersion()); // not read: left as it is when saving
 		assertEquals("", p.getGameVersionText());

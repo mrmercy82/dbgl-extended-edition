@@ -101,6 +101,9 @@ Changed
   marked in its folder. Copying and saving only work once the report is done.
 
 Fixed
+- (only in the test builds of alpha 55) DBGL starts again with the new columns
+  Version and Languages shown; a saved order of the columns of another length
+  is fitted now instead of refused.
 - Profile editor with DOSBox-X: setting many settings at once for the first
   time (a preset, “recommended Windows 9x settings”) took many seconds, as
   each further setting laid out its group again.
