@@ -158,6 +158,36 @@ public class Mess_ {
 			return display();
 		}
 
+		private java.util.Map<Integer, String> labels_;
+
+		/**
+		 * alpha 55: a question whose buttons say what they do ("Finish now", "Cancel and undo", "Later") instead of Yes, No and
+		 * Cancel; always in the dialog of DBGL's own (the message box of the system cannot name its buttons)
+		 *
+		 * @param yes, no, cancel the texts of the buttons; one that is null is left out
+		 * @return SWT.YES, SWT.NO or SWT.CANCEL (also when the window is closed)
+		 */
+		public int choose(String title, String yes, String no, String cancel) {
+			labels_ = new java.util.HashMap<>();
+			style_ = SWT.APPLICATION_MODAL | SWT.ICON_QUESTION;
+			if (yes != null) {
+				labels_.put(SWT.YES, yes);
+				style_ |= SWT.YES;
+			}
+			if (no != null) {
+				labels_.put(SWT.NO, no);
+				style_ |= SWT.NO;
+			}
+			if (cancel != null) {
+				labels_.put(SWT.CANCEL, cancel);
+				style_ |= SWT.CANCEL;
+			}
+			title_ = title;
+			String msg = StringRelatedUtils.stringArrayToString(messages_.toArray(new String[messages_.size()]), StringUtils.LF);
+			printStream_.println(title_ + ": " + msg);
+			return shell_ == null ? SWT.CANCEL: darkBox(msg);
+		}
+
 		/** alpha 48: a question to be answered with OK (go on) or Cancel, e.g. after doing something outside DBGL */
 		public boolean okCancel() {
 			style_ = SWT.APPLICATION_MODAL | SWT.ICON_INFORMATION | SWT.OK | SWT.CANCEL;
@@ -174,7 +204,9 @@ public class Mess_ {
 			Shell dlg = alone ? new Shell(display, SWT.DIALOG_TRIM | SWT.ON_TOP): new Shell(shell_, SWT.DIALOG_TRIM | SWT.APPLICATION_MODAL);
 			dlg.setText(title_);
 			org.dbgl.gui.abstractdialog.BaseDialog.inheritWindowImage(dlg, shell_);
-			dlg.setBackground(DarkTheme.dialogBackground);
+			boolean dark = DarkTheme.forced(); // alpha 55: this dialog is also used in the light mode (buttons with texts of their own)
+			if (dark)
+				dlg.setBackground(DarkTheme.dialogBackground);
 			org.eclipse.swt.layout.GridLayout layout = new org.eclipse.swt.layout.GridLayout(2, false);
 			layout.marginWidth = 16;
 			layout.marginHeight = 14;
@@ -203,7 +235,8 @@ public class Mess_ {
 			if (buttons.isEmpty())
 				buttons.add(new int[] {SWT.OK});
 			org.eclipse.swt.widgets.Composite row = new org.eclipse.swt.widgets.Composite(dlg, SWT.NONE);
-			row.setBackground(DarkTheme.dialogBackground);
+			if (dark)
+				row.setBackground(DarkTheme.dialogBackground);
 			row.setLayoutData(new org.eclipse.swt.layout.GridData(SWT.END, SWT.END, true, false, 2, 1));
 			org.eclipse.swt.layout.GridLayout rowLayout = new org.eclipse.swt.layout.GridLayout(buttons.size(), true);
 			rowLayout.marginWidth = 0;
@@ -218,7 +251,7 @@ public class Mess_ {
 					case SWT.CANCEL -> "button.cancel";
 					default -> "button.ok";
 				};
-				button.setText(TextService.getInstance().get(key));
+				button.setText((labels_ != null) && labels_.containsKey(b[0]) ? labels_.get(b[0]): TextService.getInstance().get(key));
 				org.eclipse.swt.layout.GridData bd = new org.eclipse.swt.layout.GridData(SWT.FILL, SWT.CENTER, true, false);
 				bd.widthHint = Math.max(90, button.computeSize(SWT.DEFAULT, SWT.DEFAULT).x + 16);
 				button.setLayoutData(bd);
@@ -229,7 +262,8 @@ public class Mess_ {
 				if (b == buttons.get(0))
 					dlg.setDefaultButton(button);
 			}
-			DarkTheme.apply(dlg);
+			if (dark)
+				DarkTheme.apply(dlg);
 			dlg.pack();
 			org.eclipse.swt.graphics.Rectangle area = alone ? display.getPrimaryMonitor().getClientArea(): shell_.getMonitor().getClientArea();
 			org.eclipse.swt.graphics.Rectangle parent = alone ? area: shell_.getBounds();

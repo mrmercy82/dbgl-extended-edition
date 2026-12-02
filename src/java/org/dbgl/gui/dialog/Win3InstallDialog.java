@@ -224,25 +224,37 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 	 * for changes of the profile and the profile itself are removed
 	 */
 	private void undo() {
-		if (!Mess_.on(shell_).key("dialog.win3install.confirmundo", new Object[] {profile_.getTitle()}).confirm())
-			return;
-		try {
-			if (pending_ != null) {
-				try (UiProgress progress = new UiProgress(shell_, text_.get("dialog.win3install.finishing"), 400)) {
-					Win3Shared.abortInstall(pending_, progress::step);
-				}
-				pending_ = null;
-			}
-			// the folder for changes: only one DBGL made, in its folder of them
-			File overlays = Win3Shared.overlaysDir().getAbsoluteFile();
-			if ((overlay_ != null) && overlays.equals(overlay_.getAbsoluteFile().getParentFile()) && overlay_.isDirectory())
-				org.apache.commons.io.FileUtils.deleteDirectory(overlay_);
-			new ProfileRepository().remove(profile_, true, true, true);
+		if (giveUp(shell_, text_, profile_, pending_, overlay_)) {
+			pending_ = null;
 			result_ = Boolean.FALSE;
 			shell_.close();
-		} catch (java.io.IOException | java.sql.SQLException | RuntimeException e) {
-			Mess_.on(shell_).exception(e).warning();
+		} else
 			buttons();
+	}
+
+	/**
+	 * An installation given up, after asking (also from the message about one not finished, without this window): see undo.
+	 *
+	 * @param pending the installation begun, or null if the setup never ran
+	 * @return true if it was given up (the profile is gone then)
+	 */
+	public static boolean giveUp(Shell shell, org.dbgl.service.ITextService text, Profile profile, Win3Shared.Pending pending, File overlay) {
+		if (!Mess_.on(shell).key("dialog.win3install.confirmundo", new Object[] {profile.getTitle()}).confirm())
+			return false;
+		try {
+			if (pending != null)
+				try (UiProgress progress = new UiProgress(shell, text.get("dialog.win3install.finishing"), 400)) {
+					Win3Shared.abortInstall(pending, progress::step);
+				}
+			// the folder for changes: only one DBGL made, in its folder of them
+			File overlays = Win3Shared.overlaysDir().getAbsoluteFile();
+			if ((overlay != null) && overlays.equals(overlay.getAbsoluteFile().getParentFile()) && overlay.isDirectory())
+				org.apache.commons.io.FileUtils.deleteDirectory(overlay);
+			new ProfileRepository().remove(profile, true, true, true);
+			return true;
+		} catch (java.io.IOException | java.sql.SQLException | RuntimeException e) {
+			Mess_.on(shell).exception(e).warning();
+			return false;
 		}
 	}
 

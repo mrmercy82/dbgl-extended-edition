@@ -279,6 +279,19 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		infButtons();
 	}
 
+	/** names in rows of six, for a message whose lines are not wrapped */
+	private static String rows(List<String> names) {
+		StringBuilder s = new StringBuilder();
+		for (int i = 0; i < names.size(); i++)
+			s.append(i == 0 ? "": i % 6 == 0 ? ",\n": ", ").append(names.get(i));
+		return s.toString();
+	}
+
+	/** a paragraph of several sentences with each on a line of its own (the lines of SYSTEM.INI in it stay as they are) */
+	private static String sentences(String text) {
+		return text.replaceAll("(?<=[.:!?。]) (?=\\p{Lu})", "\n");
+	}
+
 	private static void once(List<org.dbgl.util.Win3Inf.Driver> list, java.util.Map<String, Integer> seen, String kind, org.dbgl.util.Win3Inf.Driver d, List<File> system,
 			List<File> windows) {
 		String key = kind + d.description().toLowerCase(java.util.Locale.ROOT) + "|" + d.changes();
@@ -351,11 +364,12 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		// alpha 55: also the packed ones (S3TRIO.DR_), unpacked by DBGL as Windows Setup would
 		List<String> brought = new java.util.ArrayList<>(files.toCopy().stream().map(File::getName).toList());
 		brought.addAll(files.toExpand().keySet());
-		String copies = brought.isEmpty() ? "": "\n\n" + text_.get("dialog.win3drivers.infcopy", new Object[] {String.join(", ", brought), driver.inf().getParent()});
+		// the question is shown without wrapping its lines (they are lines of SYSTEM.INI): long lists of names in rows
+		String copies = brought.isEmpty() ? "": "\n\n" + text_.get("dialog.win3drivers.infcopy", new Object[] {rows(brought), driver.inf().getParent()});
 		if (!files.skipped().isEmpty())
-			copies += "\n\n" + text_.get("dialog.win3drivers.infskipped", new Object[] {String.join(", ", files.skipped())});
+			copies += "\n\n" + text_.get("dialog.win3drivers.infskipped", new Object[] {rows(files.skipped())});
 		if (!Mess_.on(shell_).txt(text_.get("dialog.win3drivers.infconfirm", new Object[] {driver.description(), driver.inf().getName(), seen.getName() + Win3IniDialog.BACKUP, lines(changes)}) + copies
-				+ "\n\n" + text_.get("dialog.win3drivers.infgoon")).confirm())
+				+ "\n\n" + text_.get("dialog.win3drivers.infgoon")).confirmUnwrapped())
 			return;
 		try {
 			if (!brought.isEmpty()) {
@@ -402,7 +416,7 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		if (seen == null)
 			return;
 		String key = experimental ? "dialog.win3drivers.confirmexperimental": "dialog.win3drivers.confirm";
-		if (!Mess_.on(shell_).key(key, new Object[] {seen.getName() + Win3IniDialog.BACKUP, lines(changes)}).confirm())
+		if (!Mess_.on(shell_).txt(sentences(text_.get(key, new Object[] {seen.getName() + Win3IniDialog.BACKUP, lines(changes)}))).confirmUnwrapped())
 			return;
 		try {
 			File ini = Win3IniDialog.forWriting(seen, over_); // with a shared Windows: its copy in the overlay of the profile

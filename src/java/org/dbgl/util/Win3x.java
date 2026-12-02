@@ -120,7 +120,8 @@ public final class Win3x {
 
 	/**
 	 * alpha 55: the folder that lies over the Windows folder in an overlay of the profile ("mount C folder -t overlay" on the
-	 * drive of Windows), there or not yet; null without one. DOSBox-X keeps the files of the overlay in folder\C_DRIVE.
+	 * drive of Windows), there or not yet; null without one. (dosboxX is not used any more: until test 30 DBGL took
+	 * folder\C_DRIVE for DOSBox-X, which is where it keeps what is written to a mounted ZIP archive, not the overlay of a folder.)
 	 */
 	public static File overlayOf(File windowsDir, List<Mount> mounts, boolean dosboxX) {
 		if (windowsDir == null)
@@ -134,11 +135,7 @@ public final class Win3x {
 				continue;
 			for (Mount o: mounts)
 				if ((o instanceof org.dbgl.model.conf.mount.OverlayMount om) && !o.isUnmounted() && (Character.toUpperCase(o.getDrive()) == Character.toUpperCase(m.getDrive()))) {
-					File root = om.getCanonicalPath();
-					File xRoot = new File(root, Character.toUpperCase(o.getDrive()) + "_DRIVE");
-					if (dosboxX || xRoot.isDirectory())
-						root = xRoot;
-					File f = root;
+					File f = om.getCanonicalPath(); // the files of the overlay are in the folder itself, also with DOSBox-X
 					for (java.nio.file.Path part: drive.getAbsoluteFile().toPath().relativize(win.toPath())) {
 						if (part.toString().isEmpty())
 							continue;

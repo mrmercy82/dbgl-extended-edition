@@ -6697,32 +6697,44 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		if (pendingWin3InstallTold_ || shell_.isDisposed())
 			return;
 		pendingWin3InstallTold_ = true;
+		askPendingWin3Install();
+	}
+
+	/**
+	 * alpha 55: an installation under a shared Windows 3.x begun and not finished: finish it now (its window), give it up and
+	 * put everything back, or later
+	 *
+	 * @return true if there was one and the user was asked
+	 */
+	private boolean askPendingWin3Install() {
 		for (org.dbgl.util.Win3Shared.Pending pending: org.dbgl.util.Win3Shared.pendingIn(org.dbgl.util.Win3Shared.overlaysDir())) {
 			Profile prof = profilesList_.stream().filter(p -> p.getId() == pending.profileId()).findFirst().orElse(null);
-			if (prof != null) {
-				Mess_.on(shell_).key("dialog.win3install.pendingstart", new Object[] {prof.getTitle(), Win3InstallDialog.menuPath(text_)}).display();
-				return;
+			if (prof == null)
+				continue;
+			int answer = Mess_.on(shell_).key("dialog.win3install.pending", new Object[] {prof.getTitle()}).choose(text_.get("dialog.win3shared.title"),
+				text_.get("dialog.win3install.finishnow"), text_.get("dialog.win3install.undo"), text_.get("dialog.win3install.later"));
+			try {
+				if (answer == SWT.YES) {
+					prof.resetAndLoadConfiguration();
+					new Win3InstallDialog(shell_, prof, null, pending).open();
+				} else if (answer == SWT.NO)
+					Win3InstallDialog.giveUp(shell_, text_, prof, pending, org.dbgl.util.Win3Shared.overlayOf(pending));
+				if (answer != SWT.CANCEL)
+					updateProfilesList(java.util.Set.of(prof.getId())); // also if it was given up and the profile is gone
+			} catch (IOException e) {
+				Mess_.on(shell_).exception(e).warning();
 			}
+			return true;
 		}
+		return false;
 	}
 
 	private void doAddWin3SharedGame() {
 		if (Win3InstallDialog.showOpen()) // one installation at a time: its window to the front
 			return;
 		// alpha 55: an installation under the shared Windows begun and not finished (the window closed, DBGL ended): first
-		for (org.dbgl.util.Win3Shared.Pending pending: org.dbgl.util.Win3Shared.pendingIn(org.dbgl.util.Win3Shared.overlaysDir())) {
-			Profile prof = profilesList_.stream().filter(p -> p.getId() == pending.profileId()).findFirst().orElse(null);
-			if ((prof == null) || !Mess_.on(shell_).key("dialog.win3install.pending", new Object[] {prof.getTitle()}).confirm())
-				continue;
-			try {
-				prof.resetAndLoadConfiguration();
-				new Win3InstallDialog(shell_, prof, null, pending).open();
-				updateProfilesList(java.util.Set.of(prof.getId())); // also if it was given up and the profile is gone
-			} catch (IOException e) {
-				Mess_.on(shell_).exception(e).warning();
-			}
+		if (askPendingWin3Install())
 			return;
-		}
 		Profile profile = new Win3SharedDialog(shell_, dbversionsList_).open();
 		if (profile != null)
 			updateProfilesList(java.util.Set.of(profile.getId()));

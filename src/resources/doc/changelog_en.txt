@@ -131,6 +131,9 @@ Changed
 - Saving logs (import and other wizards, window of DOSBox): the folder export
   is chosen at first, as for the reports, and the saved file is then shown
   marked in its folder. Copying and saving only work once the report is done.
+- Presets “Windows 3.1” and “Windows 95/98” with DOSBox-X: a click into the
+  window captures the mouse ([sdl] autolock = true). Without it the pointer
+  does not move in Windows until the mouse is captured by hand.
 
 Fixed
 - Import from a folder: with DOSBox Staging 0.82 or newer as the default

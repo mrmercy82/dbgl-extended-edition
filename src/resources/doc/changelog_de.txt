@@ -136,6 +136,9 @@ Geändert
   Der Ordner export ist vorgewählt, wie bei den Berichten, und die gespeicherte
   Datei wird danach markiert in ihrem Ordner gezeigt. Kopieren und Speichern
   gehen erst, wenn der Bericht fertig ist.
+- Voreinstellungen „Windows 3.1“ und „Windows 95/98“ mit DOSBox-X: Ein Klick
+  ins Fenster fängt die Maus ein ([sdl] autolock = true). Ohne das bewegt sich
+  der Mauszeiger in Windows nicht, bis die Maus von Hand eingefangen wird.
 
 Fehler behoben
 - Import aus einem Ordner: Mit DOSBox Staging ab 0.82 als Standard-Version

@@ -36,7 +36,7 @@ import org.dbgl.model.factory.MountFactory;
  * alpha 55 (W3-1): one Windows 3.x for many games. The folder with Windows is drive C: of each profile as it is, and on top of
  * it an overlay of the profile's own ("mount -t overlay C folder"): what Windows and the game write (WIN.INI, SYSTEM.INI,
  * files of the setup of the game) goes there, the shared Windows stays as it is. The game itself is drive D: (its folder),
- * unless it is in the folder of Windows. Only DOSBox Staging and DOSBox-X have overlays (DOSBox-X keeps them in folder\C_DRIVE).
+ * unless it is in the folder of Windows. Only DOSBox Staging and DOSBox-X have overlays.
  */
 public final class Win3Shared {
 
@@ -168,9 +168,13 @@ public final class Win3Shared {
 		return new File(overlay.getAbsoluteFile().getParentFile(), overlay.getName() + INSTALL_SUFFIX);
 	}
 
-	/** where the files of the overlay lie: the folder, with DOSBox-X its folder C_DRIVE */
+	/**
+	 * where the files of the overlay lie: in the folder itself, with DOSBox Staging and with DOSBox-X. (Until test 30 DBGL took
+	 * folder\C_DRIVE for DOSBox-X: that is where DOSBox-X keeps what is written to a ZIP archive mounted as a drive, not the
+	 * overlay of a folder - a game installed with DOSBox-X was not found by its Windows.)
+	 */
 	public static File overlayRoot(File overlay, boolean dosboxX) {
-		return dosboxX ? new File(overlay, "C_DRIVE"): overlay;
+		return overlay;
 	}
 
 	/** an installation begun and not finished: its folder, the profile, the drive of Windows, Windows, where the overlay keeps its files */

@@ -4757,7 +4757,9 @@ public class Dbgl0102Tests {
 			Files.writeString(new File(win, "WIN.INI").toPath(), "[windows]\r\nrun=\r\n", StandardCharsets.ISO_8859_1);
 			File over = org.dbgl.util.Win3x.overlayOf(win, mounts, false);
 			assertEquals(new File(overlays, "Congo/WINDOWS"), over);
-			assertEquals(new File(overlays, "Congo/C_DRIVE/WINDOWS"), org.dbgl.util.Win3x.overlayOf(win, mounts, true)); // DOSBox-X
+			// DOSBox-X keeps the files of the overlay of a folder in the folder itself, as DOSBox Staging does (folder\C_DRIVE is
+			// only where it keeps what is written to a mounted ZIP archive)
+			assertEquals(new File(overlays, "Congo/WINDOWS"), org.dbgl.util.Win3x.overlayOf(win, mounts, true));
 			org.dbgl.util.Win3x.Install in = org.dbgl.util.Win3x.over(org.dbgl.util.Win3x.of(new File(win, "WIN.COM")), over);
 			assertEquals("vga.drv", in.system().get("boot", "display.drv"));
 			// a change: the copy in the overlay is made and changed, the shared file stays
@@ -8132,8 +8134,9 @@ public class Dbgl0102Tests {
 			assertEquals(4, done.restored()); // WIN.INI, OLD.DLL, AUTOEXEC.BAT, GONE.DLL
 			assertTrue(org.dbgl.util.Win3Shared.pendingIn(overlay.getParentFile()).isEmpty());
 			assertFalse(org.dbgl.util.Win3Shared.installDir(overlay).exists());
-			// DOSBox-X keeps the files of an overlay in its folder C_DRIVE
-			assertEquals(new File(overlay, "C_DRIVE"), org.dbgl.util.Win3Shared.overlayRoot(overlay, true));
+			// with DOSBox-X as with DOSBox Staging the files are in the folder itself
+			assertEquals(overlay, org.dbgl.util.Win3Shared.overlayRoot(overlay, true));
+			assertEquals(overlay, org.dbgl.util.Win3Shared.overlayRoot(overlay, false));
 			// the mounts: while the setup runs no overlay; afterwards C:, its overlay and what it was installed from
 			assertEquals(1, org.dbgl.util.Win3Shared.installMounts(plan, null).size());
 			assertEquals(2, org.dbgl.util.Win3Shared.installedMounts(plan, null).size());
