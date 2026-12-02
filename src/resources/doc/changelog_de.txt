@@ -155,6 +155,7 @@ Geändert
   Ebenso im Profileditor, Knopf „Voreinstellungen“: Erst die Liste der Werte,
   die sich ändern, dann werden sie gesetzt (bisher sofort; was sich geändert
   hatte, zeigte erst die Vorschau beim Schließen mit OK).
+  Wird danach nichts weiter geändert, kommt beim OK keine zweite Vorschau.
 - Ist eine Installation unter einem gemeinsamen Windows 3.x nicht
   abgeschlossen, fragt DBGL auch beim Start eines Profils mit Windows 3.x
   danach, mit Titel und Beginn der Installation. Ein Profil, das dasselbe

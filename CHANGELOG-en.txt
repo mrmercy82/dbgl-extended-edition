@@ -149,6 +149,7 @@ Changed
   the profile editor, button “Presets”: first the list of the values that
   change, then they are set (so far at once; what had changed was shown only
   by the preview when closing with OK).
+  If nothing else is changed afterwards, OK shows no second preview.
 - If an installation under a shared Windows 3.x is not finished, DBGL asks
   about it when a profile with Windows 3.x is started as well, with the title
   and when the installation was begun. A profile that uses the same Windows is

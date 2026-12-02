@@ -715,8 +715,18 @@ public abstract class EditConfigurableDialog<T> extends SizeControlledPagedDialo
 			lines.add("+ " + c[0] + " = " + c[2]);
 		}
 		if (org.dbgl.gui.controls.ChangePreview.confirm(shell_, text.get("dialog.template.presets.confirm", new Object[] {PresetsMenu.nameOf(preset)}), lines,
-			"dbgl-preset-preview"))
+			"dbgl-preset-preview")) {
 			applyPreset(preset);
+			changesConfirmed();
+		}
+	}
+
+	/**
+	 * alpha 55: the user was shown what a preset changes and confirmed it; the values are set. A dialog that shows the changes
+	 * again before saving can leave that out when nothing else was changed afterwards (asked for: not asked twice).
+	 */
+	protected void changesConfirmed() {
+		// nothing to remember here
 	}
 
 	/**
@@ -739,8 +749,10 @@ public abstract class EditConfigurableDialog<T> extends SizeControlledPagedDialo
 		}
 		String lines = changes.stream().map(c -> text.get("dialog.profile.win9xsettings.change", new Object[] {c[0], c[1].isEmpty() ? "-": c[1], c[2]})).collect(
 			java.util.stream.Collectors.joining("\n"));
-		if (Mess_.on(shell_).key("dialog.profile.win9xsettings.confirm", new Object[] {lines}).confirm())
+		if (Mess_.on(shell_).key("dialog.profile.win9xsettings.confirm", new Object[] {lines}).confirm()) {
 			applyPreset(preset);
+			changesConfirmed();
+		}
 	}
 
 	/** set the values of a preset, as far as the DOSBox version has the settings and accepts the values */

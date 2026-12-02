@@ -7615,6 +7615,17 @@ public class Dbgl0102Tests {
 		assertTrue(org.dbgl.util.StatisticsExtra.heatCss(org.dbgl.util.StatisticsExtra.HEAT_LIGHT, true).contains("print-color-adjust:exact"));
 	}
 
+	/** alpha 55: a preset shown and confirmed is not shown again at OK when the same settings are saved, in whatever order */
+	@Test
+	public void testSameSettingsForPreview() throws Exception {
+		java.lang.reflect.Method m = org.dbgl.gui.dialog.EditSingleProfileDialog.class.getDeclaredMethod("sameSettings", String.class, String.class);
+		m.setAccessible(true);
+		String a = "[cpu]\ncputype=486\ncore=normal\n\n[autoexec]\nmount C x\nC:\n", b = "[cpu]\r\ncore=normal\r\ncputype=486\r\n[autoexec]\r\nmount C x\r\nC:\r\n";
+		assertTrue((Boolean)m.invoke(null, a, b));
+		assertFalse((Boolean)m.invoke(null, a, b.replace("486", "pentium")));
+		assertFalse((Boolean)m.invoke(null, a, "[cpu]\ncore=normal\ncputype=486\n[autoexec]\nC:\nmount C x\n")); // the order of the autoexec counts
+	}
+
 	/** alpha 54: a game in a ZIP: unpacked for DOSBox versions without archives, DOSBox-X's own mount with an overlay */
 	@Test
 	public void testZipStart() throws Exception {

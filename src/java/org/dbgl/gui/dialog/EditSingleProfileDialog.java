@@ -291,11 +291,55 @@ public class EditSingleProfileDialog extends EditProfileDialog<Profile> {
 	 *
 	 * @return true to save, false to go back to the editor
 	 */
+	/** the configuration file as it would be saved right after a preset was confirmed and applied (see changesConfirmed) */
+	private byte[] confirmedConf_;
+
+	@Override
+	protected void changesConfirmed() {
+		try {
+			confirmedConf_ = profile_.configurationBytesToSave();
+		} catch (IOException | RuntimeException e) {
+			confirmedConf_ = null; // shown again at OK then
+		}
+	}
+
+	/**
+	 * the same configuration: the same lines in each section, in any order there (taking the values from the fields again
+	 * may write the settings of a section in another order); the lines of [autoexec] in their order
+	 */
+	static boolean sameSettings(String a, String b) {
+		return sections(a).equals(sections(b));
+	}
+
+	private static java.util.Map<String, List<String>> sections(String conf) {
+		java.util.Map<String, List<String>> result = new java.util.TreeMap<>();
+		String section = "";
+		for (String line: conf.split("\\R")) {
+			String l = line.strip();
+			if (l.isEmpty())
+				continue;
+			if (l.startsWith("[") && l.endsWith("]")) {
+				section = l.toLowerCase(java.util.Locale.ROOT);
+				result.computeIfAbsent(section, k -> new java.util.ArrayList<>());
+			} else
+				result.computeIfAbsent(section, k -> new java.util.ArrayList<>()).add(l);
+		}
+		result.forEach((k, v) -> {
+			if (!k.equals("[autoexec]"))
+				java.util.Collections.sort(v);
+		});
+		return result;
+	}
+
 	private boolean previewConfChanges() {
 		try {
 			byte[] before = org.dbgl.util.ProfileHistory.read(original_);
 			byte[] after = profile_.configurationBytesToSave();
+			// alpha 55: exactly what a preset changed, shown and confirmed when it was applied: not shown a second time
+			boolean confirmed = (confirmedConf_ != null) && sameSettings(decoded(after), decoded(confirmedConf_));
 			List<String> lines = new java.util.ArrayList<>();
+			if (confirmed)
+				before = null;
 			if ((before != null) && !java.util.Arrays.equals(before, after))
 				lines.addAll(confPreviewLines(decoded(before), decoded(after))); // empty when only line ends or empty lines differ
 			// the programs run on this computer before and after DOSBox (page Start): kept in the database, not in the file
