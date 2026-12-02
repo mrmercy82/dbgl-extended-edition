@@ -93,7 +93,8 @@ public final class SettingPlacement {
 		r("dosbox", "debug|bochs", LOGGING),
 		r("dosbox", "shell environment", DOS), // before 'shell' below
 		r("dosbox", "capture|record|skip encoding", DOSBOX),
-		r("dosbox", "call binary|splash|quit after warning|shell|compresssaveparts|mcp_server|title|language|saveslot|savefile", DOSBOX),
+		// alpha 55: "monitor socket" (DOSBox-X 2026.12.01, commands over the network) next to the MCP server, not with the mainboard
+		r("dosbox", "call binary|splash|quit after warning|shell|compresssaveparts|mcp_server|monitor socket|title|language|saveslot|savefile", DOSBOX),
 		r("dosbox", "memsize|memalias|memory hole|mem limit|640kb|a20|private area", MEMORY),
 		r("dosbox", "keyboard", KEYBOARD),
 		r("dosbox", "fat|disk image|write protect|leading colon", MOUNTING),

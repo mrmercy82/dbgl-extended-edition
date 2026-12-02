@@ -197,6 +197,7 @@ public class Dbgl0102Tests {
 		assertEquals(Generation.x_20241001, gen(x, "2026.12.01"));
 		java.util.Map<String, String> shippedX = org.dbgl.util.ConfTakeover.shipped("dosbox-x");
 		assertEquals("", shippedX.get("dosbox\nmonitor socket"));
+		assertEquals(org.dbgl.gui.abstractdialog.SettingPlacement.DOSBOX, org.dbgl.gui.abstractdialog.SettingPlacement.pageFor("dosbox", "monitor socket"));
 		assertEquals("false", shippedX.get("cpu\nenable sse2"));
 		assertEquals("true", shippedX.get("cpu\nbackground throttle"));
 		assertEquals("false", shippedX.get("dos\nutf8 file names"));
