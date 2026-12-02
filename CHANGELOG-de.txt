@@ -162,8 +162,9 @@ Geändert
   „Später“; Profile mit einem anderen Windows starten dann). Die Knöpfe
   „Jetzt abschließen“, „Abbrechen und zurücksetzen“ und „Später“ sagen im
   Tooltip, was sie tun.
-  Auch der Start über eine Verknüpfung oder Steam (dbgl --run) hält ein
-  solches Profil zurück und sagt, wo die Installation abzuschließen ist.
+  Auch der Start über Steam (dbgl --run) hält ein solches Profil zurück und
+  sagt, wo die Installation abzuschließen ist. Eine Desktop-Verknüpfung
+  startet DOSBox direkt, ohne DBGL; sie kann nicht aufgehalten werden.
 - Installation unter dem gemeinsamen Windows 3.x, abgesichert: Endet DOSBox
   mit dem Installationsprogramm, merkt sich DBGL die bis dahin neuen Dateien.
   Was danach bis zum Abschließen sonst noch neu auf das Laufwerk kommt (etwa

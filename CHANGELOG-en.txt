@@ -154,8 +154,9 @@ Changed
   not started before that is done (not with “Later” either; profiles with
   another Windows are started then). The buttons “Finish now”, “Cancel and
   undo” and “Later” say in their tooltips what they do.
-  A start by a shortcut or Steam (dbgl --run) holds such a profile back as
-  well and says where to finish the installation.
+  A start by Steam (dbgl --run) holds such a profile back as well and says
+  where to finish the installation. A desktop shortcut starts DOSBox
+  directly, without DBGL; it cannot be held back.
 - Installation under the shared Windows 3.x, made safer: when DOSBox with
   the setup ends, DBGL notes the files that are new by then. What else comes
   onto the drive before the installation is finished (a saved game of
