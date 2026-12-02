@@ -8109,6 +8109,18 @@ public class Dbgl0102Tests {
 			Files.writeString(new File(other, "TOOL.DAT").toPath(), "changed!");
 			Files.writeString(new File(win, "WIN386.SWP").toPath(), "swap"); // comes and goes: not the profile's
 
+			// opened again before it is taken over: the setup has written (new files; the swap file is none)
+			assertFalse(p.choosing());
+			assertTrue(org.dbgl.util.Win3Shared.newFiles(p) > 0);
+			// a lasting backup of the Windows folder, on request: a ZIP archive with the folder in it, without swap files
+			File backups = new File(root, "backups");
+			assertNull(org.dbgl.util.Win3Shared.lastWindowsBackup(win, backups));
+			File zip = org.dbgl.util.Win3Shared.backupWindows(win, backups, null);
+			assertEquals(zip, org.dbgl.util.Win3Shared.lastWindowsBackup(win, backups));
+			try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(zip)) {
+				assertNotNull(z.getEntry(win.getName() + "/WIN.INI"));
+				assertNull(z.getEntry(win.getName() + "/WIN386.SWP"));
+			}
 			org.dbgl.util.Win3Shared.Installed done = org.dbgl.util.Win3Shared.finishInstall(p, null);
 			// the shared Windows as before
 			assertEquals("[windows]\r\nload=\r\n", Files.readString(new File(win, "WIN.INI").toPath()));
@@ -8133,6 +8145,17 @@ public class Dbgl0102Tests {
 			assertEquals(List.of("TOOLS/TOOL.DAT"), done.changedElsewhere());
 			assertEquals("changed!", Files.readString(new File(other, "TOOL.DAT").toPath()));
 			assertEquals(4, done.restored()); // WIN.INI, OLD.DLL, AUTOEXEC.BAT, GONE.DLL
+			// taken over, but not finished: the program of the game is not chosen yet. The folder of the installation says so
+			// (without backup and snapshot) and has the programs to choose from, until the choice is confirmed
+			List<org.dbgl.util.Win3Shared.Pending> left = org.dbgl.util.Win3Shared.pendingIn(overlay.getParentFile());
+			assertEquals(1, left.size());
+			assertTrue(left.get(0).choosing());
+			assertEquals(done.programs(), left.get(0).programs());
+			assertEquals(p.profileId(), left.get(0).profileId());
+			assertEquals(p.begun(), left.get(0).begun());
+			assertEquals(0, org.dbgl.util.Win3Shared.newFiles(left.get(0)));
+			assertEquals(1, org.dbgl.util.Win3Shared.installDir(overlay).list().length);
+			org.dbgl.util.Win3Shared.forget(left.get(0));
 			assertTrue(org.dbgl.util.Win3Shared.pendingIn(overlay.getParentFile()).isEmpty());
 			assertFalse(org.dbgl.util.Win3Shared.installDir(overlay).exists());
 			// with DOSBox-X as with DOSBox Staging the files are in the folder itself
@@ -8170,6 +8193,11 @@ public class Dbgl0102Tests {
 			Files.writeString(new File(drive, "WIN3OVL/Other/GAME2/SAVE.DAT").toPath(), "written meanwhile");
 			org.dbgl.util.Win3Shared.Installed done2 = org.dbgl.util.Win3Shared.finishInstall(p2, null);
 			assertEquals(List.of("C:\\NEW.EXE"), done2.programs());
+			// given up after it was taken over (the program not chosen): only the note goes, nothing is on the shared Windows
+			org.dbgl.util.Win3Shared.Pending chosen2 = org.dbgl.util.Win3Shared.pending(org.dbgl.util.Win3Shared.installDir(overlay2));
+			assertTrue(chosen2.choosing());
+			org.dbgl.util.Win3Shared.abortInstall(chosen2, null);
+			assertFalse(org.dbgl.util.Win3Shared.installDir(overlay2).exists());
 			assertEquals(1, done2.moved());
 			assertTrue(new File(overlay2, "NEW.EXE").isFile());
 			assertFalse(new File(overlay2, "WIN3OVL").exists());

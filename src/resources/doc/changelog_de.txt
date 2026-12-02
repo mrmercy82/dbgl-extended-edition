@@ -7,6 +7,39 @@ Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellco
 0.101 alpha 55 (in Arbeit)
 --------------------------
 Neu
+- DOSBox-X 2026.12.01 ist bekannt: die neuen Einstellungen "monitor socket",
+  "enable sse2", "background throttle" und "utf8 file names" sowie der
+  Prozessortyp pentium_4 (wird beim Wechsel zu einer anderen DOSBox-Art
+  entfernt wie die übrigen, die es nur dort gibt). "use dynamic core with fpu"
+  gibt es dort nicht mehr; hat ein Profil die Einstellung noch, meldet es die
+  Profilprüfung wie jede Einstellung, die die DOSBox-Version nicht kennt.
+- Profile > Importieren > Spiel mit gemeinsamem Windows 3.x: ein Windows für
+  viele Spiele. Es bleibt, wie es ist; was Windows und das Spiel schreiben, geht
+  in einen eigenen Ordner je Profil (Overlay, DOSBox Staging oder DOSBox-X).
+  INI-Editor, Treiber-Fenster, „Windows startet:“ und „Profile prüfen“ sehen
+  dieses Windows so wie das Spiel (Dateien im Änderungsordner gehen vor), und
+  Änderungen dort gehen in den Änderungsordner des Profils, nicht in das
+  gemeinsame Windows. Beim Löschen eines solchen Profils lässt sich sein
+  Änderungsordner mitlöschen.
+  Muss das Spiel erst unter Windows installiert werden (von einem CD-Abbild
+  oder aus einem Ordner), führt DBGL durch die Installation: Sie läuft auf dem
+  gemeinsamen Windows selbst, weil Installationsprogramme durch das Overlay
+  hindurch scheitern können (CivNet mit DOSBox Staging 0.83.1). Danach
+  verschiebt DBGL alles Neue und Geänderte in den Änderungsordner des Profils,
+  setzt das gemeinsame Windows aus einer vorher angelegten Sicherung auf den
+  Stand von vorher zurück und bietet die neu installierten Programme zur
+  Auswahl an; das gewählte Programm wird eigens bestätigt, erst dann lässt sich
+  mit OK abschließen, und ein Hinweis sagt, wo es sich später ändern lässt.
+  „Abbrechen und zurücksetzen“ gibt die Installation auf: Was sie geschrieben
+  hat, wird gelöscht, das gemeinsame Windows zurückgesetzt, Profil und
+  Änderungsordner entfernt. Eine nicht abgeschlossene Installation meldet DBGL
+  beim nächsten Start und bietet das Abschließen an; abgeschlossen ist sie
+  erst, wenn das Programm des Spiels gewählt und mit OK bestätigt ist. Wieder
+  geöffnet, sagt das Fenster, wo die Installation steht (begonnen wann; ob das
+  Installationsprogramm schon geschrieben hat; oder dass nur noch das Programm
+  zu wählen ist) und schlägt den nächsten Schritt vor. Vor dem ersten Start
+  der Installation bietet DBGL eine dauerhafte Sicherung des Windows-Ordners
+  an (ZIP-Datei im Ordner der Sicherungen, Unterordner windows3x).
 - Profil, Info: neue Felder „Version“ (frei, z. B. „gepatcht 1.07“, „CD“) und
   „Sprachen“: Kürzel nach ISO 639-1 („De“ oder „De,En,Fr“), getippt oder aus
   einer Liste angekreuzt, ohne Doppelte und für alle Profile in derselben
@@ -48,36 +81,9 @@ Neu
   DOSBox Staging ein anderer als der dynamische Kern; jeweils mit Lösung. Mit
   DOSBox Staging außerdem der Hinweis aus dessen Anleitung, dass Windows 9x dort
   das Festplattenabbild beschädigen kann, mit Empfehlung von DOSBox-X.
-- Profile > Importieren > Spiel mit gemeinsamem Windows 3.x: ein Windows für
-  viele Spiele. Es bleibt, wie es ist; was Windows und das Spiel schreiben, geht
-  in einen eigenen Ordner je Profil (Overlay, DOSBox Staging oder DOSBox-X).
-  INI-Editor, Treiber-Fenster, „Windows startet:“ und „Profile prüfen“ sehen
-  dieses Windows so wie das Spiel (Dateien im Änderungsordner gehen vor), und
-  Änderungen dort gehen in den Änderungsordner des Profils, nicht in das
-  gemeinsame Windows. Beim Löschen eines solchen Profils lässt sich sein
-  Änderungsordner mitlöschen.
-  Muss das Spiel erst unter Windows installiert werden (von einem CD-Abbild
-  oder aus einem Ordner), führt DBGL durch die Installation: Sie läuft auf dem
-  gemeinsamen Windows selbst, weil Installationsprogramme durch das Overlay
-  hindurch scheitern können (CivNet mit DOSBox Staging 0.83.1). Danach
-  verschiebt DBGL alles Neue und Geänderte in den Änderungsordner des Profils,
-  setzt das gemeinsame Windows aus einer vorher angelegten Sicherung auf den
-  Stand von vorher zurück und bietet die neu installierten Programme zur
-  Auswahl an; das gewählte Programm wird eigens bestätigt, erst dann lässt sich
-  mit OK abschließen, und ein Hinweis sagt, wo es sich später ändern lässt.
-  „Abbrechen und zurücksetzen“ gibt die Installation auf: Was sie geschrieben
-  hat, wird gelöscht, das gemeinsame Windows zurückgesetzt, Profil und
-  Änderungsordner entfernt. Eine nicht abgeschlossene Installation meldet DBGL
-  beim nächsten Start und bietet das Abschließen an.
 - Profile prüfen: Braucht ein Spiel für Windows 3.x WinG (das Programm oder
   eine Bibliothek daneben verwendet WING.DLL) und fehlt WinG in diesem Windows,
   wird es gemeldet (wie schon Win32s, Video for Windows und QuickTime).
-- DOSBox-X 2026.12.01 ist bekannt: die neuen Einstellungen "monitor socket",
-  "enable sse2", "background throttle" und "utf8 file names" sowie der
-  Prozessortyp pentium_4 (wird beim Wechsel zu einer anderen DOSBox-Art
-  entfernt wie die übrigen, die es nur dort gibt). "use dynamic core with fpu"
-  gibt es dort nicht mehr; hat ein Profil die Einstellung noch, meldet es die
-  Profilprüfung wie jede Einstellung, die die DOSBox-Version nicht kennt.
 
 Geändert
 - Die Einstellungen (settings.conf) liegen jetzt im Ordner config, neben den
@@ -146,10 +152,15 @@ Geändert
   Profil-Editor).
 - Voreinstellung auf ausgewählte Profile anwenden: Vorher zeigt DBGL für jedes
   Profil, welche Werte sich ändern (bisher nur eine Rückfrage ohne Inhalt).
+  Ebenso im Profileditor, Knopf „Voreinstellungen“: Erst die Liste der Werte,
+  die sich ändern, dann werden sie gesetzt (bisher sofort; was sich geändert
+  hatte, zeigte erst die Vorschau beim Schließen mit OK).
 - Ist eine Installation unter einem gemeinsamen Windows 3.x nicht
   abgeschlossen, fragt DBGL auch beim Start eines Profils mit Windows 3.x
   danach, mit Titel und Beginn der Installation. Ein Profil, das dasselbe
-  Windows benutzt, wird erst gestartet, wenn das erledigt ist.
+  Windows benutzt, wird erst gestartet, wenn das erledigt ist. Die Knöpfe
+  „Jetzt abschließen“, „Abbrechen und zurücksetzen“ und „Später“ sagen im
+  Tooltip, was sie tun.
 
 Fehler behoben
 - Import aus einem Ordner: Mit DOSBox Staging ab 0.82 als Standard-Version

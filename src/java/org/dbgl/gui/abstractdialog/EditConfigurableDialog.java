@@ -679,6 +679,46 @@ public abstract class EditConfigurableDialog<T> extends SizeControlledPagedDialo
 		return null;
 	}
 
+	/** all pages built and their values taken into the configurable (with a bar): what a preset would change can be told then */
+	private void buildAllPagesFor(TemplateProfileBase configurable) {
+		var text = TextService.getInstance();
+		boolean extras = supportsMoreSettingsPage();
+		try (org.dbgl.gui.controls.UiProgress progress = new org.dbgl.gui.controls.UiProgress(shell_, text.get("dialog.profile.working"),
+				pagesToCompute() + (extras ? pageCount(): 0) + 1)) {
+			computeAllPages(configurable, progress);
+			if (extras) {
+				progress.left(extras_.pagesToBuild(configurable) + 1);
+				extras_.buildAll(configurable, progress::step);
+			}
+			updateConfigurableByControls(configurable);
+			progress.step();
+		}
+	}
+
+	/**
+	 * alpha 55: a preset chosen with the button "Presets": what it changes is shown first (so far the values were set at once
+	 * and only the preview at OK told them); set only when confirmed
+	 */
+	protected void previewAndApplyPreset(org.dbgl.util.Presets.Preset preset) {
+		TemplateProfileBase configurable = currentConfigurable();
+		var text = TextService.getInstance();
+		buildAllPagesFor(configurable);
+		java.util.List<String[]> changes = org.dbgl.util.Presets.preview(configurable, preset);
+		if (changes.isEmpty()) {
+			Mess_.on(shell_).key("dialog.template.presets.same").display();
+			return;
+		}
+		java.util.List<String> lines = new java.util.ArrayList<>();
+		for (String[] c: changes) {
+			if (!c[1].isEmpty())
+				lines.add("- " + c[0] + " = " + c[1]);
+			lines.add("+ " + c[0] + " = " + c[2]);
+		}
+		if (org.dbgl.gui.controls.ChangePreview.confirm(shell_, text.get("dialog.template.presets.confirm", new Object[] {PresetsMenu.nameOf(preset)}), lines,
+			"dbgl-preset-preview"))
+			applyPreset(preset);
+	}
+
 	/**
 	 * Settings the DOSBox-X guide recommends for booting Windows 95/98 from a disk image: 64 MB memory, Pentium MMX, the
 	 * normal (most compatible) CPU core and no EMS of the built-in DOS. Only values the DOSBox version supports are set.
@@ -691,17 +731,7 @@ public abstract class EditConfigurableDialog<T> extends SizeControlledPagedDialo
 		// the pages not built yet are built first (all settings count): with a bar, it can take a moment
 		// (the further settings of each page count as much as the page itself: with DOSBox-X they are most of the work)
 		// how many pages have further settings is known only when the pages are there: as many as pages for a start
-		boolean extras = supportsMoreSettingsPage();
-		try (org.dbgl.gui.controls.UiProgress progress = new org.dbgl.gui.controls.UiProgress(shell_, text.get("dialog.profile.working"),
-				pagesToCompute() + (extras ? pageCount(): 0) + 1)) {
-			computeAllPages(configurable, progress);
-			if (extras) {
-				progress.left(extras_.pagesToBuild(configurable) + 1);
-				extras_.buildAll(configurable, progress::step);
-			}
-			updateConfigurableByControls(configurable);
-			progress.step();
-		}
+		buildAllPagesFor(configurable);
 		java.util.List<String[]> changes = org.dbgl.util.Presets.preview(configurable, preset);
 		if (changes.isEmpty()) {
 			Mess_.on(shell_).key("dialog.profile.win9xsettings.same").display();
@@ -1048,7 +1078,7 @@ public abstract class EditConfigurableDialog<T> extends SizeControlledPagedDialo
 		toolsRow.setLayout(toolsLayout);
 		toolsRow.setLayoutData(new GridData(SWT.END, SWT.CENTER, true, false, 5, 1));
 		Button presetsButton = Button_.on(toolsRow).text().key("dialog.template.presets").tooltip("dialog.template.presets.tooltip").ctrl();
-		presetsButton.addListener(SWT.Selection, e -> PresetsMenu.show(shell_, presetsButton, this::applyPreset, this::saveAsPreset));
+		presetsButton.addListener(SWT.Selection, e -> PresetsMenu.show(shell_, presetsButton, this::previewAndApplyPreset, this::saveAsPreset));
 		Button_.on(toolsRow).text().key("dialog.template.showdifferences").tooltip("dialog.template.showdifferences.tooltip").listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {

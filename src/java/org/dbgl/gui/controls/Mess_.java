@@ -159,6 +159,21 @@ public class Mess_ {
 		}
 
 		private java.util.Map<Integer, String> labels_;
+		private final java.util.Map<Integer, String> tips_ = new java.util.HashMap<>();
+
+		/**
+		 * alpha 55: tooltips for the buttons of {@link #choose(String, String, String, String)} - what each one does, where the
+		 * text on the button is too short for it (e.g. how "Cancel and undo" differs from "Later"); one that is null has none
+		 */
+		public Builder tooltips(String yes, String no, String cancel) {
+			if (yes != null)
+				tips_.put(SWT.YES, yes);
+			if (no != null)
+				tips_.put(SWT.NO, no);
+			if (cancel != null)
+				tips_.put(SWT.CANCEL, cancel);
+			return this;
+		}
 
 		/**
 		 * alpha 55: a question whose buttons say what they do ("Finish now", "Cancel and undo", "Later") instead of Yes, No and
@@ -252,6 +267,8 @@ public class Mess_ {
 					default -> "button.ok";
 				};
 				button.setText((labels_ != null) && labels_.containsKey(b[0]) ? labels_.get(b[0]): TextService.getInstance().get(key));
+				if (tips_.containsKey(b[0]))
+					button.setToolTipText(tips_.get(b[0]));
 				org.eclipse.swt.layout.GridData bd = new org.eclipse.swt.layout.GridData(SWT.FILL, SWT.CENTER, true, false);
 				bd.widthHint = Math.max(90, button.computeSize(SWT.DEFAULT, SWT.DEFAULT).x + 16);
 				button.setLayoutData(bd);

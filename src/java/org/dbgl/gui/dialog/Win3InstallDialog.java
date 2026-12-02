@@ -91,6 +91,12 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 		pending_ = pending;
 		windows_ = plan != null ? plan.windows(): pending.windows();
 		overlay_ = plan != null ? plan.overlay(): Win3Shared.overlayOf(pending);
+		finished_ = (pending != null) && pending.choosing();
+	}
+
+	/** the setup may run or have run on the shared Windows, and was not taken over yet */
+	private boolean inSetup() {
+		return (pending_ != null) && !pending_.choosing();
 	}
 
 	@Override
@@ -182,11 +188,28 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 		setLayoutDataButtons(undo_);
 		// an installation begun stays begun when the window is closed: said, and offered again later
 		shell_.addListener(SWT.Close, e -> {
-			if ((pending_ != null) && !Mess_.on(shell_).key("dialog.win3install.confirmclose", new Object[] {menuPath(text_)}).confirm())
+			if ((pending_ != null)
+					&& !Mess_.on(shell_).key(inSetup() ? "dialog.win3install.confirmclose": "dialog.win3install.confirmclosechoose", new Object[] {menuPath(text_)}).confirm())
 				e.doit = false;
 		});
-		if (pending_ != null)
-			state_.setText(text_.get("dialog.win3install.ended"));
+		// opened again: where the installation stands (begun when; whether the setup wrote anything yet, or it was taken over
+		// already and only the program is to be chosen) and the step that comes next as the default button
+		if (pending_ != null) {
+			String begun = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(new java.util.Date(pending_.begun()));
+			if (pending_.choosing()) {
+				state_.setText(text_.get("dialog.win3install.resumechoose", new Object[] {begun})
+						+ (pending_.programs().isEmpty() ? "\n\n" + text_.get("dialog.win3install.noprograms"): StringUtils.EMPTY));
+				program_.setItems(pending_.programs().toArray(String[]::new));
+				if (!pending_.programs().isEmpty())
+					program_.select(0);
+				shell_.setDefaultButton(use_);
+			} else {
+				int written = Win3Shared.newFiles(pending_);
+				state_.setText(written > 0 ? text_.get("dialog.win3install.resumewritten", new Object[] {begun, written})
+						: text_.get("dialog.win3install.resumenothing", new Object[] {begun}));
+				shell_.setDefaultButton(written > 0 ? finish_: start_);
+			}
+		}
 		buttons();
 		watch();
 		DarkTheme.apply(shell_);
@@ -204,7 +227,7 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 
 	private void buttons() {
 		start_.setEnabled(!finished_ && !dosboxRuns());
-		finish_.setEnabled(!finished_ && (pending_ != null) && !dosboxRuns());
+		finish_.setEnabled(!finished_ && inSetup() && !dosboxRuns());
 		program_.setEnabled(finished_);
 		use_.setEnabled(finished_ && !confirmed_);
 		save_.setEnabled(finished_ && confirmed_);
@@ -285,6 +308,8 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 		File winCom = null;
 		try {
 			if (pending_ == null) {
+				if (!askLastingBackup())
+					return;
 				try (UiProgress progress = new UiProgress(shell_, text_.get("dialog.win3install.preparing"), 400)) {
 					pending_ = Win3Shared.beginInstall(plan_, profile_.getId(), dosboxX(profile_), progress::step);
 				}
@@ -322,6 +347,31 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 		buttons();
 	}
 
+	/**
+	 * alpha 55: before the setup runs on the shared Windows the first time, a lasting backup of the Windows folder is offered
+	 * (a ZIP archive in the folder of DBGL's backups): DBGL puts Windows back itself when the installation is finished or
+	 * given up, but its own backup is gone then.
+	 *
+	 * @return false if the start was called off
+	 */
+	private boolean askLastingBackup() throws java.io.IOException {
+		File backups = org.dbgl.service.BackupService.backupDir();
+		File last = Win3Shared.lastWindowsBackup(windows_, backups);
+		String question = text_.get("dialog.win3install.backup", new Object[] {windows_.getPath(), Win3Shared.windowsBackupsDir(backups).getPath()});
+		if (last != null)
+			question += "\n\n" + text_.get("dialog.win3install.backuplast", new Object[] {last.getName(),
+				java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(new java.util.Date(last.lastModified()))});
+		int answer = Mess_.on(shell_).txt(question).choose(getDialogTitle(), text_.get("dialog.win3install.backupyes"), text_.get("dialog.win3install.backupno"),
+			text_.get("button.cancel"));
+		if (answer == SWT.CANCEL)
+			return false;
+		if (answer == SWT.YES)
+			try (UiProgress progress = new UiProgress(shell_, text_.get("dialog.win3install.backingup"), 400)) {
+				Win3Shared.backupWindows(windows_, backups, progress::step);
+			}
+		return true;
+	}
+
 	private static String listed(List<String> names) {
 		String s = String.join("\n", names.subList(0, Math.min(MAX_LISTED, names.size())));
 		return names.size() > MAX_LISTED ? s + "\n...": s;
@@ -334,8 +384,9 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 			try (UiProgress progress = new UiProgress(shell_, text_.get("dialog.win3install.finishing"), 400)) {
 				done = Win3Shared.finishInstall(pending_, progress::step);
 			}
-			pending_ = null;
+			pending_ = Win3Shared.pending(pending_.dir()); // not finished yet: the program is to be chosen (and confirmed with OK)
 			finished_ = true;
+			shell_.setDefaultButton(use_);
 			StringBuilder s = new StringBuilder(text_.get("dialog.win3install.done", new Object[] {done.moved(), done.restored()}));
 			if (done.programs().isEmpty())
 				s.append("\n\n").append(text_.get("dialog.win3install.noprograms"));
@@ -362,9 +413,13 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 				profile_.setAutoexecSettings(winCom.getPath(), program_.getText().strip());
 				new ProfileRepository().update(profile_);
 			}
+			if (pending_ != null) { // now the installation is finished
+				Win3Shared.forget(pending_);
+				pending_ = null;
+			}
 			result_ = Boolean.TRUE;
 			shell_.close();
-		} catch (java.sql.SQLException | RuntimeException e) {
+		} catch (java.io.IOException | java.sql.SQLException | RuntimeException e) {
 			Mess_.on(shell_).exception(e).warning();
 		}
 	}

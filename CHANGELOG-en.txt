@@ -7,6 +7,37 @@ Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source cod
 0.101 alpha 55 (in progress)
 ----------------------------
 New
+- DOSBox-X 2026.12.01 is known: the new settings "monitor socket",
+  "enable sse2", "background throttle" and "utf8 file names", and the CPU type
+  pentium_4 (taken out when switching to another kind of DOSBox, like the
+  others only DOSBox-X has). "use dynamic core with fpu" is gone there; a
+  profile that still has the setting is reported by the profile check like any
+  setting its DOSBox version does not know.
+- Profiles > Import > Game with a shared Windows 3.x: one Windows for many
+  games. It stays as it is; what Windows and the game write goes into a folder
+  of each profile (overlay, DOSBox Staging or DOSBox-X). The INI editor, the
+  window of the drivers, “Windows starts:” and “Check profiles” see that
+  Windows as the game does (files in the folder of changes count first), and
+  changes made there go into the folder of changes of the profile, not into
+  the shared Windows. When such a profile is deleted, its folder of changes
+  can be deleted with it.
+  If the game has to be installed under Windows first (from a CD image or a
+  folder), DBGL leads through the installation: it runs on the shared Windows
+  itself, because a setup can fail through the overlay (CivNet with DOSBox
+  Staging 0.83.1). Afterwards DBGL moves what is new or changed into the
+  folder of changes of the profile, puts the shared Windows back as it was
+  from a backup made before, and offers the newly installed programs to choose
+  from; the program chosen is confirmed on its own, only then OK finishes, and
+  a hint says where it can be changed later. “Cancel and undo” gives the
+  installation up: what it wrote is deleted, the shared Windows put back, the
+  profile and its folder of changes removed. DBGL tells about an installation
+  not finished at its next start and offers to finish it; it is finished only
+  when the program of the game is chosen and confirmed with OK. Opened again,
+  the window says where the installation stands (begun when; whether the
+  setup has written anything yet; or that only the program is left to choose)
+  and suggests the next step. Before the installation is started the first
+  time DBGL offers a lasting backup of the Windows folder (a ZIP archive in
+  the folder of the backups, subfolder windows3x).
 - Profile, Info: new fields “Version” (free text, e.g. “patched 1.07”, “CD”)
   and “Languages”: codes of ISO 639-1 (“De” or “De,En,Fr”), typed or ticked in
   a list, none twice and in the same order for all profiles. Both as columns
@@ -47,34 +78,9 @@ New
   Staging another core than the dynamic one; each with a solution. With DOSBox
   Staging also the note of its own guide that Windows 9x can corrupt the hard
   disk image there, recommending DOSBox-X.
-- Profiles > Import > Game with a shared Windows 3.x: one Windows for many
-  games. It stays as it is; what Windows and the game write goes into a folder
-  of each profile (overlay, DOSBox Staging or DOSBox-X). The INI editor, the
-  window of the drivers, “Windows starts:” and “Check profiles” see that
-  Windows as the game does (files in the folder of changes count first), and
-  changes made there go into the folder of changes of the profile, not into
-  the shared Windows. When such a profile is deleted, its folder of changes
-  can be deleted with it.
-  If the game has to be installed under Windows first (from a CD image or a
-  folder), DBGL leads through the installation: it runs on the shared Windows
-  itself, because a setup can fail through the overlay (CivNet with DOSBox
-  Staging 0.83.1). Afterwards DBGL moves what is new or changed into the
-  folder of changes of the profile, puts the shared Windows back as it was
-  from a backup made before, and offers the newly installed programs to choose
-  from; the program chosen is confirmed on its own, only then OK finishes, and
-  a hint says where it can be changed later. “Cancel and undo” gives the
-  installation up: what it wrote is deleted, the shared Windows put back, the
-  profile and its folder of changes removed. DBGL tells about an installation
-  not finished at its next start and offers to finish it.
 - Check profiles: if a game for Windows 3.x needs WinG (the program or a
   library next to it uses WING.DLL) and this Windows has no WinG, it is told
   (as Win32s, Video for Windows and QuickTime already).
-- DOSBox-X 2026.12.01 is known: the new settings "monitor socket",
-  "enable sse2", "background throttle" and "utf8 file names", and the CPU type
-  pentium_4 (taken out when switching to another kind of DOSBox, like the
-  others only DOSBox-X has). "use dynamic core with fpu" is gone there; a
-  profile that still has the setting is reported by the profile check like any
-  setting its DOSBox version does not know.
 
 Changed
 - The settings (settings.conf) are in the folder config now, next to the
@@ -139,11 +145,15 @@ Changed
   in the window itself with “Hide in future”; the tooltip says where to switch
   it on again (Settings > General > Profile editor).
 - Applying a preset to the selected profiles: DBGL shows before which values
-  change in which profile (so far only a question without them).
+  change in which profile (so far only a question without them). The same in
+  the profile editor, button “Presets”: first the list of the values that
+  change, then they are set (so far at once; what had changed was shown only
+  by the preview when closing with OK).
 - If an installation under a shared Windows 3.x is not finished, DBGL asks
   about it when a profile with Windows 3.x is started as well, with the title
   and when the installation was begun. A profile that uses the same Windows is
-  not started before that is done.
+  not started before that is done. The buttons “Finish now”, “Cancel and
+  undo” and “Later” say in their tooltips what they do.
 
 Fixed
 - Import from a folder: with DOSBox Staging 0.82 or newer as the default

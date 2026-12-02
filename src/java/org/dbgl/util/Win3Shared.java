@@ -158,7 +158,7 @@ public final class Win3Shared {
 
 	/** the folder with backup and snapshot while a game is being installed: next to the overlay, "name.install" */
 	public static final String INSTALL_SUFFIX = ".install";
-	private static final String SNAPSHOT = "snapshot.txt", BACKUP = "backup", STATE = "install.properties";
+	private static final String SNAPSHOT = "snapshot.txt", BACKUP = "backup", STATE = "install.properties", CHOOSING = "choose";
 	/** root files larger than this are not copied (a permanent swap file) */
 	private static final long ROOT_FILE_LIMIT = 8L * 1024 * 1024;
 	/** files of Windows that come and go by themselves */
@@ -177,8 +177,15 @@ public final class Win3Shared {
 		return overlay;
 	}
 
-	/** an installation begun and not finished: its folder, the profile, the drive of Windows, Windows, where the overlay keeps its files */
-	public record Pending(File dir, int profileId, File drive, File windows, File overlayRoot, long begun) {
+	/**
+	 * an installation begun and not finished: its folder, the profile, the drive of Windows, Windows, where the overlay keeps
+	 * its files, when it was begun.
+	 *
+	 * @param choosing the setup was taken over already (the shared Windows is as before); only the program of the game was
+	 *                 not chosen and confirmed yet - the installation is not finished before that
+	 * @param programs the new programs to choose from then (DOS paths)
+	 */
+	public record Pending(File dir, int profileId, File drive, File windows, File overlayRoot, long begun, boolean choosing, List<String> programs) {
 		/** the folder of the overlays (the installation's folder is in it): not part of the drive of Windows */
 		File overlays() {
 			return dir.getAbsoluteFile().getParentFile();
@@ -254,6 +261,7 @@ public final class Win3Shared {
 		state.setProperty("drive", drive.getPath());
 		state.setProperty("windows", windows.getPath());
 		state.setProperty("overlayroot", overlayRoot(plan.overlay().getAbsoluteFile(), dosboxX).getPath());
+		state.setProperty("begun", String.valueOf(System.currentTimeMillis()));
 		try (java.io.Writer w = java.nio.file.Files.newBufferedWriter(new File(dir, STATE).toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
 			state.store(w, "DBGL: a game is being installed under a shared Windows 3.x");
 		}
@@ -263,13 +271,23 @@ public final class Win3Shared {
 	/** the installation begun in this folder, null if it is none */
 	public static Pending pending(File dir) {
 		File stateFile = new File(dir, STATE);
-		if (!stateFile.isFile() || !new File(dir, SNAPSHOT).isFile())
+		if (!stateFile.isFile())
 			return null;
 		java.util.Properties state = new java.util.Properties();
 		try (java.io.Reader r = java.nio.file.Files.newBufferedReader(stateFile.toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
 			state.load(r);
+			boolean choosing = CHOOSING.equals(state.getProperty("stage"));
+			if (!choosing && !new File(dir, SNAPSHOT).isFile())
+				return null;
+			String programs = state.getProperty("programs", "");
+			long begun = stateFile.lastModified();
+			try {
+				begun = Long.parseLong(state.getProperty("begun", ""));
+			} catch (NumberFormatException e) {
+				// begun with an earlier test build: the time of the file
+			}
 			return new Pending(dir, Integer.parseInt(state.getProperty("profile", "-1")), new File(state.getProperty("drive")), new File(state.getProperty("windows")),
-				new File(state.getProperty("overlayroot")), stateFile.lastModified());
+				new File(state.getProperty("overlayroot")), begun, choosing, programs.isEmpty() ? List.of(): List.of(programs.split("\n")));
 		} catch (java.io.IOException | RuntimeException e) {
 			return null;
 		}
@@ -318,7 +336,9 @@ public final class Win3Shared {
 
 	/**
 	 * After the setup: what is new or changed on the drive of Windows goes into the overlay of the profile, the shared Windows
-	 * is as before again (see above); the folder of the installation is deleted.
+	 * is as before again (see above). The folder of the installation stays, without backup and snapshot: it says that the
+	 * program of the game is still to be chosen (see Pending.choosing), until {@link #forget} - before test 33 it was deleted
+	 * here, and an installation whose window was closed then counted as finished with no program chosen.
 	 */
 	public static Installed finishInstall(Pending p, Runnable step) throws java.io.IOException {
 		return endInstall(p, step, true);
@@ -330,7 +350,102 @@ public final class Win3Shared {
 	 * stay as they are now (told).
 	 */
 	public static Installed abortInstall(Pending p, Runnable step) throws java.io.IOException {
+		if (p.choosing()) { // taken over already: nothing of it is on the shared Windows any more
+			forget(p);
+			return new Installed(0, 0, List.of(), List.of(), List.of());
+		}
 		return endInstall(p, step, false);
+	}
+
+	/** the installation is finished (the program was chosen) or given up: its folder goes */
+	public static void forget(Pending p) throws java.io.IOException {
+		org.apache.commons.io.FileUtils.deleteDirectory(p.dir());
+	}
+
+	/**
+	 * how many files are on the drive of Windows that were not there when the installation was begun: none means the setup
+	 * has not written anything yet (told when the window of an installation is opened again)
+	 */
+	public static int newFiles(Pending p) {
+		if (p.choosing())
+			return 0;
+		java.util.Set<String> were = new java.util.HashSet<>();
+		try {
+			for (String line: java.nio.file.Files.readAllLines(new File(p.dir(), SNAPSHOT).toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
+				String[] c = line.split("\t");
+				if (c[0].equals("F") && (c.length >= 2))
+					were.add(c[1]);
+			}
+		} catch (java.io.IOException e) {
+			return 0;
+		}
+		int[] n = {0};
+		File drive = p.drive();
+		walk(drive, p.overlays(), f -> {
+			if (!f.isDirectory() && !VOLATILE.contains(f.getName().toUpperCase(Locale.ROOT)) && !were.contains(rel(drive, f)))
+				n[0]++;
+		});
+		return n[0];
+	}
+
+	private static final java.time.format.DateTimeFormatter BACKUP_STAMP = java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
+	private static final String BACKUP_PREFIX = "windows3x-";
+
+	/** where lasting backups of a shared Windows go: "windows3x" in the folder of DBGL's backups */
+	public static File windowsBackupsDir(File backups) {
+		return new File(backups, "windows3x");
+	}
+
+	private static String backupName(File windows) {
+		return BACKUP_PREFIX + windows.getName().replaceAll("[^A-Za-z0-9_-]", "_") + "-";
+	}
+
+	/** the newest lasting backup of this Windows folder (by its name), or null */
+	public static File lastWindowsBackup(File windows, File backups) {
+		String start = backupName(windows);
+		File[] list = windowsBackupsDir(backups).listFiles((d, name) -> name.startsWith(start) && name.endsWith(".zip"));
+		if ((list == null) || (list.length == 0))
+			return null;
+		java.util.Arrays.sort(list);
+		return list[list.length - 1];
+	}
+
+	/**
+	 * alpha 55: a lasting backup of the Windows folder before a game is installed on it, a ZIP archive DBGL never deletes
+	 * (the backup of beginInstall is gone when the installation is finished). Swap files are left out.
+	 */
+	public static File backupWindows(File windows, File backups, Runnable step) throws java.io.IOException {
+		File dir = windowsBackupsDir(backups);
+		java.nio.file.Files.createDirectories(dir.toPath());
+		File zip = new File(dir, backupName(windows) + java.time.LocalDateTime.now().format(BACKUP_STAMP) + ".zip");
+		File part = new File(zip.getPath() + ".part");
+		List<File> all = new ArrayList<>();
+		walk(windows, null, all::add);
+		try (java.util.zip.ZipOutputStream out = new java.util.zip.ZipOutputStream(new java.io.BufferedOutputStream(java.nio.file.Files.newOutputStream(part.toPath())))) {
+			int n = 0;
+			for (File f: all) {
+				String name = windows.getName() + "/" + rel(windows, f);
+				if (f.isDirectory()) {
+					out.putNextEntry(new java.util.zip.ZipEntry(name + "/"));
+					out.closeEntry();
+					continue;
+				}
+				if (VOLATILE.contains(f.getName().toUpperCase(Locale.ROOT)))
+					continue;
+				java.util.zip.ZipEntry entry = new java.util.zip.ZipEntry(name);
+				entry.setTime(f.lastModified());
+				out.putNextEntry(entry);
+				java.nio.file.Files.copy(f.toPath(), out);
+				out.closeEntry();
+				if ((++n % 50 == 0) && (step != null))
+					step.run();
+			}
+		} catch (java.io.IOException | RuntimeException e) {
+			java.nio.file.Files.deleteIfExists(part.toPath());
+			throw e;
+		}
+		java.nio.file.Files.move(part.toPath(), zip.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+		return zip;
 	}
 
 	private static void keepOrDrop(File f, File inOverlay, boolean keep) throws java.io.IOException {
@@ -409,7 +524,23 @@ public final class Win3Shared {
 		List<String> dos = programs.stream().map(r -> "C:\\" + r.replace('/', '\\').toUpperCase(Locale.ROOT)).toList();
 		java.util.Collections.sort(deleted);
 		java.util.Collections.sort(elsewhere);
-		org.apache.commons.io.FileUtils.deleteDirectory(p.dir());
+		if (keep) {
+			// taken over; what is left is choosing the program: the folder stays as the note of that, without what is not needed any more
+			org.apache.commons.io.FileUtils.deleteDirectory(backup);
+			java.nio.file.Files.deleteIfExists(new File(p.dir(), SNAPSHOT).toPath());
+			java.util.Properties state = new java.util.Properties();
+			state.setProperty("profile", String.valueOf(p.profileId()));
+			state.setProperty("drive", p.drive().getPath());
+			state.setProperty("windows", p.windows().getPath());
+			state.setProperty("overlayroot", p.overlayRoot().getPath());
+			state.setProperty("begun", String.valueOf(p.begun()));
+			state.setProperty("stage", CHOOSING);
+			state.setProperty("programs", String.join("\n", dos));
+			try (java.io.Writer w = java.nio.file.Files.newBufferedWriter(new File(p.dir(), STATE).toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
+				state.store(w, "DBGL: a game was installed under a shared Windows 3.x, its program is not chosen yet");
+			}
+		} else
+			org.apache.commons.io.FileUtils.deleteDirectory(p.dir());
 		return new Installed(moved, restored, deleted, elsewhere, dos);
 	}
 

@@ -6734,7 +6734,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	 * @return true if there was one and the user was asked
 	 */
 	private boolean askPendingWin3Install() {
-		return askPendingWin3Install(null) != 0;
+		return askPendingWin3Install(null, false) != 0;
 	}
 
 	/**
@@ -6748,12 +6748,15 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	 */
 	private boolean pendingWin3InstallAllows(Profile toStart) {
 		try {
-			if (org.dbgl.util.Win3Shared.pendingIn(org.dbgl.util.Win3Shared.overlaysDir()).isEmpty())
+			List<org.dbgl.util.Win3Shared.Pending> all = org.dbgl.util.Win3Shared.pendingIn(org.dbgl.util.Win3Shared.overlaysDir());
+			if (all.isEmpty())
 				return true;
 			org.dbgl.util.Win3x.Started started = org.dbgl.util.Win3x.of(toStart);
 			if (started == null)
 				return true; // no Windows 3.x
-			int answer = askPendingWin3Install(toStart);
+			// one taken over already, with only the program not chosen, harms no Windows: asked about only when its own profile
+			// is started (which would start Windows without the game); "Later" starts it then
+			int answer = askPendingWin3Install(toStart, true);
 			if (answer == 0)
 				return true; // none of a profile that is still there
 			if (answer != SWT.CANCEL)
@@ -6767,27 +6770,33 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 
 	private static boolean usesWindowsOfPending(Profile prof, org.dbgl.util.Win3x.Started started) {
 		for (org.dbgl.util.Win3Shared.Pending pending: org.dbgl.util.Win3Shared.pendingIn(org.dbgl.util.Win3Shared.overlaysDir()))
-			if ((pending.profileId() == prof.getId()) || org.dbgl.util.FilesUtils.samePath(pending.windows(), started.install().dir()))
+			if (!pending.choosing() && ((pending.profileId() == prof.getId()) || org.dbgl.util.FilesUtils.samePath(pending.windows(), started.install().dir())))
 				return true;
 		return false;
 	}
 
 	/**
 	 * @param toStart the profile about to be started, or null
+	 * @param starting a profile is being started: an installation with only the program not chosen is asked about only for
+	 *                 its own profile
 	 * @return 0 if there is no installation to ask about, else the answer: SWT.YES finished (its window was shown), SWT.NO
 	 *         given up, SWT.CANCEL later
 	 */
-	private int askPendingWin3Install(Profile toStart) {
+	private int askPendingWin3Install(Profile toStart, boolean starting) {
 		for (org.dbgl.util.Win3Shared.Pending pending: org.dbgl.util.Win3Shared.pendingIn(org.dbgl.util.Win3Shared.overlaysDir())) {
 			Profile prof = profilesList_.stream().filter(p -> p.getId() == pending.profileId()).findFirst().orElse(null);
 			if (prof == null)
 				continue;
+			if (starting && pending.choosing() && (pending.profileId() != toStart.getId()))
+				continue;
 			String begun = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(new java.util.Date(pending.begun()));
-			String question = text_.get("dialog.win3install.pending", new Object[] {prof.getTitle(), begun});
+			String question = text_.get(pending.choosing() ? "dialog.win3install.pendingchoose": "dialog.win3install.pending", new Object[] {prof.getTitle(), begun});
 			org.dbgl.util.Win3x.Started started = toStart == null ? null: org.dbgl.util.Win3x.of(toStart);
 			if ((started != null) && usesWindowsOfPending(toStart, started))
 				question += "\n\n" + text_.get("dialog.win3install.pendingsame", new Object[] {toStart.getTitle()});
-			int answer = Mess_.on(shell_).txt(question).choose(text_.get("dialog.win3shared.title"),
+			int answer = Mess_.on(shell_).txt(question)
+					.tooltips(text_.get("dialog.win3install.finishnow.tip"), text_.get("dialog.win3install.undo.tip"), text_.get("dialog.win3install.later.tip"))
+					.choose(text_.get("dialog.win3shared.title"),
 				text_.get("dialog.win3install.finishnow"), text_.get("dialog.win3install.undo"), text_.get("dialog.win3install.later"));
 			try {
 				if (answer == SWT.YES) {
