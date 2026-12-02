@@ -163,6 +163,14 @@ Geändert
   „Später“; Profile mit einem anderen Windows starten dann). Die Knöpfe
   „Jetzt abschließen“, „Abbrechen und zurücksetzen“ und „Später“ sagen im
   Tooltip, was sie tun.
+  Auch der Start über eine Verknüpfung oder Steam (dbgl --run) hält ein
+  solches Profil zurück und sagt, wo die Installation abzuschließen ist.
+- Sprachdateien im Ordner plugins\i18n gehen den mitgelieferten vor. Sind
+  sie von einer früheren Version liegen geblieben, zeigte DBGL unbemerkt alte
+  Texte. DBGL meldet das jetzt beim Start (wie viele Texte anders lauten oder
+  fehlen) und bietet an, die abweichenden Dateien in einen Ordner daneben zu
+  verschieben; eigene Sprachen bleiben unberührt. „So lassen“ fragt für
+  diesen Stand nicht wieder.
 
 Fehler behoben
 - Import aus einem Ordner: Mit DOSBox Staging ab 0.82 als Standard-Version

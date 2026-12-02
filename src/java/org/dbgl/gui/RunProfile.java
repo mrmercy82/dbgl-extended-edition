@@ -99,6 +99,10 @@ public final class RunProfile {
 			}
 			Profile prof = found.get(0);
 			prof.resetAndLoadConfiguration();
+			// alpha 55: not while an installation under the shared Windows 3.x this profile uses is not finished (as in the main
+			// window, where it can be finished or given up; here it is only said)
+			if (heldBack(prof, display))
+				return;
 			ExecuteUtils.doRunProfile(ProfileRunMode.NORMAL, prof, false, display);
 			new ProfileRepository().registerRun(prof);
 			Thread game = ExecuteUtils.lastStarted();
@@ -113,6 +117,22 @@ public final class RunProfile {
 			} catch (java.sql.SQLException e) {
 				// nothing to do
 			}
+		}
+	}
+
+	private static boolean heldBack(Profile prof, Display display) {
+		try {
+			org.dbgl.util.Win3x.Started started = org.dbgl.util.Win3x.of(prof);
+			if ((started == null) || (org.dbgl.util.Win3Shared.holdingBack(prof.getId(), started.install().dir()) == null))
+				return false;
+			org.dbgl.service.ITextService text = org.dbgl.service.TextService.getInstance();
+			org.eclipse.swt.widgets.Shell shell = new org.eclipse.swt.widgets.Shell(display);
+			org.dbgl.gui.controls.Mess_.on(shell).key("dialog.win3install.heldback", new Object[] {prof.getTitle(), org.dbgl.gui.dialog.Win3InstallDialog.menuPath(text)}).warning();
+			shell.dispose();
+			return true;
+		} catch (RuntimeException e) {
+			e.printStackTrace();
+			return false; // the check is no reason not to start
 		}
 	}
 

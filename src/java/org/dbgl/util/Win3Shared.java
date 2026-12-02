@@ -357,6 +357,19 @@ public final class Win3Shared {
 		return endInstall(p, step, false);
 	}
 
+	/**
+	 * alpha 55: the installation not finished that holds a profile back: the profile is the one being installed, or it starts
+	 * the Windows the installation is for (also when only the program is not chosen yet). Null if there is none.
+	 *
+	 * @param windows the folder of the Windows 3.x the profile starts
+	 */
+	public static Pending holdingBack(int profileId, File windows) {
+		for (Pending pending: pendingIn(overlaysDir()))
+			if ((pending.profileId() == profileId) || ((windows != null) && FilesUtils.samePath(pending.windows(), windows)))
+				return pending;
+		return null;
+	}
+
 	/** the installation is finished (the program was chosen) or given up: its folder goes */
 	public static void forget(Pending p) throws java.io.IOException {
 		org.apache.commons.io.FileUtils.deleteDirectory(p.dir());

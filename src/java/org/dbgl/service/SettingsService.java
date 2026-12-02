@@ -606,6 +606,7 @@ public class SettingsService {
 		// alpha 54: a preview of the configuration file before saving ("previewconfchanges", off). alpha 55: on unless switched off,
 		// in the preview itself too; under a new name, since the old one is in every settings.conf of alpha 54 as "off"
 		settings_.setValue("gui", "confpreview", true);
+		settings_.setValue("gui", "plugintextstold", ""); // alpha 55: differing language files in plugins/i18n told for this version and state
 		settings_.setValue("gui", "showdiskspaceinnotes", true);
 		settings_.setValue("gui", "showdiskspaceintv", true);
 		settings_.setValue("gui", "tvstacks", true); // alpha 49: the games of a series as one stack in the TV mode

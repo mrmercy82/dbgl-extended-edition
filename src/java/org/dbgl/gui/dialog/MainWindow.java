@@ -364,6 +364,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			tellVersionBackup();
 			offerSvnMacIfDue();
 			tellPendingWin3Install();
+			tellDifferingPluginTexts();
 		});
 		display_.asyncExec(this::autoBackupIfDue);
 		display_.asyncExec(this::cleanUpAfterEditionUpdate);
@@ -6719,6 +6720,38 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	/** alpha 55 (W3-1): Profiles > Import > game with a shared Windows 3.x; the new profile selected */
 	private static boolean pendingWin3InstallTold_;
 
+	/**
+	 * alpha 55: language files in plugins/i18n that differ from the ones of this version (left from an earlier one: old texts
+	 * are shown then, since the files there go first): said once per version and state, with the offer to put them aside
+	 */
+	private void tellDifferingPluginTexts() {
+		if (shell_.isDisposed())
+			return;
+		try {
+			File dir = new File(org.dbgl.util.PluginTexts.DIR);
+			java.util.Locale locale = java.util.Locale.of(settings_.getValue("locale", "language"), settings_.getValue("locale", "country"), settings_.getValue("locale", "variant"));
+			org.dbgl.util.PluginTexts.Difference diff = org.dbgl.util.PluginTexts.check(dir, locale);
+			if (diff == null)
+				return;
+			String state = Constants.PROGRAM_VERSION + ":" + diff.changed() + ":" + diff.missing();
+			if (state.equals(settings_.getValue("gui", "plugintextstold")))
+				return;
+			String stamp = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss").format(new java.util.Date());
+			int answer = Mess_.on(shell_).key("dialog.main.plugintexts", new Object[] {dir.getAbsolutePath(), diff.changed(), diff.missing(),
+				org.dbgl.util.PluginTexts.asideDir(dir, stamp).getName()}).choose(text_.get("dialog.main.plugintexts.title"), text_.get("dialog.main.plugintexts.use"), null,
+					text_.get("dialog.main.plugintexts.keep"));
+			if (answer == SWT.YES) {
+				File aside = org.dbgl.util.PluginTexts.setAside(dir, diff, stamp);
+				Mess_.on(shell_).key("dialog.main.plugintexts.done", new Object[] {aside.getPath()}).display();
+			} else {
+				settings_.setValue("gui", "plugintextstold", state);
+				settings_.save();
+			}
+		} catch (IOException | RuntimeException e) {
+			e.printStackTrace(); // no reason to stop the start
+		}
+	}
+
 	/** alpha 55: an installation under a shared Windows 3.x begun and not finished: said once after the start, with where to finish it */
 	private void tellPendingWin3Install() {
 		if (pendingWin3InstallTold_ || shell_.isDisposed())
@@ -6770,10 +6803,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	}
 
 	private static boolean usesWindowsOfPending(Profile prof, org.dbgl.util.Win3x.Started started) {
-		for (org.dbgl.util.Win3Shared.Pending pending: org.dbgl.util.Win3Shared.pendingIn(org.dbgl.util.Win3Shared.overlaysDir()))
-			if ((pending.profileId() == prof.getId()) || org.dbgl.util.FilesUtils.samePath(pending.windows(), started.install().dir()))
-				return true;
-		return false;
+		return org.dbgl.util.Win3Shared.holdingBack(prof.getId(), started.install().dir()) != null;
 	}
 
 	/**

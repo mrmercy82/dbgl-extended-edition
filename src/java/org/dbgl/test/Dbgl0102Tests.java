@@ -7626,6 +7626,46 @@ public class Dbgl0102Tests {
 		assertFalse((Boolean)m.invoke(null, a, "[cpu]\ncore=normal\ncputype=486\n[autoexec]\nC:\nmount C x\n")); // the order of the autoexec counts
 	}
 
+	/** alpha 55: language files in plugins/i18n that are not the ones of this version are found and put aside */
+	@Test
+	public void testPluginTexts() throws Exception {
+		File dir = new File(Files.createTempDirectory("plugintexts").toFile(), "i18n");
+		dir.mkdirs();
+		assertNull(org.dbgl.util.PluginTexts.check(dir, java.util.Locale.GERMAN)); // none there
+		for (String name: List.of("MessagesBundle.properties", "MessagesBundle_de.properties", "MessagesBundle_fr.properties"))
+			try (java.io.InputStream in = getClass().getClassLoader().getResourceAsStream("i18n/" + name)) {
+				Files.copy(in, new File(dir, name).toPath());
+			}
+		Files.writeString(new File(dir, "MessagesBundle_xx.properties").toPath(), "button.ok = OK of a language of the user\n");
+		assertNull(org.dbgl.util.PluginTexts.check(dir, java.util.Locale.GERMAN)); // the same as shipped
+		// an older German file: one text reads differently, one is missing; the French one differs too, but is not in use
+		File de = new File(dir, "MessagesBundle_de.properties");
+		List<String> lines = new java.util.ArrayList<>(Files.readAllLines(de.toPath(), StandardCharsets.UTF_8));
+		int at = -1, gone = -1;
+		for (int i = 0; i < lines.size(); i++) {
+			if (lines.get(i).startsWith("dialog.win3install.pending = "))
+				at = i;
+			if (lines.get(i).startsWith("dialog.win3install.later = "))
+				gone = i;
+		}
+		lines.set(at, "dialog.win3install.pending = an older text");
+		lines.remove(gone);
+		Files.write(de.toPath(), lines, StandardCharsets.UTF_8);
+		Files.writeString(new File(dir, "MessagesBundle_fr.properties").toPath(), "button.ok = autre\n");
+		org.dbgl.util.PluginTexts.Difference d = org.dbgl.util.PluginTexts.check(dir, java.util.Locale.GERMAN);
+		assertEquals(1, d.changed());
+		assertEquals(1, d.missing());
+		assertEquals(List.of("MessagesBundle_de.properties", "MessagesBundle_fr.properties"), d.files().stream().map(File::getName).toList());
+		assertNull(org.dbgl.util.PluginTexts.check(dir, java.util.Locale.ENGLISH)); // English reads the general file only
+		assertEquals(List.of("MessagesBundle.properties", "MessagesBundle_es.properties", "MessagesBundle_es_.properties", "MessagesBundle_es__Capitalizado.properties"),
+			org.dbgl.util.PluginTexts.chain(java.util.Locale.of("es", "", "Capitalizado")));
+		File aside = org.dbgl.util.PluginTexts.setAside(dir, d, "STAMP");
+		assertEquals(new File(dir.getParentFile(), "i18n-old-STAMP").getAbsoluteFile(), aside);
+		assertTrue(new File(aside, "MessagesBundle_de.properties").isFile() && new File(aside, "MessagesBundle_fr.properties").isFile());
+		assertTrue(new File(dir, "MessagesBundle.properties").isFile() && new File(dir, "MessagesBundle_xx.properties").isFile()); // not touched
+		assertNull(org.dbgl.util.PluginTexts.check(dir, java.util.Locale.GERMAN));
+	}
+
 	/** alpha 54: a game in a ZIP: unpacked for DOSBox versions without archives, DOSBox-X's own mount with an overlay */
 	@Test
 	public void testZipStart() throws Exception {
