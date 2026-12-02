@@ -156,6 +156,14 @@ Changed
   not started before that is done (not with “Later” either; profiles with
   another Windows are started then). The buttons “Finish now”, “Cancel and
   undo” and “Later” say in their tooltips what they do.
+  A start by a shortcut or Steam (dbgl --run) holds such a profile back as
+  well and says where to finish the installation.
+- Language files in the folder plugins\i18n go before the ones that come
+  with DBGL. Left there from an earlier version, DBGL showed old texts
+  without notice. DBGL says so at its start now (how many texts read
+  differently or are missing) and offers to move the differing files into a
+  folder next to it; languages of your own are not touched. “Leave as it is”
+  does not ask again for this state.
 
 Fixed
 - Import from a folder: with DOSBox Staging 0.82 or newer as the default
