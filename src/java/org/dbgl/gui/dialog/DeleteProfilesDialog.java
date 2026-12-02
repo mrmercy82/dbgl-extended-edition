@@ -99,6 +99,16 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 					for (Profile prof: profilesToBeDeleted_) {
 						try {
 							new ProfileRepository().remove(prof, deleteConfs.getSelection(), deleteMapperfiles.getSelection(), deleteCaptures.getSelection(), deleteSavegames.getSelection());
+							// alpha 55: an installation of this profile under a shared Windows 3.x that was not finished: the shared
+							// Windows is put back (what the setup wrote there goes), else it stayed half installed with no profile to
+							// finish it from
+							for (org.dbgl.util.Win3Shared.Pending pending: org.dbgl.util.Win3Shared.pendingIn(org.dbgl.util.Win3Shared.overlaysDir()))
+								if (pending.profileId() == prof.getId())
+									try {
+										org.dbgl.util.Win3Shared.abortInstall(pending, null);
+									} catch (java.io.IOException | RuntimeException e) {
+										Mess_.on(shell_).exception(e).warning();
+									}
 							if ((deleteOverlays != null) && deleteOverlays.getSelection())
 								for (java.io.File dir: overlays.getOrDefault(prof, List.of()))
 									try {

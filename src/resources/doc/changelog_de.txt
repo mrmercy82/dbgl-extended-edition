@@ -165,6 +165,17 @@ Geändert
   Tooltip, was sie tun.
   Auch der Start über eine Verknüpfung oder Steam (dbgl --run) hält ein
   solches Profil zurück und sagt, wo die Installation abzuschließen ist.
+- Installation unter dem gemeinsamen Windows 3.x, abgesichert: Endet DOSBox
+  mit dem Installationsprogramm, merkt sich DBGL die bis dahin neuen Dateien.
+  Was danach bis zum Abschließen sonst noch neu auf das Laufwerk kommt (etwa
+  ein Spielstand eines anderen Spiels, wenn das Laufwerk der ganze DOSroot
+  ist), bleibt, wo es ist, und wird genannt, statt in den Änderungsordner des
+  Spiels zu wandern. Das Fenster lässt sich nicht schließen, solange DOSBox
+  mit der Installation läuft. Wird ein Profil mit offener Installation
+  gelöscht, setzt DBGL das gemeinsame Windows dabei zurück.
+- Statistik, Speicherplatz: Der DOSroot von DBGL zählt jetzt immer als
+  Spieleordner (bisher nur, wenn mindestens zwei Profile ihre Spielordner
+  direkt darin hatten).
 - Sprachdateien im Ordner plugins\i18n gehen den mitgelieferten vor. Sind
   sie von einer früheren Version liegen geblieben, zeigte DBGL unbemerkt alte
   Texte. DBGL meldet das jetzt beim Start (wie viele Texte anders lauten oder

@@ -6395,6 +6395,10 @@ public class Dbgl0102Tests {
 		assertEquals("[" + root + ", " + other + "]", org.dbgl.util.DiskUsage.rootPaths(List.of(root + sep + "KEEN", root + sep + "DOOM", other + sep + "A", other + sep + "B",
 			sep + "single" + sep + "GAME", root + sep + "KEEN" + sep + "ADDON1", root + sep + "KEEN" + sep + "ADDON2", "")).toString());
 		assertEquals("[]", org.dbgl.util.DiskUsage.rootPaths(List.of(root + sep + "KEEN", other + sep + "A")).toString());
+		// alpha 55: the DOSroot counts in any case; a games folder inside it is part of it, one that holds it takes it in
+		assertEquals("[" + other + "]", org.dbgl.util.DiskUsage.rootPaths(List.of(root + sep + "KEEN"), other).toString());
+		assertEquals("[" + root + "]", org.dbgl.util.DiskUsage.rootPaths(List.of(root + sep + "SUB" + sep + "A", root + sep + "SUB" + sep + "B"), root).toString());
+		assertEquals("[" + root + "]", org.dbgl.util.DiskUsage.rootPaths(List.of(root + sep + "KEEN", root + sep + "DOOM"), root + sep + "KEEN").toString());
 		File tree = Files.createTempDirectory("disk2").toFile();
 		try {
 			assertTrue(new File(tree, "A/sub").mkdirs());
@@ -8261,18 +8265,28 @@ public class Dbgl0102Tests {
 			org.dbgl.util.Win3Shared.Pending p2 = org.dbgl.util.Win3Shared.beginInstall(org.dbgl.util.Win3Shared.planToInstall(drive, overlay2), 8, false, null);
 			Files.writeString(new File(drive, "NEW.EXE").toPath(), "new");
 			Files.writeString(new File(drive, "WIN3OVL/Other/GAME2/SAVE.DAT").toPath(), "written meanwhile");
+			// DOSBox with the setup has ended: what is new now is the setup's. A file another game writes on the drive before
+			// the installation is finished (a saved game; the drive may be a whole DOSroot) is not, and stays where it is
+			org.dbgl.util.Win3Shared.noteSetupEnded(p2);
+			new File(drive, "OTHERGAME").mkdirs();
+			Files.writeString(new File(drive, "OTHERGAME/SAVE1.DAT").toPath(), "saved meanwhile");
+			Files.writeString(new File(win, "LATER.INI").toPath(), "in Windows: taken anyway");
 			org.dbgl.util.Win3Shared.Installed done2 = org.dbgl.util.Win3Shared.finishInstall(p2, null);
 			assertEquals(List.of("C:\\NEW.EXE"), done2.programs());
+			assertTrue(new File(drive, "OTHERGAME/SAVE1.DAT").isFile());
+			assertFalse(new File(overlay2, "OTHERGAME/SAVE1.DAT").exists());
+			assertTrue(done2.changedElsewhere().contains("OTHERGAME/SAVE1.DAT"));
+			assertTrue(new File(overlay2, "WINDOWS/LATER.INI").isFile() && !new File(win, "LATER.INI").exists());
 			// given up after it was taken over (the program not chosen): only the note goes, nothing is on the shared Windows
 			org.dbgl.util.Win3Shared.Pending chosen2 = org.dbgl.util.Win3Shared.pending(org.dbgl.util.Win3Shared.installDir(overlay2));
 			assertTrue(chosen2.choosing());
 			org.dbgl.util.Win3Shared.abortInstall(chosen2, null);
 			assertFalse(org.dbgl.util.Win3Shared.installDir(overlay2).exists());
-			assertEquals(1, done2.moved());
+			assertEquals(2, done2.moved()); // NEW.EXE and LATER.INI
 			assertTrue(new File(overlay2, "NEW.EXE").isFile());
 			assertFalse(new File(overlay2, "WIN3OVL").exists());
 			assertTrue(new File(drive, "WIN3OVL/Other/GAME2/SAVE.DAT").isFile());
-			assertTrue(done2.changedElsewhere().isEmpty() && done2.deleted().isEmpty());
+			assertTrue(done2.changedElsewhere().equals(List.of("OTHERGAME/SAVE1.DAT")) && done2.deleted().isEmpty());
 		} finally {
 			org.apache.commons.io.FileUtils.deleteDirectory(root);
 		}

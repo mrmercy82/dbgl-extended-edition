@@ -158,6 +158,16 @@ Changed
   undo” and “Later” say in their tooltips what they do.
   A start by a shortcut or Steam (dbgl --run) holds such a profile back as
   well and says where to finish the installation.
+- Installation under the shared Windows 3.x, made safer: when DOSBox with
+  the setup ends, DBGL notes the files that are new by then. What else comes
+  onto the drive before the installation is finished (a saved game of
+  another game, say, when the drive is the whole DOSroot) stays where it is
+  and is named, instead of going into the folder of changes of the game. The
+  window cannot be closed while DOSBox runs the setup. When a profile with
+  an installation not finished is deleted, DBGL puts the shared Windows back.
+- Statistics, disk space: the DOSroot of DBGL always counts as a games
+  folder now (so far only when two or more profiles had their game folders
+  directly in it).
 - Language files in the folder plugins\i18n go before the ones that come
   with DBGL. Left there from an earlier version, DBGL showed old texts
   without notice. DBGL says so at its start now (how many texts read

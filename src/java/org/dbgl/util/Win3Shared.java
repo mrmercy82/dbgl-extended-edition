@@ -158,7 +158,7 @@ public final class Win3Shared {
 
 	/** the folder with backup and snapshot while a game is being installed: next to the overlay, "name.install" */
 	public static final String INSTALL_SUFFIX = ".install";
-	private static final String SNAPSHOT = "snapshot.txt", BACKUP = "backup", STATE = "install.properties", CHOOSING = "choose";
+	private static final String SNAPSHOT = "snapshot.txt", BACKUP = "backup", STATE = "install.properties", CHOOSING = "choose", WRITTEN = "written.txt";
 	/** root files larger than this are not copied (a permanent swap file) */
 	private static final long ROOT_FILE_LIMIT = 8L * 1024 * 1024;
 	/** files of Windows that come and go by themselves */
@@ -380,8 +380,12 @@ public final class Win3Shared {
 	 * has not written anything yet (told when the window of an installation is opened again)
 	 */
 	public static int newFiles(Pending p) {
-		if (p.choosing())
-			return 0;
+		return p.choosing() ? 0: newSince(p).size();
+	}
+
+	/** the files on the drive of Windows that were not there when the installation was begun (swap files left out) */
+	private static List<String> newSince(Pending p) {
+		List<String> result = new ArrayList<>();
 		java.util.Set<String> were = new java.util.HashSet<>();
 		try {
 			for (String line: java.nio.file.Files.readAllLines(new File(p.dir(), SNAPSHOT).toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
@@ -390,15 +394,26 @@ public final class Win3Shared {
 					were.add(c[1]);
 			}
 		} catch (java.io.IOException e) {
-			return 0;
+			return result;
 		}
-		int[] n = {0};
 		File drive = p.drive();
 		walk(drive, p.overlays(), f -> {
 			if (!f.isDirectory() && !VOLATILE.contains(f.getName().toUpperCase(Locale.ROOT)) && !were.contains(rel(drive, f)))
-				n[0]++;
+				result.add(rel(drive, f));
 		});
-		return n[0];
+		return result;
+	}
+
+	/**
+	 * DOSBox with the setup has ended: the new files on the drive are noted as the ones of the setup. The installation may be
+	 * finished much later, and the drive of Windows may be a whole DOSroot: a saved game another profile writes there in
+	 * between is a new file too, and must not be moved into the overlay of this game. With this note, only the files in it
+	 * (and whatever is new or changed in the folder of Windows) are taken; without it (DBGL was not there when DOSBox ended)
+	 * every new file is, as before.
+	 */
+	public static void noteSetupEnded(Pending p) throws java.io.IOException {
+		if (!p.choosing())
+			java.nio.file.Files.write(new File(p.dir(), WRITTEN).toPath(), newSince(p), java.nio.charset.StandardCharsets.UTF_8);
 	}
 
 	private static final java.time.format.DateTimeFormatter BACKUP_STAMP = java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
@@ -481,6 +496,10 @@ public final class Win3Shared {
 		}
 		List<File> now = new ArrayList<>();
 		walk(drive, p.overlays(), now::add);
+		// the files noted when DOSBox with the setup ended (see noteSetupEnded): other new ones outside Windows are not its
+		File writtenFile = new File(p.dir(), WRITTEN);
+		java.util.Set<String> written = writtenFile.isFile()
+				? new java.util.HashSet<>(java.nio.file.Files.readAllLines(writtenFile.toPath(), java.nio.charset.StandardCharsets.UTF_8)): null;
 		int moved = 0, restored = 0, n = 0;
 		List<String> deleted = new ArrayList<>(), elsewhere = new ArrayList<>(), programs = new ArrayList<>(), newDirs = new ArrayList<>();
 		java.util.Set<String> seen = new java.util.HashSet<>();
@@ -499,6 +518,10 @@ public final class Win3Shared {
 			long[] was = files.get(r);
 			File saved = new File(backup, r);
 			if (was == null) { // new
+				if ((written != null) && !written.contains(r) && !under(p.windows(), f)) {
+					elsewhere.add(r); // came later, from something else: left where it is, and told
+					continue;
+				}
 				keepOrDrop(f, new File(over, r), keep);
 				moved++;
 				if (f.getName().toUpperCase(Locale.ROOT).endsWith(".EXE"))
@@ -541,6 +564,7 @@ public final class Win3Shared {
 			// taken over; what is left is choosing the program: the folder stays as the note of that, without what is not needed any more
 			org.apache.commons.io.FileUtils.deleteDirectory(backup);
 			java.nio.file.Files.deleteIfExists(new File(p.dir(), SNAPSHOT).toPath());
+			java.nio.file.Files.deleteIfExists(writtenFile.toPath());
 			java.util.Properties state = new java.util.Properties();
 			state.setProperty("profile", String.valueOf(p.profileId()));
 			state.setProperty("drive", p.drive().getPath());

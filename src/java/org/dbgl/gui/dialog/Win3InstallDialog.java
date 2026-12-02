@@ -188,6 +188,12 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 		setLayoutDataButtons(undo_);
 		// an installation begun stays begun when the window is closed: said, and offered again later
 		shell_.addListener(SWT.Close, e -> {
+			// not while DOSBox with the setup runs: opened again, "Finish" could be chosen with Windows still running
+			if (dosboxRuns()) {
+				Mess_.on(shell_).key("dialog.win3install.running").warning();
+				e.doit = false;
+				return;
+			}
 			if ((pending_ != null)
 					&& !Mess_.on(shell_).key(inSetup() ? "dialog.win3install.confirmclose": "dialog.win3install.confirmclosechoose", new Object[] {menuPath(text_)}).confirm())
 				e.doit = false;
@@ -288,6 +294,12 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 				return;
 			if ((running_ != null) && !running_.isAlive()) {
 				running_ = null;
+				if (inSetup())
+					try {
+						Win3Shared.noteSetupEnded(pending_); // the new files now are the ones of the setup
+					} catch (java.io.IOException | RuntimeException e) {
+						e.printStackTrace(); // finishing takes every new file then, as it did
+					}
 				if (!finished_)
 					state_.setText(text_.get("dialog.win3install.ended"));
 				buttons();

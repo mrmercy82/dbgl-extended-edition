@@ -178,6 +178,14 @@ public final class DiskUsage {
 	 * another one of them), e.g. D:\\GAMES with a folder per game
 	 */
 	public static List<String> rootPaths(java.util.Collection<String> gameFolders) {
+		return rootPaths(gameFolders, null);
+	}
+
+	/**
+	 * @param always a folder that counts as a games folder in any case: the DOSroot of DBGL (alpha 55, asked for: it was only
+	 *               listed when two or more profiles had their game folders directly in it), or null
+	 */
+	public static List<String> rootPaths(java.util.Collection<String> gameFolders, String always) {
 		Map<String, Set<String>> children = new HashMap<>();
 		for (String path: gameFolders) {
 			File parent = path.isEmpty() ? null: new File(path).getParentFile();
@@ -189,12 +197,24 @@ public final class DiskUsage {
 			if (kids.size() >= 2)
 				roots.add(parent);
 		});
+		if ((always != null) && !roots.contains(always))
+			roots.add(always);
 		List<String> result = new java.util.ArrayList<>();
 		for (String r: roots)
 			if (roots.stream().noneMatch(o -> !o.equals(r) && r.startsWith(o.endsWith(File.separator) ? o: o + File.separator)))
 				result.add(r);
 		java.util.Collections.sort(result);
 		return result;
+	}
+
+	/** the DOSroot, if it is there */
+	private static String dosrootPath() {
+		try {
+			File dosroot = FileLocationService.getInstance().getDosroot().getCanonicalFile();
+			return dosroot.isDirectory() ? dosroot.getPath(): null;
+		} catch (IOException | RuntimeException e) {
+			return null;
+		}
 	}
 
 	private static Set<String> cachedGameFolders() {
@@ -209,7 +229,7 @@ public final class DiskUsage {
 	/** @return true if the size of every games folder is known (also when there is none) */
 	public static boolean rootsKnown() {
 		load();
-		return rootPaths(cachedGameFolders()).stream().allMatch(ROOTS::containsKey);
+		return rootPaths(cachedGameFolders(), dosrootPath()).stream().allMatch(ROOTS::containsKey);
 	}
 
 	/**
@@ -220,7 +240,7 @@ public final class DiskUsage {
 		load();
 		List<Root> result = new java.util.ArrayList<>();
 		Set<String> folders = cachedGameFolders();
-		for (String path: rootPaths(folders)) {
+		for (String path: rootPaths(folders, dosrootPath())) {
 			Entry root = ROOTS.get(path);
 			if (root == null)
 				return new java.util.ArrayList<>();
@@ -328,7 +348,7 @@ public final class DiskUsage {
 			found++;
 		}
 		// alpha 49: and the whole folder of the games, for the statistics (again when a size was found: something changed)
-		List<String> wanted = rootPaths(cachedGameFolders());
+		List<String> wanted = rootPaths(cachedGameFolders(), dosrootPath());
 		ROOTS.keySet().retainAll(wanted);
 		for (String path: wanted) {
 			if (cancelled.getAsBoolean())
