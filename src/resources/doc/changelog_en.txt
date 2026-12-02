@@ -13,6 +13,14 @@ New
   others only DOSBox-X has). "use dynamic core with fpu" is gone there; a
   profile that still has the setting is reported by the profile check like any
   setting its DOSBox version does not know.
+- Profile, Info: new fields “Version” (free text, e.g. “patched 1.07”, “CD”)
+  and “Languages”: codes of ISO 639-1 (“De” or “De,En,Fr”), typed or ticked in
+  a list, none twice and in the same order for all profiles. Both as columns
+  of the profile list (shown at first; Settings > Columns), for sorting, in the
+  filter
+  (each language on its own), in export/import, on the USB stick, for several
+  profiles at once and in “Undo”. A table of its own in the database (version
+  0.106); older DBGL versions pass it over.
 - Profiles > Import > Game with a shared Windows 3.x: one Windows for many
   games. It stays as it is; what Windows and the game write goes into a folder
   of each profile (overlay, DOSBox Staging or DOSBox-X). The INI editor, the
@@ -38,14 +46,6 @@ New
   and suggests the next step. Before the installation is started the first
   time DBGL offers a lasting backup of the Windows folder (a ZIP archive in
   the folder of the backups, subfolder windows3x).
-- Profile, Info: new fields “Version” (free text, e.g. “patched 1.07”, “CD”)
-  and “Languages”: codes of ISO 639-1 (“De” or “De,En,Fr”), typed or ticked in
-  a list, none twice and in the same order for all profiles. Both as columns
-  of the profile list (shown at first; Settings > Columns), for sorting, in the
-  filter
-  (each language on its own), in export/import, on the USB stick, for several
-  profiles at once and in “Undo”. A table of its own in the database (version
-  0.106); older DBGL versions pass it over.
 - Check, Windows 3.x: if the game Windows starts needs something this Windows
   lacks, DBGL says so: Win32s for a 32-bit program, Video for Windows for AVI
   videos, QuickTime for Windows for MOV videos (looked for in the folder of the
