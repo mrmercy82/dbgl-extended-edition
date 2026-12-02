@@ -1,0 +1,267 @@
+/*
+ *  Copyright (C) 2026  mrmercy82 (DBGL Extended Edition, written with the help of AI)
+ *  Part of a modified version of DBGL, Copyright (C) 2006-2025  Ronald Blankendaal
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ */
+package org.dbgl.gui.dialog;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import org.apache.commons.lang3.StringUtils;
+import org.dbgl.gui.abstractdialog.SizeControlledButtonDialog;
+import org.dbgl.gui.controls.Button_;
+import org.dbgl.gui.controls.DarkTheme;
+import org.dbgl.gui.controls.Mess_;
+import org.dbgl.gui.controls.UiProgress;
+import org.dbgl.model.aggregate.Profile;
+import org.dbgl.model.conf.mount.Mount;
+import org.dbgl.model.conf.mount.OverlayMount;
+import org.dbgl.model.repository.ProfileRepository;
+import org.dbgl.util.ExecuteUtils;
+import org.dbgl.util.Win3Shared;
+import org.dbgl.util.Win3x;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.events.SelectionAdapter;
+import org.eclipse.swt.events.SelectionEvent;
+import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.layout.GridLayout;
+import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Combo;
+import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Shell;
+
+
+/**
+ * alpha 55: the setup of a game under a shared Windows 3.x. It cannot be relied on to work through the overlay of the profile
+ * (CivNet with DOSBox Staging 0.83.1), so it runs on the shared Windows itself: "Start" starts Windows without the overlay
+ * (after a backup and a snapshot, see Win3Shared), the user runs the setup and quits Windows, "Finish" moves what the setup
+ * wrote into the overlay and puts the shared Windows back as it was; then the program of the game is chosen from the new
+ * ones. Closed in between, the installation stays begun and DBGL offers to finish it.
+ */
+public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
+
+	private static final int MAX_LISTED = 12;
+
+	private final Profile profile_;
+	private final Win3Shared.Plan plan_;
+	private Win3Shared.Pending pending_;
+	private final File windows_;
+	private Label state_;
+	private Button start_, finish_, save_;
+	private Combo program_;
+	private Thread running_;
+	private boolean finished_;
+
+	/**
+	 * @param plan    of a profile just made (nothing begun yet), or null
+	 * @param pending an installation begun before, or null
+	 */
+	public Win3InstallDialog(Shell parent, Profile profile, Win3Shared.Plan plan, Win3Shared.Pending pending) {
+		super(parent, "win3installdialog");
+		profile_ = profile;
+		plan_ = plan;
+		pending_ = pending;
+		windows_ = plan != null ? plan.windows(): pending.windows();
+	}
+
+	@Override
+	protected String getDialogTitle() {
+		return text_.get("dialog.win3install.title", new Object[] {profile_.getTitle()});
+	}
+
+	@Override
+	protected void onShellCreated() {
+		contents_.setLayout(new GridLayout(2, false));
+		Label info = new Label(contents_, SWT.WRAP);
+		info.setText(text_.get("dialog.win3install.info"));
+		GridData infoData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 2, 1);
+		infoData.widthHint = 640;
+		info.setLayoutData(infoData);
+
+		start_ = new Button(contents_, SWT.PUSH);
+		start_.setText(text_.get("dialog.win3install.start"));
+		start_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, false, false));
+		start_.addListener(SWT.Selection, e -> start());
+		finish_ = new Button(contents_, SWT.PUSH);
+		finish_.setText(text_.get("dialog.win3install.finish"));
+		finish_.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false));
+		finish_.addListener(SWT.Selection, e -> finish());
+
+		state_ = new Label(contents_, SWT.WRAP);
+		GridData stateData = new GridData(SWT.FILL, SWT.FILL, true, true, 2, 1);
+		stateData.widthHint = 640;
+		stateData.heightHint = 150;
+		state_.setLayoutData(stateData);
+
+		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win3install.program"));
+		program_ = new Combo(contents_, SWT.DROP_DOWN);
+		program_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+
+		save_ = Button_.on(okCancelButtons_).text().key("button.ok").listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				save();
+			}
+		}).ctrl();
+		Button close = Button_.on(okCancelButtons_).text().key("button.close").listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				shell_.close();
+			}
+		}).ctrl();
+		setLayoutDataButtons(save_, close);
+		// an installation begun stays begun when the window is closed: said, and offered again later
+		shell_.addListener(SWT.Close, e -> {
+			if ((pending_ != null) && !Mess_.on(shell_).key("dialog.win3install.confirmclose", new Object[] {menuPath(text_)}).confirm())
+				e.doit = false;
+		});
+		if (pending_ != null)
+			state_.setText(text_.get("dialog.win3install.ended"));
+		buttons();
+		watch();
+		DarkTheme.apply(shell_);
+	}
+
+	/** where an installation begun is offered again: "Profiles > Import > Game with a shared Windows 3.x..." */
+	public static String menuPath(org.dbgl.service.ITextService text) {
+		return String.join(" > ", List.of("dialog.main.menu.profiles", "dialog.main.menu.importsub", "dialog.main.menu.win3shared").stream()
+				.map(k -> text.get(k).replace("&", StringUtils.EMPTY)).toList());
+	}
+
+	private boolean dosboxRuns() {
+		return (running_ != null) && running_.isAlive();
+	}
+
+	private void buttons() {
+		start_.setEnabled(!finished_ && !dosboxRuns());
+		finish_.setEnabled(!finished_ && (pending_ != null) && !dosboxRuns());
+		program_.setEnabled(finished_);
+		save_.setEnabled(finished_);
+	}
+
+	/** DOSBox has ended: said, and "Finish" can be chosen */
+	private void watch() {
+		shell_.getDisplay().timerExec(500, () -> {
+			if (shell_.isDisposed())
+				return;
+			if ((running_ != null) && !running_.isAlive()) {
+				running_ = null;
+				if (!finished_)
+					state_.setText(text_.get("dialog.win3install.ended"));
+				buttons();
+			}
+			watch();
+		});
+	}
+
+	private static boolean dosboxX(Profile prof) {
+		return (prof.getDosboxVersion() != null) && StringUtils.defaultString(prof.getDosboxVersion().getFamily()).toLowerCase(Locale.ROOT).contains("dosbox-x");
+	}
+
+	/**
+	 * Windows of the profile without its overlay, in a copy of the profile for this start (as its setup is started): the
+	 * profile itself is not changed. Before the first start the backup and the snapshot are made.
+	 */
+	private void start() {
+		File winCom = null;
+		try {
+			if (pending_ == null) {
+				try (UiProgress progress = new UiProgress(shell_, text_.get("dialog.win3install.preparing"), 400)) {
+					pending_ = Win3Shared.beginInstall(plan_, profile_.getId(), dosboxX(profile_), progress::step);
+				}
+			}
+			winCom = Win3x.file(pending_.windows(), "WIN.COM");
+		} catch (java.io.IOException | RuntimeException e) {
+			Mess_.on(shell_).exception(e).warning();
+			buttons();
+			return;
+		}
+		if (winCom == null)
+			return;
+		List<Mount> was = profile_.getConfiguration().getAutoexec().getMountingpoints();
+		String wasSetup = profile_.hasSetup() ? profile_.getSetupString(): null, wasParams = profile_.getSetupParams();
+		try {
+			List<Mount> without = new ArrayList<>();
+			for (Mount m: was)
+				if (!(m instanceof OverlayMount))
+					without.add(m);
+			profile_.getConfiguration().getAutoexec().setMountingpoints(without);
+			profile_.setSetupFileLocation(winCom.getPath());
+			profile_.setSetupParams(StringUtils.EMPTY);
+			Thread before = ExecuteUtils.lastStarted();
+			ExecuteUtils.doRunProfile(ExecuteUtils.ProfileRunMode.SETUP, profile_, false, shell_.getDisplay());
+			Thread started = ExecuteUtils.lastStarted();
+			running_ = started != before ? started: null;
+			state_.setText(text_.get("dialog.win3install.running"));
+		} catch (java.io.IOException | RuntimeException e) {
+			Mess_.on(shell_).exception(e).warning();
+		} finally {
+			profile_.getConfiguration().getAutoexec().setMountingpoints(was);
+			profile_.setSetupFileLocation(wasSetup);
+			profile_.setSetupParams(wasParams);
+		}
+		buttons();
+	}
+
+	private static String listed(List<String> names) {
+		String s = String.join("\n", names.subList(0, Math.min(MAX_LISTED, names.size())));
+		return names.size() > MAX_LISTED ? s + "\n...": s;
+	}
+
+	/** what the setup wrote into the overlay of the profile, the shared Windows as before; the new programs to choose from */
+	private void finish() {
+		try {
+			Win3Shared.Installed done;
+			try (UiProgress progress = new UiProgress(shell_, text_.get("dialog.win3install.finishing"), 400)) {
+				done = Win3Shared.finishInstall(pending_, progress::step);
+			}
+			pending_ = null;
+			finished_ = true;
+			StringBuilder s = new StringBuilder(text_.get("dialog.win3install.done", new Object[] {done.moved(), done.restored()}));
+			if (done.programs().isEmpty())
+				s.append("\n\n").append(text_.get("dialog.win3install.noprograms"));
+			if (!done.deleted().isEmpty())
+				s.append("\n\n").append(text_.get("dialog.win3install.deleted", new Object[] {listed(done.deleted())}));
+			if (!done.changedElsewhere().isEmpty())
+				s.append("\n\n").append(text_.get("dialog.win3install.elsewhere", new Object[] {listed(done.changedElsewhere())}));
+			state_.setText(s.toString());
+			program_.setItems(done.programs().toArray(String[]::new));
+			if (!done.programs().isEmpty())
+				program_.select(0);
+			contents_.layout(true, true);
+		} catch (java.io.IOException | RuntimeException e) {
+			Mess_.on(shell_).exception(e).warning();
+		}
+		buttons();
+	}
+
+	/** Windows of the profile starts the program chosen */
+	private void save() {
+		try {
+			File winCom = Win3x.file(windows_, "WIN.COM");
+			if (winCom != null) {
+				profile_.setAutoexecSettings(winCom.getPath(), program_.getText().strip());
+				new ProfileRepository().update(profile_);
+			}
+			result_ = Boolean.TRUE;
+			shell_.close();
+		} catch (java.sql.SQLException | RuntimeException e) {
+			Mess_.on(shell_).exception(e).warning();
+		}
+	}
+}

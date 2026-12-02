@@ -363,6 +363,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		display_.asyncExec(() -> {
 			tellVersionBackup();
 			offerSvnMacIfDue();
+			tellPendingWin3Install();
 		});
 		display_.asyncExec(this::autoBackupIfDue);
 		display_.asyncExec(this::cleanUpAfterEditionUpdate);
@@ -6689,7 +6690,37 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	}
 
 	/** alpha 55 (W3-1): Profiles > Import > game with a shared Windows 3.x; the new profile selected */
+	private static boolean pendingWin3InstallTold_;
+
+	/** alpha 55: an installation under a shared Windows 3.x begun and not finished: said once after the start, with where to finish it */
+	private void tellPendingWin3Install() {
+		if (pendingWin3InstallTold_ || shell_.isDisposed())
+			return;
+		pendingWin3InstallTold_ = true;
+		for (org.dbgl.util.Win3Shared.Pending pending: org.dbgl.util.Win3Shared.pendingIn(org.dbgl.util.Win3Shared.overlaysDir())) {
+			Profile prof = profilesList_.stream().filter(p -> p.getId() == pending.profileId()).findFirst().orElse(null);
+			if (prof != null) {
+				Mess_.on(shell_).key("dialog.win3install.pendingstart", new Object[] {prof.getTitle(), Win3InstallDialog.menuPath(text_)}).display();
+				return;
+			}
+		}
+	}
+
 	private void doAddWin3SharedGame() {
+		// alpha 55: an installation under the shared Windows begun and not finished (the window closed, DBGL ended): first
+		for (org.dbgl.util.Win3Shared.Pending pending: org.dbgl.util.Win3Shared.pendingIn(org.dbgl.util.Win3Shared.overlaysDir())) {
+			Profile prof = profilesList_.stream().filter(p -> p.getId() == pending.profileId()).findFirst().orElse(null);
+			if ((prof == null) || !Mess_.on(shell_).key("dialog.win3install.pending", new Object[] {prof.getTitle()}).confirm())
+				continue;
+			try {
+				prof.resetAndLoadConfiguration();
+				new Win3InstallDialog(shell_, prof, null, pending).open();
+				updateProfilesList(java.util.Set.of(prof.getId()));
+			} catch (IOException e) {
+				Mess_.on(shell_).exception(e).warning();
+			}
+			return;
+		}
 		Profile profile = new Win3SharedDialog(shell_, dbversionsList_).open();
 		if (profile != null)
 			updateProfilesList(java.util.Set.of(profile.getId()));

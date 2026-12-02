@@ -50,6 +50,14 @@ New
   changes made there go into the folder of changes of the profile, not into
   the shared Windows. When such a profile is deleted, its folder of changes
   can be deleted with it.
+  If the game has to be installed under Windows first (from a CD image or a
+  folder), DBGL leads through the installation: it runs on the shared Windows
+  itself, because a setup can fail through the overlay (CivNet with DOSBox
+  Staging 0.83.1). Afterwards DBGL moves what is new or changed into the
+  folder of changes of the profile, puts the shared Windows back as it was
+  from a backup made before, and offers the newly installed programs to choose
+  from. DBGL tells about an installation not finished at its next start and
+  offers to finish it.
 - DOSBox-X 2026.12.01 is known: the new settings "monitor socket",
   "enable sse2", "background throttle" and "utf8 file names", and the CPU type
   pentium_4 (taken out when switching to another kind of DOSBox, like the

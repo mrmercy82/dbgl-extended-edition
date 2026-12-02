@@ -58,10 +58,10 @@ public class Win3SharedDialog extends SizeControlledButtonDialog<Profile> {
 	private static final String SETTING = "win3shared";
 
 	private final List<DosboxVersion> versions_;
-	private Text windows_, program_, title_;
+	private Text windows_, program_, title_, media_;
 	private Combo dosbox_;
 	private Label overlay_, state_;
-	private Button create_;
+	private Button create_, there_, install_, programBrowse_, mediaImage_, mediaFolder_, lastBrowse_;
 
 	public Win3SharedDialog(Shell parent, List<DosboxVersion> versions) {
 		super(parent, "win3shareddialog");
@@ -99,6 +99,11 @@ public class Win3SharedDialog extends SizeControlledButtonDialog<Profile> {
 				windows_.setText(dir);
 		});
 		windows_.setText(StringUtils.defaultString(settings_.getValue("gui", SETTING)));
+		// alpha 55: the game is in a folder already, or its setup runs under Windows first (from a CD image or a folder)
+		there_ = new Button(contents_, SWT.RADIO);
+		there_.setText(text_.get("dialog.win3shared.mode.there"));
+		there_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 3, 1));
+		there_.setSelection(true);
 		program_ = row("dialog.win3shared.program", () -> {
 			FileDialog d = new FileDialog(shell_, SWT.OPEN);
 			d.setFilterExtensions(new String[] {"*.exe;*.EXE;*.com;*.COM;*.bat;*.BAT", "*"});
@@ -110,6 +115,37 @@ public class Win3SharedDialog extends SizeControlledButtonDialog<Profile> {
 				if (StringUtils.isBlank(title_.getText()))
 					title_.setText(new File(f).getAbsoluteFile().getParentFile().getName());
 			}
+		});
+		programBrowse_ = lastBrowse_;
+		install_ = new Button(contents_, SWT.RADIO);
+		install_.setText(text_.get("dialog.win3shared.mode.install"));
+		install_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 3, 1));
+		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win3shared.media"));
+		media_ = new Text(contents_, SWT.BORDER);
+		GridData mediaData = new GridData(SWT.FILL, SWT.CENTER, true, false);
+		mediaData.widthHint = 420;
+		media_.setLayoutData(mediaData);
+		org.eclipse.swt.widgets.Composite mediaButtons = new org.eclipse.swt.widgets.Composite(contents_, SWT.NONE);
+		GridLayout mb = new GridLayout(2, false);
+		mb.marginWidth = 0;
+		mb.marginHeight = 0;
+		mediaButtons.setLayout(mb);
+		mediaImage_ = new Button(mediaButtons, SWT.PUSH);
+		mediaImage_.setText(text_.get("dialog.win3shared.media.image"));
+		mediaImage_.addListener(SWT.Selection, e -> {
+			FileDialog d = new FileDialog(shell_, SWT.OPEN);
+			d.setFilterExtensions(new String[] {org.dbgl.util.FilesUtils.CDI_FILTER, "*"});
+			String f = d.open();
+			if (f != null)
+				mediaChosen(f);
+		});
+		mediaFolder_ = new Button(mediaButtons, SWT.PUSH);
+		mediaFolder_.setText(text_.get("dialog.win3shared.media.folder"));
+		mediaFolder_.addListener(SWT.Selection, e -> {
+			DirectoryDialog d = new DirectoryDialog(shell_);
+			String dir = d.open();
+			if (dir != null)
+				mediaChosen(dir);
 		});
 		title_ = row("dialog.win3shared.gametitle", null);
 		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win3shared.dosbox"));
@@ -145,6 +181,9 @@ public class Win3SharedDialog extends SizeControlledButtonDialog<Profile> {
 		windows_.addModifyListener(e -> update());
 		program_.addModifyListener(e -> update());
 		title_.addModifyListener(e -> update());
+		media_.addModifyListener(e -> update());
+		there_.addListener(SWT.Selection, e -> update());
+		install_.addListener(SWT.Selection, e -> update());
 		update();
 		DarkTheme.apply(shell_);
 	}
@@ -159,6 +198,7 @@ public class Win3SharedDialog extends SizeControlledButtonDialog<Profile> {
 			Button b = new Button(contents_, SWT.PUSH);
 			b.setText(text_.get("button.browse"));
 			b.addListener(SWT.Selection, e -> browse.run());
+			lastBrowse_ = b;
 		}
 		return t;
 	}
@@ -167,8 +207,26 @@ public class Win3SharedDialog extends SizeControlledButtonDialog<Profile> {
 		return new File(FileLocationService.getInstance().getDosroot(), Win3Shared.OVERLAYS);
 	}
 
+	/** the image or folder to install from: the title from its name if there is none yet */
+	private void mediaChosen(String path) {
+		media_.setText(path);
+		if (StringUtils.isBlank(title_.getText()))
+			title_.setText(org.apache.commons.io.FilenameUtils.getBaseName(new File(path).getName()));
+	}
+
+	private boolean installing() {
+		return install_.getSelection();
+	}
+
+	/** what the game is installed from: a file (CD image) or folder that is there, null if none is given */
+	private File media() {
+		return StringUtils.isBlank(media_.getText()) ? null: new File(media_.getText().strip());
+	}
+
 	private Win3Shared.Plan plan() {
 		File overlay = Win3Shared.newOverlayDir(overlays(), title_.getText());
+		if (installing())
+			return Win3Shared.planToInstall(StringUtils.isBlank(windows_.getText()) ? null: new File(windows_.getText()), overlay);
 		return Win3Shared.plan(StringUtils.isBlank(windows_.getText()) ? null: new File(windows_.getText()),
 			StringUtils.isBlank(program_.getText()) ? null: new File(program_.getText()), overlay);
 	}
@@ -178,17 +236,28 @@ public class Win3SharedDialog extends SizeControlledButtonDialog<Profile> {
 		Win3Shared.Plan plan = plan();
 		overlay_.setText(Win3Shared.newOverlayDir(overlays(), title_.getText()).getPath());
 		String state;
+		boolean inst = installing(), mediaOk = (media() == null) || media().exists();
+		program_.setEnabled(!inst);
+		programBrowse_.setEnabled(!inst);
+		media_.setEnabled(inst);
+		mediaImage_.setEnabled(inst);
+		mediaFolder_.setEnabled(inst);
 		if (Win3Shared.windowsDir(StringUtils.isBlank(windows_.getText()) ? null: new File(windows_.getText())) == null)
 			state = text_.get("dialog.win3shared.nowindows");
 		else if (plan == null)
 			state = text_.get("dialog.win3shared.noprogram");
+		else if (inst && !mediaOk)
+			state = text_.get("dialog.win3shared.nomedia");
 		else if (StringUtils.isBlank(title_.getText()))
 			state = text_.get("dialog.win3shared.notitle");
+		else if (inst)
+			state = text_.get(media() == null ? "dialog.win3shared.plan.installnomedia": "dialog.win3shared.plan.install",
+				new Object[] {plan.drive().getPath(), media() == null ? "": media().getPath()});
 		else
 			state = text_.get(plan.gameOnC() ? "dialog.win3shared.plan.onc": "dialog.win3shared.plan",
 				new Object[] {plan.drive().getPath(), plan.overlay().getPath(), plan.gameOnC() ? "": plan.gameDir().getPath(), Win3Shared.dosPath(plan, new File(program_.getText()))});
 		state_.setText(state);
-		create_.setEnabled((plan != null) && StringUtils.isNotBlank(title_.getText()));
+		create_.setEnabled((plan != null) && StringUtils.isNotBlank(title_.getText()) && (!inst || mediaOk));
 		contents_.layout(true, true);
 	}
 
@@ -203,12 +272,27 @@ public class Win3SharedDialog extends SizeControlledButtonDialog<Profile> {
 			Files.createDirectories(plan.overlay().toPath());
 			Profile p = ProfileFactory.create(dv, (Template)null);
 			p.setTitle(title_.getText().strip());
-			p.getConfiguration().getAutoexec().setMountingpoints(new java.util.ArrayList<>(Win3Shared.mounts(plan)));
-			p.setAutoexecSettings(org.dbgl.util.Win3x.file(plan.windows(), "WIN.COM").getPath(), Win3Shared.dosPath(plan, new File(program_.getText())));
+			if (installing()) {
+				// the profile as it will be (C:, its overlay, what the game is installed from), Windows without a program yet;
+				// the setup then runs without the overlay, see Win3InstallDialog
+				org.dbgl.model.conf.mount.Mount media = null;
+				if (media() != null)
+					media = media().isDirectory() ? org.dbgl.model.factory.MountFactory.createDirMount("D", media().getPath(), null, null, null, null, null)
+							: org.dbgl.model.factory.MountFactory.create("imgmount D \"" + media().getPath() + "\" -t cdrom");
+				p.getConfiguration().getAutoexec().setMountingpoints(new java.util.ArrayList<>(Win3Shared.installedMounts(plan, media)));
+				p.setAutoexecSettings(org.dbgl.util.Win3x.file(plan.windows(), "WIN.COM").getPath(), StringUtils.EMPTY);
+			} else {
+				p.getConfiguration().getAutoexec().setMountingpoints(new java.util.ArrayList<>(Win3Shared.mounts(plan)));
+				p.setAutoexecSettings(org.dbgl.util.Win3x.file(plan.windows(), "WIN.COM").getPath(), Win3Shared.dosPath(plan, new File(program_.getText())));
+			}
 			Presets.BUILT_IN.stream().filter(x -> x.key().equals("dialog.preset.win31")).findFirst().ifPresent(x -> Presets.apply(p, x));
-			result_ = new ProfileRepository().add(p);
+			Profile added = new ProfileRepository().add(p);
+			result_ = added;
 			settings_.setValue("gui", SETTING, windows_.getText());
+			boolean inst = installing();
 			shell_.close();
+			if (inst)
+				new Win3InstallDialog(getParent(), added, plan, null).open();
 		} catch (Exception e) {
 			Mess_.on(shell_).exception(e).warning();
 		}

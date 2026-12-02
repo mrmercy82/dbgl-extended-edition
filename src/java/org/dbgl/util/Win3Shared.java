@@ -149,6 +149,267 @@ public final class Win3Shared {
 		return result;
 	}
 
+	// ---- alpha 55: installing a game under the shared Windows -----------------------------------------------------------
+	// The setup of a game cannot be relied on to work through the overlay (CivNet with DOSBox Staging 0.83.1: its setup stopped
+	// after the first file; without the overlay it ran). So it runs on the shared Windows itself, and DBGL moves what it left
+	// there into the overlay of the profile afterwards: before, the Windows folder and the files in the root of its drive are
+	// copied (backup) and every file of the drive listed with size and time (snapshot); after, what is new or changed goes
+	// into the overlay, and what was changed or deleted comes back from the backup.
+
+	/** the folder with backup and snapshot while a game is being installed: next to the overlay, "name.install" */
+	public static final String INSTALL_SUFFIX = ".install";
+	private static final String SNAPSHOT = "snapshot.txt", BACKUP = "backup", STATE = "install.properties";
+	/** root files larger than this are not copied (a permanent swap file) */
+	private static final long ROOT_FILE_LIMIT = 8L * 1024 * 1024;
+	/** files of Windows that come and go by themselves */
+	private static final java.util.Set<String> VOLATILE = java.util.Set.of("386SPART.PAR", "WIN386.SWP");
+
+	public static File installDir(File overlay) {
+		return new File(overlay.getAbsoluteFile().getParentFile(), overlay.getName() + INSTALL_SUFFIX);
+	}
+
+	/** where the files of the overlay lie: the folder, with DOSBox-X its folder C_DRIVE */
+	public static File overlayRoot(File overlay, boolean dosboxX) {
+		return dosboxX ? new File(overlay, "C_DRIVE"): overlay;
+	}
+
+	/** an installation begun and not finished: its folder, the profile, the drive of Windows, Windows, where the overlay keeps its files */
+	public record Pending(File dir, int profileId, File drive, File windows, File overlayRoot) {
+		/** the folder of the overlays (the installation's folder is in it): not part of the drive of Windows */
+		File overlays() {
+			return dir.getAbsoluteFile().getParentFile();
+		}
+	}
+
+	private static String rel(File base, File f) {
+		return base.toPath().relativize(f.toPath()).toString().replace(File.separatorChar, '/');
+	}
+
+	/** @param skip a folder left out with all in it: the one of the overlays, if Windows is in the DOSroot itself (it is on the drive then) */
+	private static void walk(File dir, File skip, java.util.function.Consumer<File> each) {
+		File[] list = dir.listFiles();
+		if (list == null)
+			return;
+		java.util.Arrays.sort(list);
+		for (File f: list) {
+			if (f.equals(skip))
+				continue;
+			each.accept(f);
+			if (f.isDirectory() && !java.nio.file.Files.isSymbolicLink(f.toPath()))
+				walk(f, skip, each);
+		}
+	}
+
+	private static void copy(File from, File to) throws java.io.IOException {
+		java.nio.file.Files.createDirectories(to.getParentFile().toPath());
+		java.nio.file.Files.copy(from.toPath(), to.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.COPY_ATTRIBUTES);
+	}
+
+	/**
+	 * Before the setup of the game runs on the shared Windows: the backup and the snapshot (see above). The state file is
+	 * written last: a folder without it is no installation begun.
+	 *
+	 * @param step called now and then (for a progress bar), may be null
+	 */
+	public static Pending beginInstall(Plan plan, int profileId, boolean dosboxX, Runnable step) throws java.io.IOException {
+		File drive = plan.drive().getAbsoluteFile(), windows = plan.windows().getAbsoluteFile();
+		File dir = installDir(plan.overlay());
+		org.apache.commons.io.FileUtils.deleteDirectory(dir);
+		File backup = new File(dir, BACKUP);
+		java.nio.file.Files.createDirectories(backup.toPath());
+		List<String> lines = new ArrayList<>();
+		java.io.IOException[] failed = {null};
+		int[] n = {0};
+		walk(drive, dir.getAbsoluteFile().getParentFile(), f -> {
+			try {
+				String r = rel(drive, f);
+				if (f.isDirectory()) {
+					lines.add("D\t" + r);
+					if (under(windows, f))
+						java.nio.file.Files.createDirectories(new File(backup, r).toPath());
+				} else {
+					lines.add("F\t" + r + "\t" + f.length() + "\t" + f.lastModified());
+					boolean rootFile = drive.equals(f.getParentFile()) && (f.length() <= ROOT_FILE_LIMIT);
+					if ((under(windows, f) || rootFile) && !VOLATILE.contains(f.getName().toUpperCase(Locale.ROOT)))
+						copy(f, new File(backup, r));
+				}
+				if ((++n[0] % 50 == 0) && (step != null))
+					step.run();
+			} catch (java.io.IOException e) {
+				if (failed[0] == null)
+					failed[0] = e;
+			}
+		});
+		if (failed[0] != null) {
+			org.apache.commons.io.FileUtils.deleteDirectory(dir);
+			throw failed[0];
+		}
+		java.nio.file.Files.write(new File(dir, SNAPSHOT).toPath(), lines, java.nio.charset.StandardCharsets.UTF_8);
+		java.util.Properties state = new java.util.Properties();
+		state.setProperty("profile", String.valueOf(profileId));
+		state.setProperty("drive", drive.getPath());
+		state.setProperty("windows", windows.getPath());
+		state.setProperty("overlayroot", overlayRoot(plan.overlay().getAbsoluteFile(), dosboxX).getPath());
+		try (java.io.Writer w = java.nio.file.Files.newBufferedWriter(new File(dir, STATE).toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
+			state.store(w, "DBGL: a game is being installed under a shared Windows 3.x");
+		}
+		return pending(dir);
+	}
+
+	/** the installation begun in this folder, null if it is none */
+	public static Pending pending(File dir) {
+		File stateFile = new File(dir, STATE);
+		if (!stateFile.isFile() || !new File(dir, SNAPSHOT).isFile())
+			return null;
+		java.util.Properties state = new java.util.Properties();
+		try (java.io.Reader r = java.nio.file.Files.newBufferedReader(stateFile.toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
+			state.load(r);
+			return new Pending(dir, Integer.parseInt(state.getProperty("profile", "-1")), new File(state.getProperty("drive")), new File(state.getProperty("windows")),
+				new File(state.getProperty("overlayroot")));
+		} catch (java.io.IOException | RuntimeException e) {
+			return null;
+		}
+	}
+
+	/** the installations begun and not finished, in the folder of the overlays */
+	public static List<Pending> pendingIn(File overlays) {
+		List<Pending> result = new ArrayList<>();
+		File[] list = overlays.listFiles((d, name) -> name.endsWith(INSTALL_SUFFIX));
+		if (list != null)
+			for (File dir: list) {
+				Pending p = pending(dir);
+				if (p != null)
+					result.add(p);
+			}
+		return result;
+	}
+
+	/**
+	 * What finishing did: files moved into the overlay (new ones and the changed ones of Windows), files of Windows brought
+	 * back, files the setup deleted (brought back, the profile still sees them), files changed elsewhere on the drive (left as
+	 * they are now), and the new programs as DOS paths on C:, those outside Windows first.
+	 */
+	public record Installed(int moved, int restored, List<String> deleted, List<String> changedElsewhere, List<String> programs) {
+	}
+
+	private static boolean sameContent(File a, File b) throws java.io.IOException {
+		return (a.length() == b.length()) && (java.nio.file.Files.mismatch(a.toPath(), b.toPath()) == -1);
+	}
+
+	private static void move(File from, File to) throws java.io.IOException {
+		java.nio.file.Files.createDirectories(to.getParentFile().toPath());
+		try {
+			java.nio.file.Files.move(from.toPath(), to.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+		} catch (java.io.IOException e) { // another volume
+			java.nio.file.Files.copy(from.toPath(), to.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.COPY_ATTRIBUTES);
+			java.nio.file.Files.delete(from.toPath());
+		}
+	}
+
+	/**
+	 * After the setup: what is new or changed on the drive of Windows goes into the overlay of the profile, the shared Windows
+	 * is as before again (see above); the folder of the installation is deleted.
+	 */
+	public static Installed finishInstall(Pending p, Runnable step) throws java.io.IOException {
+		File drive = p.drive(), backup = new File(p.dir(), BACKUP), over = p.overlayRoot();
+		java.util.Map<String, long[]> files = new java.util.HashMap<>();
+		java.util.Set<String> dirs = new java.util.HashSet<>();
+		for (String line: java.nio.file.Files.readAllLines(new File(p.dir(), SNAPSHOT).toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
+			String[] c = line.split("\t");
+			if (c[0].equals("D") && (c.length >= 2))
+				dirs.add(c[1]);
+			else if (c[0].equals("F") && (c.length >= 4))
+				files.put(c[1], new long[] {Long.parseLong(c[2]), Long.parseLong(c[3])});
+		}
+		List<File> now = new ArrayList<>();
+		walk(drive, p.overlays(), now::add);
+		int moved = 0, restored = 0, n = 0;
+		List<String> deleted = new ArrayList<>(), elsewhere = new ArrayList<>(), programs = new ArrayList<>(), newDirs = new ArrayList<>();
+		java.util.Set<String> seen = new java.util.HashSet<>();
+		for (File f: now) {
+			String r = rel(drive, f);
+			if (f.isDirectory()) {
+				if (!dirs.contains(r))
+					newDirs.add(r);
+				continue;
+			}
+			seen.add(r);
+			if ((++n % 50 == 0) && (step != null))
+				step.run();
+			if (VOLATILE.contains(f.getName().toUpperCase(Locale.ROOT)))
+				continue;
+			long[] was = files.get(r);
+			File saved = new File(backup, r);
+			if (was == null) { // new
+				move(f, new File(over, r));
+				moved++;
+				if (f.getName().toUpperCase(Locale.ROOT).endsWith(".EXE"))
+					programs.add(r);
+			} else if (saved.isFile()) { // of Windows (or in the root): changed?
+				if (!sameContent(f, saved)) {
+					move(f, new File(over, r));
+					copy(saved, f);
+					moved++;
+					restored++;
+				}
+			} else if ((was[0] != f.length()) || (was[1] != f.lastModified()))
+				elsewhere.add(r);
+		}
+		for (String r: files.keySet())
+			if (!seen.contains(r) && !VOLATILE.contains(new File(r).getName().toUpperCase(Locale.ROOT))) {
+				File saved = new File(backup, r);
+				if (saved.isFile()) {
+					copy(saved, new File(drive, r));
+					restored++;
+				}
+				deleted.add(r);
+			}
+		// new folders: there in the overlay too (also the empty ones), gone from the shared drive (the deepest first)
+		newDirs.sort(java.util.Comparator.comparingInt(String::length).reversed());
+		for (String r: newDirs) {
+			java.nio.file.Files.createDirectories(new File(over, r).toPath());
+			File d = new File(drive, r);
+			String[] left = d.list();
+			if ((left != null) && (left.length == 0))
+				java.nio.file.Files.delete(d.toPath());
+		}
+		String win = rel(drive, p.windows()) + "/";
+		programs.sort(java.util.Comparator.<String, Boolean> comparing(r -> r.startsWith(win)).thenComparing(java.util.Comparator.naturalOrder()));
+		List<String> dos = programs.stream().map(r -> "C:\\" + r.replace('/', '\\').toUpperCase(Locale.ROOT)).toList();
+		java.util.Collections.sort(deleted);
+		java.util.Collections.sort(elsewhere);
+		org.apache.commons.io.FileUtils.deleteDirectory(p.dir());
+		return new Installed(moved, restored, deleted, elsewhere, dos);
+	}
+
+	/**
+	 * the mounts while the setup runs: C: the drive of Windows as it is (no overlay), and what the game is installed from
+	 * (a CD image or a folder, may be null) as the next drive
+	 */
+	public static List<Mount> installMounts(Plan plan, Mount media) {
+		List<Mount> result = new ArrayList<>();
+		result.add(MountFactory.createDirMount("C", plan.drive().getPath(), null, null, null, null, null));
+		if (media != null)
+			result.add(media);
+		return result;
+	}
+
+	/** the mounts of the profile afterwards: C:, its overlay, and what the game was installed from */
+	public static List<Mount> installedMounts(Plan plan, Mount media) {
+		List<Mount> result = new ArrayList<>();
+		result.add(MountFactory.createDirMount("C", plan.drive().getPath(), null, null, null, null, null));
+		result.add(MountFactory.createOverlayMount("C", plan.overlay().getPath(), "overlay", null, null, null, null));
+		if (media != null)
+			result.add(media);
+		return result;
+	}
+
+	/** a plan without a program: Windows, its drive and the overlay (the game is installed first) */
+	public static Plan planToInstall(File chosenWindows, File overlay) {
+		File windows = windowsDir(chosenWindows);
+		return windows == null ? null: new Plan(windows.getAbsoluteFile().getParentFile(), windows, overlay, null);
+	}
+
 	/** the folder WIN3OVL of the DOSroot */
 	public static File overlaysDir() {
 		return new File(org.dbgl.service.FileLocationService.getInstance().getDosroot(), OVERLAYS);

@@ -51,6 +51,15 @@ Neu
   Änderungen dort gehen in den Änderungsordner des Profils, nicht in das
   gemeinsame Windows. Beim Löschen eines solchen Profils lässt sich sein
   Änderungsordner mitlöschen.
+  Muss das Spiel erst unter Windows installiert werden (von einem CD-Abbild
+  oder aus einem Ordner), führt DBGL durch die Installation: Sie läuft auf dem
+  gemeinsamen Windows selbst, weil Installationsprogramme durch das Overlay
+  hindurch scheitern können (CivNet mit DOSBox Staging 0.83.1). Danach
+  verschiebt DBGL alles Neue und Geänderte in den Änderungsordner des Profils,
+  setzt das gemeinsame Windows aus einer vorher angelegten Sicherung auf den
+  Stand von vorher zurück und bietet die neu installierten Programme zur
+  Auswahl an. Eine nicht abgeschlossene Installation meldet DBGL beim
+  nächsten Start und bietet das Abschließen an.
 - DOSBox-X 2026.12.01 ist bekannt: die neuen Einstellungen "monitor socket",
   "enable sse2", "background throttle" und "utf8 file names" sowie der
   Prozessortyp pentium_4 (wird beim Wechsel zu einer anderen DOSBox-Art

@@ -8032,4 +8032,102 @@ public class Dbgl0102Tests {
 		assertTrue(org.dbgl.util.DosboxInstaller.candidates(java.util.List.<String[]>of(a), true, false, false).size() == 1);
 		assertEquals(java.util.List.of("scummvm.exe", "scummvm"), org.dbgl.util.DosboxInstaller.executableNames(org.dbgl.util.Scummvm.FAMILY));
 	}
+
+	/**
+	 * alpha 55: a game installed under the shared Windows 3.x: the setup runs on the shared Windows itself; afterwards what is
+	 * new or changed is in the overlay of the profile and the shared Windows is as before
+	 */
+	@Test
+	public void testWin3SharedInstall() throws Exception {
+		File root = Files.createTempDirectory("dbgl-win3install-").toFile();
+		try {
+			File drive = new File(root, "WIN"), win = new File(drive, "WINDOWS"), sys = new File(win, "SYSTEM"), other = new File(drive, "TOOLS");
+			sys.mkdirs();
+			other.mkdirs();
+			Files.writeString(new File(win, "WIN.COM").toPath(), "com");
+			Files.writeString(new File(win, "WIN.INI").toPath(), "[windows]\r\nload=\r\n");
+			Files.writeString(new File(win, "PROGMAN.INI").toPath(), "[Groups]\r\n");
+			Files.writeString(new File(sys, "OLD.DLL").toPath(), "old");
+			Files.writeString(new File(sys, "GONE.DLL").toPath(), "gone");
+			Files.writeString(new File(drive, "AUTOEXEC.BAT").toPath(), "path c:\\windows\r\n");
+			Files.writeString(new File(other, "TOOL.DAT").toPath(), "data");
+			File overlay = new File(new File(root, "WIN3OVL"), "Game");
+			org.dbgl.util.Win3Shared.Plan plan = org.dbgl.util.Win3Shared.planToInstall(drive, overlay);
+			assertEquals(win, plan.windows());
+			assertTrue(plan.gameOnC());
+			assertNull(org.dbgl.util.Win3Shared.planToInstall(other, overlay)); // no Windows there
+			assertTrue(org.dbgl.util.Win3Shared.pendingIn(overlay.getParentFile()).isEmpty());
+
+			org.dbgl.util.Win3Shared.Pending p = org.dbgl.util.Win3Shared.beginInstall(plan, 7, false, null);
+			assertEquals(7, p.profileId());
+			assertEquals(1, org.dbgl.util.Win3Shared.pendingIn(overlay.getParentFile()).size());
+			assertEquals(overlay.getAbsoluteFile(), p.overlayRoot());
+
+			// what a setup does: a folder with the game, a line in WIN.INI, a new and a replaced DLL, one deleted, a group, the
+			// start file changed, an empty folder; and a file elsewhere on the drive changed
+			File game = new File(drive, "GAME");
+			new File(game, "SAVE").mkdirs();
+			Files.writeString(new File(game, "GAME.EXE").toPath(), "exe");
+			Files.writeString(new File(game, "GAME.DAT").toPath(), "dat");
+			Files.writeString(new File(win, "WIN.INI").toPath(), "[windows]\r\nload=\r\n[game]\r\npath=c:\\game\r\n");
+			Files.writeString(new File(sys, "NEW.DLL").toPath(), "new");
+			Files.writeString(new File(sys, "OLD.DLL").toPath(), "newer");
+			Files.writeString(new File(win, "GAME.GRP").toPath(), "grp");
+			Files.writeString(new File(win, "GSETUP.EXE").toPath(), "uninstall");
+			new File(sys, "GONE.DLL").delete();
+			Files.writeString(new File(drive, "AUTOEXEC.BAT").toPath(), "path c:\\windows;c:\\game\r\n");
+			Files.writeString(new File(other, "TOOL.DAT").toPath(), "changed!");
+			Files.writeString(new File(win, "WIN386.SWP").toPath(), "swap"); // comes and goes: not the profile's
+
+			org.dbgl.util.Win3Shared.Installed done = org.dbgl.util.Win3Shared.finishInstall(p, null);
+			// the shared Windows as before
+			assertEquals("[windows]\r\nload=\r\n", Files.readString(new File(win, "WIN.INI").toPath()));
+			assertEquals("old", Files.readString(new File(sys, "OLD.DLL").toPath()));
+			assertEquals("gone", Files.readString(new File(sys, "GONE.DLL").toPath()));
+			assertEquals("path c:\\windows\r\n", Files.readString(new File(drive, "AUTOEXEC.BAT").toPath()));
+			assertFalse(game.exists());
+			assertFalse(new File(sys, "NEW.DLL").exists());
+			assertFalse(new File(win, "GAME.GRP").exists());
+			// the overlay: what is new and what changed
+			assertEquals("exe", Files.readString(new File(overlay, "GAME/GAME.EXE").toPath()));
+			assertTrue(new File(overlay, "GAME/SAVE").isDirectory());
+			assertTrue(Files.readString(new File(overlay, "WINDOWS/WIN.INI").toPath()).contains("[game]"));
+			assertEquals("new", Files.readString(new File(overlay, "WINDOWS/SYSTEM/NEW.DLL").toPath()));
+			assertEquals("newer", Files.readString(new File(overlay, "WINDOWS/SYSTEM/OLD.DLL").toPath()));
+			assertTrue(Files.readString(new File(overlay, "AUTOEXEC.BAT").toPath()).contains("c:\\game"));
+			assertFalse(new File(overlay, "WINDOWS/PROGMAN.INI").exists()); // not changed
+			assertFalse(new File(overlay, "WINDOWS/WIN386.SWP").exists());
+			// told: the programs (the game before those in Windows), what was deleted, what changed elsewhere
+			assertEquals(List.of("C:\\GAME\\GAME.EXE", "C:\\WINDOWS\\GSETUP.EXE"), done.programs());
+			assertEquals(List.of("WINDOWS/SYSTEM/GONE.DLL"), done.deleted());
+			assertEquals(List.of("TOOLS/TOOL.DAT"), done.changedElsewhere());
+			assertEquals("changed!", Files.readString(new File(other, "TOOL.DAT").toPath()));
+			assertEquals(4, done.restored()); // WIN.INI, OLD.DLL, AUTOEXEC.BAT, GONE.DLL
+			assertTrue(org.dbgl.util.Win3Shared.pendingIn(overlay.getParentFile()).isEmpty());
+			assertFalse(org.dbgl.util.Win3Shared.installDir(overlay).exists());
+			// DOSBox-X keeps the files of an overlay in its folder C_DRIVE
+			assertEquals(new File(overlay, "C_DRIVE"), org.dbgl.util.Win3Shared.overlayRoot(overlay, true));
+			// the mounts: while the setup runs no overlay; afterwards C:, its overlay and what it was installed from
+			assertEquals(1, org.dbgl.util.Win3Shared.installMounts(plan, null).size());
+			assertEquals(2, org.dbgl.util.Win3Shared.installedMounts(plan, null).size());
+			assertTrue(org.dbgl.util.Win3Shared.installedMounts(plan, null).get(1) instanceof org.dbgl.model.conf.mount.OverlayMount);
+			// Windows in the DOSroot itself: the folder of the overlays is on its drive then and no part of it (neither the
+			// backup being made nor the overlays of other games are taken for files of the setup)
+			File overlay2 = new File(new File(drive, "WIN3OVL"), "Two");
+			new File(drive, "WIN3OVL/Other/GAME2").mkdirs();
+			Files.writeString(new File(drive, "WIN3OVL/Other/GAME2/TWO.EXE").toPath(), "other");
+			org.dbgl.util.Win3Shared.Pending p2 = org.dbgl.util.Win3Shared.beginInstall(org.dbgl.util.Win3Shared.planToInstall(drive, overlay2), 8, false, null);
+			Files.writeString(new File(drive, "NEW.EXE").toPath(), "new");
+			Files.writeString(new File(drive, "WIN3OVL/Other/GAME2/SAVE.DAT").toPath(), "written meanwhile");
+			org.dbgl.util.Win3Shared.Installed done2 = org.dbgl.util.Win3Shared.finishInstall(p2, null);
+			assertEquals(List.of("C:\\NEW.EXE"), done2.programs());
+			assertEquals(1, done2.moved());
+			assertTrue(new File(overlay2, "NEW.EXE").isFile());
+			assertFalse(new File(overlay2, "WIN3OVL").exists());
+			assertTrue(new File(drive, "WIN3OVL/Other/GAME2/SAVE.DAT").isFile());
+			assertTrue(done2.changedElsewhere().isEmpty() && done2.deleted().isEmpty());
+		} finally {
+			org.apache.commons.io.FileUtils.deleteDirectory(root);
+		}
+	}
 }
