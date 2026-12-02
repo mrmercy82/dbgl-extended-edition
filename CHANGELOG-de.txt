@@ -139,6 +139,17 @@ Geändert
 - Voreinstellungen „Windows 3.1“ und „Windows 95/98“ mit DOSBox-X: Ein Klick
   ins Fenster fängt die Maus ein ([sdl] autolock = true). Ohne das bewegt sich
   der Mauszeiger in Windows nicht, bis die Maus von Hand eingefangen wird.
+- Profileditor: Vor dem Speichern zeigt DBGL jetzt von Haus aus, was sich in
+  der Konfigurationsdatei ändert (seit alpha 54 nur auf Wunsch). Im Fenster
+  selbst lässt es sich mit „Zukünftig ausblenden“ abstellen; der Tooltip sagt,
+  wo es sich wieder einschalten lässt (Einstellungen > Allgemein >
+  Profil-Editor).
+- Voreinstellung auf ausgewählte Profile anwenden: Vorher zeigt DBGL für jedes
+  Profil, welche Werte sich ändern (bisher nur eine Rückfrage ohne Inhalt).
+- Ist eine Installation unter einem gemeinsamen Windows 3.x nicht
+  abgeschlossen, fragt DBGL auch beim Start eines Profils mit Windows 3.x
+  danach, mit Titel und Beginn der Installation. Ein Profil, das dasselbe
+  Windows benutzt, wird erst gestartet, wenn das erledigt ist.
 
 Fehler behoben
 - Import aus einem Ordner: Mit DOSBox Staging ab 0.82 als Standard-Version

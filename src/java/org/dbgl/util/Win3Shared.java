@@ -178,7 +178,7 @@ public final class Win3Shared {
 	}
 
 	/** an installation begun and not finished: its folder, the profile, the drive of Windows, Windows, where the overlay keeps its files */
-	public record Pending(File dir, int profileId, File drive, File windows, File overlayRoot) {
+	public record Pending(File dir, int profileId, File drive, File windows, File overlayRoot, long begun) {
 		/** the folder of the overlays (the installation's folder is in it): not part of the drive of Windows */
 		File overlays() {
 			return dir.getAbsoluteFile().getParentFile();
@@ -269,7 +269,7 @@ public final class Win3Shared {
 		try (java.io.Reader r = java.nio.file.Files.newBufferedReader(stateFile.toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
 			state.load(r);
 			return new Pending(dir, Integer.parseInt(state.getProperty("profile", "-1")), new File(state.getProperty("drive")), new File(state.getProperty("windows")),
-				new File(state.getProperty("overlayroot")));
+				new File(state.getProperty("overlayroot")), stateFile.lastModified());
 		} catch (java.io.IOException | RuntimeException e) {
 			return null;
 		}

@@ -565,7 +565,30 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		if (selected.isEmpty())
 			return;
 		String name = org.dbgl.gui.abstractdialog.PresetsMenu.nameOf(preset);
-		if (!Mess_.on(shell_).key("dialog.main.profile.applypreset.confirm", new Object[] {name, selected.size()}).confirm())
+		// alpha 55: what the preset changes in which profile is shown before (so far only a question without it)
+		List<String> preview = new ArrayList<>();
+		for (Profile prof: selected) {
+			try {
+				prof.resetAndLoadConfiguration();
+				List<String[]> changes = org.dbgl.util.Presets.preview(prof, preset);
+				if (changes.isEmpty())
+					continue;
+				preview.add(prof.getTitle());
+				for (String[] c: changes) {
+					if (!c[1].isEmpty())
+						preview.add("- " + c[0] + " = " + c[1]);
+					preview.add("+ " + c[0] + " = " + c[2]);
+				}
+				preview.add(StringUtils.EMPTY);
+			} catch (IOException | RuntimeException e) {
+				preview.add("! " + prof.getTitle() + ": " + e.getMessage());
+			}
+		}
+		if (preview.isEmpty()) {
+			Mess_.on(shell_).key("dialog.main.profile.applypreset.done", new Object[] {name, 0, selected.size()}).display();
+			return;
+		}
+		if (!org.dbgl.gui.controls.ChangePreview.confirm(shell_, text_.get("dialog.main.profile.applypreset.confirm", new Object[] {name, selected.size()}), preview, "dbgl-preset-preview"))
 			return;
 		org.dbgl.util.BulkUndo.remember(text_.get("dialog.bulkundo.preset", new Object[] {name}), selected);
 		int changed = 0;
@@ -4503,6 +4526,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			String warningsLog = prof.resetAndLoadConfiguration();
 			if (StringUtils.isNotEmpty(warningsLog))
 				System.out.println(warningsLog);
+			if (!pendingWin3InstallAllows(prof))
+				return;
 			ExecuteUtils.doRunProfile(ProfileRunMode.NORMAL, prof, false, display_);
 			new ProfileRepository().registerRun(prof);
 		} catch (IOException | SQLException e) {
@@ -4582,6 +4607,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 						String warningsLog = prof.resetAndLoadConfiguration();
 						if (StringUtils.isNotEmpty(warningsLog))
 							Mess_.on(shell_).txt(warningsLog).warning();
+						if (!pendingWin3InstallAllows(prof))
+							return;
 						ExecuteUtils.doRunProfile(mode, prof, dbVersion, prepareOnly, display_);
 					} catch (IOException e) {
 						Mess_.on(shell_).exception(e).warning();
@@ -6707,11 +6734,60 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	 * @return true if there was one and the user was asked
 	 */
 	private boolean askPendingWin3Install() {
+		return askPendingWin3Install(null) != 0;
+	}
+
+	/**
+	 * alpha 55: a profile is about to be started. If it starts Windows 3.x and an installation under a shared Windows is not
+	 * finished, the question about that comes first (with the title and when it was begun): a profile on the Windows the
+	 * setup ran on would see it half installed, and one that is that Windows would write into it what then goes into the
+	 * folder for changes of the other game.
+	 *
+	 * @return false if the profile is not to be started now: the installation was finished or given up (start it again), or
+	 *         it was put off and the profile uses that very Windows
+	 */
+	private boolean pendingWin3InstallAllows(Profile toStart) {
+		try {
+			if (org.dbgl.util.Win3Shared.pendingIn(org.dbgl.util.Win3Shared.overlaysDir()).isEmpty())
+				return true;
+			org.dbgl.util.Win3x.Started started = org.dbgl.util.Win3x.of(toStart);
+			if (started == null)
+				return true; // no Windows 3.x
+			int answer = askPendingWin3Install(toStart);
+			if (answer == 0)
+				return true; // none of a profile that is still there
+			if (answer != SWT.CANCEL)
+				return false;
+			return !usesWindowsOfPending(toStart, started);
+		} catch (RuntimeException e) {
+			e.printStackTrace();
+			return true; // the question is no reason not to start
+		}
+	}
+
+	private static boolean usesWindowsOfPending(Profile prof, org.dbgl.util.Win3x.Started started) {
+		for (org.dbgl.util.Win3Shared.Pending pending: org.dbgl.util.Win3Shared.pendingIn(org.dbgl.util.Win3Shared.overlaysDir()))
+			if ((pending.profileId() == prof.getId()) || org.dbgl.util.FilesUtils.samePath(pending.windows(), started.install().dir()))
+				return true;
+		return false;
+	}
+
+	/**
+	 * @param toStart the profile about to be started, or null
+	 * @return 0 if there is no installation to ask about, else the answer: SWT.YES finished (its window was shown), SWT.NO
+	 *         given up, SWT.CANCEL later
+	 */
+	private int askPendingWin3Install(Profile toStart) {
 		for (org.dbgl.util.Win3Shared.Pending pending: org.dbgl.util.Win3Shared.pendingIn(org.dbgl.util.Win3Shared.overlaysDir())) {
 			Profile prof = profilesList_.stream().filter(p -> p.getId() == pending.profileId()).findFirst().orElse(null);
 			if (prof == null)
 				continue;
-			int answer = Mess_.on(shell_).key("dialog.win3install.pending", new Object[] {prof.getTitle()}).choose(text_.get("dialog.win3shared.title"),
+			String begun = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(new java.util.Date(pending.begun()));
+			String question = text_.get("dialog.win3install.pending", new Object[] {prof.getTitle(), begun});
+			org.dbgl.util.Win3x.Started started = toStart == null ? null: org.dbgl.util.Win3x.of(toStart);
+			if ((started != null) && usesWindowsOfPending(toStart, started))
+				question += "\n\n" + text_.get("dialog.win3install.pendingsame", new Object[] {toStart.getTitle()});
+			int answer = Mess_.on(shell_).txt(question).choose(text_.get("dialog.win3shared.title"),
 				text_.get("dialog.win3install.finishnow"), text_.get("dialog.win3install.undo"), text_.get("dialog.win3install.later"));
 			try {
 				if (answer == SWT.YES) {
@@ -6724,9 +6800,9 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			} catch (IOException e) {
 				Mess_.on(shell_).exception(e).warning();
 			}
-			return true;
+			return answer;
 		}
-		return false;
+		return 0;
 	}
 
 	private void doAddWin3SharedGame() {
@@ -6814,6 +6890,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 					String warningsLog = prof.resetAndLoadConfiguration();
 					if (StringUtils.isNotEmpty(warningsLog))
 						Mess_.on(shell_).txt(warningsLog).warning();
+					if (!pendingWin3InstallAllows(prof))
+						return;
 					ExecuteUtils.doRunProfile(mode, prof, prepareOnly, display_);
 					if (mode == ProfileRunMode.NORMAL) {
 						prof = new ProfileRepository().registerRun(prof);

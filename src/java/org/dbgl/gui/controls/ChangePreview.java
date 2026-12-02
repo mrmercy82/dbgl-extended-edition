@@ -63,6 +63,17 @@ public final class ChangePreview {
 	 * @return true to go on, false to leave everything as it is
 	 */
 	public static boolean confirm(Shell parent, String info, List<String> lines, String base) {
+		return confirm(parent, info, lines, base, null, null, null);
+	}
+
+	/**
+	 * alpha 55: with a check box below the lines ("hide in future")
+	 *
+	 * @param option        its text, null for none
+	 * @param optionTooltip e.g. where to switch the preview on again
+	 * @param onOption      run when the preview is closed with the box ticked, with either button
+	 */
+	public static boolean confirm(Shell parent, String info, List<String> lines, String base, String option, String optionTooltip, Runnable onOption) {
 		ITextService text = TextService.getInstance();
 		Display display = parent.getDisplay();
 		Shell dlg = new Shell(parent, SWT.DIALOG_TRIM | SWT.APPLICATION_MODAL | SWT.RESIZE);
@@ -100,6 +111,15 @@ public final class ChangePreview {
 		area.setText(sb.toString());
 		area.setStyleRanges(styles.toArray(new StyleRange[0]));
 
+		boolean[] ticked = new boolean[1];
+		if (option != null) {
+			Button check = new Button(dlg, SWT.CHECK);
+			check.setText(option.replace("&", "&&"));
+			if (optionTooltip != null)
+				check.setToolTipText(optionTooltip);
+			check.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, true, false, 3, 1));
+			check.addListener(SWT.Selection, e -> ticked[0] = check.getSelection());
+		}
 		Button save = new Button(dlg, SWT.PUSH);
 		save.setText(text.get("dialog.switchdosbox.savereport"));
 		GridData saveData = new GridData(SWT.BEGINNING, SWT.CENTER, true, false);
@@ -131,6 +151,8 @@ public final class ChangePreview {
 		while (!dlg.isDisposed())
 			if (!display.readAndDispatch())
 				display.sleep();
+		if (ticked[0] && (onOption != null))
+			onOption.run();
 		return ok[0];
 	}
 }

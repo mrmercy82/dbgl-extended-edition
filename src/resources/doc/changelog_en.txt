@@ -134,6 +134,16 @@ Changed
 - Presets “Windows 3.1” and “Windows 95/98” with DOSBox-X: a click into the
   window captures the mouse ([sdl] autolock = true). Without it the pointer
   does not move in Windows until the mouse is captured by hand.
+- Profile editor: before saving, DBGL shows what changes in the configuration
+  file by default now (since alpha 54 only on request). It can be switched off
+  in the window itself with “Hide in future”; the tooltip says where to switch
+  it on again (Settings > General > Profile editor).
+- Applying a preset to the selected profiles: DBGL shows before which values
+  change in which profile (so far only a question without them).
+- If an installation under a shared Windows 3.x is not finished, DBGL asks
+  about it when a profile with Windows 3.x is started as well, with the title
+  and when the installation was begun. A profile that uses the same Windows is
+  not started before that is done.
 
 Fixed
 - Import from a folder: with DOSBox Staging 0.82 or newer as the default

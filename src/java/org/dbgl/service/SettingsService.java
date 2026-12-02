@@ -603,7 +603,9 @@ public class SettingsService {
 		settings_.setValue("gui", "showstarthint", true); // alpha 54: the hint of a profile when it starts
 		settings_.setValue("gui", "prepareeditorpages", true);
 		settings_.setValue("gui", "settingscopyforolder", false); // alpha 55: a copy of settings.conf at the top for older versions // alpha 55: the pages of the profile editor prepared after the start
-		settings_.setValue("gui", "previewconfchanges", false); // alpha 54: no preview of the configuration file before saving
+		// alpha 54: a preview of the configuration file before saving ("previewconfchanges", off). alpha 55: on unless switched off,
+		// in the preview itself too; under a new name, since the old one is in every settings.conf of alpha 54 as "off"
+		settings_.setValue("gui", "confpreview", true);
 		settings_.setValue("gui", "showdiskspaceinnotes", true);
 		settings_.setValue("gui", "showdiskspaceintv", true);
 		settings_.setValue("gui", "tvstacks", true); // alpha 49: the games of a series as one stack in the TV mode

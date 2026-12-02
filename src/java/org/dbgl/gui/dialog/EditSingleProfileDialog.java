@@ -303,7 +303,19 @@ public class EditSingleProfileDialog extends EditProfileDialog<Profile> {
 			lines.addAll(commands);
 			if (lines.isEmpty())
 				return true;
-			return org.dbgl.gui.controls.ChangePreview.confirm(shell_, text_.get("dialog.profile.confpreview", new Object[] {profile_.getTitle()}), lines, "dbgl-conf-preview");
+			// alpha 55: shown unless switched off, which can be done right here ("hide in future"; where to switch it on again is
+			// in its tooltip)
+			return org.dbgl.gui.controls.ChangePreview.confirm(shell_, text_.get("dialog.profile.confpreview", new Object[] {profile_.getTitle()}), lines, "dbgl-conf-preview",
+				text_.get("dialog.confpreview.hide"), text_.get("dialog.confpreview.hide.tooltip", new Object[] {text_.get("dialog.settings.title"),
+					text_.get("dialog.settings.tab.general"), text_.get("dialog.settings.profileeditor"), text_.get("dialog.settings.previewconfchanges")}),
+				() -> {
+					settings_.setBooleanValue("gui", "confpreview", false);
+					try {
+						org.dbgl.service.SettingsService.getInstance().save();
+					} catch (IOException e) {
+						e.printStackTrace(); // kept for this session at least
+					}
+				});
 		} catch (IOException | RuntimeException e) {
 			e.printStackTrace();
 			return true; // no preview is no reason not to save
@@ -1102,7 +1114,7 @@ public class EditSingleProfileDialog extends EditProfileDialog<Profile> {
 					// (only mounts changed: only those lines of [autoexec] change, the others stay as written, no question either)
 
 					// alpha 54: what changes in the configuration file, if wanted (Settings > General > Profile editor); back to the editor
-					if (editing_ && settings_.getBooleanValue("gui", "previewconfchanges") && !previewConfChanges())
+					if (editing_ && settings_.getBooleanValue("gui", "confpreview") && !previewConfChanges())
 						return;
 
 					// saving (database, configuration file, history, extras) in the background: with a progress bar when it takes a moment

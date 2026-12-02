@@ -321,7 +321,7 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 		Button showDiskSpace = Chain.on(editorGroup).lbl(l -> l.key("dialog.settings.showdiskspaceininfo")).but(b -> b.horSpan(2).select(settings_.getBooleanValue("gui", "showdiskspaceininfo"))).button();
 		// alpha 54: before saving an edited profile, what changes in its configuration file (off unless wanted)
 		Button previewConf = Chain.on(editorGroup).lbl(l -> l.key("dialog.settings.previewconfchanges")).but(b -> b.horSpan(2).tooltip("dialog.settings.previewconfchanges.tooltip")
-				.select(settings_.getBooleanValue("gui", "previewconfchanges"))).button();
+				.select(settings_.getBooleanValue("gui", "confpreview"))).button();
 		Button showPlayTime = Chain.on(editorGroup).lbl(l -> l.key("dialog.settings.showplaytimeininfo")).but(b -> b.horSpan(2).select(settings_.getBooleanValue("gui", "showplaytimeininfo"))).button();
 		Button findExtras = Chain.on(editorGroup).lbl(l -> l.key("dialog.settings.findextras")).but(b -> b.horSpan(2).tooltip("dialog.settings.findextras.tooltip")
 				.select(settings_.getBooleanValue(org.dbgl.util.ExtrasFinder.SECTION, org.dbgl.util.ExtrasFinder.ON_ADD))).button();
@@ -1062,7 +1062,7 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 				settings_.setBooleanValue("gui", "showplaytimeininfo", showPlayTime.getSelection());
 				settings_.setBooleanValue("gui", org.dbgl.util.Scummvm.SETTING, scummvmWanted.getSelection());
 				settings_.setBooleanValue("gui", "showdiskspaceininfo", showDiskSpace.getSelection());
-				settings_.setBooleanValue("gui", "previewconfchanges", previewConf.getSelection());
+				settings_.setBooleanValue("gui", "confpreview", previewConf.getSelection());
 				settings_.setBooleanValue("gui", "showstarthint", showStartHint.getSelection());
 				settings_.setBooleanValue("gui", "showdiskspaceinnotes", showDiskSpaceInNotes.getSelection());
 				settings_.setBooleanValue("gui", "showdiskspaceintv", tvDiskSpace.getSelection());
