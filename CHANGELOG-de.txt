@@ -140,6 +140,9 @@ Fehler behoben
   kam stattdessen der Text des Releases als schlichter Text).
 - Der Hinweis auf die Sicherung vor dem ersten Start einer neuen Version kam
   nach dem Wechsel zwischen hellem und dunklem Modus noch einmal.
+- DOSBox herunterladen, DOSBox-X unter Windows für ARM: Es wurde keine Datei
+  angeboten, nur die Seite, weil die Dateien für ARM kein „win“ im Namen tragen
+  (dosbox-x-vsbuild-arm64-...). Jetzt wird die für ARM64 angeboten.
 - Laufwerk hinzufügen: Ein Programm (z. B. WIN.COM) als Abbild gewählt ergab
   „imgmount ... -t cdrom“. DBGL sagt jetzt, dass es kein Abbild ist und wie
   ein Ordner zum Laufwerk wird.

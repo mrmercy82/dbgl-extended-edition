@@ -2182,6 +2182,20 @@ public class Dbgl0102Tests {
 			new String[] {"dosbox-x-vsbuild-win32-20261001153012.zip", "w"}, new String[] {"dosbox-x-macosx-x86_64-20261001153012.zip", "o"});
 		assertEquals("v", org.dbgl.util.DosboxInstaller.chooseAsset(x, true, false, false)[1]);
 		assertNull(org.dbgl.util.DosboxInstaller.chooseAsset(x, false, true, false));
+		// alpha 55: the files of DOSBox-X 2026.12.01: Windows on ARM gets the Visual Studio build for ARM64 (no "win" in its name),
+		// Windows on x64 the one of 64 bits as before and never one for ARM
+		List<String[]> x1201 = new java.util.ArrayList<>();
+		for (String n: new String[] {"dosbox-x-hx-dos-2026.12.01.zip", "dosbox-x-macosx-arm64-2026.12.01.zip", "dosbox-x-macosx-x86_64-2026.12.01.zip", "dosbox-x-mingw32-2026.12.01-portable.zip",
+				"dosbox-x-mingw32_lowend-2026.12.01-portable.zip", "dosbox-x-mingw32_lowend9x-2026.12.01-portable.zip", "dosbox-x-mingw64-2026.12.01-portable.zip",
+				"dosbox-x-vsbuild-arm32-2026.12.01-portable.zip", "dosbox-x-vsbuild-arm64-2026.12.01-portable.zip", "dosbox-x-vsbuild-win32-2026.12.01-portable.zip",
+				"dosbox-x-vsbuild-win64-2026.12.01-portable.zip", "dosbox-x-windows-2026.12.01-setup.exe", "dosbox-x-winXP-2026.12.01-portable.zip", "dosbox-x-winXP-2026.12.01-setup.exe"})
+			x1201.add(new String[] {n, n});
+		assertEquals("dosbox-x-vsbuild-win64-2026.12.01-portable.zip", org.dbgl.util.DosboxInstaller.chooseAsset(x1201, true, false, false)[1]);
+		assertEquals("dosbox-x-vsbuild-arm64-2026.12.01-portable.zip", org.dbgl.util.DosboxInstaller.chooseAsset(x1201, true, false, true)[1]);
+		assertNull(org.dbgl.util.DosboxInstaller.chooseAsset(x1201, false, true, false));
+		assertTrue(org.dbgl.util.DosboxInstaller.candidates(x1201, true, false, false).stream().noneMatch(c -> c[0].contains("arm") || c[0].contains("macosx") || c[0].contains("hx-dos")));
+		assertEquals(List.of("dosbox-x-vsbuild-arm64-2026.12.01-portable.zip", "dosbox-x-vsbuild-arm32-2026.12.01-portable.zip"),
+			org.dbgl.util.DosboxInstaller.candidates(x1201, true, false, true).stream().map(c -> c[0]).toList());
 		// TEST32: the names of DOSBox-X 2026.08.31: MinGW without "win" in the name, offered after the Visual Studio build of 64 bits
 		List<String[]> x2 = List.of(new String[] {"dosbox-x-mingw32-2026.08.31-portable.zip", "m32"}, new String[] {"dosbox-x-mingw32_lowend-2026.08.31-portable.zip", "low"},
 			new String[] {"dosbox-x-mingw32_lowend9x-2026.08.31-portable.zip", "9x"}, new String[] {"dosbox-x-mingw64-2026.08.31-portable.zip", "m64"},

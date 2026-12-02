@@ -136,6 +136,9 @@ Fixed
   text of the release came as plain text instead).
 - The notice about the backup before the first start of a new version came
   once more after switching between light and dark mode.
+- Download DOSBox, DOSBox-X on Windows for ARM: no file was offered, only the
+  page, because the files for ARM have no “win” in their names
+  (dosbox-x-vsbuild-arm64-...). The one for ARM64 is offered now.
 - Add a drive: a program (e.g. WIN.COM) chosen as an image gave “imgmount ...
   -t cdrom”. DBGL now says that it is no image and how a folder becomes a
   drive.
