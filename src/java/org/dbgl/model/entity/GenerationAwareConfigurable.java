@@ -1131,7 +1131,7 @@ public class GenerationAwareConfigurable extends Configurable {
 			case x_20240301:
 				configuration_.removeValueIfAny("sdl", "output", "default", "ttf", "openglpp");
 				configuration_.setValueIfAny("cpu", "core", "dynamic_x86", "dynamic_nodhfpu", "dynamic_rec");
-				configuration_.removeValueIfAny("cpu", "cputype", "pentium_ii", "pentium_iii", "experimental");
+				configuration_.removeValueIfAny("cpu", "cputype", "pentium_ii", "pentium_iii", "pentium_4", "experimental");
 				configuration_.setValueIfAny("dosbox", "machine", "hercules", "hercules_plus", "hercules_incolor", "hercules_color");
 				configuration_.setValueIfAny("dosbox", "machine", "pcjr", "pcjr_composite", "pcjr_composite2");
 				configuration_.setValueIfAny("dosbox", "machine", "ega", "ega200", "jega");
@@ -1690,7 +1690,7 @@ public class GenerationAwareConfigurable extends Configurable {
 						configuration_.removeValueIfAny("dosbox", "machine", "amstrad", "jega", "ega200", "mcga", "svga_s386c928", "svga_s3vision864", "svga_s3vision868", "svga_s3vision964", "svga_s3vision968", "svga_s3trio32", "svga_s3trio64", "svga_s3trio64v+", "svga_s3virge", "svga_s3virgevx", "pc98", "pc9801", "pc9821", "svga_ati_egavgawonder", "svga_ati_vgawonder", "svga_ati_vgawonderplus", "svga_ati_vgawonderxl", "svga_ati_vgawonderxl24", "svga_ati_mach8", "svga_ati_mach32", "svga_ati_mach64", "fm_towns");
 						configuration_.setValueIfAny("cpu", "core", "dynamic", "dynamic_x86", "dynamic_nodhfpu", "dynamic_rec");
 						configuration_.setValueIfAny("cpu", "cputype", "486_slow", "486old", "486old_prefetch", "486", "486_prefetch");
-						configuration_.removeValueIfAny("cpu", "cputype", "8086", "8086_prefetch", "80186", "80186_prefetch", "286", "286_prefetch", "pentium pentium_mmx", "ppro_slow", "pentium_ii", "pentium_iii", "experimental");
+						configuration_.removeValueIfAny("cpu", "cputype", "8086", "8086_prefetch", "80186", "80186_prefetch", "286", "286_prefetch", "pentium pentium_mmx", "ppro_slow", "pentium_ii", "pentium_iii", "pentium_4", "experimental");
 						configuration_.setValueIfAny("dos", "ems", "true", "1");
 						configuration_.setValueIfAny("dos", "ems", "false", "0");
 						configuration_.removeValueIfAny("midi", "mididevice", "mt32", "fluidsynth", "synth", "timidity");
@@ -1723,7 +1723,7 @@ public class GenerationAwareConfigurable extends Configurable {
 						configuration_.removeValueIfAny("dosbox", "machine", "amstrad", "jega", "ega200", "mcga", "svga_s386c928", "svga_s3vision864", "svga_s3vision868", "svga_s3vision964", "svga_s3vision968", "svga_s3trio32", "svga_s3trio64", "svga_s3trio64v+", "svga_s3virge", "svga_s3virgevx", "pc98", "pc9801", "pc9821", "svga_ati_egavgawonder", "svga_ati_vgawonder", "svga_ati_vgawonderplus", "svga_ati_vgawonderxl", "svga_ati_vgawonderxl24", "svga_ati_mach8", "svga_ati_mach32", "svga_ati_mach64", "fm_towns");
 						configuration_.setValueIfAny("cpu", "core", "dynamic", "dynamic_x86", "dynamic_nodhfpu", "dynamic_rec");
 						configuration_.setValueIfAny("cpu", "cputype", "486_slow", "486old", "486old_prefetch", "486", "486_prefetch");
-						configuration_.removeValueIfAny("cpu", "cputype", "8086", "8086_prefetch", "80186", "80186_prefetch", "286", "286_prefetch", "pentium pentium_mmx", "ppro_slow", "pentium_ii", "pentium_iii", "experimental");
+						configuration_.removeValueIfAny("cpu", "cputype", "8086", "8086_prefetch", "80186", "80186_prefetch", "286", "286_prefetch", "pentium pentium_mmx", "ppro_slow", "pentium_ii", "pentium_iii", "pentium_4", "experimental");
 						configuration_.setValueIfAny("dos", "ems", "true", "1");
 						configuration_.setValueIfAny("dos", "ems", "false", "0");
 						configuration_.removeValueIfAny("midi", "mididevice", "mt32", "fluidsynth", "synth", "timidity");
@@ -1754,7 +1754,7 @@ public class GenerationAwareConfigurable extends Configurable {
 						configuration_.removeValueIfAny("dosbox", "machine", "jega", "mcga", "svga_s386c928", "svga_s3vision864", "svga_s3vision868", "svga_s3vision964", "svga_s3vision968", "svga_s3trio32", "svga_s3trio64", "svga_s3trio64v+", "svga_s3virge", "svga_s3virgevx", "pc98", "pc9801", "pc9821", "svga_ati_egavgawonder", "svga_ati_vgawonder", "svga_ati_vgawonderplus", "svga_ati_vgawonderxl", "svga_ati_vgawonderxl24", "svga_ati_mach8", "svga_ati_mach32", "svga_ati_mach64", "fm_towns");
 						configuration_.setValueIfAny("cpu", "core", "dynamic", "dynamic_x86", "dynamic_nodhfpu", "dynamic_rec");
 						configuration_.setValueIfAny("cpu", "cputype", "486", "486old", "486old_prefetch", "486_prefetch");
-						configuration_.removeValueIfAny("cpu", "cputype", "8086", "8086_prefetch", "80186", "80186_prefetch", "286", "286_prefetch", "ppro_slow", "pentium_ii", "pentium_iii", "experimental");
+						configuration_.removeValueIfAny("cpu", "cputype", "8086", "8086_prefetch", "80186", "80186_prefetch", "286", "286_prefetch", "ppro_slow", "pentium_ii", "pentium_iii", "pentium_4", "experimental");
 						configuration_.setValueIfAny("dos", "ems", "true", "1");
 						configuration_.setValueIfAny("dos", "ems", "false", "0");
 						configuration_.switchSetting("voodoo", "voodoo_card", "pci", "voodoo");
@@ -1791,7 +1791,7 @@ public class GenerationAwareConfigurable extends Configurable {
 						configuration_.removeValueIfAny("dosbox", "machine", "amstrad", "jega", "mcga", "svga_s386c928", "svga_s3vision864", "svga_s3vision868", "svga_s3vision964", "svga_s3vision968", "svga_s3trio32", "svga_s3trio64", "svga_s3trio64v+", "svga_s3virge", "svga_s3virgevx", "pc98", "pc9801", "pc9821", "svga_ati_egavgawonder", "svga_ati_vgawonder", "svga_ati_vgawonderplus", "svga_ati_vgawonderxl", "svga_ati_vgawonderxl24", "svga_ati_mach8", "svga_ati_mach32", "svga_ati_mach64", "fm_towns");
 						configuration_.setValueIfAny("cpu", "core", "dynamic", "dynamic_x86", "dynamic_nodhfpu", "dynamic_rec");
 						configuration_.setValueIfAny("cpu", "cputype", "486_slow", "486old", "486old_prefetch", "486", "486_prefetch");
-						configuration_.removeValueIfAny("cpu", "cputype", "8086", "8086_prefetch", "80186", "80186_prefetch", "286", "286_prefetch", "pentium pentium_mmx", "ppro_slow", "pentium_ii", "pentium_iii", "experimental");
+						configuration_.removeValueIfAny("cpu", "cputype", "8086", "8086_prefetch", "80186", "80186_prefetch", "286", "286_prefetch", "pentium pentium_mmx", "ppro_slow", "pentium_ii", "pentium_iii", "pentium_4", "experimental");
 						configuration_.setValueIfAny("dos", "ems", "true", "1");
 						configuration_.setValueIfAny("dos", "ems", "false", "0");
 						configuration_.switchSetting("voodoo", "voodoo_card", "pci", "voodoo");
@@ -1838,7 +1838,7 @@ public class GenerationAwareConfigurable extends Configurable {
 						configuration_.removeValueIfAny("dosbox", "machine", "vgaonly", "amstrad", "jega", "mcga", "svga_s386c928", "svga_s3vision864", "svga_s3vision868", "svga_s3vision964", "svga_s3vision968", "svga_s3trio32", "svga_s3trio64", "svga_s3trio64v+", "svga_s3virge", "svga_s3virgevx", "pc98", "pc9801", "pc9821", "svga_ati_egavgawonder", "svga_ati_vgawonder", "svga_ati_vgawonderplus", "svga_ati_vgawonderxl", "svga_ati_vgawonderxl24", "svga_ati_mach8", "svga_ati_mach32", "svga_ati_mach64", "fm_towns");
 						configuration_.setValueIfAny("cpu", "core", "dynamic", "dynamic_x86", "dynamic_nodhfpu", "dynamic_rec");
 						configuration_.setValueIfAny("cpu", "cputype", "486", "486old", "486old_prefetch", "486_prefetch");
-						configuration_.removeValueIfAny("cpu", "cputype", "8086", "8086_prefetch", "80186", "80186_prefetch", "286", "286_prefetch", "ppro_slow", "pentium_ii", "pentium_iii", "experimental");
+						configuration_.removeValueIfAny("cpu", "cputype", "8086", "8086_prefetch", "80186", "80186_prefetch", "286", "286_prefetch", "ppro_slow", "pentium_ii", "pentium_iii", "pentium_4", "experimental");
 						cyclesToStaging(configuration_);
 						configuration_.setValueIfAny("dos", "ems", "true", "1");
 						configuration_.setValueIfAny("dos", "ems", "false", "0");

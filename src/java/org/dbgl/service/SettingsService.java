@@ -50,7 +50,7 @@ public class SettingsService {
 	public static final DosboxFamily ECE_DOSBOX_FAM = new DosboxFamily("DOSBox ECE", Arrays.asList("r4482")); 
 	public static final DosboxFamily STAGING_DOSBOX_FAM = new DosboxFamily("DOSBox Staging", Arrays.asList("0.81.0", "0.81.1", "0.81.2", "0.82.0", "0.82.1", "0.82.2", "0.83.0", "0.83.1"));
 	public static final DosboxFamily DOSBOX_X_DOSBOX_FAM = new DosboxFamily("DOSBox-X", Arrays.asList("0.82.20", "2024.03.01", "2024.07.01", "2024.10.01", "2024.12.04", "2025.01.01", "2025.02.01",
-		"2025.05.03", "2025.10.07", "2025.12.01", "2026.01.02", "2026.03.29", "2026.05.02", "2026.06.02", "2026.07.02", "2026.08.02", "2026.08.31", "2026.10.01"));
+		"2025.05.03", "2025.10.07", "2025.12.01", "2026.01.02", "2026.03.29", "2026.05.02", "2026.06.02", "2026.07.02", "2026.08.02", "2026.08.31", "2026.10.01", "2026.12.01"));
 	
 	public static final List<DosboxFamily> SUPPORTED_DOSBOX_FAMILIES = List.of(
 		OFFICIAL_DOSBOX_FAM, SVN_DOSBOX_FAM, DAUM_DOSBOX_FAM, ECE_DOSBOX_FAM, STAGING_DOSBOX_FAM, DOSBOX_X_DOSBOX_FAM

@@ -191,6 +191,20 @@ public class Dbgl0102Tests {
 		assertEquals(Generation.x_08220, gen(x, "0.82.26"));
 		assertEquals(Generation.x_08220, gen(x, "0.82.20"));
 		assertTrue(SettingsService.DOSBOX_X_DOSBOX_FAM.versions_.contains("2026.10.01"));
+		// alpha 55: DOSBox-X 2026.12.01 (new: monitor socket, enable sse2, background throttle, utf8 file names, cputype
+		// pentium_4; gone: use dynamic core with fpu, which stays in the list for the releases before)
+		assertTrue(SettingsService.DOSBOX_X_DOSBOX_FAM.versions_.contains("2026.12.01"));
+		assertEquals(Generation.x_20241001, gen(x, "2026.12.01"));
+		java.util.Map<String, String> shippedX = org.dbgl.util.ConfTakeover.shipped("dosbox-x");
+		assertEquals("", shippedX.get("dosbox\nmonitor socket"));
+		assertEquals("false", shippedX.get("cpu\nenable sse2"));
+		assertEquals("true", shippedX.get("cpu\nbackground throttle"));
+		assertEquals("false", shippedX.get("dos\nutf8 file names"));
+		assertEquals("auto", shippedX.get("cpu\nuse dynamic core with fpu"));
+		// a file of DOSBox-X in German: the values come from the list of DBGL
+		org.dbgl.model.conf.ConfValueOptions germanX = org.dbgl.model.conf.ConfValueOptions.parse(
+			"# Dies ist die Konfig-Datei fuer DOSBox-X 2026.12.01. (Verwende bitte die neuste Version von DOSBox-X)\n[cpu]\ncputype = auto\n");
+		assertTrue(germanX.get("cpu", "cputype").getValues().contains("pentium_4"));
 	}
 
 	@Test

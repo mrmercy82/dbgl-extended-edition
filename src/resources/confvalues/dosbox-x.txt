@@ -1,4 +1,4 @@
-# the values DOSBox-X documents for its settings (from dosbox-x.reference.full.conf of 2026.10.01 and from the file it writes on
+# the values DOSBox-X documents for its settings (from dosbox-x.reference.full.conf of 2026.12.01 and from the file it writes on
 # Windows), for a configuration file in another language, where "Possible values:" is translated ("*": other values are allowed too)
 sdl|output=default,surface,ttf,opengl,openglnb,openglhq,openglpp,direct3d
 sdl|autolock_feedback=none,beep,flash
@@ -81,7 +81,7 @@ cpu|fpu=true,false,1,0,auto,8087,287,387
 cpu|mask stack pointer for enter leave instructions=true,false,1,0,auto
 cpu|allow lmsw to exit protected mode=true,false,1,0,auto
 cpu|enable pse=auto,none,pse,pse36,pse40,true,false
-cpu|cputype=auto,8086,8086_prefetch,80186,80186_prefetch,286,286_prefetch,386,386_prefetch,486old,486old_prefetch,486,486_prefetch,pentium,pentium_mmx,ppro_slow,pentium_ii,pentium_iii,experimental
+cpu|cputype=auto,8086,8086_prefetch,80186,80186_prefetch,286,286_prefetch,386,386_prefetch,486old,486old_prefetch,486,486_prefetch,pentium,pentium_mmx,ppro_slow,pentium_ii,pentium_iii,pentium_4,experimental
 cpu|cycles=auto,fixed,max
 cpu|use dynamic core with paging on=true,false,1,0,auto
 cpu|use dynamic core with fpu=true,false,1,0,auto

@@ -50,6 +50,12 @@ New
   changes made there go into the folder of changes of the profile, not into
   the shared Windows. When such a profile is deleted, its folder of changes
   can be deleted with it.
+- DOSBox-X 2026.12.01 is known: the new settings "monitor socket",
+  "enable sse2", "background throttle" and "utf8 file names", and the CPU type
+  pentium_4 (taken out when switching to another kind of DOSBox, like the
+  others only DOSBox-X has). "use dynamic core with fpu" is gone there; a
+  profile that still has the setting is reported by the profile check like any
+  setting its DOSBox version does not know.
 
 Changed
 - The settings (settings.conf) are in the folder config now, next to the

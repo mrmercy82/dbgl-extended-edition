@@ -245,7 +245,7 @@ MAJOR NEW FEATURES
    profile, deinterlacing, dedithering, image adjustments, Sound Canvas,
    denoiser, drive noises and more.
 
-2. DOSBox-X up to 2026.10.01
+2. DOSBox-X up to 2026.12.01
    About 100 common settings have real fields ("Additional options"). The
    configuration is generated completely; in 0.100 beta 17 about half of the
    settings were missing.

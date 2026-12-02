@@ -2,7 +2,7 @@
 
 An unofficial, independent continuation of **DBGL – DOSBox Game Launcher 0.100 beta 17** by **Ronald Blankendaal** ([dbgl.org](https://dbgl.org), [announcement of 0.100 beta 17 on Vogons](https://www.vogons.org/viewtopic.php?p=1380082#p1380082)).
 
-Ronald Blankendaal developed DBGL up to version 0.100 beta 17 and is **not involved** in this edition. The foundation and a large part of it are his work, the result of nearly 20 years of development. The Extended Edition mainly adds support for current DOSBox versions (DOSBox Staging up to 0.83.1, DOSBox-X up to 2026.10.01) and tools for large profile collections. Parts of his DBGL 0.100 beta 18 are taken over too: the DBConf database of shared DOSBox configurations (which he allowed the Extended Edition to ship) and the limits for field lengths when saving. It was initiated by mrmercy82 with the help of AI.
+Ronald Blankendaal developed DBGL up to version 0.100 beta 17 and is **not involved** in this edition. The foundation and a large part of it are his work, the result of nearly 20 years of development. The Extended Edition mainly adds support for current DOSBox versions (DOSBox Staging up to 0.83.1, DOSBox-X up to 2026.12.01) and tools for large profile collections. Parts of his DBGL 0.100 beta 18 are taken over too: the DBConf database of shared DOSBox configurations (which he allowed the Extended Edition to ship) and the limits for field lengths when saving. It was initiated by mrmercy82 with the help of AI.
 
 *Deutsch:* Eine inoffizielle, unabhängige Weiterführung von DBGL 0.100 beta 17 von Ronald Blankendaal, der an dieser Ausgabe nicht beteiligt ist. Das Fundament und ein Großteil daran sind sein Werk, das auf fast 20 Jahre Entwicklungszeit zurückgeht. Teile seines DBGL 0.100 beta 18 sind ebenfalls übernommen: die DBConf-Datenbank mit geteilten DOSBox-Konfigurationen (die er für die Extended Edition freigegeben hat) und die Grenzen für Feldlängen beim Speichern. Sie ergänzt vor allem die Unterstützung aktueller DOSBox-Versionen. Siehe `src/resources/doc/whatsnew_de.txt`.
 
@@ -15,7 +15,7 @@ Ronald Blankendaal developed DBGL up to version 0.100 beta 17 and is **not invol
 
 ## Highlights
 
-- Full support for DOSBox Staging up to 0.83.1 and DOSBox-X up to 2026.10.01: every setting of every DOSBox version in the profile dialog, renamed settings converted automatically
+- Full support for DOSBox Staging up to 0.83.1 and DOSBox-X up to 2026.12.01: every setting of every DOSBox version in the profile dialog, renamed settings converted automatically
 - DOSBox Staging and DOSBox-X downloaded directly from GitHub (checksum verified), with an optional daily check for new versions
 - TV mode: the games full screen as large covers, chosen and started with the keyboard or an XInput controller (e.g. an Xbox controller), at any time with F11
 - Stand-alone packages for Windows (with Java), Linux and macOS, and a one-click update of the Extended Edition itself

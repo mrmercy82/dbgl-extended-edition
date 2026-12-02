@@ -252,7 +252,7 @@ GROSSE NEUERUNGEN
    ein eigenes Feld: CRT-Farbprofil, Deinterlacing, Dedithering,
    Bildanpassungen, Sound Canvas, Rauschunterdrückung, Laufwerksgeräusche u. a.
 
-2. DOSBox-X bis 2026.10.01
+2. DOSBox-X bis 2026.12.01
    Rund 100 gebräuchliche Einstellungen haben echte Felder ("Zusätzliche
    Optionen"). Die Konfiguration wird vollständig erzeugt; in 0.100 beta 17
    fehlte rund die Hälfte der Einstellungen.

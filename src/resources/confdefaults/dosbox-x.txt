@@ -1,4 +1,4 @@
-# the defaults of DOSBox-X (2023.10.06 to 2026.10.01, from the reference files of 18 releases; the second values are what its setup for Windows writes), for "Take over settings" (a value that differs by system or setup: both, split by " || ")
+# the defaults of DOSBox-X (2023.10.06 to 2026.12.01, from the reference files of 19 releases; the second values are what its setup for Windows writes), for "Take over settings" (a value that differs by system or setup: both, split by " || ")
 sdl|fullscreen=false
 sdl|fulldouble=false
 sdl|fullresolution=desktop
@@ -153,6 +153,7 @@ dosbox|enable slave pic=true
 dosbox|enable pc nmi mask=true
 dosbox|allow more than 640kb base memory=false
 dosbox|enable pci bus=true
+dosbox|monitor socket=
 render|frameskip=0
 render|aspect=false
 render|aspect_ratio=0:0
@@ -318,6 +319,7 @@ cpu|report fdiv bug=false
 cpu|enable msr=true
 cpu|enable pse=auto
 cpu|enable cmpxchg8b=true
+cpu|enable sse2=false
 cpu|enable syscall=true
 cpu|ignore undefined msr=false
 cpu|interruptible rep string op=-1
@@ -327,6 +329,7 @@ cpu|cycles=auto
 cpu|cycleup=10
 cpu|cycledown=20
 cpu|cycle emulation percentage adjust=0
+cpu|background throttle=true
 cpu|turbo=false
 cpu|stop turbo on key=true
 cpu|stop turbo after second=0
@@ -767,6 +770,7 @@ dos|pipe temporary device=true
 dos|dos clipboard device enable=false
 dos|dos clipboard device name=CLIP$
 dos|dos clipboard api=false || true
+dos|utf8 file names=false
 dos|dos idle api=true
 ipx|ipx=false
 ne2000|ne2000=false
