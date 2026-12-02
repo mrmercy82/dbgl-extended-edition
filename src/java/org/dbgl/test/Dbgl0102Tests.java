@@ -7728,6 +7728,11 @@ public class Dbgl0102Tests {
 			}
 			org.dbgl.model.aggregate.Profile p = profile.apply(zip);
 			assertTrue(p.getConfiguration().getAutoexec().getMountingpoints().toString(), org.dbgl.util.ZipStart.needsAdapting(p, staging));
+			// alpha 55: a shortcut of a game in an archive starts it by DBGL (the profile file alone does not start), others as before
+			assertTrue(org.dbgl.util.ExecuteUtils.shortcutNeedsDbgl(p));
+			org.dbgl.model.aggregate.Profile plain = org.dbgl.model.factory.ProfileFactory.create(staging, null);
+			plain.loadConfigurationData(GenericTextService.getInstance(), "[autoexec]\nmount C \"" + dir.getPath() + "\"\nC:\nGAME.EXE\n", new File(dir, "plain.conf"));
+			assertFalse(org.dbgl.util.ExecuteUtils.shortcutNeedsDbgl(plain));
 
 			// DOSBox Staging: unpacked into a work folder, nothing outside of it
 			List<org.dbgl.util.ZipStart.Unpacked> u = org.dbgl.util.ZipStart.prepare(p, staging, id);

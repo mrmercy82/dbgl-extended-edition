@@ -155,8 +155,13 @@ Changed
   another Windows are started then). The buttons “Finish now”, “Cancel and
   undo” and “Later” say in their tooltips what they do.
   A start by Steam (dbgl --run) holds such a profile back as well and says
-  where to finish the installation. A desktop shortcut starts DOSBox
-  directly, without DBGL; it cannot be held back.
+  where to finish the installation.
+- Create shortcut: for a game in a ZIP and for a profile that starts Windows
+  3.x the shortcut starts DBGL with the profile now (dbgl --run), not DOSBox
+  directly. A game in a ZIP did not start at all by the former shortcut with
+  most DOSBox versions, and with Windows 3.x the hold while an installation
+  is not finished applies this way. The play time is counted. All other
+  shortcuts stay as they were; ones made before are not changed.
 - Installation under the shared Windows 3.x, made safer: when DOSBox with
   the setup ends, DBGL notes the files that are new by then. What else comes
   onto the drive before the installation is finished (a saved game of

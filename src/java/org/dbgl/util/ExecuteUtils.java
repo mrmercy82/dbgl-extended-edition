@@ -527,11 +527,38 @@ public class ExecuteUtils {
 				&& SettingsService.getInstance().getBooleanValue("dosbox", "ownsavestates");
 	}
 
+	/** alpha 55: true if a shortcut of the profile has to start it by DBGL: a game in an archive, or one that starts Windows 3.x */
+	public static boolean shortcutNeedsDbgl(Profile profile) {
+		try {
+			if (Scummvm.is(profile.getDosboxVersion()))
+				return false;
+			if (profile.getConfiguration().getAutoexec().getMountingpoints().isEmpty())
+				profile.resetAndLoadConfiguration();
+			if (profile.getNettoMountingPoints().stream().anyMatch(ZipStart::isArchiveMount))
+				return true;
+			return Win3x.of(profile) != null;
+		} catch (IOException | RuntimeException e) {
+			return false; // as before then
+		}
+	}
+
 	public static void createShortcut(Profile profile) throws IOException {
 		DosboxVersion dbversion = profile.getDosboxVersion();
 		String strictFilename = profile.getTitle().replaceAll("[\\/:*?\"<>|]", " ").trim();
 		StringBuilder params = new StringBuilder(128);
-		if (Scummvm.is(dbversion)) { // alpha 52
+		// alpha 55: a profile that needs DBGL at its start is started by DBGL ("dbgl --run <id>", as from Steam), not by DOSBox
+		// directly: a game in a ZIP archive (DBGL unpacks it or gives DOSBox-X an overlay; the profile file alone does not
+		// start with most DOSBox versions) and one that starts Windows 3.x (held back while a game is being installed under a
+		// shared Windows). All others as before, by DOSBox itself.
+		String target = dbversion.getCanonicalExecutable().getPath();
+		File workDir = FileLocationService.getInstance().getDosroot();
+		if (shortcutNeedsDbgl(profile)) {
+			List<String> cmd = org.dbgl.gui.RunProfile.command(profile.getId());
+			target = cmd.get(0);
+			workDir = org.dbgl.gui.RunProfile.startDir();
+			for (String arg: cmd.subList(1, cmd.size()))
+				params.append(params.length() > 0 ? " ": "").append(arg.contains(" ") ? "\"\"" + arg + "\"\"": arg);
+		} else if (Scummvm.is(dbversion)) { // alpha 52
 			for (String arg: Scummvm.arguments(profile, dbversion))
 				params.append(params.length() > 0 ? " ": "").append(arg.contains(" ") ? "\"\"" + arg + "\"\"": arg);
 		} else {
@@ -552,10 +579,10 @@ public class ExecuteUtils {
 			try (BufferedWriter vbsWriter = new BufferedWriter(new FileWriter(vbsFile))) {
 				vbsWriter.write("Set oWS = WScript.CreateObject(\"WScript.Shell\")" + SystemUtils.EOLN);
 				vbsWriter.write("Set oLink = oWS.CreateShortcut(\"" + lnkFile.getCanonicalPath() + "\")" + SystemUtils.EOLN);
-				vbsWriter.write("oLink.TargetPath = \"" + dbversion.getCanonicalExecutable() + "\"" + SystemUtils.EOLN);
+				vbsWriter.write("oLink.TargetPath = \"" + target + "\"" + SystemUtils.EOLN);
 				vbsWriter.write("oLink.Arguments = \"" + params.toString() + "\"" + SystemUtils.EOLN);
 				vbsWriter.write("oLink.Description = \"" + TextService.getInstance().get("general.shortcut.title", new Object[] {strictFilename}) + "\"" + SystemUtils.EOLN);
-				vbsWriter.write("oLink.WorkingDirectory = \"" + FileLocationService.getInstance().getDosroot() + "\"" + SystemUtils.EOLN);
+				vbsWriter.write("oLink.WorkingDirectory = \"" + workDir + "\"" + SystemUtils.EOLN);
 				vbsWriter.write("oLink.Save" + SystemUtils.EOLN);
 			}
 			Process proc = Runtime.getRuntime().exec(new String[] {"CSCRIPT", vbsFile.getPath()}, null, vbsFile.getParentFile());
@@ -583,8 +610,10 @@ public class ExecuteUtils {
 					desktopWriter.write("Comment=" + TextService.getInstance().get("general.shortcut.title", new Object[] {strictFilename}) + SystemUtils.EOLN);
 					desktopWriter.write("Icon=" + new File(dbversion.getExecutable().getParent(), "dosbox.ico").getPath() + SystemUtils.EOLN);
 					desktopWriter.write("TryExec=" + dbversion.getExecutable().getPath() + SystemUtils.EOLN);
-					desktopWriter.write("Exec=" + dbversion.getExecutable().getPath() + " " + Strings.CS.replace(params.toString(), "\"\"", "\"") + SystemUtils.EOLN);
-					desktopWriter.write("Path=" + FileLocationService.getInstance().getDosroot() + SystemUtils.EOLN);
+					boolean viaDbgl = !target.equals(dbversion.getCanonicalExecutable().getPath());
+					desktopWriter.write("Exec=" + (viaDbgl ? (target.contains(" ") ? "\"" + target + "\"": target): dbversion.getExecutable().getPath()) + " "
+							+ Strings.CS.replace(params.toString(), "\"\"", "\"") + SystemUtils.EOLN);
+					desktopWriter.write("Path=" + workDir + SystemUtils.EOLN);
 				}
 				if (!desktopFile.setExecutable(true)) {
 					throw new IOException(TextService.getInstance().get("general.error.savefile", new Object[] {desktopDir.getPath()}));

@@ -163,8 +163,14 @@ Geändert
   „Jetzt abschließen“, „Abbrechen und zurücksetzen“ und „Später“ sagen im
   Tooltip, was sie tun.
   Auch der Start über Steam (dbgl --run) hält ein solches Profil zurück und
-  sagt, wo die Installation abzuschließen ist. Eine Desktop-Verknüpfung
-  startet DOSBox direkt, ohne DBGL; sie kann nicht aufgehalten werden.
+  sagt, wo die Installation abzuschließen ist.
+- Verknüpfung erstellen: Für ein Spiel aus einem ZIP und für ein Profil, das
+  Windows 3.x startet, startet die Verknüpfung jetzt DBGL mit dem Profil
+  (dbgl --run), nicht mehr DOSBox direkt. Ein Spiel aus einem ZIP startete
+  über die bisherige Verknüpfung mit den meisten DOSBox-Versionen gar nicht,
+  und bei Windows 3.x greift so die Sperre bei offener Installation. Die
+  Spielzeit wird dabei mitgezählt. Alle anderen Verknüpfungen bleiben, wie
+  sie waren; schon angelegte werden nicht geändert.
 - Installation unter dem gemeinsamen Windows 3.x, abgesichert: Endet DOSBox
   mit dem Installationsprogramm, merkt sich DBGL die bis dahin neuen Dateien.
   Was danach bis zum Abschließen sonst noch neu auf das Laufwerk kommt (etwa
