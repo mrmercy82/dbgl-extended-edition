@@ -7652,6 +7652,25 @@ public class Dbgl0102Tests {
 					throw new IllegalStateException(e);
 				}
 			};
+			// alpha 55: the game in a folder with a long name in the archive: DOS knows it by its short name only
+			File zipLong = new File(dir, "LONG.ZIP");
+			try (java.util.zip.ZipOutputStream out = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(zipLong))) {
+				for (String e: new String[] {"LONGFOLDERX/", "LONGFOLDERX/GAME.EXE", "LONGFOLDERY/OTHER.DAT"}) {
+					out.putNextEntry(new java.util.zip.ZipEntry(e));
+					out.write(e.endsWith("/") ? new byte[0]: new byte[] {'M', 'Z'});
+				}
+			}
+			assertEquals(List.of("LONGFO~1", "GAME.EXE"), org.dbgl.model.conf.DosboxShortNames.toDosPath(zipLong, new File("LONGFOLDERX/GAME.EXE")));
+			assertEquals(List.of("LONGFO~2", "OTHER.DAT"), org.dbgl.model.conf.DosboxShortNames.toDosPath(zipLong, new File("LONGFOLDERY/OTHER.DAT")));
+			assertEquals(new File(zipLong, "LONGFOLDERX/GAME.EXE"), org.dbgl.model.conf.DosboxShortNames.toHostPath(zipLong, "LONGFO~1\\GAME.EXE"));
+			for (org.dbgl.model.aggregate.DosboxVersion v: List.of(x, staging)) {
+				org.dbgl.model.aggregate.Profile pl = org.dbgl.model.factory.ProfileFactory.create(staging, null);
+				pl.loadConfigurationData(GenericTextService.getInstance(), "[autoexec]\nmount C \"" + zipLong.getPath() + ":\\\"\nC:\ncd \\LONGFOLDERX\nGAME.EXE\n", new File(dir, "long.conf"));
+				List<org.dbgl.util.ZipStart.Unpacked> ul = org.dbgl.util.ZipStart.prepare(pl, v, id);
+				String auto = pl.getConfiguration().getAutoexec().toString();
+				assertTrue(auto, auto.contains("cd \\LONGFO~1") && !auto.contains("LONGFOLDERX")); // also unpacked: the path in the work folder
+				org.dbgl.util.ZipStart.finish(ul, null);
+			}
 			org.dbgl.model.aggregate.Profile p = profile.apply(zip);
 			assertTrue(p.getConfiguration().getAutoexec().getMountingpoints().toString(), org.dbgl.util.ZipStart.needsAdapting(p, staging));
 

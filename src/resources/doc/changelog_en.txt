@@ -166,6 +166,12 @@ Fixed
   ("this.text is null"). A drive that is not needed is now just not made.
 - Import of one game: the log only has the line with the numbers about the
   learned games, without the lists of all the others and without a window.
+- Game from a ZIP: when the game was in a folder with more than eight
+  characters in the archive (GOLDENAXE), DBGL wrote “cd \GOLDENAXE”; DOSBox
+  knows the folder by its short name only (GOLDEN~1), and the game did not
+  start (“Invalid directory”). DBGL reads the names from the archive now and
+  writes the short names, with DOSBox-X as with the versions it unpacks the
+  ZIP for; also for profiles made before (since alpha 54).
 - (only in the test builds of alpha 55) DBGL starts again with the new columns
   Version and Languages shown; a saved order of the columns of another length
   is fitted now instead of refused.

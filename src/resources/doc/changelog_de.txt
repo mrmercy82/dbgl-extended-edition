@@ -174,6 +174,12 @@ Fehler behoben
 - Import eines einzelnen Spiels: Im Protokoll steht nur noch die Zeile mit den
   Zahlen zu den gemerkten Spielen, ohne die Listen aller anderen und ohne
   Fenster.
+- Spiel aus einem ZIP: Lag das Spiel im Archiv in einem Ordner mit mehr als
+  acht Zeichen (GOLDENAXE), schrieb DBGL „cd \GOLDENAXE“; DOSBox kennt den
+  Ordner aber nur unter seinem Kurznamen (GOLDEN~1), das Spiel startete nicht
+  („Invalid directory“). DBGL liest die Namen jetzt aus dem Archiv und
+  schreibt die Kurznamen, mit DOSBox-X wie mit den Versionen, für die es das
+  ZIP entpackt; auch für schon angelegte Profile (seit alpha 54).
 - (nur in den Testständen von alpha 55) DBGL startet wieder, wenn die neuen
   Spalten Version und Sprachen sichtbar sind; eine gespeicherte
   Spaltenreihenfolge anderer Länge wird jetzt angepasst statt abgelehnt.

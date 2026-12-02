@@ -201,6 +201,14 @@ public final class ZipStart {
 				unpacked.add(u);
 				DirMount dir = MountFactory.createDirMount(m.getDriveAsString(), u.work().getPath(), m.getMountAs(), m.getLabel(), null, null, null);
 				mounts.add(dir);
+				// alpha 55: the program is in the work folder now, not in the archive: with the path there DBGL writes the short
+				// names DOSBox gives long ones ("cd \\GOLDEN~1" for the folder GOLDENAXE; "cd \\GOLDENAXE" is not found)
+				String main = autoexec.getMain();
+				if (StringUtils.isNotBlank(main)) {
+					Path inArchive = archive.toPath().toAbsolutePath().normalize(), program = new File(main).toPath().toAbsolutePath().normalize();
+					if (program.startsWith(inArchive) && !program.equals(inArchive))
+						autoexec.setMain(new File(u.work(), inArchive.relativize(program).toString()).getPath());
+				}
 			}
 		}
 		autoexec.setMountingpoints(mounts);

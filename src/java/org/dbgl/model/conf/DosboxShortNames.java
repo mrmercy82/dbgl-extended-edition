@@ -97,7 +97,7 @@ public final class DosboxShortNames {
 	public static String toHostName(File dir, String dosName) {
 		if (dosName.equals(".") || dosName.equals(".."))
 			return dosName;
-		String[] entries = dir.list();
+		String[] entries = list(dir);
 		if (entries == null)
 			return dosName;
 		for (String e: entries)
@@ -131,8 +131,49 @@ public final class DosboxShortNames {
 		return current;
 	}
 
-	private static Map<String, String> shortNames(File dir) {
+	/**
+	 * The entries of a folder: of the host, or (alpha 55) of a folder in a ZIP archive mounted as a drive, where "dir" is the
+	 * archive file or a path below it (GAME.ZIP/LONGFOLDER). Without this a folder with a long name in an archive got no short
+	 * name: "cd \\GOLDENAXE" instead of "cd \\GOLDEN~1", which DOSBox does not find.
+	 *
+	 * @return the names, in the order of the host or of the archive; null if it is no folder
+	 */
+	static String[] list(File dir) {
 		String[] entries = dir.list();
+		if (entries != null)
+			return entries;
+		List<String> inside = new ArrayList<>();
+		for (File f = dir; f != null; f = f.getParentFile()) {
+			if (f.isFile()) {
+				if (!f.getName().toLowerCase(Locale.ROOT).endsWith(".zip"))
+					return null;
+				String prefix = inside.isEmpty() ? "": String.join("/", inside) + "/";
+				java.util.LinkedHashSet<String> names = new java.util.LinkedHashSet<>();
+				try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(f)) {
+					for (java.util.Enumeration<? extends java.util.zip.ZipEntry> e = zip.entries(); e.hasMoreElements();) {
+						String name = e.nextElement().getName().replace('\\', '/');
+						if ((name.length() > prefix.length()) && name.regionMatches(true, 0, prefix, 0, prefix.length())) {
+							String rest = name.substring(prefix.length());
+							int slash = rest.indexOf('/');
+							String child = slash < 0 ? rest: rest.substring(0, slash);
+							if (!child.isEmpty() && !child.equals(".."))
+								names.add(child);
+						}
+					}
+				} catch (java.io.IOException | RuntimeException e) {
+					return null;
+				}
+				return names.isEmpty() && !inside.isEmpty() ? null: names.toArray(String[]::new);
+			}
+			if (f.exists())
+				return null;
+			inside.add(0, f.getName());
+		}
+		return null;
+	}
+
+	private static Map<String, String> shortNames(File dir) {
+		String[] entries = list(dir);
 		return entries == null ? Map.of(): shortNames(dir, entries);
 	}
 
