@@ -160,7 +160,8 @@ Fehler behoben
 - CD-Abbild im Format MDS/MDF mit DOSBox-X: DOSBox-X liest die .mds-Datei
   nicht ("Could not load image file"), das Laufwerk fehlte dann. DBGL gibt
   DOSBox-X jetzt die .mdf-Datei daneben (ohne CD-Audiospuren); „Profile
-  prüfen“ sagt es, statt die .mds-Datei zu empfehlen.
+  prüfen“ sagt es und nennt den Ausweg für CD-Audio (das Abbild in CUE/BIN
+  umwandeln), statt die .mds-Datei zu empfehlen.
 - Laufwerk hinzufügen: Ein Programm (z. B. WIN.COM) als Abbild gewählt ergab
   „imgmount ... -t cdrom“. DBGL sagt jetzt, dass es kein Abbild ist und wie
   ein Ordner zum Laufwerk wird.
