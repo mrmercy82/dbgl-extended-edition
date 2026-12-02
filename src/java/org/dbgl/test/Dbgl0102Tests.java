@@ -8194,4 +8194,54 @@ public class Dbgl0102Tests {
 			org.apache.commons.io.FileUtils.deleteDirectory(dir);
 		}
 	}
+
+	/**
+	 * alpha 55, with a real driver disk (S3 Trio64V 1.70.04) and the Windows for Workgroups 3.11 it was installed in: the
+	 * copy of the setup file in SYSTEM (OEM0.INF) names files that are not there and not needed (the grabber for standard
+	 * mode, a font this Windows has under another name) and files that are in the folder of Windows itself (INI files)
+	 */
+	@Test
+	public void testWin3InfFilesOfAnInstalledDriver() throws IOException {
+		String inf = "[display]\r\nD608 = 1:s3trio.drv, \"S3 640x480 256\",\"100,96,96\", 1:vgacolor.2gr, 1:vgalogo.lgo, 1:vdds3764.386, 1:vga_eng.3gr,, 1:vgalogo.rle, D0608\r\n"
+				+ "[D0608]\r\n1:8811_swc.ini, 0:\r\n1:dciman.dll, 0:system\r\n1:udh.dll,    0:system, system.ini, DRIVERS, \"VIDS.DRAW\", \"VIDS.DRAW=UDH.DLL\"\r\n"
+				+ ",,system.ini, DISPLAY, \"screen-size\", \"screen-size=640\"\r\n"
+				+ "[sysfonts]\r\n1:vgasys.fon,\"System\", \"100,96,96\"\r\n[fixedfonts]\r\n1:vgafix.fon,\"Fixed\", \"100,96,96\"\r\n[oemfonts]\r\n1:vgaoem.fon,\"Terminal\", \"100,96,96\",1\r\n";
+		File root = Files.createTempDirectory("dbgl-inf2-").toFile().getCanonicalFile();
+		try {
+			File win = new File(root, "WINDOWS"), system = new File(win, "SYSTEM"), disk = new File(root, "disk");
+			system.mkdirs();
+			disk.mkdirs();
+			for (String n: new String[] {"S3TRIO.DRV", "VGA_ENG.3GR", "VDDS3764.386", "VGASYS.FON", "VGAFIX.FON", "VGA850.FON", "DCIMAN.DLL", "UDH.DLL", "OEM0.INF"})
+				Files.write(new File(system, n).toPath(), new byte[] {0});
+			Files.write(new File(win, "8811_SWC.INI").toPath(), new byte[] {0});
+			org.dbgl.util.Win3Inf.Driver d = org.dbgl.util.Win3Inf.displays(inf, null, new File(system, "OEM0.INF")).get(0);
+			assertEquals(java.util.Set.of("8811_swc.ini"), d.toWindows());
+			assertEquals("286grabber", d.optional().get("vgacolor.2gr"));
+			assertEquals("oemfonts.fon", d.optional().get("vgaoem.fon"));
+			assertFalse(d.optional().containsKey("s3trio.drv") || d.optional().containsKey("vga_eng.3gr") || d.optional().containsKey("udh.dll"));
+			org.dbgl.util.Win3Inf.Files_ files = org.dbgl.util.Win3Inf.files(d, List.of(system), List.of(win));
+			assertTrue(files.missing().toString(), files.complete());
+			assertEquals(List.of("VGACOLOR.2GR", "VGAOEM.FON"), files.skipped());
+			assertTrue(files.toCopy().isEmpty() && files.toExpand().isEmpty());
+			// the lines of what was skipped stay as Windows has them; the others are entered
+			String lines = org.dbgl.util.Win3Inf.changes(d, files).toString();
+			assertFalse(lines, lines.contains("286grabber") || lines.contains("oemfonts.fon"));
+			assertTrue(lines, lines.contains("display.drv=s3trio.drv") && lines.contains("fonts.fon=vgasys.fon") && lines.contains("screen-size=640") && lines.contains("VIDS.DRAW=UDH.DLL"));
+			// without the folder of Windows the INI file counts as missing; a file the driver needs is never skipped
+			assertEquals(List.of("8811_SWC.INI"), org.dbgl.util.Win3Inf.files(d, List.of(system)).missing());
+			new File(system, "UDH.DLL").delete();
+			assertEquals(List.of("UDH.DLL"), org.dbgl.util.Win3Inf.files(d, List.of(system), List.of(win)).missing());
+			// from the driver disk: what is there is brought, also the font and the grabber; the INI file is for the folder of Windows
+			for (String n: new String[] {"OEMSETUP.INF", "VGACOLOR.2GR", "udh.dll", "8811_swc.ini"})
+				Files.write(new File(disk, n).toPath(), new byte[] {0});
+			org.dbgl.util.Win3Inf.Driver fromDisk = org.dbgl.util.Win3Inf.displays(inf, null, new File(disk, "OEMSETUP.INF")).get(0);
+			new File(win, "8811_SWC.INI").delete();
+			files = org.dbgl.util.Win3Inf.files(fromDisk, List.of(system), List.of(win));
+			assertEquals(List.of("VGACOLOR.2GR", "8811_swc.ini", "udh.dll"), files.toCopy().stream().map(File::getName).toList());
+			assertEquals(List.of("VGAOEM.FON"), files.skipped());
+			assertTrue(org.dbgl.util.Win3Inf.changes(fromDisk, files).toString().contains("286grabber=vgacolor.2gr"));
+		} finally {
+			org.apache.commons.io.FileUtils.deleteDirectory(root);
+		}
+	}
 }

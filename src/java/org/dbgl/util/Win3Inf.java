@@ -52,7 +52,12 @@ public final class Win3Inf {
 	}
 
 	/** a driver to choose: what it is called, the lines of SYSTEM.INI for it, the files it needs in the folder SYSTEM */
-	public record Driver(String name, String description, List<Change> changes, List<String> files, File inf) {
+	public record Driver(String name, String description, List<Change> changes, List<String> files, File inf, Set<String> toWindows, Map<String, String> optional) {
+		/** a driver whose files all go into the folder SYSTEM and are all needed */
+		public Driver(String name, String description, List<Change> changes, List<String> files, File inf) {
+			this(name, description, changes, files, inf, Set.of(), Map.of());
+		}
+
 		@Override
 		public String toString() {
 			return description;
@@ -152,6 +157,11 @@ public final class Win3Inf {
 				continue;
 			List<Change> changes = new ArrayList<>();
 			Set<String> files = new LinkedHashSet<>();
+			// alpha 55 (with a real driver disk and the Windows it was installed in): files for the folder of Windows itself
+			// ("1:x.ini, 0:"), and files a Windows may do without: the grabber for standard mode (Windows for Workgroups 3.11
+			// has none) and the fonts (a Windows in another language has its own, e.g. VGA850.FON) - their lines stay then
+			Set<String> toWindows = new java.util.HashSet<>();
+			Map<String, String> optional = new java.util.HashMap<>();
 			files.add(driver);
 			changes.add(new Change("boot", "display.drv", driver, false));
 			String grab286 = file(field(f, 3)), vdd = file(field(f, 5)), grab386 = file(field(f, 6)), resolution = field(f, 2);
@@ -162,6 +172,7 @@ public final class Win3Inf {
 			if (!grab286.isEmpty()) {
 				changes.add(new Change("boot", "286grabber", grab286, false));
 				files.add(grab286);
+				optional.put(grab286, "286grabber");
 			}
 			for (String[] font: new String[][] {{"sysfonts", "fonts.fon"}, {"fixedfonts", "fixedfon.fon"}, {"oemfonts", "oemfonts.fon"}}) {
 				String fon = font(own, font[0], resolution);
@@ -170,6 +181,7 @@ public final class Win3Inf {
 				if (!fon.isEmpty()) {
 					changes.add(new Change("boot", font[1], fon, false));
 					files.add(fon);
+					optional.put(fon, font[1]);
 				}
 			}
 			if (!vdd.isEmpty()) {
@@ -184,14 +196,19 @@ public final class Win3Inf {
 			for (String w: work.isEmpty() ? List.<String>of(): own.getOrDefault(work, List.of())) {
 				List<String> wf = fields(w);
 				String copy = file(field(wf, 0));
-				if (!copy.isEmpty())
+				if (!copy.isEmpty()) {
 					files.add(copy);
+					String to = field(wf, 1).strip();
+					if (to.endsWith(":")) // "0:" the folder of Windows, "0:system" its folder SYSTEM
+						toWindows.add(copy);
+				}
 				String line = field(wf, 5);
 				int weq = line.indexOf('=');
 				if (field(wf, 2).equalsIgnoreCase("system.ini") && !field(wf, 3).isEmpty() && (weq > 0))
 					changes.add(new Change(field(wf, 3), line.substring(0, weq).strip(), line.substring(weq + 1).strip(), false));
 			}
-			result.add(new Driver(l.substring(0, eq).strip(), description.isEmpty() ? driver: description, changes, new ArrayList<>(files), inf));
+			optional.keySet().removeIf(f0 -> f0.equals(driver) || f0.equals(grab386) || f0.equals(vdd));
+			result.add(new Driver(l.substring(0, eq).strip(), description.isEmpty() ? driver: description, changes, new ArrayList<>(files), inf, toWindows, optional));
 		}
 		return result;
 	}
@@ -252,7 +269,7 @@ public final class Win3Inf {
 	 * what a driver would do here: the files it needs and where each is, or that it is not there. toExpand: the name of the
 	 * file with the packed file DBGL unpacks; packed: packed in another way (only Windows Setup unpacks those)
 	 */
-	public record Files_(List<File> toCopy, List<String> missing, List<String> packed, java.util.Map<String, File> toExpand) {
+	public record Files_(List<File> toCopy, List<String> missing, List<String> packed, java.util.Map<String, File> toExpand, List<String> skipped) {
 		/** all there, or to be copied or unpacked from the folder of the setup file */
 		public boolean complete() {
 			return missing.isEmpty() && packed.isEmpty();
@@ -320,12 +337,20 @@ public final class Win3Inf {
 	 * (S3.DR_: toExpand, or packed if in a way DBGL does not unpack) or nowhere (missing)
 	 */
 	public static Files_ files(Driver driver, List<File> systemFolders) {
+		return files(driver, systemFolders, List.of());
+	}
+
+	/**
+	 * @param windowsFolders the folders of Windows itself (and its overlay): where the files for it are looked for
+	 * @return skipped: files not there that this Windows does without (see displays); their lines of SYSTEM.INI stay
+	 */
+	public static Files_ files(Driver driver, List<File> systemFolders, List<File> windowsFolders) {
 		List<File> toCopy = new ArrayList<>();
-		List<String> missing = new ArrayList<>(), packed = new ArrayList<>();
+		List<String> missing = new ArrayList<>(), packed = new ArrayList<>(), skipped = new ArrayList<>();
 		java.util.Map<String, File> toExpand = new java.util.LinkedHashMap<>();
 		File source = driver.inf() == null ? null: driver.inf().getAbsoluteFile().getParentFile();
 		for (String name: driver.files()) {
-			if (systemFolders.stream().anyMatch(s -> Win3x.file(s, name) != null))
+			if ((driver.toWindows().contains(name) ? windowsFolders: systemFolders).stream().anyMatch(s -> Win3x.file(s, name) != null))
 				continue;
 			File there = source == null ? null: Win3x.file(source, name);
 			if (there != null) {
@@ -335,9 +360,19 @@ public final class Win3Inf {
 			File asPacked = (source == null) || name.isEmpty() ? null: Win3x.file(source, name.substring(0, name.length() - 1) + "_");
 			if ((asPacked != null) && isPacked(asPacked))
 				toExpand.put(name.toUpperCase(Locale.ROOT), asPacked);
+			else if ((asPacked == null) && driver.optional().containsKey(name))
+				skipped.add(name.toUpperCase(Locale.ROOT));
 			else
 				(asPacked != null ? packed: missing).add(name.toUpperCase(Locale.ROOT));
 		}
-		return new Files_(toCopy, missing, packed, toExpand);
+		return new Files_(toCopy, missing, packed, toExpand, skipped);
+	}
+
+	/** the lines of the driver for SYSTEM.INI, without those of the files skipped (what Windows has there stays) */
+	public static List<Change> changes(Driver driver, Files_ files) {
+		Set<String> keys = new java.util.HashSet<>();
+		for (String s: files.skipped())
+			keys.add(String.valueOf(driver.optional().get(s.toLowerCase(Locale.ROOT))));
+		return driver.changes().stream().filter(c -> !(c.section().equalsIgnoreCase("boot") && keys.contains(c.key()))).toList();
 	}
 }

@@ -259,14 +259,16 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 				} catch (IOException e) {
 					// not to be read: as not there
 				}
-		java.util.Set<String> seen = new java.util.HashSet<>();
+		// the same driver in several setup files (OEM0.INF in SYSTEM is the copy Windows Setup kept of the driver disk's
+		// OEMSETUP.INF): once, from the file next to which its files are (alpha 55: it was the first, and the folder chosen
+		// counted for nothing)
+		java.util.Map<String, Integer> seen = new java.util.HashMap<>();
+		List<File> system = systemFolders(), windows = windowsFolders();
 		for (java.util.Map.Entry<File, String> e: texts.entrySet()) {
 			for (org.dbgl.util.Win3Inf.Driver d: org.dbgl.util.Win3Inf.displays(e.getValue(), fonts, e.getKey()))
-				if (seen.add("d|" + d.description().toLowerCase(java.util.Locale.ROOT) + "|" + d.changes()))
-					displays.add(d);
+				once(displays, seen, "d|", d, system, windows);
 			for (org.dbgl.util.Win3Inf.Driver d: org.dbgl.util.Win3Inf.installable(e.getValue(), e.getKey()))
-				if (seen.add("s|" + d.description().toLowerCase(java.util.Locale.ROOT) + "|" + d.changes()))
-					sounds.add(d);
+				once(sounds, seen, "s|", d, system, windows);
 		}
 		infDisplays_ = displays;
 		infSounds_ = sounds;
@@ -277,11 +279,37 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		infButtons();
 	}
 
+	private static void once(List<org.dbgl.util.Win3Inf.Driver> list, java.util.Map<String, Integer> seen, String kind, org.dbgl.util.Win3Inf.Driver d, List<File> system,
+			List<File> windows) {
+		String key = kind + d.description().toLowerCase(java.util.Locale.ROOT) + "|" + d.changes();
+		Integer at = seen.get(key);
+		if (at == null) {
+			seen.put(key, list.size());
+			list.add(d);
+		} else if (lacks(d, system, windows) < lacks(list.get(at), system, windows))
+			list.set(at, d);
+	}
+
+	/** how much of a driver is not there: nothing, some files Windows does without (their number), or files it needs */
+	private static int lacks(org.dbgl.util.Win3Inf.Driver d, List<File> system, List<File> windows) {
+		org.dbgl.util.Win3Inf.Files_ f = org.dbgl.util.Win3Inf.files(d, system, windows);
+		return f.complete() ? f.skipped().size(): Integer.MAX_VALUE;
+	}
+
+	/** the folders of Windows itself: its folder and, with a shared Windows, the one over it in the overlay */
+	private List<File> windowsFolders() {
+		List<File> result = new java.util.ArrayList<>();
+		if (over_ != null)
+			result.add(over_);
+		result.add(in_.dir());
+		return result;
+	}
+
 	/** the drivers by their description, those whose files are not all there marked; the one chosen before stays chosen */
 	private void fill(org.eclipse.swt.widgets.Combo combo, List<org.dbgl.util.Win3Inf.Driver> drivers) {
 		String was = combo.getText();
-		List<File> system = systemFolders();
-		String[] items = drivers.stream().map(d -> org.dbgl.util.Win3Inf.files(d, system).complete() ? d.description()
+		List<File> system = systemFolders(), windows = windowsFolders();
+		String[] items = drivers.stream().map(d -> org.dbgl.util.Win3Inf.files(d, system, windows).complete() ? d.description()
 				: text_.get("dialog.win3drivers.infincomplete", new Object[] {d.description()})).toArray(String[]::new);
 		combo.setItems(items);
 		int i = java.util.Arrays.asList(items).indexOf(was);
@@ -308,12 +336,12 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		if ((i < 0) || (i >= drivers.size()))
 			return;
 		org.dbgl.util.Win3Inf.Driver driver = drivers.get(i);
-		org.dbgl.util.Win3Inf.Files_ files = org.dbgl.util.Win3Inf.files(driver, systemFolders());
+		org.dbgl.util.Win3Inf.Files_ files = org.dbgl.util.Win3Inf.files(driver, systemFolders(), windowsFolders());
 		if (!files.complete()) {
 			Mess_.on(shell_).key("dialog.win3drivers.infmissing", new Object[] {driver.description(), String.join(", ", files.missing()), String.join(", ", files.packed())}).display();
 			return;
 		}
-		List<Change> changes = new java.util.ArrayList<>(driver.changes());
+		List<Change> changes = new java.util.ArrayList<>(org.dbgl.util.Win3Inf.changes(driver, files));
 		String name = driver.files().isEmpty() ? "": driver.files().get(0);
 		if (sound && (name.startsWith("sb") || name.startsWith("sndblst")))
 			changes.addAll(Win3Drivers.soundValues(dosboxSound()));
@@ -324,6 +352,8 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		List<String> brought = new java.util.ArrayList<>(files.toCopy().stream().map(File::getName).toList());
 		brought.addAll(files.toExpand().keySet());
 		String copies = brought.isEmpty() ? "": "\n\n" + text_.get("dialog.win3drivers.infcopy", new Object[] {String.join(", ", brought), driver.inf().getParent()});
+		if (!files.skipped().isEmpty())
+			copies += "\n\n" + text_.get("dialog.win3drivers.infskipped", new Object[] {String.join(", ", files.skipped())});
 		if (!Mess_.on(shell_).txt(text_.get("dialog.win3drivers.infconfirm", new Object[] {driver.description(), driver.inf().getName(), seen.getName() + Win3IniDialog.BACKUP, lines(changes)}) + copies
 				+ "\n\n" + text_.get("dialog.win3drivers.infgoon")).confirm())
 			return;
@@ -337,10 +367,13 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 				File base = over_ != null ? over_: in_.dir();
 				File system = Win3x.folder(base, "SYSTEM") != null ? Win3x.folder(base, "SYSTEM"): new File(base, "SYSTEM");
 				java.nio.file.Files.createDirectories(system.toPath());
+				// a file for the folder of Windows itself (an INI file of the driver) goes there
+				java.util.function.Function<String, File> target = n -> new File(driver.toWindows().contains(n.toLowerCase(java.util.Locale.ROOT)) ? base: system,
+					n.toUpperCase(java.util.Locale.ROOT));
 				for (File f: files.toCopy())
-					java.nio.file.Files.copy(f.toPath(), new File(system, f.getName().toUpperCase(java.util.Locale.ROOT)).toPath());
+					java.nio.file.Files.copy(f.toPath(), target.apply(f.getName()).toPath());
 				for (Map.Entry<String, byte[]> e: unpacked.entrySet())
-					java.nio.file.Files.write(new File(system, e.getKey()).toPath(), e.getValue());
+					java.nio.file.Files.write(target.apply(e.getKey()).toPath(), e.getValue());
 			}
 			File ini = Win3IniDialog.forWriting(seen, over_);
 			File backup = Win3IniDialog.write(ini, Win3Drivers.apply(Win3IniDialog.read(ini), changes));

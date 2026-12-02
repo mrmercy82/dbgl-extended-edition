@@ -32,7 +32,10 @@ Neu
   Grabber, Schriften, Auflösung), wie es Windows-Setup täte. Die Dateien des
   Treibers kopiert DBGL in den Ordner SYSTEM; gepackte (S3TRIO.DR_, mit
   COMPRESS.EXE von Microsoft gepackt) entpackt es dabei selbst. Fehlende
-  Dateien werden genannt.
+  Dateien werden genannt. Was dieses Windows nicht braucht und nicht hat (den
+  Grabber für den Standard-Modus, eine Schrift, die hier anders heißt), bleibt
+  in der SYSTEM.INI, wie es ist; so lässt sich auch nur die Auflösung eines
+  schon installierten Treibers umstellen.
 - Profileditor, Laufwerke: Startet das Hauptprogramm Windows 3.x, zeigt die
   Zeile „Windows startet:“, was Windows danach von selbst startet und woher
   (nach WIN, WIN.INI run=/load=, SYSTEM.INI shell=, Autostart-Gruppe). Ebenso
