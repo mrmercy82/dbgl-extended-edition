@@ -63,14 +63,14 @@ public final class BackupManager {
 
 	public static String contentText(ITextService text, Kind kind) {
 		String what = kind.restorable() ? "data": kind == Kind.UPDATE_PROGRAM ? "program": kind == Kind.FULL ? "full": kind == Kind.STICK_RETURN ? "stick"
-				: (kind == Kind.SAVEGAMES) || (kind == Kind.DELETED_SAVEGAMES) ? "savegames": "installer";
+				: (kind == Kind.SAVEGAMES) || (kind == Kind.DELETED_SAVEGAMES) ? "savegames": kind == Kind.WINDOWS3X ? "windows3x": "installer";
 		return text.get("dialog.backups.content." + what);
 	}
 
 	/** the cells of the row of a backup: lock, kind, content, version, date, size, file */
 	public static String[] row(ITextService text, Backup b, Locale locale) {
 		return new String[] {"", kindText(text, b.kind()), contentText(text, b.kind()),
-				(b.kind() == Kind.STICK_RETURN) || (b.kind() == Kind.SAVEGAMES) || (b.kind() == Kind.DELETED_SAVEGAMES) ? "": b.version().isEmpty() ? text.get("dialog.backups.unknownversion"): BackupCatalog.pretty(b.version()),
+				(b.kind() == Kind.STICK_RETURN) || (b.kind() == Kind.SAVEGAMES) || (b.kind() == Kind.DELETED_SAVEGAMES) || (b.kind() == Kind.WINDOWS3X) ? "": b.version().isEmpty() ? text.get("dialog.backups.unknownversion"): BackupCatalog.pretty(b.version()),
 				DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale).format(new Date(b.when())), DiskUsage.format(b.size(), locale), b.file().getName()};
 	}
 

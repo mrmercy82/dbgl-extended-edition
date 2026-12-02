@@ -158,7 +158,8 @@ public final class Win3Shared {
 
 	/** the folder with backup and snapshot while a game is being installed: next to the overlay, "name.install" */
 	public static final String INSTALL_SUFFIX = ".install";
-	private static final String SNAPSHOT = "snapshot.txt", BACKUP = "backup", STATE = "install.properties", CHOOSING = "choose", WRITTEN = "written.txt";
+	private static final String SNAPSHOT = "snapshot.txt", BACKUP = "backup", STATE = "install.properties", CHOOSING = "choose", WRITTEN = "written.txt", FRESH = "new",
+			RUNNING = "running.txt";
 	/** root files larger than this are not copied (a permanent swap file) */
 	private static final long ROOT_FILE_LIMIT = 8L * 1024 * 1024;
 	/** files of Windows that come and go by themselves */
@@ -184,8 +185,9 @@ public final class Win3Shared {
 	 * @param choosing the setup was taken over already (the shared Windows is as before); only the program of the game was
 	 *                 not chosen and confirmed yet - the installation is not finished before that
 	 * @param programs the new programs to choose from then (DOS paths)
+	 * @param fresh    the profile was made for an installation that was never begun: nothing was done to the shared Windows
 	 */
-	public record Pending(File dir, int profileId, File drive, File windows, File overlayRoot, long begun, boolean choosing, List<String> programs) {
+	public record Pending(File dir, int profileId, File drive, File windows, File overlayRoot, long begun, boolean choosing, List<String> programs, boolean fresh) {
 		/** the folder of the overlays (the installation's folder is in it): not part of the drive of Windows */
 		File overlays() {
 			return dir.getAbsoluteFile().getParentFile();
@@ -276,8 +278,8 @@ public final class Win3Shared {
 		java.util.Properties state = new java.util.Properties();
 		try (java.io.Reader r = java.nio.file.Files.newBufferedReader(stateFile.toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
 			state.load(r);
-			boolean choosing = CHOOSING.equals(state.getProperty("stage"));
-			if (!choosing && !new File(dir, SNAPSHOT).isFile())
+			boolean choosing = CHOOSING.equals(state.getProperty("stage")), fresh = FRESH.equals(state.getProperty("stage"));
+			if (!choosing && !fresh && !new File(dir, SNAPSHOT).isFile())
 				return null;
 			String programs = state.getProperty("programs", "");
 			long begun = stateFile.lastModified();
@@ -287,7 +289,7 @@ public final class Win3Shared {
 				// begun with an earlier test build: the time of the file
 			}
 			return new Pending(dir, Integer.parseInt(state.getProperty("profile", "-1")), new File(state.getProperty("drive")), new File(state.getProperty("windows")),
-				new File(state.getProperty("overlayroot")), begun, choosing, programs.isEmpty() ? List.of(): List.of(programs.split("\n")));
+				new File(state.getProperty("overlayroot")), begun, choosing, programs.isEmpty() ? List.of(): List.of(programs.split("\n")), fresh);
 		} catch (java.io.IOException | RuntimeException e) {
 			return null;
 		}
@@ -350,7 +352,7 @@ public final class Win3Shared {
 	 * stay as they are now (told).
 	 */
 	public static Installed abortInstall(Pending p, Runnable step) throws java.io.IOException {
-		if (p.choosing()) { // taken over already: nothing of it is on the shared Windows any more
+		if (p.choosing() || p.fresh()) { // taken over already, or never begun: nothing of it is on the shared Windows
 			forget(p);
 			return new Installed(0, 0, List.of(), List.of(), List.of());
 		}
@@ -365,9 +367,68 @@ public final class Win3Shared {
 	 */
 	public static Pending holdingBack(int profileId, File windows) {
 		for (Pending pending: pendingIn(overlaysDir()))
-			if ((pending.profileId() == profileId) || ((windows != null) && FilesUtils.samePath(pending.windows(), windows)))
+			if (!pending.fresh() && ((pending.profileId() == profileId) || ((windows != null) && FilesUtils.samePath(pending.windows(), windows))))
 				return pending;
 		return null;
+	}
+
+	/**
+	 * A profile was made for a game that has to be installed first; until the installation is begun, a note says so (stage
+	 * "new"): closed before, the profile only starts Windows, and DBGL can tell why and offer to install or to delete it.
+	 */
+	public static void notePlanned(Plan plan, int profileId, boolean dosboxX) throws java.io.IOException {
+		File dir = installDir(plan.overlay());
+		java.nio.file.Files.createDirectories(dir.toPath());
+		java.util.Properties state = new java.util.Properties();
+		state.setProperty("profile", String.valueOf(profileId));
+		state.setProperty("drive", plan.drive().getAbsolutePath());
+		state.setProperty("windows", plan.windows().getAbsolutePath());
+		state.setProperty("overlayroot", overlayRoot(plan.overlay().getAbsoluteFile(), dosboxX).getPath());
+		state.setProperty("begun", String.valueOf(System.currentTimeMillis()));
+		state.setProperty("stage", FRESH);
+		try (java.io.Writer w = java.nio.file.Files.newBufferedWriter(new File(dir, STATE).toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
+			state.store(w, "DBGL: a profile for a game to be installed under a shared Windows 3.x, the installation not begun");
+		}
+	}
+
+	/** the plan of an installation noted (to begin it later) */
+	public static Plan planOf(Pending p) {
+		return new Plan(p.drive(), p.windows(), overlayOf(p), null);
+	}
+
+	/**
+	 * DOSBox runs the setup: its process is noted, with the time it was started (a number alone may be another process
+	 * later). If DBGL ends meanwhile, the next one can tell that Windows is still running and not finish under it.
+	 */
+	public static void noteRunning(Pending p, long pid) throws java.io.IOException {
+		long started = ProcessHandle.of(pid).flatMap(h -> h.info().startInstant()).map(java.time.Instant::toEpochMilli).orElse(0L);
+		java.nio.file.Files.writeString(new File(p.dir(), RUNNING).toPath(), pid + "\n" + started + "\n");
+	}
+
+	public static void noteNotRunning(Pending p) {
+		try {
+			java.nio.file.Files.deleteIfExists(new File(p.dir(), RUNNING).toPath());
+		} catch (java.io.IOException e) {
+			// asked again then; the process is gone
+		}
+	}
+
+	/** true if the DOSBox noted for the setup of this installation still runs */
+	public static boolean setupRunning(Pending p) {
+		File note = new File(p.dir(), RUNNING);
+		if (!note.isFile())
+			return false;
+		try {
+			List<String> lines = java.nio.file.Files.readAllLines(note.toPath());
+			long pid = Long.parseLong(lines.get(0).strip()), started = lines.size() > 1 ? Long.parseLong(lines.get(1).strip()): 0;
+			java.util.Optional<ProcessHandle> handle = ProcessHandle.of(pid);
+			if (handle.isEmpty() || !handle.get().isAlive())
+				return false;
+			long now = handle.get().info().startInstant().map(java.time.Instant::toEpochMilli).orElse(0L);
+			return (started == 0) || (now == 0) || (Math.abs(now - started) < 2000);
+		} catch (java.io.IOException | RuntimeException e) {
+			return false;
+		}
 	}
 
 	/** the installation is finished (the program was chosen) or given up: its folder goes */
@@ -380,7 +441,7 @@ public final class Win3Shared {
 	 * has not written anything yet (told when the window of an installation is opened again)
 	 */
 	public static int newFiles(Pending p) {
-		return p.choosing() ? 0: newSince(p).size();
+		return p.choosing() || p.fresh() ? 0: newSince(p).size();
 	}
 
 	/** the files on the drive of Windows that were not there when the installation was begun (swap files left out) */
@@ -412,16 +473,17 @@ public final class Win3Shared {
 	 * every new file is, as before.
 	 */
 	public static void noteSetupEnded(Pending p) throws java.io.IOException {
-		if (!p.choosing())
+		if (!p.choosing() && !p.fresh())
 			java.nio.file.Files.write(new File(p.dir(), WRITTEN).toPath(), newSince(p), java.nio.charset.StandardCharsets.UTF_8);
 	}
 
 	private static final java.time.format.DateTimeFormatter BACKUP_STAMP = java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
-	private static final String BACKUP_PREFIX = "windows3x-";
+	/** the name of a lasting backup of a Windows folder begins with this (a kind of its own in the window of the backups) */
+	public static final String BACKUP_PREFIX = "dbgl-windows3x-";
 
-	/** where lasting backups of a shared Windows go: "windows3x" in the folder of DBGL's backups */
+	/** where lasting backups of a shared Windows go: the folder of DBGL's backups (until test 37 a folder "windows3x" in it) */
 	public static File windowsBackupsDir(File backups) {
-		return new File(backups, "windows3x");
+		return backups;
 	}
 
 	private static String backupName(File windows) {
@@ -473,6 +535,11 @@ public final class Win3Shared {
 			throw e;
 		}
 		java.nio.file.Files.move(part.toPath(), zip.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+		try {
+			BackupCatalog.setLocked(zip, true); // listed in the window of the backups, and not deleted there by accident
+		} catch (java.io.IOException e) {
+			// not locked: DBGL deletes none of this kind by itself anyway
+		}
 		return zip;
 	}
 

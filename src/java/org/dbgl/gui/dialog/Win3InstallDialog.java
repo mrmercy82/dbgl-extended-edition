@@ -209,6 +209,9 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 				if (!pending_.programs().isEmpty())
 					program_.select(0);
 				shell_.setDefaultButton(use_);
+			} else if (Win3Shared.setupRunning(pending_)) {
+				external_ = true; // nothing can be done here until that DOSBox has ended (watch sees it)
+				state_.setText(text_.get("dialog.win3install.running"));
 			} else {
 				int written = Win3Shared.newFiles(pending_);
 				state_.setText(written > 0 ? text_.get("dialog.win3install.resumewritten", new Object[] {begun, written})
@@ -227,8 +230,12 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 				.map(k -> text.get(k).replace("&", StringUtils.EMPTY)).toList());
 	}
 
+	/** a DOSBox started by an earlier DBGL still runs the setup (DBGL was ended meanwhile): found by its process, see Win3Shared */
+	private boolean external_;
+	private boolean noted_;
+
 	private boolean dosboxRuns() {
-		return (running_ != null) && running_.isAlive();
+		return ((running_ != null) && running_.isAlive()) || external_;
 	}
 
 	private void buttons() {
@@ -268,7 +275,17 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 	 * @return true if it was given up (the profile is gone then)
 	 */
 	public static boolean giveUp(Shell shell, org.dbgl.service.ITextService text, Profile profile, Win3Shared.Pending pending, File overlay) {
-		if (!Mess_.on(shell).key("dialog.win3install.confirmundo", new Object[] {profile.getTitle()}).confirm())
+		return giveUp(shell, text, profile, pending, overlay, true);
+	}
+
+	/** @param ask false if the user was asked already (a profile whose installation was never begun, deleted on request) */
+	public static boolean giveUp(Shell shell, org.dbgl.service.ITextService text, Profile profile, Win3Shared.Pending pending, File overlay, boolean ask) {
+		// not under a Windows that is still running the setup
+		if ((pending != null) && Win3Shared.setupRunning(pending)) {
+			Mess_.on(shell).key("dialog.win3install.running").warning();
+			return false;
+		}
+		if (ask && !Mess_.on(shell).key("dialog.win3install.confirmundo", new Object[] {profile.getTitle()}).confirm())
 			return false;
 		try {
 			if (pending != null)
@@ -277,8 +294,11 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 				}
 			// the folder for changes: only one DBGL made, in its folder of them
 			File overlays = Win3Shared.overlaysDir().getAbsoluteFile();
-			if ((overlay != null) && overlays.equals(overlay.getAbsoluteFile().getParentFile()) && overlay.isDirectory())
-				org.apache.commons.io.FileUtils.deleteDirectory(overlay);
+			if ((overlay != null) && overlays.equals(overlay.getAbsoluteFile().getParentFile())) {
+				if (overlay.isDirectory())
+					org.apache.commons.io.FileUtils.deleteDirectory(overlay);
+				org.apache.commons.io.FileUtils.deleteDirectory(Win3Shared.installDir(overlay)); // also the note of one never begun
+			}
 			new ProfileRepository().remove(profile, true, true, true);
 			return true;
 		} catch (java.io.IOException | java.sql.SQLException | RuntimeException e) {
@@ -292,8 +312,25 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 		shell_.getDisplay().timerExec(500, () -> {
 			if (shell_.isDisposed())
 				return;
-			if ((running_ != null) && !running_.isAlive()) {
+			// the process of DOSBox noted while it runs: DBGL may be ended before it
+			if ((running_ != null) && running_.isAlive() && !noted_ && inSetup()) {
+				Long pid = ExecuteUtils.pidOf(running_);
+				if (pid != null)
+					try {
+						Win3Shared.noteRunning(pending_, pid);
+						noted_ = true;
+					} catch (java.io.IOException | RuntimeException e) {
+						noted_ = true; // not noted: as it was before
+					}
+			}
+			boolean externalEnded = external_ && ((pending_ == null) || !Win3Shared.setupRunning(pending_));
+			if (externalEnded)
+				external_ = false;
+			if (((running_ != null) && !running_.isAlive()) || externalEnded) {
 				running_ = null;
+				noted_ = false;
+				if (pending_ != null)
+					Win3Shared.noteNotRunning(pending_);
 				if (inSetup())
 					try {
 						Win3Shared.noteSetupEnded(pending_); // the new files now are the ones of the setup

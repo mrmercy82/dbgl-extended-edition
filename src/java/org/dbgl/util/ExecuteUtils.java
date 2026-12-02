@@ -474,6 +474,13 @@ public class ExecuteUtils {
 	}
 
 	private static volatile Thread lastStarted_;
+	private static final Map<Thread, Long> PIDS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+	/** alpha 55: the process of the DOSBox a thread of {@link #lastStarted()} started, null while it has not started one */
+	public static Long pidOf(Thread started) {
+		return started == null ? null: PIDS.get(started);
+	}
+
 
 	/** alpha 52: ScummVM with the game of the profile (its target), in a thread like DOSBox; the play time counted for playTimeProfileId */
 	private static void runScummvm(Profile prof, DosboxVersion v, int playTimeProfileId, Display display) throws IOException {
@@ -716,6 +723,8 @@ public class ExecuteUtils {
 		System.out.println();
 		long startMillis = System.currentTimeMillis();
 		Process proc = pb.start();
+		if (dosbox)
+			PIDS.put(Thread.currentThread(), proc.pid());
 		DosboxStatusWindow statusWindow = showStatusWindow ? DosboxStatusWindow.open(StringUtils.join(execCommands, ' ')): null;
 		int linkProfile = LINK_PROFILE.get();
 		if (statusWindow != null)

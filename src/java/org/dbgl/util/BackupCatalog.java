@@ -64,7 +64,9 @@ public final class BackupCatalog {
 		/** alpha 52: backups of saved games DBGL packed into a ZIP file: before they moved, of deleted profiles */
 		SAVEGAMES(false),
 		/** alpha 52: a folder in savegames\deleted: the backups of saved games of a deleted profile, kept */
-		DELETED_SAVEGAMES(false);
+		DELETED_SAVEGAMES(false),
+		/** alpha 55: the folder of a shared Windows 3.x, packed before a game was installed on it (unpacked by hand) */
+		WINDOWS3X(false);
 
 		private final boolean restorable_;
 
@@ -137,6 +139,8 @@ public final class BackupCatalog {
 			return Kind.FULL;
 		if (name.startsWith("dbgl-savegames-")) // alpha 52: before the move, of deleted profiles
 			return Kind.SAVEGAMES;
+		if (name.startsWith(Win3Shared.BACKUP_PREFIX))
+			return Kind.WINDOWS3X;
 		if (name.startsWith("dbgl-backup-before-update-"))
 			return Kind.UPDATE_DATA;
 		if (name.startsWith("dbgl-program-"))

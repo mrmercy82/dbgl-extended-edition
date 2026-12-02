@@ -47,7 +47,9 @@ Neu
   Installationsprogramm schon geschrieben hat; oder dass nur noch das Programm
   zu wählen ist) und schlägt den nächsten Schritt vor. Vor dem ersten Start
   der Installation bietet DBGL eine dauerhafte Sicherung des Windows-Ordners
-  an (ZIP-Datei im Ordner der Sicherungen, Unterordner windows3x).
+  an (ZIP-Datei im Ordner der Sicherungen; im Fenster der Sicherungen als
+  eigene Art „Windows 3.x vor einer Installation“, zurückholen durch
+  Entpacken von Hand).
 - Prüfen, Windows 3.x: Braucht das Spiel, das Windows startet, etwas, das
   diesem Windows fehlt, sagt DBGL es: Win32s für ein 32-Bit-Programm, Video for
   Windows für Videos AVI, QuickTime for Windows für Videos MOV (gesucht im
@@ -142,9 +144,6 @@ Geändert
   Der Ordner export ist vorgewählt, wie bei den Berichten, und die gespeicherte
   Datei wird danach markiert in ihrem Ordner gezeigt. Kopieren und Speichern
   gehen erst, wenn der Bericht fertig ist.
-- Voreinstellungen „Windows 3.1“ und „Windows 95/98“ mit DOSBox-X: Ein Klick
-  ins Fenster fängt die Maus ein ([sdl] autolock = true). Ohne das bewegt sich
-  der Mauszeiger in Windows nicht, bis die Maus von Hand eingefangen wird.
 - Profileditor: Vor dem Speichern zeigt DBGL jetzt von Haus aus, was sich in
   der Konfigurationsdatei ändert (seit alpha 54 nur auf Wunsch). Im Fenster
   selbst lässt es sich mit „Zukünftig ausblenden“ abstellen; der Tooltip sagt,
@@ -172,7 +171,12 @@ Geändert
   ist), bleibt, wo es ist, und wird genannt, statt in den Änderungsordner des
   Spiels zu wandern. Das Fenster lässt sich nicht schließen, solange DOSBox
   mit der Installation läuft. Wird ein Profil mit offener Installation
-  gelöscht, setzt DBGL das gemeinsame Windows dabei zurück.
+  gelöscht, setzt DBGL das gemeinsame Windows dabei zurück. Wurde DBGL
+  beendet, während DOSBox mit dem Installationsprogramm noch lief, erkennt
+  das nächste DBGL den laufenden Prozess: Abschließen und Zurücksetzen gehen
+  erst, wenn DOSBox beendet ist. Ein Profil, dessen Installation nie begonnen
+  wurde, meldet DBGL als solches (am gemeinsamen Windows wurde nichts
+  geändert) und bietet an, jetzt zu installieren oder das Profil zu löschen.
 - Statistik, Speicherplatz: Der DOSroot von DBGL zählt jetzt immer als
   Spieleordner (bisher nur, wenn mindestens zwei Profile ihre Spielordner
   direkt darin hatten).

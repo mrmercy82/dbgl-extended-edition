@@ -8183,6 +8183,26 @@ public class Dbgl0102Tests {
 			Files.writeString(new File(other, "TOOL.DAT").toPath(), "changed!");
 			Files.writeString(new File(win, "WIN386.SWP").toPath(), "swap"); // comes and goes: not the profile's
 
+			// DOSBox with the setup is noted by its process: a DBGL started later can tell that it still runs
+			assertFalse(org.dbgl.util.Win3Shared.setupRunning(p));
+			org.dbgl.util.Win3Shared.noteRunning(p, ProcessHandle.current().pid());
+			assertTrue(org.dbgl.util.Win3Shared.setupRunning(p));
+			Files.writeString(new File(p.dir(), "running.txt").toPath(), "999999999\n0\n"); // no such process
+			assertFalse(org.dbgl.util.Win3Shared.setupRunning(p));
+			org.dbgl.util.Win3Shared.noteRunning(p, ProcessHandle.current().pid());
+			org.dbgl.util.Win3Shared.noteNotRunning(p);
+			assertFalse(org.dbgl.util.Win3Shared.setupRunning(p));
+			// a profile made for an installation never begun: noted as such, holds nothing back, forgotten when given up
+			File overlayNew = new File(new File(root, "WIN3OVL"), "Fresh");
+			org.dbgl.util.Win3Shared.Plan planNew = org.dbgl.util.Win3Shared.planToInstall(drive, overlayNew);
+			org.dbgl.util.Win3Shared.notePlanned(planNew, 77, false);
+			org.dbgl.util.Win3Shared.Pending fresh = org.dbgl.util.Win3Shared.pending(org.dbgl.util.Win3Shared.installDir(overlayNew));
+			assertTrue(fresh.fresh() && !fresh.choosing() && (fresh.profileId() == 77));
+			assertEquals(planNew.windows().getAbsoluteFile(), org.dbgl.util.Win3Shared.planOf(fresh).windows().getAbsoluteFile());
+			assertEquals(overlayNew.getAbsoluteFile(), org.dbgl.util.Win3Shared.planOf(fresh).overlay());
+			assertEquals(0, org.dbgl.util.Win3Shared.newFiles(fresh));
+			org.dbgl.util.Win3Shared.abortInstall(fresh, null);
+			assertFalse(org.dbgl.util.Win3Shared.installDir(overlayNew).exists());
 			// opened again before it is taken over: the setup has written (new files; the swap file is none)
 			assertFalse(p.choosing());
 			assertTrue(org.dbgl.util.Win3Shared.newFiles(p) > 0);
@@ -8191,6 +8211,9 @@ public class Dbgl0102Tests {
 			assertNull(org.dbgl.util.Win3Shared.lastWindowsBackup(win, backups));
 			File zip = org.dbgl.util.Win3Shared.backupWindows(win, backups, null);
 			assertEquals(zip, org.dbgl.util.Win3Shared.lastWindowsBackup(win, backups));
+			assertEquals(backups.getAbsoluteFile(), zip.getAbsoluteFile().getParentFile()); // among the backups, a kind of its own, locked
+			assertEquals(org.dbgl.util.BackupCatalog.Kind.WINDOWS3X, org.dbgl.util.BackupCatalog.kindOf(zip.getName()));
+			assertTrue(org.dbgl.util.BackupCatalog.locked(backups).contains(zip.getName()));
 			try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(zip)) {
 				assertNotNull(z.getEntry(win.getName() + "/WIN.INI"));
 				assertNull(z.getEntry(win.getName() + "/WIN386.SWP"));

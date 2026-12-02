@@ -56,14 +56,13 @@ public final class Presets {
 
 	public static final List<Preset> BUILT_IN = List.of(
 		new Preset("dialog.preset.win9x", true, List.of(e("dosbox", "memsize", "64"), e("cpu", "cputype", "pentium_mmx", "pentium", "pentium_slow"), e("cpu", "core", "normal"),
-			e("dos", "ems", "off", "false"), e("sdl", "autolock", "true"))),
+			e("dos", "ems", "off", "false"))),
 		new Preset("dialog.preset.win31", true, List.of(e("dosbox", "machine", "svga_s3", "svga_s3trio64", "vesa_nolfb"), e("dosbox", "memsize", "16"),
 			e("cpu", "cputype", "486", "486_slow", "486_prefetch", "auto"), e("cpu", "core", "normal"), e("dos", "ems", "off", "false"),
 			// DOSBox Staging 0.83: Alt+Tab and the like go to Windows in DOSBox, not to the host (alpha 48)
-			e("sdl", "keyboard_capture", "on"),
-			// alpha 55, DOSBox-X: a click into its window captures the mouse (its "autolock" is off unless set; Windows uses its own
-			// mouse driver and gets no movement until the mouse is captured - guide "Installing Windows 3.1x" of DOSBox-X)
-			e("sdl", "autolock", "true"))),
+			// (test 31 to 37 also set [sdl] autolock = true for DOSBox-X; taken out again: with it the pointer jumped in Windows
+			// 3.11 in a test over remote control, the cause not found yet)
+			e("sdl", "keyboard_capture", "on"))),
 		new Preset("dialog.preset.slow", true, List.of(e("cpu", "core", "normal"), e("cpu", "cputype", "286", "386", "auto"), e("cpu", "cycles", "fixed 3000"),
 			e("cpu", "cpu_cycles", "3000"), e("cpu", "cpu_cycles_protected", "3000"))),
 		new Preset("dialog.preset.fast", true, List.of(e("cpu", "core", "dynamic", "auto"), e("cpu", "cputype", "auto"), e("cpu", "cycles", "max"),

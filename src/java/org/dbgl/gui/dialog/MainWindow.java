@@ -6818,6 +6818,28 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			if (prof == null)
 				continue;
 			String begun = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(new java.util.Date(pending.begun()));
+			// a profile made for an installation that was never begun: nothing was done to the shared Windows. Told (when DBGL
+			// starts, at the import, and when that profile is started: it only starts Windows), with the offer to install now or
+			// to delete the profile, which has no consequences
+			if (pending.fresh()) {
+				if (starting && (pending.profileId() != toStart.getId()))
+					continue;
+				int answer = Mess_.on(shell_).key("dialog.win3install.pendingfresh", new Object[] {prof.getTitle(), begun}).tooltips(null, null, text_.get("dialog.win3install.later.tip"))
+						.choose(text_.get("dialog.win3shared.title"), text_.get("dialog.win3install.installnow"), text_.get("dialog.win3install.deleteprofile"),
+							text_.get("dialog.win3install.later"));
+				try {
+					if (answer == SWT.YES) {
+						prof.resetAndLoadConfiguration();
+						new Win3InstallDialog(shell_, prof, org.dbgl.util.Win3Shared.planOf(pending), null).open();
+					} else if (answer == SWT.NO)
+						Win3InstallDialog.giveUp(shell_, text_, prof, pending, org.dbgl.util.Win3Shared.overlayOf(pending), false);
+					if (answer != SWT.CANCEL)
+						updateProfilesList(java.util.Set.of(prof.getId()));
+				} catch (IOException e) {
+					Mess_.on(shell_).exception(e).warning();
+				}
+				return answer;
+			}
 			String question = text_.get(pending.choosing() ? "dialog.win3install.pendingchoose": "dialog.win3install.pending", new Object[] {prof.getTitle(), begun});
 			org.dbgl.util.Win3x.Started started = toStart == null ? null: org.dbgl.util.Win3x.of(toStart);
 			if ((started != null) && usesWindowsOfPending(toStart, started))
