@@ -635,7 +635,10 @@ public final class ProfileChecks {
 					if (img.isFile() && (name.endsWith(".mds") || name.endsWith(".mdf"))) {
 						if (!staging083 && !dosboxX)
 							result.add(new Problem("mdsneedsstaging083", img.getName()));
-						else if (FilesUtils.mdsOf(img) != null)
+						else if (dosboxX) { // alpha 55: it does not read the .mds, DBGL gives it the .mdf at the start
+							if (FilesUtils.mdfOf(img) != null)
+								result.add(new Problem("mdsdosboxx", img.getName(), FilesUtils.mdfOf(img).getName()));
+						} else if (FilesUtils.mdsOf(img) != null)
 							result.add(new Problem("mdfinsteadofmds", img.getName(), FilesUtils.mdsOf(img).getName()));
 					}
 				}

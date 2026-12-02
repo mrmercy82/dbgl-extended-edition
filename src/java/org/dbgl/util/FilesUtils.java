@@ -194,6 +194,22 @@ public class FilesUtils {
 		return filename.toLowerCase().endsWith(".mds");
 	}
 
+	/**
+	 * alpha 55: for an .mds, the .mdf next to it (or null). DOSBox-X does not read the .mds ("Could not load image file", seen
+	 * with 2026.12.01), but the .mdf as a raw image (the data track; without the .mds no CD audio tracks).
+	 */
+	public static File mdfOf(File mds) {
+		if ((mds == null) || !isMdsImage(mds.getName()))
+			return null;
+		String base = mds.getName().substring(0, mds.getName().length() - 4);
+		for (String ext: new String[] {".mdf", ".MDF", ".Mdf"}) {
+			File mdf = new File(mds.getParentFile(), base + ext);
+			if (mdf.isFile())
+				return mdf;
+		}
+		return null;
+	}
+
 	/** for an .mdf, the .mds next to it that DOSBox Staging mounts (or null) */
 	public static File mdsOf(File mdf) {
 		if ((mdf == null) || !mdf.getName().toLowerCase().endsWith(".mdf"))

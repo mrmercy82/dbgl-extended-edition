@@ -147,6 +147,10 @@ Fixed
 - Download DOSBox, DOSBox-X on Windows for ARM: no file was offered, only the
   page, because the files for ARM have no “win” in their names
   (dosbox-x-vsbuild-arm64-...). The one for ARM64 is offered now.
+- CD image of the kind MDS/MDF with DOSBox-X: DOSBox-X does not read the .mds
+  file ("Could not load image file"), the drive was missing then. DBGL gives
+  DOSBox-X the .mdf file next to it now (without CD audio tracks); “Check
+  profiles” says so instead of recommending the .mds file.
 - Add a drive: a program (e.g. WIN.COM) chosen as an image gave “imgmount ...
   -t cdrom”. DBGL now says that it is no image and how a folder becomes a
   drive.

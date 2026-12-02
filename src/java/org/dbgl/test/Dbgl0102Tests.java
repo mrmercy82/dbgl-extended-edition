@@ -8130,4 +8130,41 @@ public class Dbgl0102Tests {
 			org.apache.commons.io.FileUtils.deleteDirectory(root);
 		}
 	}
+
+	/**
+	 * alpha 55: DOSBox-X does not read an .mds CD image ("Could not load image file: ...CivNet.mds", 2026.12.01): it gets the
+	 * .mdf next to it; DOSBox Staging keeps the .mds
+	 */
+	@Test
+	public void testMdsBecomesMdfForDosboxX() throws IOException {
+		File dir = Files.createTempDirectory("dbgl-mds-").toFile();
+		try {
+			File mds = new File(dir, "Game.mds"), mdf = new File(dir, "Game.MDF"), alone = new File(dir, "Alone.mds");
+			Files.writeString(mds.toPath(), "mds");
+			Files.writeString(mdf.toPath(), "mdf");
+			Files.writeString(alone.toPath(), "mds");
+			assertEquals(mdf, org.dbgl.util.FilesUtils.mdfOf(mds));
+			assertNull(org.dbgl.util.FilesUtils.mdfOf(alone));
+			assertNull(org.dbgl.util.FilesUtils.mdfOf(mdf));
+			String autoexec = "[autoexec]\nimgmount D \"" + mds.getPath() + "\" -t cdrom\nimgmount E \"" + alone.getPath() + "\" -t cdrom\n";
+			org.dbgl.model.aggregate.DosboxVersion vx = DosboxVersionFactory.create("DOSBox-X", SettingsService.DOSBOX_X_DOSBOX_FAM.title_, "2026.12.01", false, true, false, null, "dosboxx", "",
+				"", "dosboxx/dosbox-x.conf");
+			org.dbgl.model.aggregate.Profile px = org.dbgl.model.factory.ProfileFactory.create(vx, null);
+			px.getConfiguration().loadDataWithAutoexec(GenericTextService.getInstance(), autoexec, null, null);
+			assertTrue(px.adaptImageMountsToDosbox());
+			List<org.dbgl.model.conf.mount.Mount> mx = px.getConfiguration().getAutoexec().getMountingpoints();
+			assertEquals(mdf.getPath(), ((org.dbgl.model.conf.mount.ImageMount)mx.get(0)).getImgPathStrings()[0]);
+			assertTrue(mx.get(0).toString(), mx.get(0).toString().contains("Game.MDF") && mx.get(0).toString().toLowerCase().startsWith("imgmount d "));
+			assertEquals(alone.getPath(), ((org.dbgl.model.conf.mount.ImageMount)mx.get(1)).getImgPathStrings()[0]); // no .mdf: as it is
+			assertFalse(px.adaptImageMountsToDosbox()); // nothing left to change
+			org.dbgl.model.aggregate.DosboxVersion vs = DosboxVersionFactory.create("DOSBox Staging 0.83.1", SettingsService.STAGING_DOSBOX_FAM.title_, "0.83.1", false, true, false, null,
+				"staging", "", "", "staging/dosbox.conf");
+			org.dbgl.model.aggregate.Profile ps = org.dbgl.model.factory.ProfileFactory.create(vs, null);
+			ps.getConfiguration().loadDataWithAutoexec(GenericTextService.getInstance(), autoexec, null, null);
+			ps.adaptImageMountsToDosbox();
+			assertEquals(mds.getPath(), ((org.dbgl.model.conf.mount.ImageMount)ps.getConfiguration().getAutoexec().getMountingpoints().get(0)).getImgPathStrings()[0]);
+		} finally {
+			org.apache.commons.io.FileUtils.deleteDirectory(dir);
+		}
+	}
 }

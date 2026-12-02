@@ -249,6 +249,25 @@ public abstract class TemplateProfileBase extends GenerationAwareConfigurable {
 				changed = true;
 			}
 		}
+		// alpha 55: DOSBox-X does not read an .mds (Alcohol 120%, Daemon Tools): it gets the .mdf next to it
+		if (StringUtils.defaultString(dosboxVersion_.getFamily()).toLowerCase().contains("dosbox-x"))
+			for (org.dbgl.model.conf.mount.Mount m: configuration_.getAutoexec().getMountingpoints())
+				if (m instanceof org.dbgl.model.conf.mount.ImageMount im) {
+					String[] paths = im.getImgPathStrings();
+					java.io.File[] files = im.getCanonicalImgPaths();
+					boolean swapped = false;
+					for (int i = 0; (i < paths.length) && (i < files.length); i++) {
+						java.io.File mdf = org.dbgl.util.FilesUtils.mdfOf(files[i]);
+						if (mdf != null) {
+							paths[i] = paths[i].substring(0, paths[i].length() - 4) + mdf.getName().substring(mdf.getName().length() - 4);
+							swapped = true;
+						}
+					}
+					if (swapped) {
+						im.setImgPaths(paths);
+						changed = true;
+					}
+				}
 		return changed;
 	}
 

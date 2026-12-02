@@ -152,6 +152,10 @@ Fehler behoben
 - DOSBox herunterladen, DOSBox-X unter Windows für ARM: Es wurde keine Datei
   angeboten, nur die Seite, weil die Dateien für ARM kein „win“ im Namen tragen
   (dosbox-x-vsbuild-arm64-...). Jetzt wird die für ARM64 angeboten.
+- CD-Abbild im Format MDS/MDF mit DOSBox-X: DOSBox-X liest die .mds-Datei
+  nicht ("Could not load image file"), das Laufwerk fehlte dann. DBGL gibt
+  DOSBox-X jetzt die .mdf-Datei daneben (ohne CD-Audiospuren); „Profile
+  prüfen“ sagt es, statt die .mds-Datei zu empfehlen.
 - Laufwerk hinzufügen: Ein Programm (z. B. WIN.COM) als Abbild gewählt ergab
   „imgmount ... -t cdrom“. DBGL sagt jetzt, dass es kein Abbild ist und wie
   ein Ordner zum Laufwerk wird.
