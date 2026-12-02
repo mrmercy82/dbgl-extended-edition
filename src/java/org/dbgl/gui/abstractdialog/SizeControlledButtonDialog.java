@@ -44,6 +44,11 @@ public abstract class SizeControlledButtonDialog<T> extends SizeControlledDialog
 		super(parent, dialogName);
 	}
 
+	/** alpha 55: with a style of its own (a window that does not block the others of DBGL: no SWT.APPLICATION_MODAL) */
+	protected SizeControlledButtonDialog(Shell parent, int shellStyle, String dialogName) {
+		super(parent, shellStyle, dialogName);
+	}
+
 	@Override
 	protected void onShellInit() {
 		super.onShellInit();

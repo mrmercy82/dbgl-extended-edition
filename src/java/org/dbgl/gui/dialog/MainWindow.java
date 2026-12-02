@@ -6707,6 +6707,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	}
 
 	private void doAddWin3SharedGame() {
+		if (Win3InstallDialog.showOpen()) // one installation at a time: its window to the front
+			return;
 		// alpha 55: an installation under the shared Windows begun and not finished (the window closed, DBGL ended): first
 		for (org.dbgl.util.Win3Shared.Pending pending: org.dbgl.util.Win3Shared.pendingIn(org.dbgl.util.Win3Shared.overlaysDir())) {
 			Profile prof = profilesList_.stream().filter(p -> p.getId() == pending.profileId()).findFirst().orElse(null);

@@ -56,6 +56,16 @@ import org.eclipse.swt.widgets.Shell;
 public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 
 	private static final int MAX_LISTED = 12;
+	private static Shell open_;
+
+	/** true while such a window is open (one at a time); it is brought to the front then */
+	public static boolean showOpen() {
+		if ((open_ == null) || open_.isDisposed())
+			return false;
+		open_.setMinimized(false);
+		open_.forceActive();
+		return true;
+	}
 
 	private final Profile profile_;
 	private final Win3Shared.Plan plan_;
@@ -72,7 +82,9 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 	 * @param pending an installation begun before, or null
 	 */
 	public Win3InstallDialog(Shell parent, Profile profile, Win3Shared.Plan plan, Win3Shared.Pending pending) {
-		super(parent, "win3installdialog");
+		// not modal: the window of DBGL with the log of DOSBox (shown for DOSBox-X) could not be brought to the front while
+		// this one was open, and one may want to look something up in DBGL while the setup runs
+		super(parent, SWT.TITLE | SWT.CLOSE | SWT.BORDER | SWT.RESIZE, "win3installdialog");
 		profile_ = profile;
 		plan_ = plan;
 		pending_ = pending;
@@ -86,6 +98,7 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 
 	@Override
 	protected void onShellCreated() {
+		open_ = shell_;
 		contents_.setLayout(new GridLayout(2, false));
 		Label info = new Label(contents_, SWT.WRAP);
 		info.setText(text_.get("dialog.win3install.info"));
