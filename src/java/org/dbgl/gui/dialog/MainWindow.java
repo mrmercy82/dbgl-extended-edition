@@ -6743,8 +6743,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	 * setup ran on would see it half installed, and one that is that Windows would write into it what then goes into the
 	 * folder for changes of the other game.
 	 *
-	 * @return false if the profile is not to be started now: whenever there was an installation to ask about, also if it was
-	 *         put off (the user starts the profile again when it is finished or given up)
+	 * @return false if the profile is not to be started now: the installation was finished or given up (start it again), or
+	 *         it was put off and the profile uses that very Windows
 	 */
 	private boolean pendingWin3InstallAllows(Profile toStart) {
 		try {
@@ -6754,20 +6754,31 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			org.dbgl.util.Win3x.Started started = org.dbgl.util.Win3x.of(toStart);
 			if (started == null)
 				return true; // no Windows 3.x
-			// test 34: no profile with Windows 3.x is started while an installation is not finished - not with "Later" either,
-			// and also when only the program of the game is not chosen yet (until test 33 only a profile on the very Windows
-			// of an installation whose setup was not taken over was held back)
+			// asked before any profile with Windows 3.x. With "Later" one that has nothing to do with the Windows of the
+			// installation is started; the profile being installed and every profile on that Windows are not, until the
+			// installation is finished or given up - also when only the program of the game is not chosen yet (test 34)
 			int answer = askPendingWin3Install(toStart, true);
-			return answer == 0; // none of a profile that is still there
+			if (answer == 0)
+				return true; // none of a profile that is still there
+			if (answer != SWT.CANCEL)
+				return false;
+			return !usesWindowsOfPending(toStart, started);
 		} catch (RuntimeException e) {
 			e.printStackTrace();
 			return true; // the question is no reason not to start
 		}
 	}
 
+	private static boolean usesWindowsOfPending(Profile prof, org.dbgl.util.Win3x.Started started) {
+		for (org.dbgl.util.Win3Shared.Pending pending: org.dbgl.util.Win3Shared.pendingIn(org.dbgl.util.Win3Shared.overlaysDir()))
+			if ((pending.profileId() == prof.getId()) || org.dbgl.util.FilesUtils.samePath(pending.windows(), started.install().dir()))
+				return true;
+		return false;
+	}
+
 	/**
 	 * @param toStart the profile about to be started, or null
-	 * @param starting a profile with Windows 3.x is being started (it is not, whatever the answer)
+	 * @param starting a profile with Windows 3.x is being started
 	 * @return 0 if there is no installation to ask about, else the answer: SWT.YES finished (its window was shown), SWT.NO
 	 *         given up, SWT.CANCEL later
 	 */
@@ -6779,7 +6790,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			String begun = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(new java.util.Date(pending.begun()));
 			String question = text_.get(pending.choosing() ? "dialog.win3install.pendingchoose": "dialog.win3install.pending", new Object[] {prof.getTitle(), begun});
 			org.dbgl.util.Win3x.Started started = toStart == null ? null: org.dbgl.util.Win3x.of(toStart);
-			if (started != null)
+			if ((started != null) && usesWindowsOfPending(toStart, started))
 				question += "\n\n" + text_.get("dialog.win3install.pendingsame", new Object[] {toStart.getTitle()});
 			int answer = Mess_.on(shell_).txt(question)
 					.tooltips(text_.get("dialog.win3install.finishnow.tip"), text_.get("dialog.win3install.undo.tip"), text_.get("dialog.win3install.later.tip"))

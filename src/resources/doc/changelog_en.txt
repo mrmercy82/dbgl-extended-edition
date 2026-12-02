@@ -151,10 +151,10 @@ Changed
   by the preview when closing with OK).
 - If an installation under a shared Windows 3.x is not finished, DBGL asks
   about it when a profile with Windows 3.x is started as well, with the title
-  and when the installation was begun. Until it is finished or given up, no
-  profile with Windows 3.x is started, not with “Later” either. The buttons
-  “Finish now”, “Cancel and undo” and “Later” say in their tooltips what
-  they do.
+  and when the installation was begun. A profile that uses the same Windows is
+  not started before that is done (not with “Later” either; profiles with
+  another Windows are started then). The buttons “Finish now”, “Cancel and
+  undo” and “Later” say in their tooltips what they do.
 
 Fixed
 - Import from a folder: with DOSBox Staging 0.82 or newer as the default

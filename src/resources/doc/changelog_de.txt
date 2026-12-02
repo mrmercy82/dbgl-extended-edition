@@ -157,10 +157,11 @@ Geändert
   hatte, zeigte erst die Vorschau beim Schließen mit OK).
 - Ist eine Installation unter einem gemeinsamen Windows 3.x nicht
   abgeschlossen, fragt DBGL auch beim Start eines Profils mit Windows 3.x
-  danach, mit Titel und Beginn der Installation. Bis sie abgeschlossen
-  oder aufgegeben ist, wird kein Profil mit Windows 3.x gestartet, auch nicht
-  mit „Später“. Die Knöpfe „Jetzt abschließen“, „Abbrechen und zurücksetzen“
-  und „Später“ sagen im Tooltip, was sie tun.
+  danach, mit Titel und Beginn der Installation. Ein Profil, das dasselbe
+  Windows benutzt, wird erst gestartet, wenn das erledigt ist (auch nicht mit
+  „Später“; Profile mit einem anderen Windows starten dann). Die Knöpfe
+  „Jetzt abschließen“, „Abbrechen und zurücksetzen“ und „Später“ sagen im
+  Tooltip, was sie tun.
 
 Fehler behoben
 - Import aus einem Ordner: Mit DOSBox Staging ab 0.82 als Standard-Version
