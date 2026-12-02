@@ -7644,16 +7644,17 @@ public class Dbgl0102Tests {
 		assertNull(org.dbgl.util.PluginTexts.check(dir, java.util.Locale.GERMAN)); // the same as shipped
 		// blanks at the end of a text are no difference (the files in dbgl.jar have them taken off by the build)
 		File general = new File(dir, "MessagesBundle.properties");
-		Files.writeString(general.toPath(), Files.readString(general.toPath(), StandardCharsets.UTF_8).replaceFirst("(?m)^(button\\.ok = .*?)\\r?$", "$1  "), StandardCharsets.UTF_8);
+		Files.writeString(general.toPath(), Files.readString(general.toPath(), StandardCharsets.UTF_8).replaceFirst("(?m)^(button\\.ok\\s*=.*?)\\r?$", "$1  "), StandardCharsets.UTF_8);
 		assertNull(org.dbgl.util.PluginTexts.check(dir, java.util.Locale.GERMAN));
 		// an older German file: one text reads differently, one is missing; the French one differs too, but is not in use
 		File de = new File(dir, "MessagesBundle_de.properties");
 		List<String> lines = new java.util.ArrayList<>(Files.readAllLines(de.toPath(), StandardCharsets.UTF_8));
 		int at = -1, gone = -1;
 		for (int i = 0; i < lines.size(); i++) {
-			if (lines.get(i).startsWith("dialog.win3install.pending = "))
+			// (with or without blanks around "=": the files in the jar the build makes are written compactly)
+			if (lines.get(i).matches("dialog\\.win3install\\.pending\\s*=.*"))
 				at = i;
-			if (lines.get(i).startsWith("dialog.win3install.later = "))
+			if (lines.get(i).matches("dialog\\.win3install\\.later\\s*=.*"))
 				gone = i;
 		}
 		lines.set(at, "dialog.win3install.pending = an older text");
