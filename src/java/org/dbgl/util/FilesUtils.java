@@ -201,12 +201,21 @@ public class FilesUtils {
 	public static File mdfOf(File mds) {
 		if ((mds == null) || !isMdsImage(mds.getName()))
 			return null;
-		String base = mds.getName().substring(0, mds.getName().length() - 4);
-		for (String ext: new String[] {".mdf", ".MDF", ".Mdf"}) {
-			File mdf = new File(mds.getParentFile(), base + ext);
-			if (mdf.isFile())
-				return mdf;
-		}
+		return sibling(mds, mds.getName().substring(0, mds.getName().length() - 4) + ".mdf");
+	}
+
+	/**
+	 * the file of this name next to another one, whatever the case of its letters, under the name it really has (on Windows
+	 * "Game.mdf" is found when the file is Game.MDF: the name asked for was returned then, not the one of the file); null if
+	 * there is none
+	 */
+	private static File sibling(File f, String name) {
+		File dir = f.getAbsoluteFile().getParentFile();
+		String[] names = dir == null ? null: dir.list();
+		if (names != null)
+			for (String n: names)
+				if (n.equalsIgnoreCase(name) && new File(dir, n).isFile())
+					return new File(f.getParentFile(), n);
 		return null;
 	}
 
@@ -214,13 +223,7 @@ public class FilesUtils {
 	public static File mdsOf(File mdf) {
 		if ((mdf == null) || !mdf.getName().toLowerCase().endsWith(".mdf"))
 			return null;
-		String base = mdf.getName().substring(0, mdf.getName().length() - 4);
-		for (String ext: new String[] {".mds", ".MDS", ".Mds"}) {
-			File mds = new File(mdf.getParentFile(), base + ext);
-			if (mds.isFile())
-				return mds;
-		}
-		return null;
+		return sibling(mdf, mdf.getName().substring(0, mdf.getName().length() - 4) + ".mds");
 	}
 
 	public static boolean isFatImage(String filename) {
