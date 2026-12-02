@@ -89,12 +89,17 @@ public final class RunProfile {
 
 	/** without a window: the database of this DBGL, DOSBox, the play time */
 	static void runHere(int id) {
+		// alpha 55: what is written goes into logs/dbgl-run-output.txt (started by a shortcut there is no console), and a
+		// start that fails is said in a window instead of nothing happening
+		org.dbgl.util.OutputLog.start(org.dbgl.util.OutputLog.RUN_NAME);
+		System.out.println("DBGL --run " + id + " in " + new File(".").getAbsolutePath());
 		Display display = Display.getDefault();
 		try {
 			List<DosboxVersion> versions = new DosboxVersionRepository().listAll();
 			List<Profile> found = new ProfileRepository().list("", "GAM.ID = " + id, versions);
 			if (found.isEmpty()) {
 				System.err.println("DBGL --run: no profile " + id);
+				failed(display, new IllegalStateException("DBGL --run: no profile " + id));
 				return;
 			}
 			Profile prof = found.get(0);
@@ -109,14 +114,26 @@ public final class RunProfile {
 			while (game != null && game.isAlive())
 				if (!display.readAndDispatch())
 					display.sleep(); // the executor wakes the display when it ends (asyncExec)
-		} catch (IOException | java.sql.SQLException | RuntimeException e) {
+		} catch (IOException | java.sql.SQLException | RuntimeException | LinkageError e) {
 			System.err.println("DBGL --run " + id + ": " + e);
+			e.printStackTrace();
+			failed(display, e);
 		} finally {
 			try {
 				DatabaseService.getInstance().shutdown();
 			} catch (java.sql.SQLException e) {
 				// nothing to do
 			}
+		}
+	}
+
+	private static void failed(Display display, Throwable e) {
+		try {
+			org.eclipse.swt.widgets.Shell shell = new org.eclipse.swt.widgets.Shell(display);
+			org.dbgl.gui.controls.Mess_.on(shell).txt("DBGL --run: " + e + "\n\n" + new File(org.dbgl.util.DosboxLog.logsDir(), org.dbgl.util.OutputLog.RUN_NAME).getPath()).warning();
+			shell.dispose();
+		} catch (RuntimeException | LinkageError x) {
+			x.printStackTrace();
 		}
 	}
 

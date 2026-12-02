@@ -70,16 +70,24 @@ public final class OutputLog {
 		current_ = null;
 	}
 
+	/** alpha 55: the output of "dbgl --run <id>" without a DBGL running (a shortcut, Steam): there is no console to read it from */
+	public static final String RUN_NAME = "dbgl-run-output.txt";
+
 	/** from now on into the file too; does nothing when the folder logs cannot be written (DBGL runs as before) */
 	public static synchronized void start() {
+		start(NAME);
+	}
+
+	/** @param name NAME (the one of the run before is kept as PREVIOUS), or another file that is written anew */
+	public static synchronized void start(String name) {
 		if (file_ != null)
 			return;
 		try {
 			File logs = DosboxLog.logsDir();
 			if (!logs.isDirectory() && !logs.mkdirs())
 				return;
-			File file = new File(logs, NAME);
-			if (file.isFile())
+			File file = new File(logs, name);
+			if (file.isFile() && NAME.equals(name))
 				Files.move(file.toPath(), new File(logs, PREVIOUS).toPath(), StandardCopyOption.REPLACE_EXISTING);
 			OutputStream out = new FileOutputStream(file);
 			Limited limited = new Limited(out);

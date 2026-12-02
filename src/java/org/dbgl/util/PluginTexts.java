@@ -95,8 +95,9 @@ public final class PluginTexts {
 					String value = there.getProperty(key);
 					if (value == null)
 						m++;
-					else if (!value.equals(shipped.getProperty(key)))
-						c++;
+					else if (!value.strip().equals(shipped.getProperty(key).strip()))
+						c++; // (blanks at the end of a text do not count: the build takes them off the files in dbgl.jar - with them
+								// counted, the very files of this version were told as differing, test 39)
 				}
 				if (c + m > 0) {
 					files.add(f);

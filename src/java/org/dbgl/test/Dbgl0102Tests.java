@@ -7642,6 +7642,10 @@ public class Dbgl0102Tests {
 			}
 		Files.writeString(new File(dir, "MessagesBundle_xx.properties").toPath(), "button.ok = OK of a language of the user\n");
 		assertNull(org.dbgl.util.PluginTexts.check(dir, java.util.Locale.GERMAN)); // the same as shipped
+		// blanks at the end of a text are no difference (the files in dbgl.jar have them taken off by the build)
+		File general = new File(dir, "MessagesBundle.properties");
+		Files.writeString(general.toPath(), Files.readString(general.toPath(), StandardCharsets.UTF_8).replaceFirst("(?m)^(button\\.ok = .*?)\\r?$", "$1  "), StandardCharsets.UTF_8);
+		assertNull(org.dbgl.util.PluginTexts.check(dir, java.util.Locale.GERMAN));
 		// an older German file: one text reads differently, one is missing; the French one differs too, but is not in use
 		File de = new File(dir, "MessagesBundle_de.properties");
 		List<String> lines = new java.util.ArrayList<>(Files.readAllLines(de.toPath(), StandardCharsets.UTF_8));
