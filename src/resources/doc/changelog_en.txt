@@ -29,7 +29,9 @@ New
 - Drivers of Windows 3.x, “Drivers from a setup file”: DBGL reads SETUP.INF of
   Windows and OEMSETUP.INF of a driver disk and enters the display or sound
   driver chosen with the lines of its maker (driver, grabbers, fonts,
-  resolution), as Windows Setup would. Files missing or only packed are told.
+  resolution), as Windows Setup would. DBGL copies the files of the driver
+  into the folder SYSTEM and unpacks packed ones itself (S3TRIO.DR_, packed
+  with COMPRESS.EXE of Microsoft). Files missing are told.
 - Profile editor, Mounting: if the main program starts Windows 3.x, the line
   “Windows starts:” shows what Windows then starts by itself and from where
   (after WIN, WIN.INI run=/load=, SYSTEM.INI shell=, startup group). The same

@@ -320,19 +320,27 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		File seen = Win3x.file(in_, "SYSTEM.INI");
 		if (seen == null)
 			return;
-		String copies = files.toCopy().isEmpty() ? "": "\n\n" + text_.get("dialog.win3drivers.infcopy",
-			new Object[] {files.toCopy().stream().map(File::getName).collect(Collectors.joining(", ")), driver.inf().getParent()});
+		// alpha 55: also the packed ones (S3TRIO.DR_), unpacked by DBGL as Windows Setup would
+		List<String> brought = new java.util.ArrayList<>(files.toCopy().stream().map(File::getName).toList());
+		brought.addAll(files.toExpand().keySet());
+		String copies = brought.isEmpty() ? "": "\n\n" + text_.get("dialog.win3drivers.infcopy", new Object[] {String.join(", ", brought), driver.inf().getParent()});
 		if (!Mess_.on(shell_).txt(text_.get("dialog.win3drivers.infconfirm", new Object[] {driver.description(), driver.inf().getName(), seen.getName() + Win3IniDialog.BACKUP, lines(changes)}) + copies
 				+ "\n\n" + text_.get("dialog.win3drivers.infgoon")).confirm())
 			return;
 		try {
-			if (!files.toCopy().isEmpty()) {
+			if (!brought.isEmpty()) {
+				// unpacked first (a damaged file: nothing is changed then)
+				Map<String, byte[]> unpacked = new java.util.LinkedHashMap<>();
+				for (Map.Entry<String, File> e: files.toExpand().entrySet())
+					unpacked.put(e.getKey(), org.dbgl.util.Win3Inf.expand(e.getValue()));
 				// into SYSTEM of the overlay with a shared Windows, else of Windows itself
 				File base = over_ != null ? over_: in_.dir();
 				File system = Win3x.folder(base, "SYSTEM") != null ? Win3x.folder(base, "SYSTEM"): new File(base, "SYSTEM");
 				java.nio.file.Files.createDirectories(system.toPath());
 				for (File f: files.toCopy())
 					java.nio.file.Files.copy(f.toPath(), new File(system, f.getName().toUpperCase(java.util.Locale.ROOT)).toPath());
+				for (Map.Entry<String, byte[]> e: unpacked.entrySet())
+					java.nio.file.Files.write(new File(system, e.getKey()).toPath(), e.getValue());
 			}
 			File ini = Win3IniDialog.forWriting(seen, over_);
 			File backup = Win3IniDialog.write(ini, Win3Drivers.apply(Win3IniDialog.read(ini), changes));

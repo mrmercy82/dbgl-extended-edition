@@ -248,21 +248,81 @@ public final class Win3Inf {
 		return result;
 	}
 
-	/** what a driver would do here: the files it needs and where each is, or that it is not there */
-	public record Files_(List<File> toCopy, List<String> missing, List<String> packed) {
-		/** all there, or to be copied from the folder of the setup file */
+	/**
+	 * what a driver would do here: the files it needs and where each is, or that it is not there. toExpand: the name of the
+	 * file with the packed file DBGL unpacks; packed: packed in another way (only Windows Setup unpacks those)
+	 */
+	public record Files_(List<File> toCopy, List<String> missing, List<String> packed, java.util.Map<String, File> toExpand) {
+		/** all there, or to be copied or unpacked from the folder of the setup file */
 		public boolean complete() {
 			return missing.isEmpty() && packed.isEmpty();
 		}
 	}
 
+	private static final byte[] SZDD = {'S', 'Z', 'D', 'D', (byte)0x88, (byte)0xF0, 0x27, 0x33};
+	/** the size a file may unpack to: a driver of Windows 3.x is far smaller, a damaged file must not fill the memory */
+	private static final int EXPAND_LIMIT = 32 * 1024 * 1024;
+
+	/** true for a file packed with COMPRESS.EXE of Microsoft (the "SZDD" kind, as on the disks of Windows 3.x and of drivers) */
+	public static boolean isPacked(File f) {
+		byte[] head = new byte[SZDD.length];
+		try (java.io.InputStream in = java.nio.file.Files.newInputStream(f.toPath())) {
+			return (in.readNBytes(head, 0, head.length) == head.length) && java.util.Arrays.equals(head, SZDD);
+		} catch (IOException e) {
+			return false;
+		}
+	}
+
 	/**
-	 * the files of the driver: in a folder SYSTEM of Windows (nothing to do), next to the setup file (toCopy), there only
-	 * packed (S3.DR_: packed, Windows Setup unpacks them) or nowhere (missing)
+	 * alpha 55: a file packed with COMPRESS.EXE (S3TRIO.DR_), unpacked as EXPAND.EXE and Windows Setup do: after the header
+	 * (the mark, the kind 'A', the last character of the name, the size) an LZSS stream with a window of 4096 bytes that
+	 * starts filled with blanks at 4096-16; a flag byte, then for each of its bits (the lowest first) a byte as it is (1) or
+	 * two bytes for a piece of the window (0: position 12 bits, length 4 bits + 3).
+	 *
+	 * @return the file unpacked
+	 * @throws IOException if it is not packed that way or damaged
+	 */
+	public static byte[] expand(File f) throws IOException {
+		byte[] in = java.nio.file.Files.readAllBytes(f.toPath());
+		if ((in.length < 14) || !java.util.Arrays.equals(java.util.Arrays.copyOf(in, SZDD.length), SZDD) || (in[8] != 'A'))
+			throw new IOException("not packed with COMPRESS.EXE (SZDD): " + f.getName());
+		long size = (in[10] & 0xFFL) | ((in[11] & 0xFFL) << 8) | ((in[12] & 0xFFL) << 16) | ((in[13] & 0xFFL) << 24);
+		if (size > EXPAND_LIMIT)
+			throw new IOException("too large to unpack: " + f.getName());
+		byte[] out = new byte[(int)size], window = new byte[4096];
+		java.util.Arrays.fill(window, (byte)' ');
+		int pos = 4096 - 16, o = 0, i = 14;
+		while ((o < out.length) && (i < in.length)) {
+			int flags = in[i++] & 0xFF;
+			for (int bit = 0; (bit < 8) && (o < out.length) && (i < in.length); bit++) {
+				if ((flags & (1 << bit)) != 0) {
+					out[o++] = window[pos] = in[i++];
+					pos = (pos + 1) & 0xFFF;
+				} else {
+					if (i + 1 >= in.length)
+						throw new IOException("damaged: " + f.getName());
+					int from = (in[i] & 0xFF) | ((in[i + 1] & 0xF0) << 4), length = (in[i + 1] & 0x0F) + 3;
+					i += 2;
+					for (int n = 0; (n < length) && (o < out.length); n++) {
+						out[o++] = window[pos] = window[(from + n) & 0xFFF];
+						pos = (pos + 1) & 0xFFF;
+					}
+				}
+			}
+		}
+		if (o != out.length)
+			throw new IOException("damaged (ends too early): " + f.getName());
+		return out;
+	}
+
+	/**
+	 * the files of the driver: in a folder SYSTEM of Windows (nothing to do), next to the setup file (toCopy), there packed
+	 * (S3.DR_: toExpand, or packed if in a way DBGL does not unpack) or nowhere (missing)
 	 */
 	public static Files_ files(Driver driver, List<File> systemFolders) {
 		List<File> toCopy = new ArrayList<>();
 		List<String> missing = new ArrayList<>(), packed = new ArrayList<>();
+		java.util.Map<String, File> toExpand = new java.util.LinkedHashMap<>();
 		File source = driver.inf() == null ? null: driver.inf().getAbsoluteFile().getParentFile();
 		for (String name: driver.files()) {
 			if (systemFolders.stream().anyMatch(s -> Win3x.file(s, name) != null))
@@ -273,8 +333,11 @@ public final class Win3Inf {
 				continue;
 			}
 			File asPacked = (source == null) || name.isEmpty() ? null: Win3x.file(source, name.substring(0, name.length() - 1) + "_");
-			(asPacked != null ? packed: missing).add(name.toUpperCase(Locale.ROOT));
+			if ((asPacked != null) && isPacked(asPacked))
+				toExpand.put(name.toUpperCase(Locale.ROOT), asPacked);
+			else
+				(asPacked != null ? packed: missing).add(name.toUpperCase(Locale.ROOT));
 		}
-		return new Files_(toCopy, missing, packed);
+		return new Files_(toCopy, missing, packed, toExpand);
 	}
 }

@@ -4671,6 +4671,7 @@ public class Dbgl0102Tests {
 				Files.write(new File(system, n).toPath(), new byte[] {0});
 			for (String n: new String[] {"OEMSETUP.INF", "S3.DRV", "s3.3gr", "VDDS3.38_"})
 				Files.write(new File(disk, n).toPath(), new byte[] {0});
+			assertFalse(org.dbgl.util.Win3Inf.isPacked(new File(disk, "VDDS3.38_"))); // packed by its name only: not as COMPRESS.EXE does
 			assertEquals(List.of(new File(disk, "OEMSETUP.INF")), org.dbgl.util.Win3Inf.infs(disk));
 			org.dbgl.util.Win3Inf.Driver d = org.dbgl.util.Win3Inf.displays(oem, setup, new File(disk, "OEMSETUP.INF")).get(0);
 			org.dbgl.util.Win3Inf.Files_ files = org.dbgl.util.Win3Inf.files(d, List.of(system));
@@ -4678,6 +4679,32 @@ public class Dbgl0102Tests {
 			assertEquals(List.of("VDDS3.386"), files.packed());
 			assertEquals(List.of("S3HELPER.DLL"), files.missing());
 			assertFalse(files.complete());
+			assertTrue(files.toExpand().isEmpty());
+			// alpha 55: packed as COMPRESS.EXE of Microsoft does ("SZDD"): DBGL unpacks it. Three bytes as they are, then a
+			// piece of the window (position 4080, where the three went; length 6): "ABCABCABC"
+			byte[] szdd = {'S', 'Z', 'D', 'D', (byte)0x88, (byte)0xF0, 0x27, 0x33, 'A', '6', 9, 0, 0, 0, 0x07, 'A', 'B', 'C', (byte)0xF0, (byte)0xF3};
+			Files.write(new File(disk, "VDDS3.38_").toPath(), szdd);
+			Files.write(new File(disk, "S3HELPER.DL_").toPath(), new byte[] {'S', 'Z', 'D', 'D', (byte)0x88, (byte)0xF0, 0x27, 0x33, 'A', 'L', 4, 0, 0, 0, 0x0F, 'M', 'Z', 1, 2});
+			assertTrue(org.dbgl.util.Win3Inf.isPacked(new File(disk, "VDDS3.38_")));
+			assertEquals("ABCABCABC", new String(org.dbgl.util.Win3Inf.expand(new File(disk, "VDDS3.38_")), StandardCharsets.ISO_8859_1));
+			org.junit.Assert.assertArrayEquals(new byte[] {'M', 'Z', 1, 2}, org.dbgl.util.Win3Inf.expand(new File(disk, "S3HELPER.DL_")));
+			files = org.dbgl.util.Win3Inf.files(d, List.of(system));
+			assertEquals("[VDDS3.386, S3HELPER.DLL]", files.toExpand().keySet().toString());
+			assertTrue(files.packed().isEmpty() && files.missing().isEmpty() && files.complete());
+			// damaged: said, not unpacked to something wrong
+			Files.write(new File(disk, "BAD.DR_").toPath(), java.util.Arrays.copyOf(szdd, szdd.length - 2));
+			try {
+				org.dbgl.util.Win3Inf.expand(new File(disk, "BAD.DR_"));
+				fail("a damaged file was unpacked");
+			} catch (IOException e) {
+				assertTrue(e.getMessage(), e.getMessage().contains("BAD.DR_"));
+			}
+			try {
+				org.dbgl.util.Win3Inf.expand(new File(disk, "S3.DRV"));
+				fail("a file not packed was unpacked");
+			} catch (IOException e) {
+				assertTrue(e.getMessage(), e.getMessage().contains("SZDD"));
+			}
 		} finally {
 			org.apache.commons.io.FileUtils.deleteDirectory(root);
 		}
