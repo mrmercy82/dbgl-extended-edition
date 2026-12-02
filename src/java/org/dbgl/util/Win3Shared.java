@@ -271,6 +271,12 @@ public final class Win3Shared {
 		}
 	}
 
+	/** the overlay folder of the profile an installation belongs to ("Game.install" is next to "Game") */
+	public static File overlayOf(Pending p) {
+		String name = p.dir().getName();
+		return new File(p.dir().getAbsoluteFile().getParentFile(), name.substring(0, name.length() - INSTALL_SUFFIX.length()));
+	}
+
 	/** the installations begun and not finished, in the folder of the overlays */
 	public static List<Pending> pendingIn(File overlays) {
 		List<Pending> result = new ArrayList<>();
@@ -311,6 +317,26 @@ public final class Win3Shared {
 	 * is as before again (see above); the folder of the installation is deleted.
 	 */
 	public static Installed finishInstall(Pending p, Runnable step) throws java.io.IOException {
+		return endInstall(p, step, true);
+	}
+
+	/**
+	 * An installation begun is given up: what the setup wrote on the drive of Windows is deleted (not kept in the overlay),
+	 * the shared Windows is as before again; the folder of the installation is deleted. Files changed elsewhere on the drive
+	 * stay as they are now (told).
+	 */
+	public static Installed abortInstall(Pending p, Runnable step) throws java.io.IOException {
+		return endInstall(p, step, false);
+	}
+
+	private static void keepOrDrop(File f, File inOverlay, boolean keep) throws java.io.IOException {
+		if (keep)
+			move(f, inOverlay);
+		else
+			java.nio.file.Files.delete(f.toPath());
+	}
+
+	private static Installed endInstall(Pending p, Runnable step, boolean keep) throws java.io.IOException {
 		File drive = p.drive(), backup = new File(p.dir(), BACKUP), over = p.overlayRoot();
 		java.util.Map<String, long[]> files = new java.util.HashMap<>();
 		java.util.Set<String> dirs = new java.util.HashSet<>();
@@ -341,13 +367,13 @@ public final class Win3Shared {
 			long[] was = files.get(r);
 			File saved = new File(backup, r);
 			if (was == null) { // new
-				move(f, new File(over, r));
+				keepOrDrop(f, new File(over, r), keep);
 				moved++;
 				if (f.getName().toUpperCase(Locale.ROOT).endsWith(".EXE"))
 					programs.add(r);
 			} else if (saved.isFile()) { // of Windows (or in the root): changed?
 				if (!sameContent(f, saved)) {
-					move(f, new File(over, r));
+					keepOrDrop(f, new File(over, r), keep);
 					copy(saved, f);
 					moved++;
 					restored++;
@@ -367,7 +393,8 @@ public final class Win3Shared {
 		// new folders: there in the overlay too (also the empty ones), gone from the shared drive (the deepest first)
 		newDirs.sort(java.util.Comparator.comparingInt(String::length).reversed());
 		for (String r: newDirs) {
-			java.nio.file.Files.createDirectories(new File(over, r).toPath());
+			if (keep)
+				java.nio.file.Files.createDirectories(new File(over, r).toPath());
 			File d = new File(drive, r);
 			String[] left = d.list();
 			if ((left != null) && (left.length == 0))

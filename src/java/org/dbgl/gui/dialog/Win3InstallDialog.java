@@ -71,11 +71,12 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 	private final Win3Shared.Plan plan_;
 	private Win3Shared.Pending pending_;
 	private final File windows_;
-	private Label state_;
-	private Button start_, finish_, save_;
+	private Label state_, chosen_;
+	private Button start_, finish_, save_, use_, undo_;
 	private Combo program_;
 	private Thread running_;
-	private boolean finished_;
+	private boolean finished_, confirmed_;
+	private File overlay_;
 
 	/**
 	 * @param plan    of a profile just made (nothing begun yet), or null
@@ -89,6 +90,7 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 		plan_ = plan;
 		pending_ = pending;
 		windows_ = plan != null ? plan.windows(): pending.windows();
+		overlay_ = plan != null ? plan.overlay(): Win3Shared.overlayOf(pending);
 	}
 
 	@Override
@@ -116,14 +118,46 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 		finish_.addListener(SWT.Selection, e -> finish());
 
 		state_ = new Label(contents_, SWT.WRAP);
-		GridData stateData = new GridData(SWT.FILL, SWT.FILL, true, true, 2, 1);
+		GridData stateData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 2, 1);
 		stateData.widthHint = 640;
-		stateData.heightHint = 150;
 		state_.setLayoutData(stateData);
 
+		// the program of the game right below what was done (not at the bottom of the window); it counts when it was
+		// confirmed with the button next to it, only then OK can be chosen
 		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win3install.program"));
-		program_ = new Combo(contents_, SWT.DROP_DOWN);
+		org.eclipse.swt.widgets.Composite choice = new org.eclipse.swt.widgets.Composite(contents_, SWT.NONE);
+		GridLayout cl = new GridLayout(2, false);
+		cl.marginWidth = 0;
+		cl.marginHeight = 0;
+		choice.setLayout(cl);
+		choice.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+		program_ = new Combo(choice, SWT.DROP_DOWN);
 		program_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+		use_ = new Button(choice, SWT.PUSH);
+		use_.setText(text_.get("dialog.win3install.use"));
+		use_.addListener(SWT.Selection, e -> {
+			confirmed_ = true;
+			chosen();
+			buttons();
+		});
+		program_.addModifyListener(e -> {
+			if (confirmed_) {
+				confirmed_ = false;
+				chosen();
+				buttons();
+			}
+		});
+		chosen_ = new Label(contents_, SWT.WRAP);
+		GridData chosenData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 2, 1);
+		chosenData.widthHint = 640;
+		chosen_.setLayoutData(chosenData);
+		Label hint = new Label(contents_, SWT.WRAP);
+		hint.setText(text_.get("dialog.win3install.changehint", new Object[] {
+			(text_.get("dialog.main.menu.profiles") + " > " + text_.get("dialog.main.profile.edit")).replace("...", StringUtils.EMPTY).replace("&", StringUtils.EMPTY),
+			text_.get("dialog.template.tab.mounting"), text_.get("dialog.profile.mainparameters"), text_.get("dialog.profile.mainexe")}));
+		GridData hintData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 2, 1);
+		hintData.widthHint = 640;
+		hint.setLayoutData(hintData);
 
 		save_ = Button_.on(okCancelButtons_).text().key("button.ok").listen(new SelectionAdapter() {
 			@Override
@@ -137,7 +171,15 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 				shell_.close();
 			}
 		}).ctrl();
+		// alpha 55: giving it up: the shared Windows as it was, nothing of the game kept, the profile gone
+		undo_ = Button_.on(otherButtons_).text().key("dialog.win3install.undo").listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				undo();
+			}
+		}).ctrl();
 		setLayoutDataButtons(save_, close);
+		setLayoutDataButtons(undo_);
 		// an installation begun stays begun when the window is closed: said, and offered again later
 		shell_.addListener(SWT.Close, e -> {
 			if ((pending_ != null) && !Mess_.on(shell_).key("dialog.win3install.confirmclose", new Object[] {menuPath(text_)}).confirm())
@@ -164,7 +206,44 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 		start_.setEnabled(!finished_ && !dosboxRuns());
 		finish_.setEnabled(!finished_ && (pending_ != null) && !dosboxRuns());
 		program_.setEnabled(finished_);
-		save_.setEnabled(finished_);
+		use_.setEnabled(finished_ && !confirmed_);
+		save_.setEnabled(finished_ && confirmed_);
+		undo_.setEnabled(!dosboxRuns());
+	}
+
+	/** what Windows will start, once it was confirmed */
+	private void chosen() {
+		String program = program_.getText().strip();
+		chosen_.setText(!confirmed_ ? StringUtils.EMPTY
+				: program.isEmpty() ? text_.get("dialog.win3install.chosennone"): text_.get("dialog.win3install.chosen", new Object[] {program}));
+		contents_.layout(true, true);
+	}
+
+	/**
+	 * the installation given up: what the setup wrote is deleted and the shared Windows put back (if it was begun), the folder
+	 * for changes of the profile and the profile itself are removed
+	 */
+	private void undo() {
+		if (!Mess_.on(shell_).key("dialog.win3install.confirmundo", new Object[] {profile_.getTitle()}).confirm())
+			return;
+		try {
+			if (pending_ != null) {
+				try (UiProgress progress = new UiProgress(shell_, text_.get("dialog.win3install.finishing"), 400)) {
+					Win3Shared.abortInstall(pending_, progress::step);
+				}
+				pending_ = null;
+			}
+			// the folder for changes: only one DBGL made, in its folder of them
+			File overlays = Win3Shared.overlaysDir().getAbsoluteFile();
+			if ((overlay_ != null) && overlays.equals(overlay_.getAbsoluteFile().getParentFile()) && overlay_.isDirectory())
+				org.apache.commons.io.FileUtils.deleteDirectory(overlay_);
+			new ProfileRepository().remove(profile_, true, true, true);
+			result_ = Boolean.FALSE;
+			shell_.close();
+		} catch (java.io.IOException | java.sql.SQLException | RuntimeException e) {
+			Mess_.on(shell_).exception(e).warning();
+			buttons();
+		}
 	}
 
 	/** DOSBox has ended: said, and "Finish" can be chosen */

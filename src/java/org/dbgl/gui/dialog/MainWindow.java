@@ -6717,7 +6717,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			try {
 				prof.resetAndLoadConfiguration();
 				new Win3InstallDialog(shell_, prof, null, pending).open();
-				updateProfilesList(java.util.Set.of(prof.getId()));
+				updateProfilesList(java.util.Set.of(prof.getId())); // also if it was given up and the profile is gone
 			} catch (IOException e) {
 				Mess_.on(shell_).exception(e).warning();
 			}

@@ -681,8 +681,21 @@ public final class Win3x {
 		boolean win32s = system.stream().anyMatch(s -> has(s, "W32SYS.DLL") || (folder(s, "WIN32S") != null));
 		boolean vfw = system.stream().anyMatch(s -> has(s, "MSVIDEO.DLL")) && system.stream().anyMatch(s -> has(s, "MCIAVI.DRV"));
 		boolean qt = system.stream().anyMatch(s -> has(s, "QTIM.DLL"));
-		boolean toldWin32s = false, toldVfw = false, toldQt = false;
+		boolean toldWin32s = false, toldVfw = false, toldQt = false, toldWing = false;
 		for (String s: started) {
+			// alpha 55: WinG (WING.DLL), which many games of 1994 to 1996 draw with and bring on their CD: the program or a
+			// library next to it names it among the modules it needs, and Windows does not start the program without it
+			File program = toldWing ? null: resolve(s, in.dir(), mounts);
+			if ((program != null) && program.isFile()) {
+				File dir = program.getParentFile();
+				boolean wing = system.stream().anyMatch(d -> has(d, "WING.DLL")) || has(dir, "WING.DLL") || has(in.dir(), "WING.DLL")
+						|| ((in.over() != null) && has(in.over(), "WING.DLL"));
+				String needs = wing ? null: importing(program, "wing", sameFile(dir, in.dir()));
+				if (needs != null) {
+					result.add(new Problem("win3needwing", s, needs));
+					toldWing = true;
+				}
+			}
 			Media m = media(s, in, mounts);
 			if (m == null)
 				continue;
@@ -699,6 +712,69 @@ public final class Win3x {
 				toldQt = true;
 			}
 		}
+	}
+
+	/** how much of a program is read for the modules it imports (they are named in its header), and how many files of its folder */
+	private static final int NE_HEADER_BYTES = 256 * 1024, MAX_LIBRARIES = 80;
+
+	/**
+	 * alpha 55: the modules a program of 16-bit Windows ("NE") imports (KERNEL, GDI, WING ...), in small letters: the module
+	 * reference table of its header (count at 1Eh, table at 28h) points into its table of imported names (at 2Ah); empty for
+	 * another kind of file or a damaged one
+	 */
+	public static List<String> neImports(byte[] b) {
+		List<String> result = new ArrayList<>();
+		if ((b == null) || (b.length < 0x40) || (b[0] != 'M') || (b[1] != 'Z'))
+			return result;
+		int ne = (b[0x3c] & 0xFF) | ((b[0x3d] & 0xFF) << 8) | ((b[0x3e] & 0xFF) << 16) | ((b[0x3f] & 0x7F) << 24);
+		if ((ne <= 0) || (ne + 0x40 > b.length) || (b[ne] != 'N') || (b[ne + 1] != 'E'))
+			return result;
+		int count = (b[ne + 0x1e] & 0xFF) | ((b[ne + 0x1f] & 0xFF) << 8);
+		int modules = ne + ((b[ne + 0x28] & 0xFF) | ((b[ne + 0x29] & 0xFF) << 8)), names = ne + ((b[ne + 0x2a] & 0xFF) | ((b[ne + 0x2b] & 0xFF) << 8));
+		for (int i = 0; (i < count) && (modules + 2 * i + 1 < b.length); i++) {
+			int at = names + ((b[modules + 2 * i] & 0xFF) | ((b[modules + 2 * i + 1] & 0xFF) << 8));
+			if (at >= b.length)
+				break;
+			int length = b[at] & 0xFF;
+			if (at + 1 + length > b.length)
+				break;
+			result.add(new String(b, at + 1, length, java.nio.charset.StandardCharsets.ISO_8859_1).toLowerCase(Locale.ROOT));
+		}
+		return result;
+	}
+
+	private static boolean imports(File f, String module) {
+		byte[] head = new byte[NE_HEADER_BYTES];
+		try (java.io.InputStream is = Files.newInputStream(f.toPath())) {
+			int n = is.readNBytes(head, 0, head.length);
+			return neImports(java.util.Arrays.copyOf(head, n)).contains(module);
+		} catch (IOException e) {
+			return false;
+		}
+	}
+
+	/**
+	 * the name of the file that imports the module: the program, or a library or program next to it (not looked for in the
+	 * folder of Windows itself); null if none does
+	 */
+	static String importing(File program, String module, boolean onlyProgram) {
+		if (imports(program, module))
+			return program.getName();
+		File[] next = onlyProgram || (program.getParentFile() == null) ? null: program.getParentFile().listFiles();
+		if (next == null)
+			return null;
+		java.util.Arrays.sort(next);
+		int looked = 0;
+		for (File f: next) {
+			String name = f.getName().toLowerCase(Locale.ROOT);
+			if (!f.isFile() || f.equals(program) || !(name.endsWith(".dll") || name.endsWith(".exe") || name.endsWith(".drv")))
+				continue;
+			if (++looked > MAX_LIBRARIES)
+				break;
+			if (imports(f, module))
+				return f.getName();
+		}
+		return null;
 	}
 
 	/** alpha 55: a folder in a folder by its name in any case (as file does for files), or null */

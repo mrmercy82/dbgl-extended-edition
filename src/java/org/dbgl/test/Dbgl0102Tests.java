@@ -8138,6 +8138,24 @@ public class Dbgl0102Tests {
 			assertEquals(1, org.dbgl.util.Win3Shared.installMounts(plan, null).size());
 			assertEquals(2, org.dbgl.util.Win3Shared.installedMounts(plan, null).size());
 			assertTrue(org.dbgl.util.Win3Shared.installedMounts(plan, null).get(1) instanceof org.dbgl.model.conf.mount.OverlayMount);
+			// given up instead of finished: what the setup wrote is deleted (nothing goes into the overlay), Windows as before
+			File overlay3 = new File(new File(root, "WIN3OVL"), "Three");
+			org.dbgl.util.Win3Shared.Pending p3 = org.dbgl.util.Win3Shared.beginInstall(org.dbgl.util.Win3Shared.planToInstall(drive, overlay3), 9, false, null);
+			assertEquals(overlay3.getAbsoluteFile(), org.dbgl.util.Win3Shared.overlayOf(p3));
+			new File(drive, "GAME3/DATA").mkdirs();
+			Files.writeString(new File(drive, "GAME3/GAME3.EXE").toPath(), "exe");
+			Files.writeString(new File(win, "WIN.INI").toPath(), "changed by the setup");
+			Files.writeString(new File(sys, "THREE.DLL").toPath(), "new");
+			new File(sys, "OLD.DLL").delete();
+			org.dbgl.util.Win3Shared.Installed gone = org.dbgl.util.Win3Shared.abortInstall(p3, null);
+			assertFalse(new File(drive, "GAME3").exists());
+			assertFalse(new File(sys, "THREE.DLL").exists());
+			assertEquals("[windows]\r\nload=\r\n", Files.readString(new File(win, "WIN.INI").toPath()));
+			assertEquals("old", Files.readString(new File(sys, "OLD.DLL").toPath()));
+			assertFalse(overlay3.exists()); // nothing kept
+			assertFalse(org.dbgl.util.Win3Shared.installDir(overlay3).exists());
+			assertEquals(List.of("WINDOWS/SYSTEM/OLD.DLL"), gone.deleted());
+			assertTrue(org.dbgl.util.Win3Shared.pendingIn(overlay3.getParentFile()).isEmpty());
 			// Windows in the DOSroot itself: the folder of the overlays is on its drive then and no part of it (neither the
 			// backup being made nor the overlays of other games are taken for files of the setup)
 			File overlay2 = new File(new File(drive, "WIN3OVL"), "Two");
@@ -8240,6 +8258,71 @@ public class Dbgl0102Tests {
 			assertEquals(List.of("VGACOLOR.2GR", "8811_swc.ini", "udh.dll"), files.toCopy().stream().map(File::getName).toList());
 			assertEquals(List.of("VGAOEM.FON"), files.skipped());
 			assertTrue(org.dbgl.util.Win3Inf.changes(fromDisk, files).toString().contains("286grabber=vgacolor.2gr"));
+		} finally {
+			org.apache.commons.io.FileUtils.deleteDirectory(root);
+		}
+	}
+
+	/** a program of 16-bit Windows that imports the modules named (the least of an NE header that says so) */
+	private static byte[] neProgram(String... modules) {
+		byte[] b = new byte[0x200];
+		b[0] = 'M';
+		b[1] = 'Z';
+		b[0x3c] = 0x40;
+		int ne = 0x40, table = 0x40, names = 0x80; // the tables, counted from the NE header
+		b[ne] = 'N';
+		b[ne + 1] = 'E';
+		b[ne + 0x1e] = (byte)modules.length;
+		b[ne + 0x28] = (byte)table;
+		b[ne + 0x2a] = (byte)names;
+		int at = 1; // the first byte of the table of names is empty
+		for (int i = 0; i < modules.length; i++) {
+			b[ne + table + 2 * i] = (byte)at;
+			b[ne + names + at] = (byte)modules[i].length();
+			System.arraycopy(modules[i].getBytes(StandardCharsets.ISO_8859_1), 0, b, ne + names + at + 1, modules[i].length());
+			at += 1 + modules[i].length();
+		}
+		return b;
+	}
+
+	/** alpha 55: a game of Windows 3.x that needs WinG (WING.DLL) and a Windows that has none: told by "Check profiles" */
+	@Test
+	public void testWin3NeedsWinG() throws Exception {
+		assertEquals(List.of("kernel", "gdi", "user", "wing"), org.dbgl.util.Win3x.neImports(neProgram("KERNEL", "GDI", "USER", "WING")));
+		assertTrue(org.dbgl.util.Win3x.neImports(program("PE")).isEmpty());
+		assertTrue(org.dbgl.util.Win3x.neImports(new byte[] {'M', 'Z', 0}).isEmpty());
+		assertTrue(org.dbgl.util.Win3x.neImports(null).isEmpty());
+		File root = Files.createTempDirectory("dbgl-wing-").toFile().getCanonicalFile();
+		try {
+			File win = new File(root, "WINDOWS"), system = new File(win, "SYSTEM"), game = new File(root, "CIVNET"), other = new File(root, "OTHER"), own = new File(root, "OWN");
+			system.mkdirs();
+			game.mkdirs();
+			other.mkdirs();
+			own.mkdirs();
+			Files.write(new File(win, "WIN.COM").toPath(), program("MZ"));
+			Files.writeString(new File(win, "SYSTEM.INI").toPath(), "[boot]\r\nshell=progman.exe\r\n", StandardCharsets.ISO_8859_1);
+			Files.write(new File(game, "CIVNET.EXE").toPath(), neProgram("KERNEL", "GDI", "WING", "MMSYSTEM"));
+			Files.write(new File(other, "PLAIN.EXE").toPath(), neProgram("KERNEL", "GDI", "USER")); // its library draws with WinG
+			Files.write(new File(other, "DRAW.DLL").toPath(), neProgram("KERNEL", "WING"));
+			Files.write(new File(own, "OWN.EXE").toPath(), neProgram("KERNEL", "WING")); // brings its own WING.DLL
+			Files.write(new File(own, "WING.DLL").toPath(), neProgram("KERNEL"));
+			Files.write(new File(root, "NOWING.EXE").toPath(), neProgram("KERNEL", "GDI", "USER"));
+			org.dbgl.util.Win3x.Install in = org.dbgl.util.Win3x.of(new File(win, "WIN.COM"));
+			List<org.dbgl.model.conf.mount.Mount> mounts = List.of(org.dbgl.model.factory.MountFactory.create("mount C \"" + root.getPath() + "\""));
+			List<org.dbgl.util.ProfileChecks.Problem> found = new java.util.ArrayList<>();
+			org.dbgl.util.Win3x.needs(in, List.of("C:\\CIVNET\\CIVNET.EXE"), mounts, found);
+			assertEquals(List.of("win3needwing"), found.stream().map(org.dbgl.util.ProfileChecks.Problem::key).toList());
+			assertEquals("CIVNET.EXE", found.get(0).args()[1]);
+			found.clear();
+			org.dbgl.util.Win3x.needs(in, List.of("C:\\OTHER\\PLAIN.EXE"), mounts, found);
+			assertEquals("DRAW.DLL", found.get(0).args()[1]);
+			found.clear();
+			org.dbgl.util.Win3x.needs(in, List.of("C:\\OWN\\OWN.EXE", "C:\\NOWING.EXE"), mounts, found);
+			assertTrue(found.toString(), found.isEmpty());
+			// WinG installed in this Windows: nothing told
+			Files.write(new File(system, "WING.DLL").toPath(), neProgram("KERNEL"));
+			org.dbgl.util.Win3x.needs(in, List.of("C:\\CIVNET\\CIVNET.EXE", "C:\\OTHER\\PLAIN.EXE"), mounts, found);
+			assertTrue(found.toString(), found.isEmpty());
 		} finally {
 			org.apache.commons.io.FileUtils.deleteDirectory(root);
 		}

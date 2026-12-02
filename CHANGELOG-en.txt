@@ -61,8 +61,14 @@ New
   Staging 0.83.1). Afterwards DBGL moves what is new or changed into the
   folder of changes of the profile, puts the shared Windows back as it was
   from a backup made before, and offers the newly installed programs to choose
-  from. DBGL tells about an installation not finished at its next start and
-  offers to finish it.
+  from; the program chosen is confirmed on its own, only then OK finishes, and
+  a hint says where it can be changed later. “Cancel and undo” gives the
+  installation up: what it wrote is deleted, the shared Windows put back, the
+  profile and its folder of changes removed. DBGL tells about an installation
+  not finished at its next start and offers to finish it.
+- Check profiles: if a game for Windows 3.x needs WinG (the program or a
+  library next to it uses WING.DLL) and this Windows has no WinG, it is told
+  (as Win32s, Video for Windows and QuickTime already).
 - DOSBox-X 2026.12.01 is known: the new settings "monitor socket",
   "enable sse2", "background throttle" and "utf8 file names", and the CPU type
   pentium_4 (taken out when switching to another kind of DOSBox, like the

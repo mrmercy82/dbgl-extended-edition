@@ -291,8 +291,8 @@ public class Win3SharedDialog extends SizeControlledButtonDialog<Profile> {
 			settings_.setValue("gui", SETTING, windows_.getText());
 			boolean inst = installing();
 			shell_.close();
-			if (inst)
-				new Win3InstallDialog(getParent(), added, plan, null).open();
+			if (inst && Boolean.FALSE.equals(new Win3InstallDialog(getParent(), added, plan, null).open()))
+				result_ = null; // given up: the profile is gone again
 		} catch (Exception e) {
 			Mess_.on(shell_).exception(e).warning();
 		}
