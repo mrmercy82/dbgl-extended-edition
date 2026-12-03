@@ -173,6 +173,66 @@ public final class ScummvmEditDialogs {
 		favorite.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false, 2, 1));
 		favorite.setSelection(Boolean.TRUE.equals(profile.isFavorite()));
 
+		// alpha 55, asked for: the series with the part in it, the version and the languages, as for DOSBox games (they are
+		// columns and filters of the list for all profiles)
+		new Label(main, SWT.NONE).setText(text.get("dialog.profile.series"));
+		Combo series = new Combo(main, SWT.DROP_DOWN);
+		GridData seriesData = new GridData(SWT.FILL, SWT.CENTER, true, false);
+		seriesData.widthHint = 200;
+		series.setLayoutData(seriesData);
+		try {
+			series.setItems(new ProfileRepository().listSeriesNames().toArray(new String[0]));
+		} catch (java.sql.SQLException e) {
+			// no list then: the name can still be typed in
+		}
+		series.setText(StringUtils.defaultString(profile.getSeriesName()));
+		series.setToolTipText(text.get("dialog.profile.series.tooltip"));
+		new Label(main, SWT.NONE).setText(text.get("dialog.profile.seriespart"));
+		org.eclipse.swt.widgets.Spinner seriesPart = new org.eclipse.swt.widgets.Spinner(main, SWT.BORDER);
+		seriesPart.setMinimum(0);
+		seriesPart.setMaximum(999);
+		seriesPart.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false));
+		try {
+			seriesPart.setSelection(Integer.parseInt(StringUtils.defaultIfBlank(profile.getSeriesPartString(), "0").trim()));
+		} catch (NumberFormatException e) {
+			seriesPart.setSelection(0);
+		}
+		Text gameVersion = field(main, text.get("dialog.profile.gameversion"), 1);
+		gameVersion.setText(StringUtils.defaultString(profile.getGameVersionText()));
+		gameVersion.setToolTipText(text.get("dialog.profile.gameversion.tooltip"));
+		new Label(main, SWT.NONE).setText(text.get("dialog.profile.languages"));
+		Composite languagesRow = new Composite(main, SWT.NONE);
+		languagesRow.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+		GridLayout languagesLayout = new GridLayout(2, false);
+		languagesLayout.marginWidth = 0;
+		languagesLayout.marginHeight = 0;
+		languagesRow.setLayout(languagesLayout);
+		Text languages = new Text(languagesRow, SWT.BORDER);
+		languages.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+		languages.setText(StringUtils.defaultString(profile.getLanguagesText()));
+		languages.setToolTipText(text.get("dialog.profile.languages.tooltip"));
+		// codes of ISO 639-1 only, in one form for all profiles: put into it on leaving the field (what is no code is told)
+		languages.addListener(SWT.FocusOut, e -> {
+			String typed = languages.getText();
+			if (typed.isBlank() || typed.equals(Profile.normalizeLanguages(typed)))
+				return;
+			List<String> not = Profile.invalidLanguages(typed);
+			languages.setText(Profile.normalizeLanguages(typed));
+			if (!not.isEmpty())
+				languages.getDisplay().asyncExec(() -> {
+					if (!languages.isDisposed())
+						Mess_.on(dlg).key("dialog.profile.languages.invalid", new Object[] {String.join(", ", not)}).display();
+				});
+		});
+		Button chooseLanguages = new Button(languagesRow, SWT.PUSH);
+		chooseLanguages.setText(text.get("dialog.profile.languages") + "...");
+		chooseLanguages.setToolTipText(text.get("dialog.profile.languages.choose"));
+		chooseLanguages.addListener(SWT.Selection, e -> {
+			String chosen = new LanguagesDialog(dlg, languages.getText()).open();
+			if (chosen != null)
+				languages.setText(chosen);
+		});
+
 		Label gameLabel = new Label(main, SWT.NONE);
 		gameLabel.setText(text.get("dialog.scummvmprofile.game"));
 		Combo game = new Combo(main, SWT.DROP_DOWN);
@@ -435,6 +495,10 @@ public final class ScummvmEditDialogs {
 				profile.setYear(year.getText().trim());
 				profile.setStatus(status.getText().trim());
 				profile.setFavorite(favorite.getSelection());
+				profile.setSeriesName(series.getText().trim());
+				profile.setSeriesPartString(String.valueOf(seriesPart.getSelection()));
+				profile.setGameVersionText(gameVersion.getText().trim());
+				profile.setLanguagesText(Profile.normalizeLanguages(languages.getText()));
 				profile.setNotes(notes.getText());
 				for (int i = 0; i < Profile.NR_OF_LINK_TITLES; i++) {
 					profile.setLinkDestination(i, links[i].getText().trim());
