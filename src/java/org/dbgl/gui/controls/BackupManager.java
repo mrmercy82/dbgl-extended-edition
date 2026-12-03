@@ -68,7 +68,9 @@ public final class BackupManager {
 			return;
 		}
 		if (org.dbgl.util.Win3Shared.holdingBack(-1, target) != null) {
-			Mess_.on(dlg).key("dialog.backups.windows3x.pending", new Object[] {target.getPath()}).warning();
+			// with where the installation is finished or given up
+			ITextService text = TextService.getInstance();
+			Mess_.on(dlg).txt(text.get("dialog.backups.windows3x.pending", new Object[] {target.getPath()}) + "\n\n" + org.dbgl.gui.dialog.Win3InstallDialog.menuPath(text)).warning();
 			return;
 		}
 		String stamp = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss").format(new java.util.Date());

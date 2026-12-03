@@ -113,6 +113,12 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 		GridData infoData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 2, 1);
 		infoData.widthHint = 640;
 		info.setLayoutData(infoData);
+		// asked for: said in general, not only when DBGL finds a DOSBox it started itself still running
+		Label others = new Label(contents_, SWT.WRAP);
+		others.setText(text_.get("dialog.win3install.closeothers"));
+		GridData othersData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 2, 1);
+		othersData.widthHint = 640;
+		others.setLayoutData(othersData);
 
 		start_ = new Button(contents_, SWT.PUSH);
 		start_.setText(text_.get("dialog.win3install.start"));
