@@ -441,6 +441,12 @@ public final class ScummvmEditDialogs {
 					year.setText(ext.getYear());
 				if (settings.getBooleanValue(s, "set_genre"))
 					genre.setText(ext.getGenre());
+				// the series the source names, only into an empty field, with the part the title tells (as for DOSBox games)
+				if (series.getText().isBlank() && StringUtils.isNotBlank(ext.getSeries())) {
+					series.setText(ext.getSeries());
+					if (seriesPart.getSelection() == 0)
+						seriesPart.setSelection(org.dbgl.util.SeriesSuggester.parse(ext.getTitle()).part());
+				}
 				if (settings.getBooleanValue(s, "set_link") && StringUtils.isNotBlank(ext.getUrl())) {
 					link[0] = ext.getUrl();
 					link[1] = text.get("dialog.profile.searchengine.link.maininfo", new String[] {engineNow[0] instanceof org.dbgl.util.searchengine.MetropolisSearchEngine

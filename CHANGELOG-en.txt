@@ -22,7 +22,7 @@ New
   profiles at once and in “Undo”. A table of its own in the database (version
   0.106); older DBGL versions pass it over. The profile window of ScummVM
   games has both fields too, and the series with its part (missing there so
-  far).
+  far); the online search enters the series there if the field is empty.
 - Profiles > Import > Game with a shared Windows 3.x: one Windows for many
   games. It stays as it is; what Windows and the game write goes into a folder
   of each profile (overlay, DOSBox Staging or DOSBox-X). The INI editor, the
