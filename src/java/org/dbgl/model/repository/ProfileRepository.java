@@ -594,6 +594,10 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 				}
 			}
 			if (removeCaptures && !FileLocationService.getInstance().isCapturesDir(profile.getCanonicalCaptures())) {
+				// alpha 55: the earlier place of the backups of saved games (captures\<number>\savegames) first: they are kept in
+				// savegames\deleted above or are to be deleted below; else the screenshot folder stayed, as it is only removed with
+				// no folder in it
+				org.apache.commons.io.FileUtils.deleteQuietly(org.dbgl.util.SavegameBackup.oldDir(profile));
 				FilesUtils.removeFilesInDirAndDir(profile.getCanonicalCaptures());
 			}
 			if (removeSavegames) { // alpha 52: a choice of its own (before, they went with the screenshots, in whose folder they were)

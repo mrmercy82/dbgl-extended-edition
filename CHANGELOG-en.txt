@@ -219,6 +219,13 @@ Fixed
   start (“Invalid directory”). DBGL reads the names from the archive now and
   writes the short names, with DOSBox-X as with the versions it unpacks the
   ZIP for; also for profiles made before (since alpha 54).
+- Deleting a profile with its screenshot folder: with save states of DOSBox-X
+  in it (folder savestates) or backups of saved games at their earlier place
+  (before alpha 52), the whole folder stayed with all its screenshots, as it is
+  only deleted with no folder in it. The save states are a choice of their own
+  in the window now, not ticked and only there when there are some: not ticked
+  they go checked into savestates\deleted, ticked they are deleted; the folder
+  goes as asked then.
 - (only in the test builds of alpha 55) DBGL starts again with the new columns
   Version and Languages shown; a saved order of the columns of another length
   is fitted now instead of refused.

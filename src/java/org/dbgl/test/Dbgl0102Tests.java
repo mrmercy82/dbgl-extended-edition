@@ -3431,6 +3431,58 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** alpha 55: a profile deleted with its screenshots, its save states of DOSBox-X kept: copied (with the folders below) into savestates\deleted */
+	@Test
+	public void testSavestatesKeptOfDeleted() throws Exception {
+		File dir = Files.createTempDirectory("dbgl-ssdel").toFile();
+		org.dbgl.model.aggregate.Profile p = null;
+		File kept = null, kept2 = null;
+		try {
+			File conf = new File(DATA_DIR, "dosbox-staging-0.83.0.conf");
+			org.dbgl.model.aggregate.DosboxVersion dbv = DosboxVersionFactory.create(9401, "Staging", SettingsService.STAGING_DOSBOX_FAM.title_, "0.83.0", false, true, false, null, dir.getPath(), "", "",
+				conf.getPath(), null, null, null, 0);
+			p = org.dbgl.model.factory.ProfileFactory.create(dbv, null);
+			p.setId(9401);
+			p.setTitle("Game: one/two");
+			p.setConfigurationFileLocation(new File(dir, "9401.conf").getPath());
+			p.setCapturesById();
+			org.apache.commons.io.FileUtils.deleteQuietly(p.getCanonicalCaptures());
+			// none: nothing to keep, no folder made
+			assertTrue(org.dbgl.util.Savestates.files(p).isEmpty());
+			assertNull(org.dbgl.util.Savestates.keepOfDeleted(p));
+			File states = org.dbgl.util.ExecuteUtils.savestatesDir(p);
+			new File(states, "slot").mkdirs();
+			Files.writeString(new File(states, "game.sav").toPath(), "state one");
+			Files.writeString(new File(states, "slot/2.sav").toPath(), "state two, longer");
+			Files.writeString(new File(p.getCanonicalCaptures(), "shot.png").toPath(), "picture"); // a screenshot: not a save state
+			assertEquals(2, org.dbgl.util.Savestates.files(p).size());
+			assertEquals("state one".length() + "state two, longer".length(), org.dbgl.util.Savestates.size(p));
+			kept = org.dbgl.util.Savestates.keepOfDeleted(p);
+			assertNotNull(kept);
+			assertEquals(org.dbgl.util.Savestates.DELETED, kept.getParentFile().getName());
+			assertEquals(org.dbgl.util.Savestates.DIR, kept.getParentFile().getParentFile().getName());
+			assertTrue(kept.getName(), kept.getName().startsWith("9401 "));
+			assertEquals("state one", Files.readString(new File(kept, "game.sav").toPath()));
+			assertEquals("state two, longer", Files.readString(new File(kept, "slot/2.sav").toPath()));
+			assertFalse(new File(kept, "shot.png").exists());
+			assertFalse(new File(kept, "game.sav.part").exists());
+			assertTrue(new File(states, "game.sav").isFile()); // the own folder goes with the screenshots, not before
+			// a second time (e.g. the first profile could not be removed after all): a folder of its own, the first one unchanged
+			kept2 = org.dbgl.util.Savestates.keepOfDeleted(p);
+			org.junit.Assert.assertNotEquals(kept, kept2);
+			assertTrue(kept2.getName(), kept2.getName().endsWith(" (2)"));
+			assertEquals(2, org.apache.commons.io.FileUtils.listFiles(kept, null, true).size());
+		} finally {
+			if (p != null)
+				org.apache.commons.io.FileUtils.deleteQuietly(p.getCanonicalCaptures());
+			if (kept != null)
+				org.apache.commons.io.FileUtils.deleteQuietly(kept);
+			if (kept2 != null)
+				org.apache.commons.io.FileUtils.deleteQuietly(kept2);
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+	}
+
 	/** alpha 52: back from a USB stick: backups of saved games at the earlier place (a stick of an earlier version) and at the new one */
 	@Test
 	public void testStickReturnSavegames() throws Exception {

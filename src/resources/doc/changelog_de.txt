@@ -231,6 +231,13 @@ Fehler behoben
   („Invalid directory“). DBGL liest die Namen jetzt aus dem Archiv und
   schreibt die Kurznamen, mit DOSBox-X wie mit den Versionen, für die es das
   ZIP entpackt; auch für schon angelegte Profile (seit alpha 54).
+- Profil löschen mit seinem Screenshot-Ordner: Lagen darin Savestates von
+  DOSBox-X (Ordner savestates) oder Savegame-Sicherungen vom früheren Platz
+  (vor alpha 52), blieb der ganze Ordner samt Bildschirmfotos stehen, denn er
+  wird nur ohne Unterordner gelöscht. Die Savestates sind jetzt eine eigene
+  Wahl im Fenster, nicht angehakt und nur da, wenn es welche gibt: ohne Haken
+  kommen sie geprüft nach savestates\deleted, mit Haken werden sie gelöscht;
+  danach geht der Ordner wie gewünscht.
 - (nur in den Testständen von alpha 55) DBGL startet wieder, wenn die neuen
   Spalten Version und Sprachen sichtbar sind; eine gespeicherte
   Spaltenreihenfolge anderer Länge wird jetzt angepasst statt abgelehnt.

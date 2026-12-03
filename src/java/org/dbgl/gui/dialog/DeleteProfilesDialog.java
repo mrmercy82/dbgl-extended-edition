@@ -72,6 +72,36 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 			composite.layout(true, true);
 		});
 
+		// alpha 55: the save states of DOSBox-X (in "savestates" in the folder of the screenshots) a choice of their own, not
+		// ticked, only there if a profile has some: before, they went with the screenshots without a word. Not ticked they are
+		// kept in savestates\deleted when the screenshots are deleted, else they stay where they are
+		java.util.Map<Profile, Long> withStates = new java.util.LinkedHashMap<>();
+		for (Profile prof: profilesToBeDeleted_)
+			if (!org.dbgl.service.FileLocationService.getInstance().isCapturesDir(prof.getCanonicalCaptures())) {
+				List<java.io.File> states = org.dbgl.util.Savestates.files(prof);
+				if (!states.isEmpty())
+					withStates.put(prof, states.stream().mapToLong(java.io.File::length).sum());
+			}
+		Button deleteSavestates = withStates.isEmpty() ? null: Chain.on(composite).lbl(l -> l.key("dialog.deleteprofiles.confirm.removesavestates")).but(b -> b.select(false)).button();
+		if (deleteSavestates != null) {
+			long size = withStates.values().stream().mapToLong(Long::longValue).sum();
+			deleteSavestates.setToolTipText(text_.get("dialog.deleteprofiles.confirm.removesavestates.tooltip", new Object[] {org.dbgl.util.DiskUsage.format(size, java.util.Locale.getDefault())}));
+			org.eclipse.swt.widgets.Control[] all = composite.getChildren();
+			int pos = java.util.Arrays.asList(all).indexOf(deleteSavestates);
+			if (pos > 0)
+				all[pos - 1].setToolTipText(deleteSavestates.getToolTipText());
+			org.eclipse.swt.widgets.Label statesHint = new org.eclipse.swt.widgets.Label(composite, org.eclipse.swt.SWT.WRAP);
+			statesHint.setText(text_.get("dialog.deleteprofiles.savestates.kept"));
+			org.eclipse.swt.layout.GridData statesData = new org.eclipse.swt.layout.GridData(org.eclipse.swt.SWT.FILL, org.eclipse.swt.SWT.BEGINNING, true, false, 2, 1);
+			statesData.widthHint = 520;
+			statesHint.setLayoutData(statesData);
+			deleteSavestates.addListener(org.eclipse.swt.SWT.Selection, e -> {
+				statesHint.setVisible(!deleteSavestates.getSelection());
+				statesData.exclude = deleteSavestates.getSelection();
+				composite.layout(true, true);
+			});
+		}
+
 		// alpha 55: the folders for changes of a shared Windows 3.x (WIN3OVL in the DOSroot), a choice of its own, not ticked;
 		// only there if a profile has one
 		java.util.Map<Profile, List<java.io.File>> overlays = new java.util.LinkedHashMap<>();
@@ -97,6 +127,24 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 					return; // alpha 52: cancelled, or the ZIP file could not be made: nothing deleted, the dialog stays open
 				if (Mess_.on(shell_).key("dialog.deleteprofiles.confirm.removal", new Object[] {profilesToBeDeleted_.size()}).confirm()) {
 					for (Profile prof: profilesToBeDeleted_) {
+						// alpha 55: the save states first. The screenshot folder is only removed when there is no folder in it, so with
+						// them in it, it stayed with all its screenshots: not deleted, they are copied into savestates\deleted (checked)
+						// and taken out of it, else they are deleted
+						boolean statesGo = (deleteSavestates != null) && deleteSavestates.getSelection();
+						java.io.File statesDir = org.dbgl.util.ExecuteUtils.savestatesDir(prof), keptStates = null;
+						if (withStates.containsKey(prof)) {
+							if (deleteCaptures.getSelection() && !statesGo) {
+								try {
+									keptStates = org.dbgl.util.Savestates.keepOfDeleted(prof);
+								} catch (java.io.IOException | RuntimeException e) {
+									Mess_.on(shell_).key("dialog.deleteprofiles.savestates.notkept", new Object[] {prof.getTitle(), e.getMessage()}).warning();
+									continue; // this profile is not deleted then, nothing changed
+								}
+								org.apache.commons.io.FileUtils.deleteQuietly(statesDir); // safe in the copy
+							} else if (statesGo) {
+								org.apache.commons.io.FileUtils.deleteQuietly(statesDir);
+							}
+						}
 						try {
 							new ProfileRepository().remove(prof, deleteConfs.getSelection(), deleteMapperfiles.getSelection(), deleteCaptures.getSelection(), deleteSavegames.getSelection());
 							// alpha 55: an installation of this profile under a shared Windows 3.x that was not finished: the shared
@@ -117,6 +165,12 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 										Mess_.on(shell_).exception(e).warning();
 									}
 						} catch (SQLException e) {
+							if ((keptStates != null) && !statesDir.exists()) // the profile is still there: its save states back in its folder
+								try {
+									java.nio.file.Files.move(keptStates.toPath(), statesDir.toPath());
+								} catch (java.io.IOException | RuntimeException e2) {
+									// they stay in savestates\deleted then, nothing lost
+								}
 							Mess_.on(shell_).exception(e).warning();
 						}
 					}
