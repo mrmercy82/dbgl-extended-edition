@@ -76,6 +76,7 @@ public class SettingsService {
 	private File top_;
 	/** alpha 55: a settings.conf of an older version found at the top again and renamed at this start, else null */
 	private File olderRenamed_;
+	private boolean movedNow_;
 
 	private SettingsService() {
 		settings_ = new Settings();
@@ -99,6 +100,7 @@ public class SettingsService {
 				new SimpleDateFormat("yyyyMMdd-HHmmss").format(new java.util.Date()));
 			settings_.setFileLocation(new FileLocation(placed.file().getPath()));
 			olderRenamed_ = placed.olderRenamed();
+			movedNow_ = placed.moved();
 		} catch (IOException e) {
 			System.err.println("settings.conf not moved into " + CONF_DIR + ": " + e); // it stays where it was read from
 		}
@@ -145,8 +147,16 @@ public class SettingsService {
 		return olderRenamed_;
 	}
 
-	/** alpha 55: where the settings are kept from now on, and a settings.conf of an older version renamed (or null) */
-	public record Placement(File file, File olderRenamed) {
+	/** alpha 55: true if settings.conf was moved into the folder "config" at this start (told once, with what it means) */
+	public boolean settingsMovedNow() {
+		return movedNow_;
+	}
+
+	/**
+	 * alpha 55: where the settings are kept from now on, a settings.conf of an older version renamed (or null), and whether
+	 * the file was moved from the top into the folder "config" by this call
+	 */
+	public record Placement(File file, File olderRenamed, boolean moved) {
 	}
 
 	/**
@@ -163,20 +173,23 @@ public class SettingsService {
 			if (top.isFile() && !copyForOlder) {
 				File renamed = new File(top.getPath() + ".older-version-" + stamp);
 				java.nio.file.Files.move(top.toPath(), renamed.toPath());
-				return new Placement(inConfig, renamed);
+				return new Placement(inConfig, renamed, false);
 			}
-			return new Placement(inConfig, null);
+			return new Placement(inConfig, null, false);
 		}
 		if (!dataHere)
-			return new Placement(top, null);
+			return new Placement(top, null, false);
+		boolean moved = false;
 		if (top.isFile()) {
 			java.nio.file.Files.createDirectories(inConfig.getAbsoluteFile().getParentFile().toPath());
 			if (copyForOlder)
 				java.nio.file.Files.copy(top.toPath(), inConfig.toPath());
-			else
+			else {
 				java.nio.file.Files.move(top.toPath(), inConfig.toPath());
+				moved = true;
+			}
 		}
-		return new Placement(inConfig, null);
+		return new Placement(inConfig, null, moved);
 	}
 
 	/** @return the file the settings are kept in */

@@ -369,6 +369,22 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		display_.asyncExec(this::autoBackupIfDue);
 		display_.asyncExec(this::cleanUpAfterEditionUpdate);
 		display_.timerExec(PREPARE_PAGES_AFTER_MILLIS, this::prepareEditorPages); // alpha 55
+		// alpha 55, asked for: settings.conf was moved into the folder "config" at this start - said once, with what that means
+		// for older versions and the offer of the copy for them
+		if (settings_.settingsMovedNow())
+			display_.asyncExec(() -> {
+				if (shell_.isDisposed())
+					return;
+				int answer = Mess_.on(shell_).key("dialog.main.notice.settingsmoved", new Object[] {settings_.getSettingsFile().getAbsolutePath(), text_.get("dialog.settings.settingscopy")})
+						.choose(text_.get("general.information"), text_.get("dialog.main.notice.settingsmoved.copy"), null, text_.get("dialog.main.notice.settingsmoved.nocopy"));
+				if (answer == SWT.YES)
+					try {
+						settings_.setBooleanValue("gui", "settingscopyforolder", true);
+						settings_.save(); // writes the copy at the top
+					} catch (IOException e) {
+						Mess_.on(shell_).exception(e).warning();
+					}
+			});
 		java.io.File olderSettings = settings_.olderSettingsRenamed(); // alpha 55: an older version ran meanwhile (settings.conf at the top)
 		if (olderSettings != null)
 			display_.asyncExec(() -> {

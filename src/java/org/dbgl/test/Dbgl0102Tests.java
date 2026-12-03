@@ -5066,11 +5066,13 @@ public class Dbgl0102Tests {
 			assertEquals(inConfig, p.file());
 			assertNull(p.olderRenamed());
 			assertTrue(inConfig.isFile() && !top.isFile());
+			assertTrue(p.moved()); // told once, with what it means for older versions
 			assertEquals("[gui]\nold=1\n", Files.readString(inConfig.toPath()));
 			// the next start: as it is
 			p = SettingsService.place(top, inConfig, ".", false, "X");
 			assertEquals(inConfig, p.file());
 			assertNull(p.olderRenamed());
+			assertFalse(p.moved());
 			// an older version ran meanwhile and wrote its defaults at the top: the one in config stays, the other is renamed
 			Files.writeString(top.toPath(), "[gui]\ndefaults=1\n");
 			p = SettingsService.place(top, inConfig, ".", false, "20261130-120000");

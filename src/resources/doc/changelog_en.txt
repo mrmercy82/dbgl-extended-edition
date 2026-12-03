@@ -86,7 +86,9 @@ New
 
 Changed
 - The settings (settings.conf) are in the folder config now, next to the
-  learned games; the file moves there at the first start. If the data is in
+  learned games; the file moves there at the first start, and DBGL says so
+  once: where it is now, what that means for older versions, with the offer
+  of the copy for older versions. If the data is in
   another folder, it stays at the top, as it says where the data is. Older
   versions and the official DBGL only look for it at the top: for switching,
   the settings (Backup) offer a copy for older versions. If an older version

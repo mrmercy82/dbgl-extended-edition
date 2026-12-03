@@ -89,7 +89,9 @@ Neu
 
 Geändert
 - Die Einstellungen (settings.conf) liegen jetzt im Ordner config, neben den
-  gelernten Spielen; beim ersten Start zieht die Datei um. Liegen die Daten in
+  gelernten Spielen; beim ersten Start zieht die Datei um, und DBGL sagt das
+  einmal: wo sie jetzt liegt, was das für ältere Versionen heißt, und bietet
+  die Kopie für ältere Versionen gleich an. Liegen die Daten in
   einem anderen Ordner, bleibt sie oben, denn dort steht, wo die Daten sind.
   Ältere Versionen und das offizielle DBGL suchen sie nur oben: Für einen
   Wechsel gibt es in den Einstellungen (Sicherung) eine Kopie für ältere
