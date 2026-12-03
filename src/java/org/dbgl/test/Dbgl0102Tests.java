@@ -7728,7 +7728,10 @@ public class Dbgl0102Tests {
 				pl.loadConfigurationData(GenericTextService.getInstance(), "[autoexec]\nmount C \"" + zipLong.getPath() + ":\\\"\nC:\ncd \\LONGFOLDERX\nGAME.EXE\n", new File(dir, "long.conf"));
 				List<org.dbgl.util.ZipStart.Unpacked> ul = org.dbgl.util.ZipStart.prepare(pl, v, id);
 				String auto = pl.getConfiguration().getAutoexec().toString();
-				assertTrue(auto, auto.contains("cd \\LONGFO~1") && !auto.contains("LONGFOLDERX")); // also unpacked: the path in the work folder
+				// also unpacked: the path in the work folder. There the two long folders get their numbers in the order the
+				// file system lists them (as DOSBox numbers them), which is not the same everywhere: ~1 or ~2. In the archive
+				// it is the order of the entries.
+				assertTrue(auto, auto.contains(v == x ? "cd \\LONGFO~1": "cd \\LONGFO~") && !auto.contains("LONGFOLDERX"));
 				org.dbgl.util.ZipStart.finish(ul, null);
 			}
 			org.dbgl.model.aggregate.Profile p = profile.apply(zip);
