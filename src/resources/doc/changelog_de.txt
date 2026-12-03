@@ -202,6 +202,10 @@ Geändert
   GamePacks jetzt beim Namen („Spieldatei(en), DBGL GamePack(s) und/oder
   Profil(e) importieren...“), in allen Sprachen; in mehreren stand dort nur
   „Importieren...“. Die Funktion ist unverändert.
+- Meldungen und Rückfragen sind luftiger gesetzt: Ein angekündigter Pfad
+  oder eine Liste steht mit einer Leerzeile abgesetzt, und die Frage am Ende
+  eines längeren Textes bekommt einen eigenen Absatz. Das gilt für alle
+  Meldefenster und alle Sprachen.
 
 Fehler behoben
 - Import aus einem Ordner: Mit DOSBox Staging ab 0.82 als Standard-Version

@@ -60,12 +60,83 @@ public class Mess_ {
 		}
 
 		public Builder txt(String txt) {
-			messages_.add(txt);
+			messages_.add(spaced(txt)); // alpha 55: every message in paragraphs, see spaced
 			return this;
 		}
 
 		public Builder key(String key) {
 			return txt(TextService.getInstance().get(key));
+		}
+
+		private static final String SENTENCE_END = ".:?!\u3002\uff1a\uff1f\uff01\u061f", QUESTION_END = "?\uff1f\u061f", CLOSING = ")\"\u201d\u201c\u00bb\u2019\u300d\u300f";
+
+		private static boolean listItem(String line) {
+			return line.strip().matches("([-+*\u2022\u2013]|\\d{1,2}[.)]) .*");
+		}
+
+		private static boolean endsSentence(String line) {
+			String l = line.stripTrailing();
+			while (!l.isEmpty() && (CLOSING.indexOf(l.charAt(l.length() - 1)) >= 0))
+				l = l.substring(0, l.length() - 1);
+			return !l.isEmpty() && (SENTENCE_END.indexOf(l.charAt(l.length() - 1)) >= 0);
+		}
+
+		private static boolean question(String text) {
+			String t = text.strip();
+			if (t.isEmpty())
+				return false;
+			char last = t.charAt(t.length() - 1);
+			// the Greek question mark is the semicolon
+			return (QUESTION_END.indexOf(last) >= 0) || ((last == ';') && t.codePoints().anyMatch(c -> (c >= 0x370) && (c <= 0x3ff)));
+		}
+
+		/**
+		 * alpha 55, asked for: the texts of the message boxes read cramped - one block, the path or the question in the middle
+		 * of it. Instead of rewriting some hundred texts in 19 languages, every message is set in paragraphs here, by two rules:
+		 * <ol>
+		 * <li>a line break after a line that ends a sentence or announces something ("...:" before a path or a list) becomes a
+		 * blank line. The lines of a list stay together.</li>
+		 * <li>the question a longer text ends with gets a paragraph of its own.</li>
+		 * </ol>
+		 * A text that has its paragraphs already comes out as it is; short texts are not touched.
+		 */
+		public static String spaced(String text) {
+			if ((text == null) || text.isEmpty())
+				return text;
+			String[] lines = text.split("\n", -1);
+			StringBuilder result = new StringBuilder(text.length() + 16);
+			for (int i = 0; i < lines.length; i++) {
+				result.append(lines[i]);
+				if (i == lines.length - 1)
+					break;
+				result.append('\n');
+				String next = lines[i + 1];
+				if (!lines[i].isBlank() && !next.isBlank() && endsSentence(lines[i]) && !(listItem(lines[i]) && listItem(next)))
+					result.append('\n');
+			}
+			// the closing question of the last paragraph
+			int para = result.lastIndexOf("\n\n");
+			String last = result.substring(para < 0 ? 0: para + 2);
+			if (question(last) && (last.indexOf('\n') < 0)) {
+				String ends = ".!:\u3002\uff01\uff1a";
+				for (int i = last.length() - 2; i > 0; i--) {
+					char c = last.charAt(i);
+					if (ends.indexOf(c) < 0)
+						continue;
+					boolean wide = c >= 0x3000; // no blank follows a full stop in Chinese
+					if (!wide && !Character.isWhitespace(last.charAt(i + 1)))
+						continue; // "3.x", "D:\\", "file.txt"
+					if ((c == '.') && Character.isLetter(last.charAt(i - 1)) && ((i == 1) || !Character.isLetterOrDigit(last.charAt(i - 2))))
+						continue; // an abbreviation: "z. B.", "e. g."
+					String before = last.substring(0, i + 1), after = last.substring(i + 1).strip();
+					if ((before.length() >= 60) && (after.length() >= 3)) {
+						result.setLength(para < 0 ? 0: para + 2);
+						result.append(before).append("\n\n").append(after);
+					}
+					break; // the last end of a sentence decides
+				}
+			}
+			return result.toString();
 		}
 
 		public Builder key(String key, String param) {

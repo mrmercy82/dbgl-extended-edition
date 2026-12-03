@@ -7630,6 +7630,32 @@ public class Dbgl0102Tests {
 		assertFalse((Boolean)m.invoke(null, a, "[cpu]\ncore=normal\ncputype=486\n[autoexec]\nC:\nmount C x\n")); // the order of the autoexec counts
 	}
 
+	/** alpha 55: the texts of all message boxes are set in paragraphs */
+	@Test
+	public void testMessagesInParagraphs() {
+		java.util.function.UnaryOperator<String> f = org.dbgl.gui.controls.Mess_.Builder::spaced;
+		// a path that is announced gets a blank line above it; the paragraph that was there stays
+		assertEquals("A game is being installed under this Windows:\n\nD:\\DOS\\WINDOWS\n\nPlease finish it first.",
+			f.apply("A game is being installed under this Windows:\nD:\\DOS\\WINDOWS\n\nPlease finish it first."));
+		// the question at the end of a longer text gets its own paragraph
+		assertEquals("The installation was not finished; files of the game may still be in the shared Windows.\n\nClose anyway?",
+			f.apply("The installation was not finished; files of the game may still be in the shared Windows. Close anyway?"));
+		assertEquals("\u5b89\u88c5\u5c1a\u672a\u5b8c\u6210\uff1b\u5171\u4eab\u7684 Windows \u4e2d\u53ef\u80fd\u4ecd\u6709\u6b64\u6e38\u620f\u7684\u6587\u4ef6\uff0c\u5176\u4ed6\u914d\u7f6e\u6587\u4ef6\u4e0d\u5e94\u4f7f\u7528\u6b64 Windows\uff0c\u76f4\u5230\u5b89\u88c5\u5b8c\u6210\u6216\u653e\u5f03\u4e3a\u6b62\uff0c\u5426\u5219\u53ef\u80fd\u635f\u574f\u3002\n\n\u4ecd\u8981\u5173\u95ed\u5417\uff1f",
+			f.apply("\u5b89\u88c5\u5c1a\u672a\u5b8c\u6210\uff1b\u5171\u4eab\u7684 Windows \u4e2d\u53ef\u80fd\u4ecd\u6709\u6b64\u6e38\u620f\u7684\u6587\u4ef6\uff0c\u5176\u4ed6\u914d\u7f6e\u6587\u4ef6\u4e0d\u5e94\u4f7f\u7528\u6b64 Windows\uff0c\u76f4\u5230\u5b89\u88c5\u5b8c\u6210\u6216\u653e\u5f03\u4e3a\u6b62\uff0c\u5426\u5219\u53ef\u80fd\u635f\u574f\u3002\u4ecd\u8981\u5173\u95ed\u5417\uff1f"));
+		// short texts, texts in paragraphs already, lists, version numbers and abbreviations are left alone
+		for (String same: new String[] {"Delete the file?", "Really remove the profile Doom? It cannot be undone.", "One.\n\nTwo?",
+				"These files are missing:\n\n- A.DLL\n- B.DLL\n- C.DLL", "Changes:\n\n- [cpu] core = auto.\n- [cpu] cycles = max.\n\nSave them?", null, "",
+				"The profile uses the shared Windows 3.x of another profile and cannot be started for the time being, is that fine?",
+				"Dieses Profil nutzt mehrere Abbilder und braucht daher zum Wechseln eine Taste, z. B. Strg+F4, ist das in Ordnung so?"})
+			assertEquals(same, f.apply(same));
+		// a list after its announcement; its lines stay together
+		assertEquals("These files are missing:\n\n- A.DLL\n- B.DLL", f.apply("These files are missing:\n- A.DLL\n- B.DLL"));
+		assertEquals("Done.\n\nThe folder is next to it.", f.apply("Done.\nThe folder is next to it."));
+		// set twice it stays the same
+		String once = f.apply("Under this Windows a game is being installed:\nC:\\WIN\nPlease finish the installation or give it up before the folder is put back. Go on?");
+		assertEquals(once, f.apply(once));
+	}
+
 	/** alpha 55: language files in plugins/i18n that are not the ones of this version are found and put aside */
 	@Test
 	public void testPluginTexts() throws Exception {

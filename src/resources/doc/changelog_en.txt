@@ -191,6 +191,10 @@ Changed
 - Profiles > Import: the entry for the general import names the GamePacks
   now (“Import game file(s), DBGL GamePack(s) and/or profile(s)...”), in all
   languages; in several it only read “Import...”. The function is unchanged.
+- Messages and questions are set with more room: a path or a list that is
+  announced stands apart by a blank line, and the question at the end of a
+  longer text gets a paragraph of its own. This applies to all message
+  boxes and all languages.
 
 Fixed
 - Import from a folder: with DOSBox Staging 0.82 or newer as the default
