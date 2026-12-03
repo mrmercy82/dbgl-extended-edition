@@ -198,6 +198,10 @@ Geändert
   fehlen) und bietet an, die abweichenden Dateien in einen Ordner daneben zu
   verschieben; eigene Sprachen bleiben unberührt. „So lassen“ fragt für
   diesen Stand nicht wieder.
+- Profile > Importieren: Der Menüpunkt für den allgemeinen Import nennt die
+  GamePacks jetzt beim Namen („Spieldatei(en), DBGL GamePack(s) und/oder
+  Profil(e) importieren...“), in allen Sprachen; in mehreren stand dort nur
+  „Importieren...“. Die Funktion ist unverändert.
 
 Fehler behoben
 - Import aus einem Ordner: Mit DOSBox Staging ab 0.82 als Standard-Version

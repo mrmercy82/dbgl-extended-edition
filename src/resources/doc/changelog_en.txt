@@ -188,6 +188,9 @@ Changed
   differently or are missing) and offers to move the differing files into a
   folder next to it; languages of your own are not touched. “Leave as it is”
   does not ask again for this state.
+- Profiles > Import: the entry for the general import names the GamePacks
+  now (“Import game file(s), DBGL GamePack(s) and/or profile(s)...”), in all
+  languages; in several it only read “Import...”. The function is unchanged.
 
 Fixed
 - Import from a folder: with DOSBox Staging 0.82 or newer as the default
