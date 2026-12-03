@@ -197,8 +197,8 @@ Geändert
 - Sprachdateien im Ordner plugins\i18n gehen den mitgelieferten vor. Sind
   sie von einer früheren Version liegen geblieben, zeigte DBGL unbemerkt alte
   Texte. DBGL meldet das jetzt beim Start (wie viele Texte anders lauten oder
-  fehlen) und bietet an, die abweichenden Dateien in einen Ordner daneben zu
-  verschieben; eigene Sprachen bleiben unberührt. „So lassen“ fragt für
+  fehlen) und bietet an, die Sprachdateien von DBGL dort in einen Ordner
+  daneben zu verschieben; eigene Sprachen bleiben unberührt. „So lassen“ fragt für
   diesen Stand nicht wieder.
 - Profile > Importieren: Der Menüpunkt für den allgemeinen Import nennt die
   GamePacks jetzt beim Namen („Spieldatei(en), DBGL GamePack(s) und/oder

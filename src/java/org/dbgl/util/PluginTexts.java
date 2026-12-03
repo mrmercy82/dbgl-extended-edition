@@ -48,7 +48,9 @@ public final class PluginTexts {
 	/**
 	 * @param changed texts of the language in use that read differently in plugins/i18n
 	 * @param missing texts of the language in use that are not in plugins/i18n (the ones of dbgl.jar are shown)
-	 * @param files   all files there that differ from the one of the same name in dbgl.jar (of any language)
+	 * @param files   all files there that dbgl.jar has too, of any language and also the ones that do not differ: put aside
+	 *                together. With only the differing ones moved, a German file gone and the general one (the same as in
+	 *                dbgl.jar) left, DBGL read the general one from the folder - English for everything.
 	 */
 	public record Difference(int changed, int missing, List<File> files) {
 	}
@@ -99,12 +101,10 @@ public final class PluginTexts {
 						c++; // (blanks at the end of a text do not count: the build takes them off the files in dbgl.jar - with them
 								// counted, the very files of this version were told as differing, test 39)
 				}
-				if (c + m > 0) {
-					files.add(f);
-					if (inUse.contains(f.getName())) {
-						changed += c;
-						missing += m;
-					}
+				files.add(f);
+				if (inUse.contains(f.getName())) {
+					changed += c;
+					missing += m;
 				}
 			} catch (IOException | RuntimeException e) {
 				// not readable: left alone
@@ -118,7 +118,7 @@ public final class PluginTexts {
 		return new File(dir.getAbsoluteFile().getParentFile(), dir.getName() + "-old-" + stamp);
 	}
 
-	/** the differing files moved aside (nothing is deleted; files of languages dbgl.jar does not have stay) */
+	/** the files dbgl.jar has too moved aside (nothing is deleted; files of languages dbgl.jar does not have stay) */
 	public static File setAside(File dir, Difference difference, String stamp) throws IOException {
 		File aside = asideDir(dir, stamp);
 		Files.createDirectories(aside.toPath());

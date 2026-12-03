@@ -187,8 +187,8 @@ Changed
 - Language files in the folder plugins\i18n go before the ones that come
   with DBGL. Left there from an earlier version, DBGL showed old texts
   without notice. DBGL says so at its start now (how many texts read
-  differently or are missing) and offers to move the differing files into a
-  folder next to it; languages of your own are not touched. “Leave as it is”
+  differently or are missing) and offers to move the language files of DBGL
+  there into a folder next to it; languages of your own are not touched. “Leave as it is”
   does not ask again for this state.
 - Profiles > Import: the entry for the general import names the GamePacks
   now (“Import game file(s), DBGL GamePack(s) and/or profile(s)...”), in all

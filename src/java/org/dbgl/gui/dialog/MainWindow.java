@@ -361,6 +361,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		// alpha 54 (TEST21): one after the other in one go: as two, the question about DOSBox SVN was open while the notice about the
 		// backup came, and on a Mac (both as sheets of the main window) the notice was never shown
 		display_.asyncExec(() -> {
+			tellSettingsPlace(); // alpha 55 (test 45): in this row too, not as windows of their own on top of the others
 			tellVersionBackup();
 			offerSvnMacIfDue();
 			tellPendingWin3Install();
@@ -369,28 +370,6 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		display_.asyncExec(this::autoBackupIfDue);
 		display_.asyncExec(this::cleanUpAfterEditionUpdate);
 		display_.timerExec(PREPARE_PAGES_AFTER_MILLIS, this::prepareEditorPages); // alpha 55
-		// alpha 55, asked for: settings.conf was moved into the folder "config" at this start - said once, with what that means
-		// for older versions and the offer of the copy for them
-		if (settings_.settingsMovedNow())
-			display_.asyncExec(() -> {
-				if (shell_.isDisposed())
-					return;
-				int answer = Mess_.on(shell_).key("dialog.main.notice.settingsmoved", new Object[] {settings_.getSettingsFile().getAbsolutePath(), text_.get("dialog.settings.settingscopy")})
-						.choose(text_.get("general.information"), text_.get("dialog.main.notice.settingsmoved.copy"), null, text_.get("dialog.main.notice.settingsmoved.nocopy"));
-				if (answer == SWT.YES)
-					try {
-						settings_.setBooleanValue("gui", "settingscopyforolder", true);
-						settings_.save(); // writes the copy at the top
-					} catch (IOException e) {
-						Mess_.on(shell_).exception(e).warning();
-					}
-			});
-		java.io.File olderSettings = settings_.olderSettingsRenamed(); // alpha 55: an older version ran meanwhile (settings.conf at the top)
-		if (olderSettings != null)
-			display_.asyncExec(() -> {
-				if (!shell_.isDisposed())
-					Mess_.on(shell_).key("dialog.main.notice.oldersettings", new Object[] {olderSettings.getPath()}).display();
-			});
 		applyScreenshotRule(); // alpha 49: shown or hidden as the settings say for this view
 		if (diskSpaceWanted())
 			scheduleDiskUsage(listed_); // alpha 49: the sizes of the game folders not known yet
@@ -6735,6 +6714,30 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 
 	/** alpha 55 (W3-1): Profiles > Import > game with a shared Windows 3.x; the new profile selected */
 	private static boolean pendingWin3InstallTold_;
+
+	/**
+	 * alpha 55: where settings.conf is. Moved into the folder "config" at this start: said once, with what that means for
+	 * older versions and the offer of the copy for them (asked for). Or an older version ran meanwhile and wrote one at the
+	 * top again: said, with the name the other file has now.
+	 */
+	private void tellSettingsPlace() {
+		if (shell_.isDisposed())
+			return;
+		if (settings_.settingsMovedNow()) {
+			int answer = Mess_.on(shell_).key("dialog.main.notice.settingsmoved", new Object[] {settings_.getSettingsFile().getAbsolutePath(), text_.get("dialog.settings.settingscopy")})
+					.choose(text_.get("general.information"), text_.get("dialog.main.notice.settingsmoved.copy"), null, text_.get("dialog.main.notice.settingsmoved.nocopy"));
+			if (answer == SWT.YES)
+				try {
+					settings_.setBooleanValue("gui", "settingscopyforolder", true);
+					settings_.save(); // writes the copy at the top
+				} catch (IOException e) {
+					Mess_.on(shell_).exception(e).warning();
+				}
+		}
+		java.io.File olderSettings = settings_.olderSettingsRenamed(); // an older version ran meanwhile (settings.conf at the top)
+		if ((olderSettings != null) && !shell_.isDisposed())
+			Mess_.on(shell_).key("dialog.main.notice.oldersettings", new Object[] {olderSettings.getPath()}).display();
+	}
 
 	/**
 	 * alpha 55: language files in plugins/i18n that differ from the ones of this version (left from an earlier one: old texts

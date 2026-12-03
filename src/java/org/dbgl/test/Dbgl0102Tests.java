@@ -7692,14 +7692,17 @@ public class Dbgl0102Tests {
 		org.dbgl.util.PluginTexts.Difference d = org.dbgl.util.PluginTexts.check(dir, java.util.Locale.GERMAN);
 		assertEquals(1, d.changed());
 		assertEquals(1, d.missing());
-		assertEquals(List.of("MessagesBundle_de.properties", "MessagesBundle_fr.properties"), d.files().stream().map(File::getName).toList());
+		// all files dbgl.jar has too go aside together, also the general one that does not differ: left alone, DBGL would read
+		// it from the folder for a German user whose German file is gone - everything in English
+		assertEquals(List.of("MessagesBundle.properties", "MessagesBundle_de.properties", "MessagesBundle_fr.properties"), d.files().stream().map(File::getName).toList());
 		assertNull(org.dbgl.util.PluginTexts.check(dir, java.util.Locale.ENGLISH)); // English reads the general file only
 		assertEquals(List.of("MessagesBundle.properties", "MessagesBundle_es.properties", "MessagesBundle_es_.properties", "MessagesBundle_es__Capitalizado.properties"),
 			org.dbgl.util.PluginTexts.chain(java.util.Locale.of("es", "", "Capitalizado")));
 		File aside = org.dbgl.util.PluginTexts.setAside(dir, d, "STAMP");
 		assertEquals(new File(dir.getParentFile(), "i18n-old-STAMP").getAbsoluteFile(), aside);
 		assertTrue(new File(aside, "MessagesBundle_de.properties").isFile() && new File(aside, "MessagesBundle_fr.properties").isFile());
-		assertTrue(new File(dir, "MessagesBundle.properties").isFile() && new File(dir, "MessagesBundle_xx.properties").isFile()); // not touched
+		assertTrue(new File(aside, "MessagesBundle.properties").isFile() && !new File(dir, "MessagesBundle.properties").exists());
+		assertTrue(new File(dir, "MessagesBundle_xx.properties").isFile()); // a language of the user's own: not touched
 		assertNull(org.dbgl.util.PluginTexts.check(dir, java.util.Locale.GERMAN));
 	}
 
