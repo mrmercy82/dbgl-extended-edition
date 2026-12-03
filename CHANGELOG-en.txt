@@ -7,10 +7,10 @@ Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source cod
 0.101 alpha 55 (in progress)
 ----------------------------
 New
-- DOSBox-X 2026.12.01 is known: the new settings "monitor socket",
-  "enable sse2", "background throttle" and "utf8 file names", and the CPU type
-  pentium_4 (taken out when switching to another kind of DOSBox, like the
-  others only DOSBox-X has). "use dynamic core with fpu" is gone there; a
+- DOSBox-X 2026.12.01 is supported now: the new settings "monitor socket",
+  "enable sse2", "background throttle" and "utf8 file names", and the CPU
+  type pentium_4 (taken out when switching to another kind of DOSBox, like
+  the others only DOSBox-X has). "use dynamic core with fpu" is gone there; a
   profile that still has the setting is reported by the profile check like any
   setting its DOSBox version does not know.
 - Profile, Info: new fields “Version” (free text, e.g. “patched 1.07”, “CD”)

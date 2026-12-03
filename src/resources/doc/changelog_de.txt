@@ -7,9 +7,9 @@ Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellco
 0.101 alpha 55 (in Arbeit)
 --------------------------
 Neu
-- DOSBox-X 2026.12.01 ist bekannt: die neuen Einstellungen "monitor socket",
-  "enable sse2", "background throttle" und "utf8 file names" sowie der
-  Prozessortyp pentium_4 (wird beim Wechsel zu einer anderen DOSBox-Art
+- DOSBox-X 2026.12.01 wird nun unterstützt: die neuen Einstellungen "monitor
+  socket", "enable sse2", "background throttle" und "utf8 file names" sowie
+  der Prozessortyp pentium_4 (wird beim Wechsel zu einer anderen DOSBox-Art
   entfernt wie die übrigen, die es nur dort gibt). "use dynamic core with fpu"
   gibt es dort nicht mehr; hat ein Profil die Einstellung noch, meldet es die
   Profilprüfung wie jede Einstellung, die die DOSBox-Version nicht kennt.
