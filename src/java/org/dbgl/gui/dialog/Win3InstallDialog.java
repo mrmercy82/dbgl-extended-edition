@@ -188,8 +188,9 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 		setLayoutDataButtons(undo_);
 		// an installation begun stays begun when the window is closed: said, and offered again later
 		shell_.addListener(SWT.Close, e -> {
-			// not while DOSBox with the setup runs: opened again, "Finish" could be chosen with Windows still running
-			if (dosboxRuns()) {
+			// not while the DOSBox started from this window runs the setup (one started by an earlier DBGL is found again by
+			// its process when the window is opened the next time, so this window may be closed)
+			if ((running_ != null) && running_.isAlive()) {
 				Mess_.on(shell_).key("dialog.win3install.running").warning();
 				e.doit = false;
 				return;
@@ -363,6 +364,8 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 					pending_ = Win3Shared.beginInstall(plan_, profile_.getId(), dosboxX(profile_), progress::step);
 				}
 			}
+			else
+				Win3Shared.forgetSetupEnded(pending_); // the setup runs once more: what it writes now is not in the note of the last time
 			winCom = Win3x.file(pending_.windows(), "WIN.COM");
 		} catch (java.io.IOException | RuntimeException e) {
 			Mess_.on(shell_).exception(e).warning();

@@ -264,6 +264,7 @@ public final class Win3Shared {
 		state.setProperty("windows", windows.getPath());
 		state.setProperty("overlayroot", overlayRoot(plan.overlay().getAbsoluteFile(), dosboxX).getPath());
 		state.setProperty("begun", String.valueOf(System.currentTimeMillis()));
+		state.setProperty("owner", owner());
 		try (java.io.Writer w = java.nio.file.Files.newBufferedWriter(new File(dir, STATE).toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
 			state.store(w, "DBGL: a game is being installed under a shared Windows 3.x");
 		}
@@ -278,6 +279,11 @@ public final class Win3Shared {
 		java.util.Properties state = new java.util.Properties();
 		try (java.io.Reader r = java.nio.file.Files.newBufferedReader(stateFile.toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
 			state.load(r);
+			// of another DBGL that uses the same DOSroot (a copy on a stick, a second installation): none of ours - its number
+			// of the profile means another profile here, which must not be asked about, held back or removed for it
+			String owner = state.getProperty("owner");
+			if ((owner != null) && !owner.equals(owner()))
+				return null;
 			boolean choosing = CHOOSING.equals(state.getProperty("stage")), fresh = FRESH.equals(state.getProperty("stage"));
 			if (!choosing && !fresh && !new File(dir, SNAPSHOT).isFile())
 				return null;
@@ -372,6 +378,11 @@ public final class Win3Shared {
 		return null;
 	}
 
+	/** the setup is started again: the note of the files it had written is not complete any more (every new file is taken) */
+	public static void forgetSetupEnded(Pending p) throws java.io.IOException {
+		java.nio.file.Files.deleteIfExists(new File(p.dir(), WRITTEN).toPath());
+	}
+
 	/**
 	 * A profile was made for a game that has to be installed first; until the installation is begun, a note says so (stage
 	 * "new"): closed before, the profile only starts Windows, and DBGL can tell why and offer to install or to delete it.
@@ -385,6 +396,7 @@ public final class Win3Shared {
 		state.setProperty("windows", plan.windows().getAbsolutePath());
 		state.setProperty("overlayroot", overlayRoot(plan.overlay().getAbsoluteFile(), dosboxX).getPath());
 		state.setProperty("begun", String.valueOf(System.currentTimeMillis()));
+		state.setProperty("owner", owner());
 		state.setProperty("stage", FRESH);
 		try (java.io.Writer w = java.nio.file.Files.newBufferedWriter(new File(dir, STATE).toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
 			state.store(w, "DBGL: a profile for a game to be installed under a shared Windows 3.x, the installation not begun");
@@ -638,6 +650,7 @@ public final class Win3Shared {
 			state.setProperty("windows", p.windows().getPath());
 			state.setProperty("overlayroot", p.overlayRoot().getPath());
 			state.setProperty("begun", String.valueOf(p.begun()));
+			state.setProperty("owner", owner());
 			state.setProperty("stage", CHOOSING);
 			state.setProperty("programs", String.join("\n", dos));
 			try (java.io.Writer w = java.nio.file.Files.newBufferedWriter(new File(p.dir(), STATE).toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
@@ -677,6 +690,15 @@ public final class Win3Shared {
 	}
 
 	/** the folder WIN3OVL of the DOSroot */
+	/** which DBGL an installation belongs to: the folder of its data (the profiles are numbered per database) */
+	static String owner() {
+		try {
+			return org.dbgl.service.FileLocationService.getInstance().getDataDir().getCanonicalPath();
+		} catch (java.io.IOException | RuntimeException e) {
+			return "";
+		}
+	}
+
 	public static File overlaysDir() {
 		return new File(org.dbgl.service.FileLocationService.getInstance().getDosroot(), OVERLAYS);
 	}

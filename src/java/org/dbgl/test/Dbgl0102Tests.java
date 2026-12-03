@@ -8208,6 +8208,13 @@ public class Dbgl0102Tests {
 			org.dbgl.util.Win3Shared.notePlanned(planNew, 77, false);
 			org.dbgl.util.Win3Shared.Pending fresh = org.dbgl.util.Win3Shared.pending(org.dbgl.util.Win3Shared.installDir(overlayNew));
 			assertTrue(fresh.fresh() && !fresh.choosing() && (fresh.profileId() == 77));
+			// the note of another DBGL that uses the same DOSroot is none of ours (its number means another profile here)
+			File stateNew = new File(org.dbgl.util.Win3Shared.installDir(overlayNew), "install.properties");
+			String ours = Files.readString(stateNew.toPath(), StandardCharsets.UTF_8);
+			assertTrue(ours, ours.contains("owner="));
+			Files.writeString(stateNew.toPath(), ours.replaceFirst("(?m)^owner=.*$", "owner=/another/dbgl"), StandardCharsets.UTF_8);
+			assertNull(org.dbgl.util.Win3Shared.pending(org.dbgl.util.Win3Shared.installDir(overlayNew)));
+			Files.writeString(stateNew.toPath(), ours, StandardCharsets.UTF_8);
 			assertEquals(planNew.windows().getAbsoluteFile(), org.dbgl.util.Win3Shared.planOf(fresh).windows().getAbsoluteFile());
 			assertEquals(overlayNew.getAbsoluteFile(), org.dbgl.util.Win3Shared.planOf(fresh).overlay());
 			assertEquals(0, org.dbgl.util.Win3Shared.newFiles(fresh));

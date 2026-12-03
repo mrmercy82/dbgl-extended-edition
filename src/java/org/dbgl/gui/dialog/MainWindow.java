@@ -6814,9 +6814,21 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	 */
 	private int askPendingWin3Install(Profile toStart, boolean starting) {
 		for (org.dbgl.util.Win3Shared.Pending pending: org.dbgl.util.Win3Shared.pendingIn(org.dbgl.util.Win3Shared.overlaysDir())) {
+			// the profile of the installation: from the database, not from the list shown - with a filter or a search that hides
+			// it, the question was left out and a profile on the same Windows was started (until test 40)
 			Profile prof = profilesList_.stream().filter(p -> p.getId() == pending.profileId()).findFirst().orElse(null);
 			if (prof == null)
+				try {
+					prof = new ProfileRepository().list(StringUtils.EMPTY, "GAM.ID = " + pending.profileId(), dbversionsList_).stream().findFirst().orElse(null);
+				} catch (SQLException e) {
+					e.printStackTrace();
+					continue; // not known whether it is there: left alone
+				}
+			if (prof == null) {
+				// no such profile in this database (it may be one of another DBGL that uses the same DOSroot): left alone
+				System.out.println("An installation under a shared Windows 3.x without a profile here (" + pending.profileId() + "): " + pending.dir());
 				continue;
+			}
 			String begun = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(new java.util.Date(pending.begun()));
 			// a profile made for an installation that was never begun: nothing was done to the shared Windows. Told (when DBGL
 			// starts, at the import, and when that profile is started: it only starts Windows), with the offer to install now or
