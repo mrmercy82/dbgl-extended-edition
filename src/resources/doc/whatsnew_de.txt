@@ -18,6 +18,37 @@ Thema der Extended Edition im VOGONS-Forum (Neuigkeiten, Fragen, Probleme):
 https://www.vogons.org/viewtopic.php?t=113077
 
 
+DAS NEUESTE IN 0.101 ALPHA 55
+-----------------------------
+  - Einstellungen: settings.conf liegt jetzt im Ordner config; beim ersten
+    Start zieht sie um, und DBGL sagt das einmal. Zurück zu einer älteren
+    Version: Einstellungen > Allgemein > Automatische Sicherung > "Kopie der
+    Einstellungen für ältere Versionen".
+  - DOSBox-X 2026.12.01 wird unterstützt (neue Einstellungen, Prozessortyp
+    pentium_4).
+  - Profile: neue Felder "Version" und "Sprachen" (ISO-Kürzel), als Spalten,
+    im Filter, im Export/Import und auf dem USB-Stick; das Profilfenster von
+    ScummVM-Spielen hat sie auch, mit Reihe/Teil und Auswahllisten.
+  - Profile > Importieren > "Spiel mit gemeinsamem Windows 3.x": ein Windows
+    für viele Spiele; was ein Spiel schreibt, kommt in einen eigenen Ordner je
+    Profil. DBGL führt durch die Installation eines Spiels darunter (von
+    einem CD-Abbild oder aus einem Ordner), mit Sicherung und "Abbrechen und
+    zurücksetzen".
+  - Profil > Treiber von Windows 3.x: Grafik- und Soundtreiber neben den
+    DOSBox-Einstellungen, Sound-Blaster-Treiber angleichen, Treiber aus einer
+    Setup-Datei eintragen (experimentell: vorher den Windows-Ordner sichern).
+  - Profileditor, "Windows startet:" zeigt, was Windows 3.x oder 95/98 von
+    selbst startet; Vorlagen > "Vorlage für Windows 95/98 anlegen".
+  - Prüfen: Win32s, Video for Windows, QuickTime oder WinG fehlen; Windows
+    95/98 mit unpassendem Speicher, Prozessor oder Grafikkarte.
+  - Voreinstellungen und "Empfohlene Windows 9x-Einstellungen setzen" zeigen
+    erst, was sich ändert; die Vorschau beim Speichern ist von Haus aus an.
+  - Verknüpfungen von ZIP-Spielen und Windows-3.x-Profilen starten DBGL mit
+    dem Profil; Meldefenster in Absätzen gesetzt.
+  - Profil löschen: Savestates von DOSBox-X sind eine eigene Wahl.
+  - macOS: DBGL.app meldet ein fehlendes Java 21 und bietet den Download an.
+
+
 DAS NEUESTE IN 0.101 ALPHA 54
 -----------------------------
   - macOS: DOSBox SVN r4484 als Universal-App (Intel und Apple Silicon) im

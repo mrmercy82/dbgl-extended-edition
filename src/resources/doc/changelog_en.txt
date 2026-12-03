@@ -4,8 +4,8 @@ DBGL Extended Edition - Changes since 0.100 beta 17
 Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source code.
 
 
-0.101 alpha 55 (in progress)
-----------------------------
+0.101 alpha 55 (2026-12-03)
+---------------------------
 New
 - DOSBox-X 2026.12.01 is supported now: the new settings "monitor socket",
   "enable sse2", "background throttle" and "utf8 file names", and the CPU
@@ -64,6 +64,9 @@ New
   driver or the Sound Blaster 16 driver from the folder SYSTEM. Before each
   change SYSTEM.INI is kept as SYSTEM.INI.dbgl-bak, the file before the first
   change also as SYSTEM.INI.dbgl-orig.
+  Important: entering drivers from outside the running Windows 3.x (here and
+  with “Drivers from a setup file”) is not fully mature yet. Be sure to make a
+  backup copy of the whole Windows folder first.
 - Drivers of Windows 3.x, “Drivers from a setup file”: DBGL reads SETUP.INF of
   Windows and OEMSETUP.INF of a driver disk and enters the display or sound
   driver chosen with the lines of its maker (driver, grabbers, fonts,
@@ -226,9 +229,6 @@ Fixed
   in the window now, not ticked and only there when there are some: not ticked
   they go checked into savestates\deleted, ticked they are deleted; the folder
   goes as asked then.
-- (only in the test builds of alpha 55) DBGL starts again with the new columns
-  Version and Languages shown; a saved order of the columns of another length
-  is fitted now instead of refused.
 - Profile editor with DOSBox-X: setting many settings at once for the first
   time (a preset, “recommended Windows 9x settings”) took many seconds, as
   each further setting laid out its group again. While the pages were built,

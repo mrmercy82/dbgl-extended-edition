@@ -17,6 +17,35 @@ Thread of the Extended Edition on VOGONS (news, questions, problems):
 https://www.vogons.org/viewtopic.php?t=113077
 
 
+NEWEST IN 0.101 ALPHA 55
+------------------------
+  - Settings: settings.conf is in the folder config now; it moves there at
+    the first start and DBGL says so once. Going back to an older version:
+    Settings > General > Automatic backup > "Copy of the settings for older
+    versions".
+  - DOSBox-X 2026.12.01 is supported (new settings, CPU type pentium_4).
+  - Profiles: new fields "Version" and "Languages" (ISO codes), as columns,
+    in the filter, in export/import and on the USB stick; the profile window
+    of ScummVM games has them too, with series/part and choice lists.
+  - Profiles > Import > "Game with a shared Windows 3.x": one Windows for
+    many games; what a game writes goes into a folder of its own per
+    profile. DBGL guides through installing a game under it (from a CD image
+    or a folder), with a backup and "Cancel and reset".
+  - Profile > Drivers of Windows 3.x: display and sound drivers next to the
+    DOSBox settings, fit the Sound Blaster driver, enter drivers from a setup
+    file (experimental: back up the Windows folder first).
+  - Profile editor, "Windows starts:" shows what Windows 3.x or 95/98 starts
+    by itself; Templates > "Create template for Windows 95/98".
+  - Check: Win32s, Video for Windows, QuickTime or WinG missing; Windows
+    95/98 with unsuitable memory, CPU or graphics card.
+  - Presets and "Set recommended Windows 9x settings" show first what
+    changes; the preview when saving is on by default.
+  - Shortcuts of ZIP games and Windows 3.x profiles start DBGL with the
+    profile; message boxes set in paragraphs.
+  - Deleting a profile: save states of DOSBox-X are a choice of their own.
+  - macOS: DBGL.app says when Java 21 is missing and offers the download.
+
+
 NEWEST IN 0.101 ALPHA 54
 ------------------------
   - macOS: DOSBox SVN r4484 as a universal app (Intel and Apple Silicon) in

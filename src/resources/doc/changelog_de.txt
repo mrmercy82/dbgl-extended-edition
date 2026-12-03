@@ -4,8 +4,8 @@ DBGL Extended Edition - Änderungen seit 0.100 beta 17
 Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellcode.
 
 
-0.101 alpha 55 (in Arbeit)
---------------------------
+0.101 alpha 55 (2026-12-03)
+---------------------------
 Neu
 - DOSBox-X 2026.12.01 wird nun unterstützt: die neuen Einstellungen "monitor
   socket", "enable sse2", "background throttle" und "utf8 file names" sowie
@@ -66,6 +66,10 @@ Neu
   Sound-Blaster-16-Treiber aus dem Ordner SYSTEM eintragen. Vor jeder Änderung
   bleibt SYSTEM.INI als SYSTEM.INI.dbgl-bak erhalten, die Datei vor der ersten
   Änderung zusätzlich als SYSTEM.INI.dbgl-orig.
+  Wichtig: Das Eintragen von Treibern von außerhalb des laufenden Windows 3.x
+  (hier und mit „Treiber aus einer Setup-Datei“) ist noch nicht ganz
+  ausgereift. Vorher unbedingt eine Sicherungskopie des ganzen Windows-Ordners
+  anlegen.
 - Treiber von Windows 3.x, „Treiber aus einer Setup-Datei“: DBGL liest SETUP.INF
   von Windows und OEMSETUP.INF einer Treiberdiskette und trägt den gewählten
   Grafik- oder Soundtreiber mit den Zeilen des Herstellers ein (Treiber,
@@ -238,9 +242,6 @@ Fehler behoben
   Wahl im Fenster, nicht angehakt und nur da, wenn es welche gibt: ohne Haken
   kommen sie geprüft nach savestates\deleted, mit Haken werden sie gelöscht;
   danach geht der Ordner wie gewünscht.
-- (nur in den Testständen von alpha 55) DBGL startet wieder, wenn die neuen
-  Spalten Version und Sprachen sichtbar sind; eine gespeicherte
-  Spaltenreihenfolge anderer Länge wird jetzt angepasst statt abgelehnt.
 - Profileditor mit DOSBox-X: Das erste Setzen vieler Einstellungen auf einmal
   (Voreinstellung, „Empfohlene Windows 9x-Einstellungen“) dauerte viele
   Sekunden, weil jede weitere Einstellung ihre Gruppe neu anordnete. Beim

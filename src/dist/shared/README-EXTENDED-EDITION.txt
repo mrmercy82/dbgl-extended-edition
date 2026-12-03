@@ -48,7 +48,7 @@ macOS:    take the package for your Mac: "...-macos-arm" for Apple
           Temurin 21, package type "JRE" (a JDK works too, it is only
           larger), as .pkg, "aarch64" for Apple silicon, "x64" for Intel:
             https://adoptium.net/temurin/releases/?os=mac&version=21
-          If DBGL.app does nothing at all when opened, Java is missing.
+          If Java is missing, DBGL.app says so and offers the download.
           Unpack the archive, then drag the folder with DBGL.app in the
           Finder to where it is to stay (e.g. Applications or a folder of
           your own) and open DBGL.app there. Otherwise macOS runs DBGL from a
@@ -135,7 +135,7 @@ macOS:    Das passende Paket nehmen: "...-macos-arm" fuer Apple-Chips
           Temurin 21, Pakettyp "JRE" (ein JDK geht auch, ist nur groesser),
           als .pkg, "aarch64" fuer Apple-Chips, "x64" fuer Intel:
             https://adoptium.net/temurin/releases/?os=mac&version=21
-          Tut DBGL.app beim Oeffnen gar nichts, fehlt Java.
+          Fehlt Java, sagt DBGL.app das und bietet den Download an.
           Archiv entpacken, den Ordner mit DBGL.app im Finder dorthin
           ziehen, wo er bleiben soll (z. B. Programme oder ein eigener
           Ordner), und DBGL.app dort oeffnen. Sonst startet macOS DBGL aus
