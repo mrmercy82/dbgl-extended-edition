@@ -57,6 +57,33 @@ public final class BackupManager {
 	private BackupManager() {
 	}
 
+	/**
+	 * alpha 55: a lasting backup of a shared Windows 3.x put back into the folder it is from (the present folder is renamed,
+	 * not deleted); not while a game is being installed under that Windows
+	 */
+	private static void restoreWindows3x(Shell dlg, File zip) {
+		File target = org.dbgl.util.Win3Shared.restoreTarget(zip);
+		if (target == null) {
+			Mess_.on(dlg).key("dialog.backups.windows3x.notarget", new Object[] {zip.getPath()}).warning();
+			return;
+		}
+		if (org.dbgl.util.Win3Shared.holdingBack(-1, target) != null) {
+			Mess_.on(dlg).key("dialog.backups.windows3x.pending", new Object[] {target.getPath()}).warning();
+			return;
+		}
+		String stamp = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss").format(new java.util.Date());
+		File aside = org.dbgl.util.Win3Shared.restoreAside(target, stamp);
+		if (!Mess_.on(dlg).key("dialog.backups.windows3x.confirm", new Object[] {target.getPath(), zip.getName(), aside.getName()}).confirm())
+			return;
+		try (org.dbgl.gui.controls.UiProgress progress = new org.dbgl.gui.controls.UiProgress(dlg, TextService.getInstance().get("dialog.backups.windows3x.restoring"), 400)) {
+			org.dbgl.util.Win3Shared.restoreWindows(zip, target, stamp, progress::step);
+		} catch (IOException | RuntimeException e) {
+			Mess_.on(dlg).exception(e).warning();
+			return;
+		}
+		Mess_.on(dlg).key("dialog.backups.windows3x.done", new Object[] {target.getPath(), aside.getName()}).display();
+	}
+
 	public static String kindText(ITextService text, Kind kind) {
 		return text.get("dialog.backups.kind." + kind.name().toLowerCase(Locale.ROOT).replace("_", ""));
 	}
@@ -251,7 +278,7 @@ public final class BackupManager {
 			lock.setEnabled((sel.length > 0) && !onlyAlways);
 			lock.setText(text.get(allLocked ? "dialog.backups.unlock": "dialog.backups.lock"));
 			delete.setEnabled((sel.length > 0) && !anyLocked);
-			restore.setEnabled((sel.length == 1) && shown.get(sel[0]).kind().restorable());
+			restore.setEnabled((sel.length == 1) && (shown.get(sel[0]).kind().restorable() || (shown.get(sel[0]).kind() == Kind.WINDOWS3X)));
 			folder.setEnabled(!folders.isEmpty());
 			for (Button b: new Button[] {lock, delete, restore, folder})
 				b.redraw(); // drawn by DBGL in the dark mode: shows at once that it can be used now (test 12: only when the mouse came)
@@ -306,7 +333,9 @@ public final class BackupManager {
 				return;
 			// asked here: who says no is back in this window (test 12: was back in the main window)
 			File chosen = shown.get(sel[0]).file();
-			if (!org.dbgl.service.BackupService.isBackup(chosen)) {
+			if (shown.get(sel[0]).kind() == Kind.WINDOWS3X) {
+				restoreWindows3x(dlg, chosen);
+			} else if (!org.dbgl.service.BackupService.isBackup(chosen)) {
 				Mess_.on(dlg).key("dialog.main.error.nobackup", new Object[] {chosen.getPath()}).warning();
 			} else if (Mess_.on(dlg).key("dialog.main.confirm.restore", new Object[] {chosen.getPath()}).confirm()) {
 				result[0] = chosen;

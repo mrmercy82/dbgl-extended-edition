@@ -6825,8 +6825,31 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 					continue; // not known whether it is there: left alone
 				}
 			if (prof == null) {
-				// no such profile in this database (it may be one of another DBGL that uses the same DOSroot): left alone
-				System.out.println("An installation under a shared Windows 3.x without a profile here (" + pending.profileId() + "): " + pending.dir());
+				// no such profile any more (the database put back from a backup, the profile removed in another way): nothing to
+				// finish the installation from. Not when a profile is started; else the note of one that left nothing on the
+				// shared Windows just goes, and for one whose setup ran the user is asked whether to put Windows back
+				if (starting || org.dbgl.util.Win3Shared.setupRunning(pending))
+					continue;
+				try {
+					if (pending.fresh() || pending.choosing()) {
+						org.dbgl.util.Win3Shared.forget(pending);
+						continue;
+					}
+					String when = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(new java.util.Date(pending.begun()));
+					int answer = Mess_.on(shell_).key("dialog.win3install.orphan", new Object[] {org.dbgl.util.Win3Shared.overlayOf(pending).getName(), when, pending.windows().getPath()})
+							.tooltips(null, null, text_.get("dialog.win3install.later.tip"))
+							.choose(text_.get("dialog.win3shared.title"), text_.get("dialog.win3install.undo"), null, text_.get("dialog.win3install.later"));
+					if (answer == SWT.YES) {
+						try (org.dbgl.gui.controls.UiProgress progress = new org.dbgl.gui.controls.UiProgress(shell_, text_.get("dialog.win3install.finishing"), 400)) {
+							org.dbgl.util.Win3Shared.abortInstall(pending, progress::step);
+						}
+						File overlay = org.dbgl.util.Win3Shared.overlayOf(pending);
+						if (org.dbgl.util.Win3Shared.overlaysDir().getAbsoluteFile().equals(overlay.getAbsoluteFile().getParentFile()) && overlay.isDirectory())
+							org.apache.commons.io.FileUtils.deleteDirectory(overlay);
+					}
+				} catch (IOException | RuntimeException e) {
+					Mess_.on(shell_).exception(e).warning();
+				}
 				continue;
 			}
 			String begun = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(new java.util.Date(pending.begun()));

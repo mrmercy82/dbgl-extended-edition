@@ -8231,6 +8231,18 @@ public class Dbgl0102Tests {
 			assertEquals(backups.getAbsoluteFile(), zip.getAbsoluteFile().getParentFile()); // among the backups, a kind of its own, locked
 			assertEquals(org.dbgl.util.BackupCatalog.Kind.WINDOWS3X, org.dbgl.util.BackupCatalog.kindOf(zip.getName()));
 			assertTrue(org.dbgl.util.BackupCatalog.locked(backups).contains(zip.getName()));
+			// it says where it is from, and is put back there: the folder there now is renamed, not deleted
+			assertEquals(win.getAbsoluteFile(), org.dbgl.util.Win3Shared.restoreTarget(zip));
+			File winCopy = new File(root, "RESTORE/WINDOWS");
+			winCopy.mkdirs();
+			Files.writeString(new File(winCopy, "NOW.TXT").toPath(), "the folder before the backup is put back");
+			File aside = org.dbgl.util.Win3Shared.restoreWindows(zip, winCopy, "STAMP", null);
+			assertEquals(new File(root, "RESTORE/WINDOWS.before-restore-STAMP").getAbsoluteFile(), aside);
+			assertTrue(new File(aside, "NOW.TXT").isFile() && !new File(winCopy, "NOW.TXT").exists());
+			org.junit.Assert.assertArrayEquals(Files.readAllBytes(new File(win, "WIN.INI").toPath()), Files.readAllBytes(new File(winCopy, "WIN.INI").toPath()));
+			assertTrue(new File(winCopy, "SYSTEM").isDirectory());
+			assertNull(org.dbgl.util.Win3Shared.restoreWindows(zip, new File(root, "RESTORE/NEWPLACE"), "STAMP", null)); // none there before
+			assertTrue(new File(root, "RESTORE/NEWPLACE/WIN.INI").isFile());
 			try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(zip)) {
 				assertNotNull(z.getEntry(win.getName() + "/WIN.INI"));
 				assertNull(z.getEntry(win.getName() + "/WIN386.SWP"));
@@ -8311,8 +8323,11 @@ public class Dbgl0102Tests {
 			new File(drive, "OTHERGAME").mkdirs();
 			Files.writeString(new File(drive, "OTHERGAME/SAVE1.DAT").toPath(), "saved meanwhile");
 			Files.writeString(new File(win, "LATER.INI").toPath(), "in Windows: taken anyway");
+			// a finish that stopped halfway had taken a program over already: it is still in the list when it is tried again
+			Files.writeString(new File(p2.dir(), "programs.txt").toPath(), "OLDRUN/EARLY.EXE\n");
 			org.dbgl.util.Win3Shared.Installed done2 = org.dbgl.util.Win3Shared.finishInstall(p2, null);
-			assertEquals(List.of("C:\\NEW.EXE"), done2.programs());
+			assertEquals(List.of("C:\\NEW.EXE", "C:\\OLDRUN\\EARLY.EXE"), done2.programs());
+			assertFalse(new File(p2.dir(), "programs.txt").exists());
 			assertTrue(new File(drive, "OTHERGAME/SAVE1.DAT").isFile());
 			assertFalse(new File(overlay2, "OTHERGAME/SAVE1.DAT").exists());
 			assertTrue(done2.changedElsewhere().contains("OTHERGAME/SAVE1.DAT"));

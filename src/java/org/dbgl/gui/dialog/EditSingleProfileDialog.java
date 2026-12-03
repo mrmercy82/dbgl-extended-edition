@@ -1020,7 +1020,7 @@ public class EditSingleProfileDialog extends EditProfileDialog<Profile> {
 			String text = (String)row[0];
 			org.eclipse.swt.widgets.Label value = (org.eclipse.swt.widgets.Label)row[2];
 			boolean show = text != null;
-			changed |= (((GridData)value.getLayoutData()).exclude == show) || !StringUtils.equals(value.getText(), StringUtils.defaultString(text));
+			changed |= (((GridData)value.getLayoutData()).exclude == show) || !org.apache.commons.lang3.Strings.CS.equals(value.getText(), StringUtils.defaultString(text));
 			value.setText(StringUtils.defaultString(text));
 			if (show && (value == win3Starts_))
 				value.setToolTipText(tooltip);

@@ -358,6 +358,10 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 		File winCom = null;
 		try {
 			if (pending_ == null) {
+				// a DOSBox started before and still open may be running this very Windows: what it writes would be taken for
+				// the setup's, and it would run on files that are put back under it
+				if (ExecuteUtils.dosboxRunning() && !Mess_.on(shell_).key("dialog.win3install.otherdosbox").confirm())
+					return;
 				if (!askLastingBackup())
 					return;
 				try (UiProgress progress = new UiProgress(shell_, text_.get("dialog.win3install.preparing"), 400)) {

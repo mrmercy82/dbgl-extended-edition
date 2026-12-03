@@ -308,7 +308,7 @@ public final class ZipStart {
 		if (markers == null)
 			return;
 		for (File marker: markers) {
-			File work = new File(marker.getParentFile(), StringUtils.removeEnd(marker.getName(), ".txt"));
+			File work = new File(marker.getParentFile(), org.apache.commons.lang3.Strings.CS.removeEnd(marker.getName(), ".txt"));
 			try {
 				List<String> lines = Files.readAllLines(marker.toPath());
 				if ((lines.size() >= 2) && work.isDirectory()) {

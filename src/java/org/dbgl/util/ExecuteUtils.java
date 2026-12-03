@@ -476,6 +476,15 @@ public class ExecuteUtils {
 	private static volatile Thread lastStarted_;
 	private static final Map<Thread, Long> PIDS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
+	/** alpha 55: true while a DOSBox (or ScummVM) this DBGL started still runs */
+	public static boolean dosboxRunning() {
+		List<Long> pids;
+		synchronized (PIDS) {
+			pids = new ArrayList<>(PIDS.values());
+		}
+		return pids.stream().anyMatch(pid -> ProcessHandle.of(pid).map(ProcessHandle::isAlive).orElse(false));
+	}
+
 	/** alpha 55: the process of the DOSBox a thread of {@link #lastStarted()} started, null while it has not started one */
 	public static Long pidOf(Thread started) {
 		return started == null ? null: PIDS.get(started);

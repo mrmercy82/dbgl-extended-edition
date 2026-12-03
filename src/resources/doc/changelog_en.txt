@@ -46,7 +46,8 @@ New
   and suggests the next step. Before the installation is started the first
   time DBGL offers a lasting backup of the Windows folder (a ZIP archive in
   the folder of the backups; a kind of its own in the window of the backups,
-  “Windows 3.x before an installation”, restored by unpacking it by hand).
+  “Windows 3.x before an installation”; “Restore” puts the folder back, the
+  one there now is renamed, not deleted).
 - Check, Windows 3.x: if the game Windows starts needs something this Windows
   lacks, DBGL says so: Win32s for a 32-bit program, Video for Windows for AVI
   videos, QuickTime for Windows for MOV videos (looked for in the folder of the
@@ -174,6 +175,10 @@ Changed
   ended. A profile whose installation was never begun is told as such
   (nothing was changed in the shared Windows), with the offer to install now
   or to delete the profile.
+  If a DOSBox started from DBGL still runs when the installation is started,
+  DBGL asks. If an installation not finished has no profile any more, DBGL
+  asks whether to put the shared Windows back. If finishing stops halfway, a
+  second try still knows the programs taken over already.
 - Statistics, disk space: the DOSroot of DBGL always counts as a games
   folder now (so far only when two or more profiles had their game folders
   directly in it).

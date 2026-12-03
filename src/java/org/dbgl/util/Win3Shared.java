@@ -158,7 +158,7 @@ public final class Win3Shared {
 
 	/** the folder with backup and snapshot while a game is being installed: next to the overlay, "name.install" */
 	public static final String INSTALL_SUFFIX = ".install";
-	private static final String SNAPSHOT = "snapshot.txt", BACKUP = "backup", STATE = "install.properties", CHOOSING = "choose", WRITTEN = "written.txt", FRESH = "new",
+	private static final String SNAPSHOT = "snapshot.txt", BACKUP = "backup", STATE = "install.properties", CHOOSING = "choose", WRITTEN = "written.txt", FRESH = "new", PROGRAMS = "programs.txt",
 			RUNNING = "running.txt";
 	/** root files larger than this are not copied (a permanent swap file) */
 	private static final long ROOT_FILE_LIMIT = 8L * 1024 * 1024;
@@ -443,6 +443,69 @@ public final class Win3Shared {
 		}
 	}
 
+	/** the Windows folder a lasting backup was made of (the comment of the archive), null if it does not say */
+	public static File restoreTarget(File zip) {
+		try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(zip)) {
+			String comment = z.getComment();
+			return (comment == null) || comment.isBlank() ? null: new File(comment.strip());
+		} catch (java.io.IOException | RuntimeException e) {
+			return null;
+		}
+	}
+
+	/** where the present Windows folder is kept when a backup is put back: next to it, "NAME.before-restore-STAMP" */
+	public static File restoreAside(File target, String stamp) {
+		return new File(target.getAbsoluteFile().getParentFile(), target.getName() + ".before-restore-" + stamp);
+	}
+
+	/**
+	 * alpha 55: a lasting backup of a Windows folder put back. The folder there now is not deleted but renamed (see
+	 * restoreAside); nothing is unpacked outside the folder.
+	 *
+	 * @return the folder the present one was renamed to, null if there was none
+	 */
+	public static File restoreWindows(File zip, File target, String stamp, Runnable step) throws java.io.IOException {
+		File parent = target.getAbsoluteFile().getParentFile(), aside = null;
+		if (target.exists()) {
+			aside = restoreAside(target, stamp);
+			java.nio.file.Files.move(target.toPath(), aside.toPath());
+		}
+		java.nio.file.Path root = target.getAbsoluteFile().toPath().normalize();
+		try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(zip)) {
+			int n = 0;
+			for (java.util.Enumeration<? extends java.util.zip.ZipEntry> e = z.entries(); e.hasMoreElements();) {
+				java.util.zip.ZipEntry entry = e.nextElement();
+				String name = entry.getName().replace('\\', '/');
+				int slash = name.indexOf('/');
+				if (slash < 0)
+					continue;
+				// the folder in the archive has the name Windows had then; it goes into the folder asked for
+				java.nio.file.Path to = root.resolve(name.substring(slash + 1)).normalize();
+				if (!to.startsWith(root))
+					continue;
+				if (entry.isDirectory())
+					java.nio.file.Files.createDirectories(to);
+				else {
+					java.nio.file.Files.createDirectories(to.getParent());
+					try (java.io.InputStream in = z.getInputStream(entry)) {
+						java.nio.file.Files.copy(in, to, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+					}
+					if (entry.getTime() > 0)
+						to.toFile().setLastModified(entry.getTime());
+					if ((++n % 50 == 0) && (step != null))
+						step.run();
+				}
+			}
+		} catch (java.io.IOException | RuntimeException e) {
+			// not put back: the folder that was there comes back
+			org.apache.commons.io.FileUtils.deleteDirectory(target);
+			if (aside != null)
+				java.nio.file.Files.move(aside.toPath(), target.toPath());
+			throw e;
+		}
+		return aside;
+	}
+
 	/** the installation is finished (the program was chosen) or given up: its folder goes */
 	public static void forget(Pending p) throws java.io.IOException {
 		org.apache.commons.io.FileUtils.deleteDirectory(p.dir());
@@ -524,6 +587,7 @@ public final class Win3Shared {
 		List<File> all = new ArrayList<>();
 		walk(windows, null, all::add);
 		try (java.util.zip.ZipOutputStream out = new java.util.zip.ZipOutputStream(new java.io.BufferedOutputStream(java.nio.file.Files.newOutputStream(part.toPath())))) {
+			out.setComment(windows.getAbsolutePath()); // where it is from: the window of the backups can put it back there
 			int n = 0;
 			for (File f: all) {
 				String name = windows.getName() + "/" + rel(windows, f);
@@ -581,6 +645,11 @@ public final class Win3Shared {
 				? new java.util.HashSet<>(java.nio.file.Files.readAllLines(writtenFile.toPath(), java.nio.charset.StandardCharsets.UTF_8)): null;
 		int moved = 0, restored = 0, n = 0;
 		List<String> deleted = new ArrayList<>(), elsewhere = new ArrayList<>(), programs = new ArrayList<>(), newDirs = new ArrayList<>();
+		// the programs a finish that stopped halfway had taken over already (a file in use, the disk full): they are not new
+		// on the drive any more when it is tried again, and were missing in the list to choose from
+		File programsFile = new File(p.dir(), PROGRAMS);
+		if (keep && programsFile.isFile())
+			programs.addAll(java.nio.file.Files.readAllLines(programsFile.toPath(), java.nio.charset.StandardCharsets.UTF_8));
 		java.util.Set<String> seen = new java.util.HashSet<>();
 		for (File f: now) {
 			String r = rel(drive, f);
@@ -603,8 +672,12 @@ public final class Win3Shared {
 				}
 				keepOrDrop(f, new File(over, r), keep);
 				moved++;
-				if (f.getName().toUpperCase(Locale.ROOT).endsWith(".EXE"))
+				if (f.getName().toUpperCase(Locale.ROOT).endsWith(".EXE") && !programs.contains(r)) {
 					programs.add(r);
+					if (keep)
+						java.nio.file.Files.writeString(programsFile.toPath(), r + "\n", java.nio.charset.StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.CREATE,
+							java.nio.file.StandardOpenOption.APPEND);
+				}
 			} else if (saved.isFile()) { // of Windows (or in the root): changed?
 				if (!sameContent(f, saved)) {
 					keepOrDrop(f, new File(over, r), keep);
@@ -644,6 +717,7 @@ public final class Win3Shared {
 			org.apache.commons.io.FileUtils.deleteDirectory(backup);
 			java.nio.file.Files.deleteIfExists(new File(p.dir(), SNAPSHOT).toPath());
 			java.nio.file.Files.deleteIfExists(writtenFile.toPath());
+			java.nio.file.Files.deleteIfExists(programsFile.toPath());
 			java.util.Properties state = new java.util.Properties();
 			state.setProperty("profile", String.valueOf(p.profileId()));
 			state.setProperty("drive", p.drive().getPath());

@@ -48,8 +48,8 @@ Neu
   zu wählen ist) und schlägt den nächsten Schritt vor. Vor dem ersten Start
   der Installation bietet DBGL eine dauerhafte Sicherung des Windows-Ordners
   an (ZIP-Datei im Ordner der Sicherungen; im Fenster der Sicherungen als
-  eigene Art „Windows 3.x vor einer Installation“, zurückholen durch
-  Entpacken von Hand).
+  eigene Art „Windows 3.x vor einer Installation“; „Wiederherstellen“ holt
+  den Ordner zurück, der jetzige wird dabei umbenannt, nicht gelöscht).
 - Prüfen, Windows 3.x: Braucht das Spiel, das Windows startet, etwas, das
   diesem Windows fehlt, sagt DBGL es: Win32s für ein 32-Bit-Programm, Video for
   Windows für Videos AVI, QuickTime for Windows für Videos MOV (gesucht im
@@ -184,6 +184,11 @@ Geändert
   erst, wenn DOSBox beendet ist. Ein Profil, dessen Installation nie begonnen
   wurde, meldet DBGL als solches (am gemeinsamen Windows wurde nichts
   geändert) und bietet an, jetzt zu installieren oder das Profil zu löschen.
+  Läuft beim Start der Installation noch ein von DBGL gestartetes DOSBox,
+  fragt DBGL nach. Gibt es zu einer offenen Installation kein Profil mehr,
+  fragt DBGL, ob das gemeinsame Windows zurückgesetzt werden soll. Bricht
+  das Abschließen mittendrin ab, kennt ein zweiter Versuch die schon
+  übernommenen Programme noch.
 - Statistik, Speicherplatz: Der DOSroot von DBGL zählt jetzt immer als
   Spieleordner (bisher nur, wenn mindestens zwei Profile ihre Spielordner
   direkt darin hatten).
