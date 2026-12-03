@@ -158,15 +158,18 @@ public final class ScummvmEditDialogs {
 		Composite main = page(tabs, text.get("dialog.profile.tab.info"), 4);
 		Text title = field(main, text.get("dialog.profile.title"), 3);
 		title.setText(StringUtils.defaultString(profile.getTitle()));
-		Text developer = field(main, text.get("dialog.profile.developer"), 1);
+		// alpha 55, asked for: developer, publisher, genre, year and status as in the profile window of DOSBox games, a field to
+		// type in with the values already entered to choose from (and completed while typing)
+		org.dbgl.model.repository.TitledEntityRepository titled = new org.dbgl.model.repository.TitledEntityRepository();
+		Combo developer = choice(main, text.get("dialog.profile.developer"), titled::developers);
 		developer.setText(StringUtils.defaultString(profile.getDeveloper()));
-		Text publisher = field(main, text.get("dialog.profile.publisher"), 1);
+		Combo publisher = choice(main, text.get("dialog.profile.publisher"), titled::publishers);
 		publisher.setText(StringUtils.defaultString(profile.getPublisher()));
-		Text genre = field(main, text.get("dialog.profile.genre"), 1);
+		Combo genre = choice(main, text.get("dialog.profile.genre"), titled::genres);
 		genre.setText(StringUtils.defaultString(profile.getGenre()));
-		Text year = field(main, text.get("dialog.profile.year"), 1);
+		Combo year = choice(main, text.get("dialog.profile.year"), titled::years);
 		year.setText(StringUtils.defaultString(profile.getYear()));
-		Text status = field(main, text.get("dialog.profile.status"), 1);
+		Combo status = choice(main, text.get("dialog.profile.status"), titled::statuses);
 		status.setText(StringUtils.defaultString(profile.getStatus()));
 		Button favorite = new Button(main, SWT.CHECK);
 		favorite.setText(text.get("dialog.profile.favorite.short"));
@@ -350,7 +353,6 @@ public final class ScummvmEditDialogs {
 		Composite customPage = page(tabs, text.get("dialog.profile.tab.custominfo"), 2);
 		org.dbgl.service.SettingsService names = org.dbgl.service.SettingsService.getInstance();
 		org.eclipse.swt.widgets.Control[] customs = new org.eclipse.swt.widgets.Control[Profile.NR_OF_CUSTOM_STRINGS];
-		org.dbgl.model.repository.TitledEntityRepository titled = new org.dbgl.model.repository.TitledEntityRepository();
 		for (int i = 0; i < Profile.NR_OF_CUSTOM_STRINGS; i++) {
 			// the strings 1-8 are Custom 1 to 8, the strings 9-12 Custom 11 to 14 (9 and 10 are the two numbers)
 			int number = i < Profile.NR_OF_CUSTOM_STRING_DROPDOWNS + Profile.NR_OF_CUSTOM_STRING_FIELDS_1 ? i + 1: i + 1 + Profile.NR_OF_CUSTOM_INTS;
@@ -673,6 +675,21 @@ public final class ScummvmEditDialogs {
 			if ((c instanceof org.eclipse.swt.widgets.Spinner s) && (s.getData("dbgl.customInt") instanceof Integer i))
 				result[i] = s;
 		return result;
+	}
+
+	private interface Values {
+		String[] get() throws java.sql.SQLException;
+	}
+
+	private static Combo choice(Composite parent, String label, Values values) {
+		new Label(parent, SWT.NONE).setText(label);
+		String[] items;
+		try {
+			items = values.get();
+		} catch (java.sql.SQLException e) {
+			items = new String[0]; // no list then: the value can still be typed in
+		}
+		return org.dbgl.gui.controls.Combo_.on(parent).autoSelect(items).widthHint(200).build();
 	}
 
 	private static Text field(Composite parent, String label, int span) {
