@@ -377,6 +377,8 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 		// alpha 52: on request with the screenshots and the backups of the saved games; their size is counted in the background
 		Button backupCaptures = Chain.on(backupGroup).lbl(l -> l.key("dialog.settings.autobackup.captures")).but(b -> b.select(settings_.getBooleanValue("backup", "captures"))).button();
 		Button backupSavegames = Chain.on(backupGroup).lbl(l -> l.key("dialog.settings.autobackup.savegames")).but(b -> b.select(settings_.getBooleanValue("backup", "savegames"))).button();
+		// alpha 56: the save states of DOSBox-X in their own folder now (before, they went with the screenshots)
+		Button backupSavestates = Chain.on(backupGroup).lbl(l -> l.key("dialog.settings.autobackup.savestates")).but(b -> b.select(org.dbgl.service.BackupService.savestatesWanted())).button();
 		// alpha 55: settings.conf is in the folder config now; a copy at the top for older versions and the official DBGL
 		Button settingsCopy = Chain.on(backupGroup).lbl(l -> l.key("dialog.settings.settingscopy")).but(b -> b.tooltip("dialog.settings.settingscopy.tooltip")
 				.select(settings_.getBooleanValue("gui", "settingscopyforolder"))).button();
@@ -389,6 +391,8 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 					java.util.Locale sizeLocale = java.util.Locale.of(settings_.getValue("locale", "language"), settings_.getValue("locale", "country"));
 					backupCaptures.setText(text_.get("dialog.settings.autobackup.size", new Object[] {org.dbgl.util.DiskUsage.format(size[0], sizeLocale)}));
 					backupSavegames.setText(text_.get("dialog.settings.autobackup.size", new Object[] {org.dbgl.util.DiskUsage.format(size[1], sizeLocale)}));
+					if (!backupSavestates.isDisposed())
+						backupSavestates.setText(text_.get("dialog.settings.autobackup.size", new Object[] {org.dbgl.util.DiskUsage.format(size[2], sizeLocale)}));
 					backupCaptures.getParent().layout(true);
 				});
 		}, "backup sizes");
@@ -1079,6 +1083,7 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 				setBackupDir(backupDirBefore, backupDir.getText().trim());
 				settings_.setBooleanValue("backup", "captures", backupCaptures.getSelection());
 				settings_.setBooleanValue("backup", "savegames", backupSavegames.getSelection());
+				settings_.setBooleanValue("backup", "savestates", backupSavestates.getSelection());
 				settings_.setBooleanValue("gui", "settingscopyforolder", settingsCopy.getSelection()); // alpha 55
 				settings_.setValue(org.dbgl.util.SecondBackupPlace.SECTION, org.dbgl.util.SecondBackupPlace.PLACE, secondPlace.getText().trim());
 				settings_.setBooleanValue(org.dbgl.util.SecondBackupPlace.SECTION, org.dbgl.util.SecondBackupPlace.SAVEGAMES, secondSavegames.getSelection());
@@ -1316,7 +1321,7 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 	private static final String[][] TIPS = {{"languagecountry", "language"}, {"edition.prereleases2", "prereleases"}, {"hidestatuswindow", "hidestatuswindow"},
 			{"detectfailedstart", "detectfailedstart"}, {"checkversionsatstartup", "checkversions"}, {"checkbeforestart", "checkbeforestart"}, {"unknownlines.mode", "unknownlines"},
 			{"showplaytimeininfo", "playtimeininfo"}, {"hideunsupportedsettings", "hideunsupported"}, {"extrasexpand", "extrasexpand"}, {"extrascountchanges", "extrascount"},
-			{"autobackup.when", "autobackupwhen"}, {"autobackup.keep", "autobackupkeep"}, {"autobackup.captures", "autobackupcaptures"}, {"autobackup.savegames", "autobackupsavegames"}, {"secondplace.savegames", "secondplacesavegames"}, {"secondplace.auto", "secondplaceauto"}, {"enableport", "enableport"}, {"port", "port"}, {"configfile", "configfile"},
+			{"autobackup.when", "autobackupwhen"}, {"autobackup.keep", "autobackupkeep"}, {"autobackup.captures", "autobackupcaptures"}, {"autobackup.savegames", "autobackupsavegames"}, {"autobackup.savestates", "autobackupsavestates"}, {"secondplace.savegames", "secondplacesavegames"}, {"secondplace.auto", "secondplaceauto"}, {"enableport", "enableport"}, {"port", "port"}, {"configfile", "configfile"},
 			{"captures", "captures"}, {"allsettings.new", "allsettings"}, {"autosort", "autosort"}, {"showplaytimeinnotes", "playtimeinnotes"}, {"height", "height"},
 			{"screenshotsfilename", "screenshotsfilename"}, {"screenshotsposition", "screenshotsposition"}, {"offernextpart", "offernextpart"}, {"screenshotscolumnstretch", "columnstretch"}, {"screenshotscolumnkeepaspectratio", "columnkeepaspect"},
 			{"display", "display"}, {"linking.tofile", "linking"}, {"font", "font"}, {"theme", "theme"}, {"apikey", "apikey"}, {"screenscraper.user", "screenscraper"},

@@ -284,13 +284,54 @@ public final class SteamShortcuts {
 			}
 		}
 
+		writeVdf(config, vdf, root);
+		return new Result(added, updated);
+	}
+
+	/** the new shortcuts.vdf, the one before kept as shortcuts.vdf.dbgl-backup */
+	private static void writeVdf(File config, File vdf, Map<String, Object> root) throws IOException {
 		Files.createDirectories(config.toPath());
 		if (vdf.isFile())
 			Files.copy(vdf.toPath(), new File(config, "shortcuts.vdf.dbgl-backup").toPath(), StandardCopyOption.REPLACE_EXISTING);
 		File tmp = new File(config, "shortcuts.vdf.dbgl-new");
 		Files.write(tmp.toPath(), write(root));
 		Files.move(tmp.toPath(), vdf.toPath(), StandardCopyOption.REPLACE_EXISTING);
-		return new Result(added, updated);
+	}
+
+	/**
+	 * alpha 56: in the entries DBGL made for this user, each folder given to DOSBox-X for its save states ("-savedir" in the
+	 * launch options) that is a key of the map replaced by its value (they moved). Only with write the file is changed (Steam must
+	 * not run then: it writes its own copy back when it ends).
+	 *
+	 * @return how many entries have (had) such a folder
+	 */
+	public static int fixSavedirs(User user, Map<String, String> moved, boolean write) throws IOException {
+		File config = new File(user.dir(), "config");
+		File vdf = new File(config, "shortcuts.vdf");
+		if (!vdf.isFile() || moved.isEmpty())
+			return 0;
+		Map<String, Object> root = read(Files.readAllBytes(vdf.toPath()));
+		Object shortcuts = root.get(findKey(root, "shortcuts"));
+		if (!(shortcuts instanceof Map<?, ?> all))
+			return 0;
+		int found = 0;
+		for (Object o: all.values()) {
+			if (!(o instanceof Map<?, ?> m) || !madeByDbgl(m))
+				continue;
+			String options = String.valueOf(value(m, "LaunchOptions"));
+			String changed = options;
+			for (Map.Entry<String, String> e: moved.entrySet())
+				changed = changed.replace("-savedir \"" + e.getKey() + "\"", "-savedir \"" + e.getValue() + "\"");
+			if (!changed.equals(options)) {
+				found++;
+				@SuppressWarnings("unchecked")
+				Map<String, Object> entry = (Map<String, Object>)m;
+				put(entry, "LaunchOptions", changed);
+			}
+		}
+		if (write && (found > 0))
+			writeVdf(config, vdf, root);
+		return found;
 	}
 
 	/** an entry DBGL made (its tag "DBGL"): updated also when it starts another program now (DOSBox or DBGL) */

@@ -184,6 +184,7 @@ public class RenumberDatabase {
 					System.err.print("rename " + caps + "=>" + prof.getCapturesFile() + " failed");
 				}
 				renameSavegames(oldId, prof.getId() + TMP_FILE_POSTFIX); // alpha 52: their own folder by the number too
+				renameIn(org.dbgl.util.Savestates.DIR, oldId, prof.getId() + TMP_FILE_POSTFIX); // alpha 56: so the save states
 				
 				if (SettingsService.getInstance().getIntValue("profiledefaults", "conffile") == 0) {
 					File conf = prof.getConfigurationFile();
@@ -210,6 +211,8 @@ public class RenumberDatabase {
 				// alpha 52: from the name of the first round, else (no clash there) still from the old number
 				File sgRoot = new File(org.dbgl.service.FileLocationService.getInstance().getDataDir(), org.dbgl.util.SavegameBackup.DIR);
 				renameSavegames(new File(sgRoot, prof.getId() + TMP_FILE_POSTFIX).isDirectory() ? prof.getId() + TMP_FILE_POSTFIX: String.valueOf(oldId), String.valueOf(prof.getId()));
+				File ssRoot = new File(org.dbgl.service.FileLocationService.getInstance().getDataDir(), org.dbgl.util.Savestates.DIR);
+				renameIn(org.dbgl.util.Savestates.DIR, new File(ssRoot, prof.getId() + TMP_FILE_POSTFIX).isDirectory() ? prof.getId() + TMP_FILE_POSTFIX: String.valueOf(oldId), String.valueOf(prof.getId()));
 				File canCaps = prof.getCanonicalCaptures();
 				prof.setCapturesById();
 				prof.setCapturesInConfig();
@@ -238,7 +241,12 @@ public class RenumberDatabase {
 	}
 	/** alpha 52: the folder of the backups of saved games of a profile follows its new number (nothing happens without one) */
 	private static void renameSavegames(Object from, Object to) {
-		File root = new File(org.dbgl.service.FileLocationService.getInstance().getDataDir(), org.dbgl.util.SavegameBackup.DIR);
+		renameIn(org.dbgl.util.SavegameBackup.DIR, from, to);
+	}
+
+	/** alpha 56: a folder of a profile by its number in this folder of the data (savegames, savestates) follows its new number */
+	private static void renameIn(String folder, Object from, Object to) {
+		File root = new File(org.dbgl.service.FileLocationService.getInstance().getDataDir(), folder);
 		File src = new File(root, String.valueOf(from)), dst = new File(root, String.valueOf(to));
 		if (src.isDirectory() && !dst.exists() && !src.renameTo(dst))
 			System.err.print("rename " + src + "=>" + dst + " failed");

@@ -3431,6 +3431,207 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** alpha 56: the save states of DOSBox-X from the folder of the screenshots into savestates\<number>: never one lost */
+	@Test
+	public void testSavestatesMove() throws Exception {
+		File dir = Files.createTempDirectory("dbgl-ssmove").toFile();
+		File backups = new File(dir, "backups");
+		java.util.List<org.dbgl.model.aggregate.Profile> profiles = new java.util.ArrayList<>();
+		File packed = new File(org.dbgl.util.Savestates.root(), "before-move.txt");
+		org.apache.commons.io.FileUtils.deleteQuietly(packed);
+		try {
+			File conf = new File(DATA_DIR, "dosbox-staging-0.83.0.conf");
+			org.dbgl.model.aggregate.DosboxVersion dbv = DosboxVersionFactory.create(9402, "Staging", SettingsService.STAGING_DOSBOX_FAM.title_, "0.83.0", false, true, false, null, dir.getPath(), "", "",
+				conf.getPath(), null, null, null, 0);
+			for (int id: new int[] {9402, 9403}) {
+				org.dbgl.model.aggregate.Profile p = org.dbgl.model.factory.ProfileFactory.create(dbv, null);
+				p.setId(id);
+				p.setTitle("Game " + id);
+				p.setConfigurationFileLocation(new File(dir, id + ".conf").getPath());
+				p.setCapturesById();
+				org.apache.commons.io.FileUtils.deleteQuietly(p.getCanonicalCaptures());
+				org.apache.commons.io.FileUtils.deleteQuietly(org.dbgl.util.Savestates.dir(p));
+				profiles.add(p);
+			}
+			org.dbgl.model.aggregate.Profile a = profiles.get(0), b = profiles.get(1);
+			File oldA = org.dbgl.util.Savestates.oldDir(a), oldB = org.dbgl.util.Savestates.oldDir(b);
+			assertEquals(new File(a.getCanonicalCaptures(), "savestates"), oldA);
+			assertEquals(new File(org.dbgl.util.Savestates.root(), "9402"), org.dbgl.util.Savestates.dir(a));
+			// nothing anywhere: DOSBox-X gets the new place
+			assertEquals(org.dbgl.util.Savestates.dir(a), org.dbgl.util.ExecuteUtils.savestatesDir(a));
+			assertFalse(org.dbgl.util.Savestates.needsMove(a));
+			assertEquals(org.dbgl.util.Savestates.Moved.NOTHING, org.dbgl.util.Savestates.moveToNewPlace(a));
+			// A: two states, one in a folder below; B: three, one of them at the new place already (same), one there different
+			new File(oldA, "slot").mkdirs();
+			Files.writeString(new File(oldA, "1.sav").toPath(), "state A1");
+			Files.writeString(new File(oldA, "slot/2.sav").toPath(), "state A2, longer");
+			new File(oldA, "empty").mkdirs();
+			new File(oldB, "sub").mkdirs();
+			Files.writeString(new File(oldB, "same.sav").toPath(), "same");
+			Files.writeString(new File(oldB, "other.sav").toPath(), "old one");
+			Files.writeString(new File(oldB, "sub/new.sav").toPath(), "to copy");
+			File nowB = org.dbgl.util.Savestates.dir(b);
+			nowB.mkdirs();
+			Files.writeString(new File(nowB, "same.sav").toPath(), "same");
+			Files.writeString(new File(nowB, "other.sav").toPath(), "new one");
+			new File(oldA, "1.sav").setLastModified(1_700_000_000_000L);
+			// not moved yet: DOSBox-X keeps the earlier place of A (none seems lost); B has states at the new place, that one
+			assertEquals(oldA, org.dbgl.util.ExecuteUtils.savestatesDir(a));
+			assertEquals(nowB, org.dbgl.util.ExecuteUtils.savestatesDir(b));
+			assertEquals(5, org.dbgl.util.Savestates.files(b).size()); // both places
+			org.dbgl.util.Savestates.ToMove todo = org.dbgl.util.Savestates.toMove(profiles);
+			assertEquals(2, todo.profiles().size());
+			assertEquals(5, todo.files());
+			// once before the first move: all of them in a locked ZIP file, checked
+			assertFalse(org.dbgl.util.Savestates.packedBefore());
+			File zip = org.dbgl.util.Savestates.packEarlierPlaces(profiles, backups);
+			assertNotNull(zip);
+			assertTrue(zip.getName(), zip.getName().startsWith(org.dbgl.util.Savestates.PACK_PREFIX));
+			assertEquals(org.dbgl.util.BackupCatalog.Kind.SAVESTATES, org.dbgl.util.BackupCatalog.kindOf(zip.getName()));
+			assertTrue(org.dbgl.util.BackupCatalog.isLocked(zip));
+			try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(zip)) {
+				assertEquals("state A2, longer", new String(z.getInputStream(z.getEntry("9402/slot/2.sav")).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+				assertNotNull(z.getEntry("9403/sub/new.sav"));
+				assertEquals(5, z.size());
+			}
+			assertTrue(org.dbgl.util.Savestates.packedBefore());
+			assertNull(org.dbgl.util.Savestates.packEarlierPlaces(profiles, backups)); // only once
+			// A: nothing at the new place, the same drive: the folder in one step
+			org.dbgl.util.Savestates.Moved movedA = org.dbgl.util.Savestates.moveToNewPlace(a);
+			assertEquals(2, movedA.moved());
+			assertTrue(movedA.complete());
+			File nowA = org.dbgl.util.Savestates.dir(a);
+			assertEquals("state A1", Files.readString(new File(nowA, "1.sav").toPath()));
+			assertEquals("state A2, longer", Files.readString(new File(nowA, "slot/2.sav").toPath()));
+			assertEquals(1_700_000_000_000L, new File(nowA, "1.sav").lastModified());
+			assertFalse(oldA.exists());
+			assertTrue(a.getCanonicalCaptures().isDirectory()); // the screenshots stay where they are
+			assertEquals(nowA, org.dbgl.util.ExecuteUtils.savestatesDir(a));
+			assertFalse(org.dbgl.util.Savestates.needsMove(a));
+			// B: file by file; the same one: the original goes; another one of that name: both stay; the new one: copied
+			org.dbgl.util.Savestates.Moved movedB = org.dbgl.util.Savestates.moveToNewPlace(b);
+			assertEquals(1, movedB.moved());
+			assertEquals(1, movedB.same());
+			assertEquals(java.util.List.of(new File(oldB, "other.sav")), movedB.conflicts());
+			assertTrue(movedB.failed().isEmpty());
+			assertEquals("to copy", Files.readString(new File(nowB, "sub/new.sav").toPath()));
+			assertEquals("new one", Files.readString(new File(nowB, "other.sav").toPath())); // never replaced
+			assertEquals("old one", Files.readString(new File(oldB, "other.sav").toPath())); // never removed
+			assertFalse(new File(oldB, "same.sav").exists());
+			assertFalse(new File(oldB, "sub").exists()); // empty folders go, nothing else
+			assertTrue(org.dbgl.util.Savestates.needsMove(b)); // tried again next time, and told while it stays
+			// copy only (another drive): a leftover that came later (e.g. an earlier version was started again)
+			org.dbgl.util.Savestates.copyOnlyForTests(true);
+			try {
+				Files.createDirectories(oldA.toPath());
+				Files.writeString(new File(oldA, "3.sav").toPath(), "later");
+				org.dbgl.util.Savestates.Moved later = org.dbgl.util.Savestates.moveToNewPlace(a);
+				assertEquals(1, later.moved());
+				assertEquals("later", Files.readString(new File(nowA, "3.sav").toPath()));
+				assertFalse(oldA.exists());
+				for (File f: org.apache.commons.io.FileUtils.listFiles(org.dbgl.util.Savestates.root(), null, true))
+					assertFalse(f.getPath(), f.getName().endsWith(".dbgl-part"));
+			} finally {
+				org.dbgl.util.Savestates.copyOnlyForTests(false);
+			}
+			// deleted: kept with both places (the earlier one in "earlier"), then gone from both
+			File kept = org.dbgl.util.Savestates.keepOfDeleted(b);
+			try {
+				assertEquals("new one", Files.readString(new File(kept, "other.sav").toPath()));
+				assertEquals("old one", Files.readString(new File(kept, "earlier/other.sav").toPath()));
+				assertEquals("to copy", Files.readString(new File(kept, "sub/new.sav").toPath()));
+				java.util.List<org.dbgl.util.BackupCatalog.Backup> listed = org.dbgl.util.BackupCatalog.list(org.dbgl.util.BackupCatalog.folders());
+				assertTrue(listed.toString(), listed.stream().anyMatch(x -> x.file().getName().equals(kept.getName()) && (x.kind() == org.dbgl.util.BackupCatalog.Kind.DELETED_SAVESTATES)));
+				org.dbgl.util.Savestates.deleteAll(b);
+				assertFalse(nowB.exists());
+				assertFalse(oldB.exists());
+				assertTrue(org.dbgl.util.Savestates.files(b).isEmpty());
+			} finally {
+				org.apache.commons.io.FileUtils.deleteQuietly(kept);
+			}
+		} finally {
+			for (org.dbgl.model.aggregate.Profile p: profiles) {
+				org.apache.commons.io.FileUtils.deleteQuietly(p.getCanonicalCaptures());
+				org.apache.commons.io.FileUtils.deleteQuietly(org.dbgl.util.Savestates.dir(p));
+			}
+			org.apache.commons.io.FileUtils.deleteQuietly(packed);
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+	}
+
+	/** alpha 56: the automatic backup takes the save states in their own folder if wanted (as the screenshots, unless set) */
+	@Test
+	public void testSavestatesInBackup() throws Exception {
+		File root = org.dbgl.util.Savestates.root();
+		File state = new File(root, "9404/slot/x.sav");
+		File dir = Files.createTempDirectory("dbgl-ssbak").toFile();
+		SettingsService s = SettingsService.getInstance();
+		boolean captures = s.getBooleanValue("backup", "captures");
+		try {
+			state.getParentFile().mkdirs();
+			Files.writeString(state.toPath(), "state");
+			File with = new File(dir, "with.zip"), without = new File(dir, "without.zip");
+			org.dbgl.service.BackupService.backup(with, false, false, true);
+			org.dbgl.service.BackupService.backup(without, false, false, false);
+			try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(with)) {
+				assertNotNull(z.getEntry("savestates/9404/slot/x.sav"));
+			}
+			try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(without)) {
+				assertTrue(z.stream().noneMatch(e -> e.getName().startsWith("savestates/")));
+			}
+			if (!s.hasValue("backup", "savestates")) { // not set: as the screenshots, which they were part of before
+				s.setBooleanValue("backup", "captures", true);
+				assertTrue(org.dbgl.service.BackupService.savestatesWanted());
+				s.setBooleanValue("backup", "captures", false);
+				assertFalse(org.dbgl.service.BackupService.savestatesWanted());
+			}
+			assertEquals(3, org.dbgl.service.BackupService.capturesSizes().length);
+		} finally {
+			s.setBooleanValue("backup", "captures", captures);
+			org.apache.commons.io.FileUtils.deleteQuietly(new File(root, "9404"));
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+	}
+
+	/** alpha 56: Steam entries made by DBGL that give DOSBox-X the earlier folder of the save states get the new one, nothing else */
+	@Test
+	public void testSteamSavedirsFitted() throws Exception {
+		File dir = Files.createTempDirectory("dbgl-steamss").toFile();
+		try {
+			File config = new File(dir, "config");
+			config.mkdirs();
+			java.util.Map<String, Object> root = new java.util.LinkedHashMap<>(), shortcuts = new java.util.LinkedHashMap<>();
+			java.util.Map<String, Object> ours = new java.util.LinkedHashMap<>(), theirs = new java.util.LinkedHashMap<>(), tags = new java.util.LinkedHashMap<>();
+			tags.put("0", "DBGL");
+			ours.put("AppName", "Game");
+			ours.put("Exe", "\"/x/dosbox-x\"");
+			ours.put("LaunchOptions", "-conf \"/p/1.conf\" -savedir \"/data/captures/1/savestates\"");
+			ours.put("tags", tags);
+			theirs.put("AppName", "Other");
+			theirs.put("Exe", "\"/x/dosbox-x\"");
+			theirs.put("LaunchOptions", "-savedir \"/data/captures/1/savestates\"");
+			shortcuts.put("0", ours);
+			shortcuts.put("1", theirs);
+			root.put("shortcuts", shortcuts);
+			File vdf = new File(config, "shortcuts.vdf");
+			Files.write(vdf.toPath(), org.dbgl.util.SteamShortcuts.write(root));
+			byte[] before = Files.readAllBytes(vdf.toPath());
+			org.dbgl.util.SteamShortcuts.User user = new org.dbgl.util.SteamShortcuts.User(dir, "me");
+			java.util.Map<String, String> moved = java.util.Map.of("/data/captures/1/savestates", "/data/savestates/1");
+			assertEquals(1, org.dbgl.util.SteamShortcuts.fixSavedirs(user, moved, false)); // Steam runs: only counted
+			org.junit.Assert.assertArrayEquals(before, Files.readAllBytes(vdf.toPath()));
+			assertEquals(1, org.dbgl.util.SteamShortcuts.fixSavedirs(user, moved, true));
+			java.util.Map<String, Object> after = org.dbgl.util.SteamShortcuts.read(Files.readAllBytes(vdf.toPath()));
+			java.util.Map<?, ?> all = (java.util.Map<?, ?>)after.get("shortcuts");
+			assertEquals("-conf \"/p/1.conf\" -savedir \"/data/savestates/1\"", ((java.util.Map<?, ?>)all.get("0")).get("LaunchOptions"));
+			assertEquals("-savedir \"/data/captures/1/savestates\"", ((java.util.Map<?, ?>)all.get("1")).get("LaunchOptions")); // not one of DBGL
+			assertTrue(new File(config, "shortcuts.vdf.dbgl-backup").isFile());
+			assertEquals(0, org.dbgl.util.SteamShortcuts.fixSavedirs(user, moved, true)); // nothing left
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+	}
+
 	/** alpha 55: a profile deleted with its screenshots, its save states of DOSBox-X kept: copied (with the folders below) into savestates\deleted */
 	@Test
 	public void testSavestatesKeptOfDeleted() throws Exception {
@@ -3447,6 +3648,7 @@ public class Dbgl0102Tests {
 			p.setConfigurationFileLocation(new File(dir, "9401.conf").getPath());
 			p.setCapturesById();
 			org.apache.commons.io.FileUtils.deleteQuietly(p.getCanonicalCaptures());
+			org.apache.commons.io.FileUtils.deleteQuietly(org.dbgl.util.Savestates.dir(p)); // alpha 56: the new place
 			// none: nothing to keep, no folder made
 			assertTrue(org.dbgl.util.Savestates.files(p).isEmpty());
 			assertNull(org.dbgl.util.Savestates.keepOfDeleted(p));
@@ -3454,6 +3656,7 @@ public class Dbgl0102Tests {
 			new File(states, "slot").mkdirs();
 			Files.writeString(new File(states, "game.sav").toPath(), "state one");
 			Files.writeString(new File(states, "slot/2.sav").toPath(), "state two, longer");
+			p.getCanonicalCaptures().mkdirs();
 			Files.writeString(new File(p.getCanonicalCaptures(), "shot.png").toPath(), "picture"); // a screenshot: not a save state
 			assertEquals(2, org.dbgl.util.Savestates.files(p).size());
 			assertEquals("state one".length() + "state two, longer".length(), org.dbgl.util.Savestates.size(p));
@@ -3473,8 +3676,10 @@ public class Dbgl0102Tests {
 			assertTrue(kept2.getName(), kept2.getName().endsWith(" (2)"));
 			assertEquals(2, org.apache.commons.io.FileUtils.listFiles(kept, null, true).size());
 		} finally {
-			if (p != null)
+			if (p != null) {
 				org.apache.commons.io.FileUtils.deleteQuietly(p.getCanonicalCaptures());
+				org.apache.commons.io.FileUtils.deleteQuietly(org.dbgl.util.Savestates.dir(p));
+			}
 			if (kept != null)
 				org.apache.commons.io.FileUtils.deleteQuietly(kept);
 			if (kept2 != null)

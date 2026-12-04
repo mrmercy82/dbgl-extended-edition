@@ -72,9 +72,9 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 			composite.layout(true, true);
 		});
 
-		// alpha 55: the save states of DOSBox-X (in "savestates" in the folder of the screenshots) a choice of their own, not
-		// ticked, only there if a profile has some: before, they went with the screenshots without a word. Not ticked they are
-		// kept in savestates\deleted when the screenshots are deleted, else they stay where they are
+		// alpha 55: the save states of DOSBox-X a choice of their own, not ticked, only there if a profile has some. Alpha 56:
+		// they are in savestates\<number> now (or still in the folder of the screenshots): not ticked they are kept in
+		// savestates\deleted, whatever happens to the screenshots
 		java.util.Map<Profile, Long> withStates = new java.util.LinkedHashMap<>();
 		for (Profile prof: profilesToBeDeleted_)
 			if (!org.dbgl.service.FileLocationService.getInstance().isCapturesDir(prof.getCanonicalCaptures())) {
@@ -127,26 +127,24 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 					return; // alpha 52: cancelled, or the ZIP file could not be made: nothing deleted, the dialog stays open
 				if (Mess_.on(shell_).key("dialog.deleteprofiles.confirm.removal", new Object[] {profilesToBeDeleted_.size()}).confirm()) {
 					for (Profile prof: profilesToBeDeleted_) {
-						// alpha 55: the save states first. The screenshot folder is only removed when there is no folder in it, so with
-						// them in it, it stayed with all its screenshots: not deleted, they are copied into savestates\deleted (checked)
-						// and taken out of it, else they are deleted
+						// alpha 55: the save states first (the screenshot folder is only removed with no folder in it). Alpha 56: always
+						// copied into savestates\deleted first (checked) and taken from both places; once the profile is gone the copy
+						// goes too if they were to be deleted, else (the database refused) they come back
 						boolean statesGo = (deleteSavestates != null) && deleteSavestates.getSelection();
-						java.io.File statesDir = org.dbgl.util.ExecuteUtils.savestatesDir(prof), keptStates = null;
+						java.io.File keptStates = null;
 						if (withStates.containsKey(prof)) {
-							if (deleteCaptures.getSelection() && !statesGo) {
-								try {
-									keptStates = org.dbgl.util.Savestates.keepOfDeleted(prof);
-								} catch (java.io.IOException | RuntimeException e) {
-									Mess_.on(shell_).key("dialog.deleteprofiles.savestates.notkept", new Object[] {prof.getTitle(), e.getMessage()}).warning();
-									continue; // this profile is not deleted then, nothing changed
-								}
-								org.apache.commons.io.FileUtils.deleteQuietly(statesDir); // safe in the copy
-							} else if (statesGo) {
-								org.apache.commons.io.FileUtils.deleteQuietly(statesDir);
+							try {
+								keptStates = org.dbgl.util.Savestates.keepOfDeleted(prof);
+							} catch (java.io.IOException | RuntimeException e) {
+								Mess_.on(shell_).key("dialog.deleteprofiles.savestates.notkept", new Object[] {prof.getTitle(), e.getMessage()}).warning();
+								continue; // this profile is not deleted then, nothing changed
 							}
+							org.dbgl.util.Savestates.deleteAll(prof); // safe in the copy
 						}
 						try {
 							new ProfileRepository().remove(prof, deleteConfs.getSelection(), deleteMapperfiles.getSelection(), deleteCaptures.getSelection(), deleteSavegames.getSelection());
+							if (statesGo && (keptStates != null))
+								org.apache.commons.io.FileUtils.deleteQuietly(keptStates); // asked for: the profile is gone now
 							// alpha 55: an installation of this profile under a shared Windows 3.x that was not finished: the shared
 							// Windows is put back (what the setup wrote there goes), else it stayed half installed with no profile to
 							// finish it from
@@ -165,8 +163,10 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 										Mess_.on(shell_).exception(e).warning();
 									}
 						} catch (SQLException e) {
-							if ((keptStates != null) && !statesDir.exists()) // the profile is still there: its save states back in its folder
+							java.io.File statesDir = org.dbgl.util.Savestates.dir(prof);
+							if ((keptStates != null) && !statesDir.exists()) // the profile is still there: its save states back to it
 								try {
+									java.nio.file.Files.createDirectories(statesDir.getParentFile().toPath());
 									java.nio.file.Files.move(keptStates.toPath(), statesDir.toPath());
 								} catch (java.io.IOException | RuntimeException e2) {
 									// they stay in savestates\deleted then, nothing lost

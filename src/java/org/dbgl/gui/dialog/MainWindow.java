@@ -357,6 +357,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		});
 
 		display_.asyncExec(this::moveSavegames); // alpha 52: before the automatic backup, so that it has them at their new place
+		display_.asyncExec(() -> moveSavestates(true)); // alpha 56: the same for the save states of DOSBox-X
 		display_.asyncExec(this::welcomeIfDue); // alpha 53
 		// alpha 54 (TEST21): one after the other in one go: as two, the question about DOSBox SVN was open while the notice about the
 		// backup came, and on a Mac (both as sheets of the main window) the notice was never shown
@@ -456,6 +457,107 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		}
 	}
 
+	/**
+	 * alpha 56: the save states of DOSBox-X from the folders of the screenshots into savestates\<number> (see Savestates): not
+	 * while a DOSBox runs; before the first time all of them in a locked ZIP file in the folder of the backups. What could not
+	 * move stays where it is and is told once (as long as it is the same); Steam entries of DBGL with the earlier folder are
+	 * fitted (or told while Steam runs).
+	 *
+	 * @param atStart at the start of DBGL (else after bringing back a USB stick or importing: nothing told but problems)
+	 */
+	void moveSavestates(boolean atStart) {
+		if (shell_.isDisposed() || (dbversionsList_ == null))
+			return;
+		List<Profile> all;
+		try {
+			all = new ProfileRepository().list(StringUtils.EMPTY, null, dbversionsList_);
+		} catch (SQLException e) {
+			return; // next time
+		}
+		org.dbgl.util.Savestates.ToMove todo = org.dbgl.util.Savestates.toMove(all);
+		if (!todo.profiles().isEmpty()) {
+			if (ExecuteUtils.anyDosboxRunning(dbversionsList_.stream().map(DosboxVersion::getCanonicalExecutable).toList())) {
+				System.out.println("Save states not moved: a DOSBox is running (they stay where they are until the next start)");
+				return;
+			}
+			boolean first = !org.dbgl.util.Savestates.packedBefore();
+			File backups = BackupService.backupDir();
+			if (first && !org.dbgl.util.Savestates.roomToPack(backups, todo.size())) {
+				if (!Mess_.on(shell_).key("dialog.savestates.nospace", new Object[] {org.dbgl.util.DiskUsage.format(todo.size(), uiLocale()), backups.getPath()}).confirm())
+					return; // later: they stay at the earlier place, DOSBox-X uses them there
+				try {
+					org.dbgl.util.Savestates.markPacked("not packed: no room in " + backups.getPath());
+				} catch (IOException e) {
+					return;
+				}
+			}
+			File[] pack = {null};
+			int[] moved = {0};
+			List<File> conflicts = new ArrayList<>(), failed = new ArrayList<>();
+			try {
+				org.dbgl.gui.controls.BusyTask.runToEnd(shell_, text_.get("dialog.savestates.moving"), () -> {
+					if (first)
+						pack[0] = org.dbgl.util.Savestates.packEarlierPlaces(todo.profiles(), backups); // fails: nothing moves
+					for (Profile p: todo.profiles()) {
+						org.dbgl.util.Savestates.Moved m = org.dbgl.util.Savestates.moveToNewPlace(p);
+						moved[0] += m.moved() + m.same();
+						conflicts.addAll(m.conflicts());
+						failed.addAll(m.failed());
+					}
+					return null;
+				});
+			} catch (Exception e) {
+				Mess_.on(shell_).exception(e).warning(); // nothing is lost: what did not move is at the earlier place
+				return;
+			}
+			if (first && (moved[0] > 0))
+				Mess_.on(shell_).key(pack[0] != null ? "dialog.savestates.moved": "dialog.savestates.movednopack",
+					new Object[] {org.dbgl.util.Savestates.root().getPath(), moved[0], todo.profiles().size(), pack[0] != null ? pack[0].getPath(): ""}).display();
+			String problems = conflicts.size() + "/" + failed.size() + "/" + (conflicts.hashCode() ^ failed.hashCode());
+			if ((!conflicts.isEmpty() || !failed.isEmpty()) && !problems.equals(settings_.getValue("gui", "savestatesproblemstold"))) {
+				StringBuilder msg = new StringBuilder();
+				if (!conflicts.isEmpty())
+					msg.append(text_.get("dialog.savestates.conflicts", new Object[] {conflicts.size(), list(conflicts)}));
+				if (!failed.isEmpty())
+					msg.append(msg.length() > 0 ? "\n\n": "").append(text_.get("dialog.savestates.failed", new Object[] {failed.size(), list(failed)}));
+				Mess_.on(shell_).txt(msg.toString()).warning();
+				settings_.setValue("gui", "savestatesproblemstold", problems);
+			}
+		}
+		if (atStart)
+			fixSteamSavedirs(all);
+	}
+
+	private static String list(List<File> files) {
+		return files.stream().limit(15).map(File::getPath).collect(Collectors.joining("\n")) + (files.size() > 15 ? "\n...": "");
+	}
+
+	/** alpha 56: Steam entries made by DBGL that still give DOSBox-X the earlier folder of the save states get the new one */
+	private void fixSteamSavedirs(List<Profile> all) {
+		File steam = org.dbgl.util.SteamShortcuts.steamDir();
+		if (steam == null)
+			return;
+		java.util.Map<String, String> moved = new java.util.LinkedHashMap<>();
+		for (Profile p: all) {
+			File now = org.dbgl.util.Savestates.current(p);
+			File old = org.dbgl.util.Savestates.oldDir(p);
+			if (!now.equals(old))
+				moved.put(old.getPath(), now.getPath());
+		}
+		if (moved.isEmpty())
+			return;
+		try {
+			boolean running = org.dbgl.util.SteamShortcuts.steamRunning();
+			int found = 0;
+			for (org.dbgl.util.SteamShortcuts.User user: org.dbgl.util.SteamShortcuts.users(steam))
+				found += org.dbgl.util.SteamShortcuts.fixSavedirs(user, moved, !running);
+			if (found > 0)
+				Mess_.on(shell_).key(running ? "dialog.savestates.steamrunning": "dialog.savestates.steamfixed", new Object[] {found}).display();
+		} catch (IOException | RuntimeException e) {
+			System.err.println("Steam entries with the earlier folder of the save states not fitted: " + e);
+		}
+	}
+
 	/** the automatic backup, if one is due (see the settings) */
 	private void autoBackupIfDue() {
 		String today = java.time.LocalDate.now().toString();
@@ -464,7 +566,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		File dir = BackupService.backupDir();
 		try {
 			settings_.setValue("backup", "last", today);
-			File zip = BackupService.autoBackup(dir, settings_.getIntValue("backup", "keep"), settings_.getBooleanValue("backup", "captures"), settings_.getBooleanValue("backup", "savegames"));
+			File zip = BackupService.autoBackup(dir, settings_.getIntValue("backup", "keep"), settings_.getBooleanValue("backup", "captures"), settings_.getBooleanValue("backup", "savegames"),
+					BackupService.savestatesWanted());
 			System.out.println("Automatic backup: " + zip);
 		} catch (IOException | SQLException e) {
 			Mess_.on(shell_).exception(e).warning();
@@ -2199,6 +2302,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			Mess_.on(shell_).txt(done.toString()).display();
 		else
 			Mess_.on(shell_).txt(done.toString()).warning();
+		moveSavestates(false); // alpha 56: save states from a stick of an earlier version came to the earlier place
 	}
 
 	/** the preview of what comes back from a stick: "+" new, ">" replaces, "!" not touched */
@@ -5786,7 +5890,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		long[] games = org.dbgl.util.DiskUsage.total(all);
 		long limit = System.currentTimeMillis() + 2000;
 		java.util.function.BooleanSupplier late = () -> System.currentTimeMillis() > limit;
-		long captures = org.dbgl.util.DiskUsage.folderSize(FileLocationService.getInstance().getCapturesDir(), late);
+		long captures = org.dbgl.util.DiskUsage.folderSize(FileLocationService.getInstance().getCapturesDir(), late)
+				+ org.dbgl.util.DiskUsage.folderSize(org.dbgl.util.Savestates.root(), late); // alpha 56: they were in captures before
 		long confs = org.dbgl.util.DiskUsage.folderSize(FileLocationService.getInstance().getProfilesDir(), late);
 		List<String> lines = new ArrayList<>();
 		if (late.getAsBoolean()) // too much to count in the time: no half numbers

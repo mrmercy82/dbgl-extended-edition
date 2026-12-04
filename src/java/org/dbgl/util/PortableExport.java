@@ -109,7 +109,7 @@ public final class PortableExport {
 	}
 
 	static final String ROOT = "DBGL/";
-	static final Set<String> DATA_DIRS_CHOSEN = Set.of("db", "profiles", "captures", "dosroot", "export", "savegames", ZipStart.DIR);
+	static final Set<String> DATA_DIRS_CHOSEN = Set.of("db", "profiles", "captures", "dosroot", "export", "savegames", Savestates.DIR, ZipStart.DIR); // alpha 56: savestates
 
 	private final Options options_;
 	private final Progress progress_;
@@ -220,7 +220,7 @@ public final class PortableExport {
 			if (Scummvm.is(p.getDosboxVersion()))
 				scummvmOnStick(p, roots, scummvmInis); // alpha 54 (TEST15): before its configuration is written
 			long extras = takeExtras(p, linksHere);
-			transferred.add(new Transferred(p.getTitle(), p.getId(), sizeOf(needs.get(p.getId())) + sizeOfQuietly(p.getCanonicalCaptures()) + sizeOfQuietly(SavegameBackup.dir(p)) + extras));
+			transferred.add(new Transferred(p.getTitle(), p.getId(), sizeOf(needs.get(p.getId())) + sizeOfQuietly(p.getCanonicalCaptures()) + sizeOfQuietly(SavegameBackup.dir(p)) + sizeOfQuietly(Savestates.dir(p)) + extras));
 			File conf = p.getConfigurationCanonicalFile();
 			generated_.put(ROOT + zipPathInData(conf, "profiles"), p.configurationBytesToSave());
 			File captures = p.getCanonicalCaptures();
@@ -232,6 +232,11 @@ public final class PortableExport {
 			if (savegames.isDirectory())
 				addPath(savegames, ROOT + zipPathInData(savegames, SavegameBackup.DIR));
 			returnPaths_.put(zipPathInData(savegames, SavegameBackup.DIR), savegames);
+			// alpha 56: the save states of DOSBox-X likewise (those not moved yet go with the screenshots)
+			File savestates = Savestates.dir(p);
+			if (savestates.isDirectory())
+				addPath(savestates, ROOT + zipPathInData(savestates, Savestates.DIR));
+			returnPaths_.put(zipPathInData(savestates, Savestates.DIR), savestates);
 			File mapper = p.getCustomMapperFile();
 			if (mapper != null && mapper.isFile())
 				addPath(mapper, ROOT + zipPathInData(mapper, "profiles"));
@@ -694,7 +699,7 @@ public final class PortableExport {
 	/** how much a profile takes on the stick: its games and screenshots (for the assistant, before the ZIP file is made) */
 	public long profileSize(Profile p) {
 		try {
-			return sizeOf(needs(p)) + sizeOfQuietly(p.getCanonicalCaptures()) + sizeOfQuietly(SavegameBackup.dir(p));
+			return sizeOf(needs(p)) + sizeOfQuietly(p.getCanonicalCaptures()) + sizeOfQuietly(SavegameBackup.dir(p)) + sizeOfQuietly(Savestates.dir(p));
 		} catch (IOException | RuntimeException e) {
 			return 0;
 		}
@@ -707,7 +712,7 @@ public final class PortableExport {
 		for (Profile p: profiles) {
 			try {
 				all.addAll(needs(p));
-				captures += sizeOfQuietly(p.getCanonicalCaptures()) + sizeOfQuietly(SavegameBackup.dir(p));
+				captures += sizeOfQuietly(p.getCanonicalCaptures()) + sizeOfQuietly(SavegameBackup.dir(p)) + sizeOfQuietly(Savestates.dir(p));
 			} catch (IOException | RuntimeException e) {
 				// without it
 			}

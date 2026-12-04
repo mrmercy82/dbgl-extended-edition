@@ -92,14 +92,15 @@ public final class BackupManager {
 
 	public static String contentText(ITextService text, Kind kind) {
 		String what = kind.restorable() ? "data": kind == Kind.UPDATE_PROGRAM ? "program": kind == Kind.FULL ? "full": kind == Kind.STICK_RETURN ? "stick"
-				: (kind == Kind.SAVEGAMES) || (kind == Kind.DELETED_SAVEGAMES) ? "savegames": kind == Kind.WINDOWS3X ? "windows3x": "installer";
+				: (kind == Kind.SAVEGAMES) || (kind == Kind.DELETED_SAVEGAMES) ? "savegames": kind == Kind.WINDOWS3X ? "windows3x"
+						: (kind == Kind.SAVESTATES) || (kind == Kind.DELETED_SAVESTATES) ? "savestates": "installer";
 		return text.get("dialog.backups.content." + what);
 	}
 
 	/** the cells of the row of a backup: lock, kind, content, version, date, size, file */
 	public static String[] row(ITextService text, Backup b, Locale locale) {
 		return new String[] {"", kindText(text, b.kind()), contentText(text, b.kind()),
-				(b.kind() == Kind.STICK_RETURN) || (b.kind() == Kind.SAVEGAMES) || (b.kind() == Kind.DELETED_SAVEGAMES) || (b.kind() == Kind.WINDOWS3X) ? "": b.version().isEmpty() ? text.get("dialog.backups.unknownversion"): BackupCatalog.pretty(b.version()),
+				(b.kind() == Kind.STICK_RETURN) || (b.kind() == Kind.SAVEGAMES) || (b.kind() == Kind.DELETED_SAVEGAMES) || (b.kind() == Kind.WINDOWS3X) || (b.kind() == Kind.SAVESTATES) || (b.kind() == Kind.DELETED_SAVESTATES) ? "": b.version().isEmpty() ? text.get("dialog.backups.unknownversion"): BackupCatalog.pretty(b.version()),
 				DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale).format(new Date(b.when())), DiskUsage.format(b.size(), locale), b.file().getName()};
 	}
 
@@ -316,6 +317,12 @@ public final class BackupManager {
 			// alpha 52: backups of saved games (e.g. of deleted profiles) may be the only ones left
 			long savegames = java.util.Arrays.stream(sel).filter(i -> (shown.get(i).kind() == Kind.SAVEGAMES) || (shown.get(i).kind() == Kind.DELETED_SAVEGAMES)).count();
 			if ((savegames > 0) && !Mess_.on(dlg).key("dialog.backups.confirm.deletesavegames", new Object[] {savegames}).confirm()) {
+				dlg.forceActive();
+				return;
+			}
+			// alpha 56: save states are never kept anywhere else
+			long savestates = java.util.Arrays.stream(sel).filter(i -> (shown.get(i).kind() == Kind.SAVESTATES) || (shown.get(i).kind() == Kind.DELETED_SAVESTATES)).count();
+			if ((savestates > 0) && !Mess_.on(dlg).key("dialog.backups.confirm.deletesavestates", new Object[] {savestates}).confirm()) {
 				dlg.forceActive();
 				return;
 			}

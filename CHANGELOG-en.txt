@@ -4,6 +4,42 @@ DBGL Extended Edition - Changes since 0.100 beta 17
 Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source code.
 
 
+0.101 alpha 56 (in progress)
+----------------------------
+Changed
+- Save states of DOSBox-X are kept in a folder of their own now,
+  savestates\<number of the profile>, as the backups of saved games are in
+  savegames\<number> (so far in the screenshot folder of each game). At the
+  first start DBGL moves them, without any being lost:
+  - never while a DOSBox runs (also one DBGL did not start itself); then at
+    the next start;
+  - all of them in a locked ZIP file in the folder of the backups first; if
+    there is not enough room there, DBGL asks whether to move them without
+    this backup;
+  - on the same drive the folder is renamed in one step, else each file is
+    copied and checked (SHA-256) before the original is removed;
+  - if another file of the same name is at the new place already, both stay
+    as they are, and DBGL names them;
+  - until they have moved, DOSBox-X keeps getting the earlier folder, so no
+    save state is ever missing.
+  Steam entries made by DBGL get the new folder (if Steam runs, DBGL says so
+  and fits them at the next start). In GamePacks the save states stay at the
+  earlier place, so that earlier versions find them; the import puts them in
+  their own folder again. USB stick, renumbering and statistics know the new
+  folder. Going back to an older version: see the README.
+- Automatic backup: an option of its own "Also the save states (DOSBox-X)";
+  not chosen yet, it follows the screenshots (they were part of those so
+  far).
+- Deleting a profile: save states not ticked always go to
+  savestates\deleted now, also when the screenshot folder stays. The window
+  of the backups shows the backup before the move and the save states of
+  deleted profiles.
+
+Fixed
+- USB stick: since alpha 55 the folder savestates\deleted (save states of
+  deleted profiles) went onto the stick too.
+
+
 0.101 alpha 55 (2026-12-03)
 ---------------------------
 New

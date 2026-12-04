@@ -485,6 +485,31 @@ public class ExecuteUtils {
 		return pids.stream().anyMatch(pid -> ProcessHandle.of(pid).map(ProcessHandle::isAlive).orElse(false));
 	}
 
+	/**
+	 * alpha 56: also a DOSBox not started by this DBGL (before it was restarted, from Steam or a shortcut): a process of this
+	 * computer running one of the programs of these versions, as far as the system tells (it may not for other users)
+	 */
+	public static boolean anyDosboxRunning(java.util.Collection<File> executables) {
+		if (dosboxRunning())
+			return true;
+		java.util.Set<String> wanted = new java.util.HashSet<>();
+		for (File f: executables)
+			if (f != null)
+				wanted.add(comparable(f.getAbsolutePath()));
+		if (wanted.isEmpty())
+			return false;
+		try {
+			return ProcessHandle.allProcesses().anyMatch(ph -> ph.info().command().map(c -> wanted.contains(comparable(c))).orElse(false));
+		} catch (RuntimeException e) {
+			return false; // not known: as far as DBGL knows
+		}
+	}
+
+	private static String comparable(String path) {
+		String p = path.replace('\\', '/');
+		return org.apache.commons.lang3.SystemUtils.IS_OS_WINDOWS || org.apache.commons.lang3.SystemUtils.IS_OS_MAC ? p.toLowerCase(java.util.Locale.ROOT): p;
+	}
+
 	/** alpha 55: the process of the DOSBox a thread of {@link #lastStarted()} started, null while it has not started one */
 	public static Long pidOf(Thread started) {
 		return started == null ? null: PIDS.get(started);
@@ -525,9 +550,12 @@ public class ExecuteUtils {
 		return lastStarted_;
 	}
 
-	/** alpha 48: the folder of the saved states of DOSBox-X for this game: "savestates" in its folder of screenshots */
+	/**
+	 * alpha 48: the folder of the saved states of DOSBox-X for this game. Alpha 56: savestates\<number> in the data folder (was
+	 * "savestates" in its folder of screenshots; there until they moved, see {@link Savestates#current})
+	 */
 	public static File savestatesDir(Profile profile) {
-		return new File(profile.getCanonicalCaptures(), "savestates");
+		return Savestates.current(profile);
 	}
 
 	/** alpha 48: DOSBox-X, and each game is to have its own saved states (Settings, on by default) */

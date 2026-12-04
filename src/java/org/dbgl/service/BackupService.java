@@ -71,6 +71,11 @@ public final class BackupService {
 	 * @return the number of files in the backup
 	 */
 	public static int backup(File zipFile, boolean captures, boolean savegames) throws IOException, SQLException {
+		return backup(zipFile, captures, savegames, captures); // the save states were in the folder captures before alpha 56
+	}
+
+	/** alpha 56: also the save states of DOSBox-X in their own folder (savestates) */
+	public static int backup(File zipFile, boolean captures, boolean savegames, boolean savestates) throws IOException, SQLException {
 		File tmp = Files.createTempDirectory("dbgl-backup").toFile();
 		try {
 			DatabaseService.getInstance().backupTo(new File(tmp, "db"));
@@ -93,6 +98,8 @@ public final class BackupService {
 					count += addDir(zip, FileLocationService.getInstance().getCapturesDir(), CAPTURES_DIR, rel -> isSavegamePart(rel) ? savegames: captures);
 				if (savegames) // alpha 52: their own folder now
 					count += addDir(zip, savegamesDir(), SAVEGAMES_DIR);
+				if (savestates) // alpha 56: their own folder now (those not moved yet are in captures)
+					count += addDir(zip, org.dbgl.util.Savestates.root(), org.dbgl.util.Savestates.DIR + "/");
 			}
 			return count;
 		} finally {
@@ -177,12 +184,17 @@ public final class BackupService {
 
 	/** alpha 52: with the screenshots and/or the backups of the saved games; copied to the second place too, if one is set */
 	public static File autoBackup(File dir, int keep, boolean captures, boolean savegames) throws IOException, SQLException {
+		return autoBackup(dir, keep, captures, savegames, captures);
+	}
+
+	/** alpha 56: also the save states of DOSBox-X */
+	public static File autoBackup(File dir, int keep, boolean captures, boolean savegames, boolean savestates) throws IOException, SQLException {
 		dir.mkdirs();
 		File zip = new File(dir, "dbgl-backup-" + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".zip");
 		// alpha 54: written under another name first, then renamed: OneDrive and the like do not take a half written file
 		File part = new File(dir, zip.getName() + ".part");
 		try {
-			backup(part, captures, savegames);
+			backup(part, captures, savegames, savestates);
 			Files.move(part.toPath(), zip.toPath(), StandardCopyOption.REPLACE_EXISTING);
 		} finally {
 			Files.deleteIfExists(part.toPath());
@@ -210,7 +222,7 @@ public final class BackupService {
 
 	/** alpha 52: the size of the screenshots and of the backups of the saved games, in bytes: {screenshots, saved games} */
 	public static long[] capturesSizes() {
-		long[] result = new long[2];
+		long[] result = new long[3]; // alpha 56: the save states in their own folder too
 		Path base = FileLocationService.getInstance().getCapturesDir().toPath();
 		if (!Files.isDirectory(base))
 			return result;
@@ -239,6 +251,9 @@ public final class BackupService {
 				// as far as counted
 			}
 		}
+		java.util.List<File> states = new java.util.ArrayList<>(); // alpha 56
+		org.dbgl.util.Savestates.collect(org.dbgl.util.Savestates.root(), states);
+		result[2] = states.stream().mapToLong(File::length).sum();
 		return result;
 	}
 
@@ -331,6 +346,9 @@ public final class BackupService {
 			File savegamesBackup = new File(tmp, org.dbgl.util.SavegameBackup.DIR);
 			if (savegamesBackup.isDirectory())
 				FileUtils.copyDirectory(savegamesBackup, savegamesDir());
+			File savestatesBackup = new File(tmp, org.dbgl.util.Savestates.DIR); // alpha 56: next to those there now, none replaced
+			if (savestatesBackup.isDirectory())
+				copyMissing(savestatesBackup, org.dbgl.util.Savestates.root());
 			File settingsBackup = new File(tmp, SETTINGS);
 			if (settingsBackup.isFile() && (settings != null)) {
 				if (settings.isFile())
@@ -340,6 +358,25 @@ public final class BackupService {
 		} finally {
 			FileUtils.deleteQuietly(tmp);
 		}
+	}
+
+	/** alpha 56: the files of the folder that are not there yet (a save state there now is newer than the one in a backup) */
+	private static void copyMissing(File from, File to) throws IOException {
+		java.util.List<File> files = new java.util.ArrayList<>();
+		org.dbgl.util.Savestates.collect(from, files);
+		for (File f: files) {
+			File target = new File(to, from.toPath().relativize(f.toPath()).toString());
+			if (target.exists())
+				continue;
+			Files.createDirectories(target.getParentFile().toPath());
+			Files.copy(f.toPath(), target.toPath(), StandardCopyOption.COPY_ATTRIBUTES);
+		}
+	}
+
+	/** alpha 56: whether the automatic backup takes the save states: as set, else as the screenshots (they were in captures before) */
+	public static boolean savestatesWanted() {
+		SettingsService s = SettingsService.getInstance();
+		return s.hasValue("backup", "savestates") ? s.getBooleanValue("backup", "savestates"): s.getBooleanValue("backup", "captures");
 	}
 
 	private static void restoreDir(File from, File to) throws IOException {

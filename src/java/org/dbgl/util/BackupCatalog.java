@@ -66,7 +66,11 @@ public final class BackupCatalog {
 		/** alpha 52: a folder in savegames\deleted: the backups of saved games of a deleted profile, kept */
 		DELETED_SAVEGAMES(false),
 		/** alpha 55: the folder of a shared Windows 3.x, packed before a game was installed on it (unpacked by hand) */
-		WINDOWS3X(false);
+		WINDOWS3X(false),
+		/** alpha 56: the save states of DOSBox-X packed into a ZIP file before they moved to the folder savestates */
+		SAVESTATES(false),
+		/** alpha 56: a folder in savestates\deleted: the save states of a deleted profile, kept */
+		DELETED_SAVESTATES(false);
 
 		private final boolean restorable_;
 
@@ -108,6 +112,20 @@ public final class BackupCatalog {
 		return f.isDirectory() && DELETED_SAVEGAMES_NAME.matcher(f.getName()).matches() && deletedSavegamesDir().equals(canonical(f.getParentFile()));
 	}
 
+	/** alpha 56: savestates\deleted, listed in the window of the backups too */
+	public static File deletedSavestatesDir() {
+		return canonical(Savestates.deletedRoot());
+	}
+
+	private static boolean isDeletedSavestates(File f) {
+		return f.isDirectory() && DELETED_SAVEGAMES_NAME.matcher(f.getName()).matches() && deletedSavestatesDir().equals(canonical(f.getParentFile()));
+	}
+
+	/** alpha 56: a folder of a deleted profile, of its backups of saved games or of its save states */
+	private static Kind deletedKind(File f) {
+		return isDeletedSavegames(f) ? Kind.DELETED_SAVEGAMES: isDeletedSavestates(f) ? Kind.DELETED_SAVESTATES: null;
+	}
+
 	private static File canonical(File f) {
 		try {
 			return f.getCanonicalFile();
@@ -139,6 +157,8 @@ public final class BackupCatalog {
 			return Kind.FULL;
 		if (name.startsWith("dbgl-savegames-")) // alpha 52: before the move, of deleted profiles
 			return Kind.SAVEGAMES;
+		if (name.startsWith("dbgl-savestates-")) // alpha 56: before the move
+			return Kind.SAVESTATES;
 		if (name.startsWith(Win3Shared.BACKUP_PREFIX))
 			return Kind.WINDOWS3X;
 		if (name.startsWith("dbgl-backup-before-update-"))
@@ -205,6 +225,8 @@ public final class BackupCatalog {
 		candidates.add(new File(FileLocationService.getInstance().getDataDir(), VersionBackup.DIR));
 		if (deletedSavegamesDir().isDirectory()) // alpha 52: the kept backups of saved games of deleted profiles
 			candidates.add(deletedSavegamesDir());
+		if (deletedSavestatesDir().isDirectory()) // alpha 56: the kept save states of deleted profiles
+			candidates.add(deletedSavestatesDir());
 		String full = SettingsService.getInstance().getValue(FullBackup.SECTION, "backupdir");
 		if ((full != null) && !full.isBlank())
 			candidates.add(new File(full));
@@ -228,8 +250,9 @@ public final class BackupCatalog {
 			Set<String> locked = locked(dir);
 			Set<Kind> always = autoLocked();
 			for (File f: files) {
-				if (isDeletedSavegames(f)) { // alpha 52
-					result.add(new Backup(f, Kind.DELETED_SAVEGAMES, "", f.lastModified(), sizeOf(f), locked.contains(f.getName()) || always.contains(Kind.DELETED_SAVEGAMES)));
+				Kind deleted = deletedKind(f); // alpha 52, alpha 56
+				if (deleted != null) {
+					result.add(new Backup(f, deleted, "", f.lastModified(), sizeOf(f), locked.contains(f.getName()) || always.contains(deleted)));
 					continue;
 				}
 				Kind kind = kindOf(f.getName());
@@ -274,7 +297,8 @@ public final class BackupCatalog {
 
 	public static boolean isLocked(File backup) {
 		File dir = backup.getParentFile();
-		Kind kind = isDeletedSavegames(backup) ? Kind.DELETED_SAVEGAMES: kindOf(backup.getName());
+		Kind deleted = deletedKind(backup);
+		Kind kind = deleted != null ? deleted: kindOf(backup.getName());
 		return ((kind != null) && autoLocked().contains(kind)) || ((dir != null) && locked(dir).contains(backup.getName()));
 	}
 
@@ -330,7 +354,7 @@ public final class BackupCatalog {
 		if (backup.isDirectory()) {
 			// a folder only if it is one of the stick, or of a deleted profile in savegames\deleted (alpha 52): by its exact name and
 			// place, nothing else a user may have put there
-			if (!STICK_RETURN_NAME.matcher(backup.getName()).matches() && !isDeletedSavegames(backup))
+			if (!STICK_RETURN_NAME.matcher(backup.getName()).matches() && (deletedKind(backup) == null))
 				return false;
 			org.apache.commons.io.FileUtils.deleteDirectory(backup);
 			return true;

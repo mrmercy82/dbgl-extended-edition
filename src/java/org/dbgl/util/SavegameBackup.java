@@ -470,7 +470,7 @@ public final class SavegameBackup {
 		return new WithBackups(list, count, size);
 	}
 
-	private static File packLocked(Map<String, File> entries, File backupsDir, String prefix, String comment) throws IOException {
+	static File packLocked(Map<String, File> entries, File backupsDir, String prefix, String comment) throws IOException {
 		Files.createDirectories(backupsDir.toPath());
 		File zip = new File(backupsDir, prefix + LocalDateTime.now().format(STAMP) + ".zip");
 		File part = new File(zip.getPath() + ".part");

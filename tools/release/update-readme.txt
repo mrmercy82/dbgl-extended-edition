@@ -56,6 +56,21 @@ version keeps the one in config and renames the other
 If the data of DBGL is in another folder (the entry "data" in settings.conf
 is not "."), settings.conf stays at the top and nothing changes.
 
+SAVE STATES OF DOSBOX-X (from 0.101 alpha 56 on)
+
+The save states of DOSBox-X (with "own save states per game" in the
+settings) are kept in savestates/<number of the profile> now. At the first
+start DBGL moves them there from the screenshot folder of each game
+(captures/<number>/savestates): never while a DOSBox runs, after a locked
+backup of all of them in the folder of the backups (if there is room), and
+no original is removed before it is safely at the new place. A file of the
+same name with another content at the new place: both stay, and DBGL says
+so. Steam entries made by DBGL are fitted (Steam must not run).
+Older versions look for the save states in the screenshot folder. To use
+one of them, copy savestates/<number> of the game back to
+captures/<number>/savestates, or take them from the backup
+dbgl-savestates-before-move-DATE.zip.
+
 In this archive: dbgl.jar, launch.exe (Windows), lib, plugins, docs, db
 (the DBConf database, from 0.101 alpha 53 on) and update-readme.txt (this
 file, in the main folder of DBGL).
@@ -126,6 +141,22 @@ naechste Start dieser Version die in config und benennt die andere um
 Liegen die Daten von DBGL in einem anderen Ordner (der Eintrag "data" in
 settings.conf ist nicht "."), bleibt settings.conf oben und es aendert sich
 nichts.
+
+SAVESTATES VON DOSBOX-X (ab 0.101 alpha 56)
+
+Die Savestates von DOSBox-X (mit "eigene Savestates je Spiel" in den
+Einstellungen) liegen jetzt in savestates/<Nummer des Profils>. Beim ersten
+Start holt DBGL sie aus dem Screenshot-Ordner jedes Spiels
+(captures/<Nummer>/savestates) dorthin: nie, waehrend eine DOSBox laeuft,
+nach einer gesperrten Sicherung aller Savestates im Sicherungsordner (wenn
+Platz ist), und kein Original wird entfernt, bevor es sicher am neuen Platz
+liegt. Liegt dort schon eine andere Datei gleichen Namens, bleiben beide,
+und DBGL sagt es. Steam-Eintraege von DBGL werden angepasst (Steam darf
+nicht laufen).
+Aeltere Versionen suchen die Savestates im Screenshot-Ordner. Fuer eine
+solche Version savestates/<Nummer> des Spiels nach
+captures/<Nummer>/savestates zurueckkopieren oder sie aus der Sicherung
+dbgl-savestates-before-move-DATUM.zip nehmen.
 
 In diesem Archiv: dbgl.jar, launch.exe (Windows), lib, plugins, docs, db
 (die DBConf-Datenbank, ab 0.101 alpha 53) und update-readme.txt (diese

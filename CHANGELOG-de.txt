@@ -4,6 +4,44 @@ DBGL Extended Edition - Änderungen seit 0.100 beta 17
 Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellcode.
 
 
+0.101 alpha 56 (in Arbeit)
+--------------------------
+Geändert
+- Savestates von DOSBox-X liegen jetzt in einem eigenen Ordner,
+  savestates\<Nummer des Profils>, wie die Savegame-Sicherungen in
+  savegames\<Nummer> (bisher im Screenshot-Ordner jedes Spiels). Beim ersten
+  Start zieht DBGL sie um, ohne dass eine verloren gehen kann:
+  - nie, solange eine DOSBox läuft (auch eine, die DBGL nicht selbst
+    gestartet hat); dann beim nächsten Start;
+  - vorher alle in einer gesperrten ZIP-Datei im Sicherungsordner; ist dort
+    nicht genug Platz, fragt DBGL, ob ohne diese Sicherung umgezogen werden
+    soll;
+  - auf demselben Laufwerk wird der Ordner in einem Schritt umbenannt, sonst
+    jede Datei kopiert und geprüft (SHA-256), bevor das Original entfernt
+    wird;
+  - liegt am neuen Platz schon eine andere Datei gleichen Namens, bleiben
+    beide unverändert, und DBGL nennt sie;
+  - bis zum Umzug bekommt DOSBox-X weiter den bisherigen Ordner, es fehlt
+    also nie ein Savestate.
+  Steam-Einträge von DBGL bekommen den neuen Ordner (läuft Steam, sagt DBGL
+  es und passt sie beim nächsten Start an). In GamePacks liegen die
+  Savestates weiter am alten Platz, damit ältere Versionen sie finden; der
+  Import legt sie wieder in den eigenen Ordner. USB-Stick, Umnummerieren und
+  Statistik kennen den neuen Ordner. Zurück zu einer älteren Version: siehe
+  README.
+- Automatische Sicherung: eigene Option "Auch die Savestates (DOSBox-X)";
+  ohne eigene Wahl gilt, was bei den Bildschirmfotos eingestellt ist (dort
+  waren sie bisher dabei).
+- Profil löschen: nicht angehakte Savestates kommen jetzt immer nach
+  savestates\deleted, auch wenn der Screenshot-Ordner bleibt. Das
+  Sicherungsfenster zeigt die Sicherung vor dem Umzug und die Savestates
+  gelöschter Profile.
+
+Fehler behoben
+- USB-Stick: Seit alpha 55 kam der Ordner savestates\deleted (Savestates
+  gelöschter Profile) mit auf den Stick.
+
+
 0.101 alpha 55 (2026-12-03)
 ---------------------------
 Neu
