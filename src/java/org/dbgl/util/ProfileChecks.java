@@ -2032,6 +2032,32 @@ public final class ProfileChecks {
 		return full.equals("true") || full.equals("1") || full.equals("on");
 	}
 
+	/**
+	 * alpha 56: DOSBox-X with its network card NE2000 switched on, but without a connection for it: on Windows neither WinPcap
+	 * nor Npcap (backend auto or pcap), or no backend at all. The card is of no use then, and loading a save state makes
+	 * DOSBox-X end with an access violation (DOSBox-X 2026.12.01, Windows 9x booted; found by testing)
+	 */
+	public static boolean ne2000WithoutConnection(Profile prof, boolean windows, boolean pcapInstalled) {
+		DosboxVersion db = prof.getDosboxVersion();
+		if ((db == null) || !org.dbgl.service.SettingsService.DOSBOX_X_DOSBOX_FAM.title_.equals(db.getFamily()))
+			return false;
+		Configuration conf = prof.getCombinedConfigurationForReading();
+		String on = StringUtils.trimToEmpty(conf.getValue("ne2000", "ne2000")).toLowerCase(Locale.ROOT);
+		if (!(on.equals("true") || on.equals("1") || on.equals("on")))
+			return false;
+		String backend = StringUtils.trimToEmpty(conf.getValue("ne2000", "backend")).toLowerCase(Locale.ROOT);
+		if (backend.equals("none") || backend.equals("nothing"))
+			return true;
+		return windows && !pcapInstalled && (backend.isEmpty() || backend.equals("auto") || backend.equals("pcap"));
+	}
+
+	/** alpha 56: WinPcap or Npcap installed on this Windows (wpcap.dll in System32, or in System32\Npcap) */
+	public static boolean pcapInstalled() {
+		String root = StringUtils.defaultIfBlank(System.getenv("SystemRoot"), "C:\\Windows");
+		File system32 = new File(root, "System32");
+		return new File(system32, "wpcap.dll").isFile() || new File(new File(system32, "Npcap"), "wpcap.dll").isFile();
+	}
+
 	public static boolean bootWithoutMouseCapture(Profile prof) {
 		DosboxVersion db = prof.getDosboxVersion();
 		if ((db == null) || !org.dbgl.service.SettingsService.DOSBOX_X_DOSBOX_FAM.title_.equals(db.getFamily()))

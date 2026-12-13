@@ -6,6 +6,13 @@ Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source cod
 
 0.101 alpha 56 (in progress)
 ----------------------------
+New
+- Check: the network card NE2000 of DOSBox-X is on, but has no connection
+  (on Windows, WinPcap or Npcap is missing). It is of no use then, and
+  loading a save state makes DOSBox-X quit. Solution: switch the card off (a
+  save state made with it gives a blue screen in Windows afterwards; start
+  anew then and save again).
+
 Changed
 - Save states of DOSBox-X are kept in a folder of their own now,
   savestates\<number of the profile>, as the backups of saved games are in

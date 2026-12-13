@@ -2754,6 +2754,18 @@ public class Dbgl0102Tests {
 		assertFalse(org.dbgl.util.ProfileChecks.bootWithoutMouseCapture(ep));
 		ep.getConfiguration().removeValue("sdl", "autolock");
 		ep.getConfiguration().removeValue("sdl", "mouse_emulation");
+		// alpha 56: the network card of DOSBox-X without a connection (loading a save state ends DOSBox-X): said only then
+		assertFalse(org.dbgl.util.ProfileChecks.ne2000WithoutConnection(ep, true, false)); // not on
+		ep.getConfiguration().setValue("ne2000", "ne2000", "true");
+		assertTrue(org.dbgl.util.ProfileChecks.ne2000WithoutConnection(ep, true, false)); // Windows without WinPcap/Npcap, backend auto
+		assertFalse(org.dbgl.util.ProfileChecks.ne2000WithoutConnection(ep, true, true)); // with one of them
+		assertFalse(org.dbgl.util.ProfileChecks.ne2000WithoutConnection(ep, false, false)); // not known elsewhere
+		ep.getConfiguration().setValue("ne2000", "backend", "slirp");
+		assertFalse(org.dbgl.util.ProfileChecks.ne2000WithoutConnection(ep, true, false)); // needs no pcap
+		ep.getConfiguration().setValue("ne2000", "backend", "none");
+		assertTrue(org.dbgl.util.ProfileChecks.ne2000WithoutConnection(ep, false, true)); // no connection anywhere
+		ep.getConfiguration().removeValue("ne2000", "backend");
+		ep.getConfiguration().removeValue("ne2000", "ne2000");
 		assertEquals("imgmount", ((org.dbgl.model.conf.mount.ImageMount)em.get(0)).getCommand().toLowerCase());
 		assertEquals("imgmount", ((org.dbgl.model.conf.mount.ImageMount)em.get(1)).getCommand().toLowerCase());
 		auto = ep.getConfiguration().getAutoexec().toString();

@@ -452,6 +452,10 @@ public final class ProfileFindings {
 				if (ProfileChecks.bootWithoutMouseCapture(prof))
 					list.add(new Finding(prof, prof.getDosboxVersion(), "bootmouse", new Object[0], text.get("dialog.checkprofiles.bootmouse"), false, "autolock",
 						fix((p, vs) -> p.getConfiguration().setValue("sdl", "autolock", "true"), (p, t) -> t.set("sdl", "autolock", "true")), false));
+				// alpha 56: the network card of DOSBox-X without a connection: of no use, and loading a save state ends DOSBox-X
+				if (ProfileChecks.ne2000WithoutConnection(prof, org.apache.commons.lang3.SystemUtils.IS_OS_WINDOWS, org.apache.commons.lang3.SystemUtils.IS_OS_WINDOWS && ProfileChecks.pcapInstalled()))
+					list.add(new Finding(prof, prof.getDosboxVersion(), "ne2000nonet", new Object[0], text.get("dialog.checkprofiles.ne2000nonet"), false, "ne2000off",
+						fix((p, vs) -> p.getConfiguration().setValue("ne2000", "ne2000", "false"), (p, t) -> t.set("ne2000", "ne2000", "false")), false));
 				// a line DOSBox cannot read: told above with its solution (ConfLines), not again as the warning of reading it
 				List<String> syntaxLines = problems.stream().filter(pr -> pr.key().startsWith("syntax")).map(pr -> "\"" + pr.args()[0] + "\"").toList();
 				for (String w: StringUtils.defaultString(warnings).split("\\R"))
