@@ -262,6 +262,8 @@ public final class StoreGameImport {
 			return "ide";
 		if (lines.stream().anyMatch(l -> l.matches("((img)?mount|boot)\\s.*\\.(hdi|nhd|fdi|d88)\\b.*")))
 			return "pc98"; // PC-98 images: only DOSBox-X
+		if (lines.stream().anyMatch(l -> l.matches("(img)?mount\\s.*\\.chd\\b.*")))
+			return "chd"; // alpha 56: CD images in CHD format: only DOSBox-X mounts them
 		boolean hdd = lines.stream().anyMatch(l -> l.matches("(img)?mount\\s+[0-9]\\s.*") || l.matches("(img)?mount\\s.*-t\\s+hdd.*"));
 		if (hdd && lines.stream().anyMatch(l -> l.startsWith("boot")))
 			return "boot";

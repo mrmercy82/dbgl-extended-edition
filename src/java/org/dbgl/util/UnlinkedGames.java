@@ -156,13 +156,13 @@ public final class UnlinkedGames {
 			return false;
 		for (File f: files) {
 			String name = f.getName().toLowerCase(java.util.Locale.ROOT);
-			if (f.isFile() && (name.matches(".*\\.(exe|com|bat)") || name.matches(".*\\.(iso|cue)")))
+			if (f.isFile() && (name.matches(".*\\.(exe|com|bat)") || name.matches(".*\\.(iso|cue|chd)"))) // alpha 56: .chd
 				return true;
 			if (f.isDirectory()) {
 				File winCom = Win3x.file(f, "WIN.COM"), systemIni = Win3x.file(f, "SYSTEM.INI");
 				if ((winCom != null) && winCom.isFile() && (systemIni != null) && systemIni.isFile())
 					return true;
-				File[] in = f.listFiles(g -> g.isFile() && g.getName().toLowerCase(java.util.Locale.ROOT).matches(".*\\.(iso|cue)"));
+				File[] in = f.listFiles(g -> g.isFile() && g.getName().toLowerCase(java.util.Locale.ROOT).matches(".*\\.(iso|cue|chd)"));
 				if ((in != null) && (in.length > 0))
 					return true;
 			}

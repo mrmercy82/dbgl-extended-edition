@@ -83,7 +83,7 @@ public class FilesUtils {
 	public static final String DBGLZIP_FILTER = "*.dbgl.zip;*.DBGL.ZIP";
 	public static final String BTR_FILTER = "*.cp2;*.CP2;*.dcf;*.DCF;*.img;*.IMG;*.jrc;*.JRC;*.td0;*.TD0;*.fdd;*.FDD;*.fdi;*.FDI;*.d88;*.D88;*.hdi;*.HDI;*.nhd;*.NHD;*.hdm;*.HDM";
 	public static final String HDI_FILTER = "*.hdi;*.HDI;*.nhd;*.NHD";
-	public static final String CDI_FILTER = "*.iso;*.ISO;*.cue;*.CUE;*.gog;*.GOG;*.ins;*.INS;*.game;*.GAME;*.inst;*.INST;*.mds;*.MDS";
+	public static final String CDI_FILTER = "*.iso;*.ISO;*.cue;*.CUE;*.gog;*.GOG;*.ins;*.INS;*.game;*.GAME;*.inst;*.INST;*.mds;*.MDS;*.chd;*.CHD"; // alpha 56: .chd
 	public static final String FATI_FILTER = "*.ima;*.IMA;*.img;*.IMG;*.fdi;*.FDI;*.d88;*.D88";
 	public static final String ALL_FILTER = "*";
 
@@ -246,6 +246,20 @@ public class FilesUtils {
 
 	public static boolean isCdImageFile(String filename) {
 		return Stream.of(CDIMAGES).anyMatch(x -> filename.toLowerCase().endsWith(x));
+	}
+
+	/**
+	 * alpha 56: a CD image in MAME's compressed CHD format. DOSBox-X mounts it like an ISO (IMGMOUNT, libchdr); DOSBox Staging
+	 * (0.83: CUE/BIN, ISO, MDS/MDF) and DOSBox 0.74 do not. DBGL cannot look into it (not in {@link #isCdImageFile}, which also
+	 * means "DBGL reads the files in it": browsing for a program, learned games on a CD)
+	 */
+	public static boolean isChdImage(String filename) {
+		return filename.toLowerCase().endsWith(".chd");
+	}
+
+	/** alpha 56: an image DOSBox mounts as a CD (IMGMOUNT ... -t iso), also one DBGL cannot look into (CHD) */
+	public static boolean isMountableCdImage(String filename) {
+		return isCdImageFile(filename) || isChdImage(filename);
 	}
 
 	public static boolean isPhysFS(String filename) {

@@ -1648,6 +1648,15 @@ public class Dbgl0102Tests {
 		assertEquals("pc98", org.dbgl.util.StoreGameImport.dosboxXReason("[autoexec]\nimgmount c game.hdi\nboot -l c\n"));
 		assertEquals("boot", org.dbgl.util.StoreGameImport.dosboxXReason("[autoexec]\nmount 2 win95.img -t hdd -fs none\nboot -l c\n"));
 		assertNull(org.dbgl.util.StoreGameImport.dosboxXReason("[autoexec]\nmount c .\nboot disk1.img\n"));
+		// alpha 56: a CD image in CHD format: only DOSBox-X mounts it (also as Staging's MOUNT ... -t cdrom); mounted like an ISO
+		assertEquals("chd", org.dbgl.util.StoreGameImport.dosboxXReason("[autoexec]\nmount c .\nimgmount d \"cd\\game.chd\" -t iso\ngame\n"));
+		assertEquals("chd", org.dbgl.util.StoreGameImport.dosboxXReason("[autoexec]\nmount d \"game.CHD\" -t cdrom\n"));
+		assertNull(org.dbgl.util.StoreGameImport.dosboxXReason("[autoexec]\nmount c chd\ngame.chd.exe\n"));
+		assertTrue(org.dbgl.util.FilesUtils.isMountableCdImage("Game.CHD"));
+		assertTrue(org.dbgl.util.FilesUtils.isMountableCdImage("game.iso"));
+		assertFalse(org.dbgl.util.FilesUtils.isCdImageFile("game.chd")); // DBGL does not look into it
+		assertTrue(org.dbgl.util.FilesUtils.isDiskImage("game.chd"));
+		assertTrue(org.dbgl.util.FilesUtils.CDI_FILTER.contains("*.chd"));
 
 		// statistics as a web page (with bars, nothing from the internet) and as CSV
 		org.dbgl.model.aggregate.DosboxVersion v083 = DosboxVersionFactory.create("DOSBox Staging 0.83.0", SettingsService.STAGING_DOSBOX_FAM.title_, "0.83.0", false, true, false, null,
@@ -5289,6 +5298,12 @@ public class Dbgl0102Tests {
 			// it looks like one game; the folder above it does not
 			assertTrue(org.dbgl.util.UnlinkedGames.looksLikeOneGame(game));
 			assertFalse(org.dbgl.util.UnlinkedGames.looksLikeOneGame(base));
+			// alpha 56: a CD image in CHD format counts as well
+			File chdGame = new File(base, "chdgame");
+			new File(chdGame, "CD").mkdirs();
+			Files.writeString(new File(new File(chdGame, "CD"), "game.chd").toPath(), "MComprHD");
+			assertTrue(org.dbgl.util.UnlinkedGames.looksLikeOneGame(chdGame));
+			org.apache.commons.io.FileUtils.deleteQuietly(chdGame);
 
 			// as before (No): each folder in it a game of its own
 			List<org.dbgl.model.repository.GameFilesRepository.GameDirEntry> each = org.dbgl.gui.dialog.wizard.ImportDirDialog.unrecognizedFolders(game, List.of(), List.of(), List.of(), null, null,
