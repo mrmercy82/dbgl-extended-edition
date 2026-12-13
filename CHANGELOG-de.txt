@@ -41,6 +41,11 @@ Neu
   jedes Profil behält seine Anzahl an Sicherungen, und eine Sicherung über 50 MB
   wird nur gemacht, wo sie erlaubt wurde. Zum Schluss sagt DBGL, was gesichert
   wurde.
+- Fenster „Neu in dieser Version“: Beim ersten Start nach einem Update nennt
+  DBGL die wichtigsten Neuheiten, mit einem Knopf zum Changelog. Darunter stehen
+  die Hinweise dieses Starts (Sicherung vor dem Update, Umzug der Savestates,
+  angepasste Steam-Einträge), statt dass jeder in einem eigenen Fenster kommt.
+  Fragen, bei denen etwas zu entscheiden ist, kommen weiter einzeln.
 
 Geändert
 - Savestates von DOSBox-X liegen jetzt in einem eigenen Ordner,

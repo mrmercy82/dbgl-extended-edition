@@ -371,14 +371,31 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				});
 		});
 
-		display_.asyncExec(this::moveSavegames); // alpha 52: before the automatic backup, so that it has them at their new place
-		display_.asyncExec(() -> moveSavestates(true)); // alpha 56: the same for the save states of DOSBox-X
+		// alpha 56: the first start of a new version (not of a new installation): what is new, and the notices of this start in one window
+		if (whatsNewDue())
+			startNotices_ = new ArrayList<>();
+		startStepsLeft_ = 3; // alpha 56: the two moves and the notices below; "What is new" after all three (a move can take a while)
+		display_.asyncExec(() -> {
+			try {
+				moveSavegames(); // alpha 52: before the automatic backup, so that it has them at their new place
+			} finally {
+				startStepDone();
+			}
+		});
+		display_.asyncExec(() -> {
+			try {
+				moveSavestates(true); // alpha 56: the same for the save states of DOSBox-X
+			} finally {
+				startStepDone();
+			}
+		});
 		display_.asyncExec(this::welcomeIfDue); // alpha 53
 		// alpha 54 (TEST21): one after the other in one go: as two, the question about DOSBox SVN was open while the notice about the
 		// backup came, and on a Mac (both as sheets of the main window) the notice was never shown
 		display_.asyncExec(() -> {
 			tellSettingsPlace(); // alpha 55 (test 45): in this row too, not as windows of their own on top of the others
 			tellVersionBackup();
+			startStepDone(); // alpha 56: "What is new", with what was told above and while moving, once the moves are done too
 			offerSvnMacIfDue();
 			tellPendingWin3Install();
 			tellDifferingPluginTexts();
@@ -526,8 +543,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				return;
 			}
 			if (first && (moved[0] > 0))
-				Mess_.on(shell_).key(pack[0] != null ? "dialog.savestates.moved": "dialog.savestates.movednopack",
-					new Object[] {org.dbgl.util.Savestates.root().getPath(), moved[0], todo.profiles().size(), pack[0] != null ? pack[0].getPath(): ""}).display();
+				notice(text_.get(pack[0] != null ? "dialog.savestates.moved": "dialog.savestates.movednopack",
+					new Object[] {org.dbgl.util.Savestates.root().getPath(), moved[0], todo.profiles().size(), pack[0] != null ? pack[0].getPath(): ""}));
 			String problems = conflicts.size() + "/" + failed.size() + "/" + (conflicts.hashCode() ^ failed.hashCode());
 			if ((!conflicts.isEmpty() || !failed.isEmpty()) && !problems.equals(settings_.getValue("gui", "savestatesproblemstold"))) {
 				StringBuilder msg = new StringBuilder();
@@ -575,7 +592,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 						// DOSBox-X tells it when saving
 					}
 			if (found > 0)
-				Mess_.on(shell_).key(running ? "dialog.savestates.steamrunning": "dialog.savestates.steamfixed", new Object[] {found}).display();
+				notice(text_.get(running ? "dialog.savestates.steamrunning": "dialog.savestates.steamfixed", new Object[] {found}));
 		} catch (IOException | RuntimeException e) {
 			System.err.println("Steam entries with the earlier folder of the save states not fitted: " + e);
 		}
@@ -6892,7 +6909,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		}
 		java.io.File olderSettings = settings_.olderSettingsRenamed(); // an older version ran meanwhile (settings.conf at the top)
 		if ((olderSettings != null) && !shell_.isDisposed())
-			Mess_.on(shell_).key("dialog.main.notice.oldersettings", new Object[] {olderSettings.getPath()}).display();
+			notice(text_.get("dialog.main.notice.oldersettings", new Object[] {olderSettings.getPath()}));
 	}
 
 	/**
@@ -7568,13 +7585,66 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	 * alpha 54 (TEST18): the data was kept before this version ran for the first time (VersionBackup, before the database was
 	 * opened): said once, with where it is and how to get it back, so that nobody has to back up by hand before an update
 	 */
+	/** alpha 56: the notices of the first start of a new version, gathered for the window "What is new" (null: shown at once) */
+	private List<String> startNotices_;
+
+	/** alpha 56: the steps of the start whose notices go into "What is new" and that are not done yet */
+	private int startStepsLeft_;
+
+	private void startStepDone() {
+		if ((startStepsLeft_ > 0) && (--startStepsLeft_ == 0))
+			showWhatsNew();
+	}
+
+	/** alpha 56: a notice of the start: into the window "What is new" when it comes at this start, else at once */
+	private void notice(String text) {
+		if (startNotices_ != null)
+			startNotices_.add(text);
+		else if (!shell_.isDisposed())
+			Mess_.on(shell_).txt(text).display();
+	}
+
+	/** alpha 56: the first start of this version after another one (a new installation has the welcome instead) */
+	private boolean whatsNewDue() {
+		String shown = settings_.getValue("gui", "whatsnewversion");
+		if (Constants.PROGRAM_VERSION.equals(shown))
+			return false;
+		if (settings_.isNewSettings() || (profilesList_ == null) || profilesList_.isEmpty()) { // nothing was new for this one
+			settings_.setValue("gui", "whatsnewversion", Constants.PROGRAM_VERSION);
+			return false;
+		}
+		return true;
+	}
+
+	/** alpha 56: what is new in this version (a few points, the changelog a click away), below it the notices of this start */
+	private void showWhatsNew() {
+		List<String> notices = startNotices_;
+		startNotices_ = null;
+		if ((notices == null) || shell_.isDisposed())
+			return;
+		settings_.setValue("gui", "whatsnewversion", Constants.PROGRAM_VERSION);
+		StringBuilder msg = new StringBuilder(text_.get("dialog.whatsnew.intro")).append("\n");
+		for (String item: text_.get("dialog.whatsnew.items").split("\n"))
+			if (!item.isBlank())
+				msg.append("\n\u2022 ").append(item.strip());
+		if (!notices.isEmpty()) {
+			msg.append("\n\n").append(text_.get("dialog.whatsnew.atstart"));
+			for (String n: notices)
+				msg.append("\n\n\u2022 ").append(n.strip().replace("\n", "\n   "));
+		}
+		String title = text_.get("dialog.whatsnew.title", new Object[] {Constants.EDITION_NAME, org.dbgl.util.EditionUpdateChecker.readable(Constants.PROGRAM_VERSION)});
+		int answer = org.dbgl.gui.controls.Choice.ask(shell_, title, msg.toString(), SWT.ICON_INFORMATION, text_.get("button.ok"), text_.get("dialog.whatsnew.changelog"));
+		if (answer == 1)
+			showDocument("changelog", "dialog.main.menu.changelog");
+	}
+
 	private void tellVersionBackup() {
 		File made = org.dbgl.util.VersionBackup.made();
 		if (shell_.isDisposed() || (made == null) || !made.isFile())
 			return;
 		org.dbgl.util.VersionBackup.told(); // alpha 55: once - it came again with the main window opened anew (light/dark mode)
-		Mess_.on(shell_).key("dialog.main.notice.versionbackup", new Object[] {org.dbgl.util.EditionUpdateChecker.readable(Constants.PROGRAM_VERSION), made.getPath(),
-			SettingsDialog.placeText(text_.get("dialog.backups.menu"))}).display();
+		notice(text_.get("dialog.main.notice.versionbackup", new Object[] {org.dbgl.util.EditionUpdateChecker.readable(Constants.PROGRAM_VERSION), made.getPath(),
+			SettingsDialog.placeText(text_.get("dialog.backups.menu"))}));
 	}
 
 	/**
