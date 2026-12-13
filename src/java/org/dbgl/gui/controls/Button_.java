@@ -231,7 +231,7 @@ public final class Button_ {
 								String chdProblem = (filterPath != null) && FilesUtils.isChdImage(filenames[0])
 									? org.dbgl.util.ChdImage.problemKey(org.dbgl.util.ChdImage.kindOf(new File(filterPath, filenames[0]))): null;
 								if (chdProblem != null) { // alpha 56: a CHD with no CD DOSBox-X reads (e.g. a hard disk of MAME): told at once
-									Mess_.on(button_.getShell()).key("dialog.checkprofiles." + chdProblem, new Object[] {filenames[0]}).warning();
+									Mess_.on(button_.getShell()).key("dialog.checkprofiles." + chdProblem, new Object[] {filenames[0], org.apache.commons.io.FilenameUtils.getBaseName(filenames[0])}).warning();
 								} else if (FilesUtils.isMountableCdImage(filenames[0]) || FilesUtils.isMdsImage(filenames[0]) || (mds != null)) { // alpha 56: also .chd
 									combo.setText("iso");
 								} else if (FilesUtils.isPc98HdImage(filenames[0])) {

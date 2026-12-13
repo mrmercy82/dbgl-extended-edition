@@ -4801,7 +4801,7 @@ public class Dbgl0102Tests {
 			assertEquals("chdharddisk", org.dbgl.util.ChdImage.problemKey(org.dbgl.util.ChdImage.Kind.HARDDISK));
 			for (org.dbgl.util.ChdImage.Kind k: org.dbgl.util.ChdImage.Kind.values())
 				if (k != org.dbgl.util.ChdImage.Kind.CD)
-					assertTrue(k.name(), org.dbgl.service.TextService.getInstance().get("dialog.checkprofiles." + org.dbgl.util.ChdImage.problemKey(k), new Object[] {"x.chd"}).endsWith("x.chd"));
+					assertTrue(k.name(), org.dbgl.service.TextService.getInstance().get("dialog.checkprofiles." + org.dbgl.util.ChdImage.problemKey(k), new Object[] {"x.chd", "x"}).contains("x.chd"));
 
 			// in "Profile prüfen": a hard disk of MAME mounted as a CD, and a CD that DOSBox-X reads
 			org.dbgl.model.aggregate.DosboxVersion vx = DosboxVersionFactory.create("DOSBox-X", SettingsService.DOSBOX_X_DOSBOX_FAM.title_, "2026.12.01", false, true, false, null,
@@ -4813,6 +4813,22 @@ public class Dbgl0102Tests {
 				List<String> keys = org.dbgl.util.ProfileChecks.check(p).stream().map(org.dbgl.util.ProfileChecks.Problem::key).filter(k -> k.startsWith("chd")).toList();
 				assertEquals(c[0], c[1] == null ? List.of(): List.of(c[1]), keys);
 			}
+			// switched from DOSBox Staging 0.83 ("mount D game.chd -t cdrom") to DOSBox-X: IMGMOUNT, as the switch dialog does it
+			// before its preview (test4: the preview did not show it)
+			org.dbgl.model.aggregate.DosboxVersion vs = DosboxVersionFactory.create(91, "DOSBox Staging 0.83.1", SettingsService.STAGING_DOSBOX_FAM.title_, "0.83.1", false, true, false, null,
+				dir.getPath(), "", "", new File(dir, "dosbox.conf").getPath(), null, null, null, 0);
+			org.dbgl.model.aggregate.DosboxVersion vx2 = DosboxVersionFactory.create(92, "DOSBox-X", SettingsService.DOSBOX_X_DOSBOX_FAM.title_, "2026.12.01", false, true, false, null,
+				dir.getPath(), "", "", new File(dir, "dosbox-x.conf").getPath(), null, null, null, 0);
+			Files.writeString(new File(dir, "dosbox-x.conf").toPath(), "[sdl]\nfullscreen=false\n[dosbox]\nmachine=svga_s3\n[autoexec]\n");
+			Files.writeString(new File(dir, "dosbox.conf").toPath(), "[sdl]\nfullscreen=false\n[dosbox]\nmachine=svga_s3\n[autoexec]\n");
+			org.dbgl.model.aggregate.Profile ps = org.dbgl.model.factory.ProfileFactory.create(vs, null);
+			ps.setConfigurationFileLocation(new File(dir, "staging.conf").getPath());
+			ps.loadConfigurationData(GenericTextService.getInstance(), "[autoexec]\nmount d \"" + new File(dir, "cd.chd").getPath() + "\" -t cdrom\n", new File(dir, "staging.conf"));
+			assertEquals("mount", ((org.dbgl.model.conf.mount.ImageMount)ps.getConfiguration().getAutoexec().getMountingpoints().get(0)).getCommand());
+			ps.switchToDosboxVersion(vx2);
+			assertTrue(ps.adaptImageMountsToDosbox());
+			String switched = ps.getConfiguration().getAutoexec().toString(false, null);
+			assertTrue(switched, switched.toLowerCase().contains("imgmount d ") && switched.contains("-t iso"));
 		} finally {
 			org.apache.commons.io.FileUtils.deleteQuietly(dir);
 		}

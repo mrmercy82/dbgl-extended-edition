@@ -677,6 +677,9 @@ public class SwitchDosboxVersionDialog extends SizeControlledButtonDialog<Boolea
 					SwitchChoices.Snapshot snapshot = SwitchChoices.before(prof);
 					Generation fromGen = writtenFor != null ? writtenFor: prof.getGeneration();
 					warnings += writtenFor != null ? prof.alterToDosboxVersionGeneration(writtenFor, dst): prof.switchToDosboxVersion(dst);
+					// alpha 56: "mount D game.chd -t cdrom" of DOSBox Staging 0.83 becomes "imgmount D ... -t iso" for DOSBox-X (and back)
+					// now, not only when saving: so it is in the preview and the report, and the [autoexec] is not kept as written with it
+					prof.adaptImageMountsToDosbox();
 					org.dbgl.gui.controls.CharsetQuestion.applyTo(prof, charsetAnswer); // in the charset the new DOSBox version reads
 					// alpha 48: the [autoexec] as written in the file, when the switch changes nothing in it (before, it was written
 					// anew in DBGL's order: "win" before "cd windows", empty lines gone, "keyb" as "keyb.com")

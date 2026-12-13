@@ -59,6 +59,9 @@ Fixed
   now (so far only before a start from DBGL).
 - USB stick: since alpha 55 the folder savestates\deleted (save states of
   deleted profiles) went onto the stick too.
+- Switching the DOSBox version: an image mounted with "mount" for DOSBox
+  Staging 0.83 (such as "mount D game.chd -t cdrom") becomes "imgmount" for
+  DOSBox-X and older versions. The preview and the report show it now too.
 
 
 0.101 alpha 55 (2026-12-03)

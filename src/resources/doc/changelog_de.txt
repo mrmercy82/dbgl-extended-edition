@@ -62,6 +62,10 @@ Fehler behoben
   beim Eintragen in Steam an (bisher nur vor einem Start aus DBGL).
 - USB-Stick: Seit alpha 55 kam der Ordner savestates\deleted (Savestates
   gelöschter Profile) mit auf den Stick.
+- DOSBox-Version umstellen: Ein Abbild, das für DOSBox Staging 0.83 mit
+  „mount“ eingebunden ist (etwa „mount D spiel.chd -t cdrom“), wird für
+  DOSBox-X und ältere Versionen zu „imgmount“. Vorschau und Bericht zeigen
+  das jetzt auch.
 
 
 0.101 alpha 55 (2026-12-03)

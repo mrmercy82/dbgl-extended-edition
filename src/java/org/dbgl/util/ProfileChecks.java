@@ -645,7 +645,7 @@ public final class ProfileChecks {
 					if (img.isFile() && FilesUtils.isChdImage(name)) {
 						String chd = ChdImage.problemKey(ChdImage.kindOf(img));
 						if (chd != null)
-							result.add(new Problem(chd, img.getName()));
+							result.add(new Problem(chd, img.getName(), FilenameUtils.getBaseName(img.getName()))); // the name for the chdman commands
 					}
 				}
 			}
