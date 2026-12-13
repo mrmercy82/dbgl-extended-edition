@@ -23,6 +23,18 @@ Neu
   nichts, und das Laden eines Savestates lässt DOSBox-X abstürzen. Lösung:
   Netzwerkkarte abschalten (ein mit ihr gespeicherter Savestate führt danach
   in Windows zu einem Bluescreen; dann neu starten und neu speichern).
+- Einstellungen, GUI-Einstellungen, Profilübersicht: "Beim Start zum zuletzt
+  markierten Profil springen" (als erster Eintrag, ausgeschaltet). DBGL findet
+  das Profil an seiner Nummer, auch wenn die Liste inzwischen anders sortiert
+  ist, und blättert dorthin.
+- Profileditor, Info-Seite: "Informationen" steht oben neben dem Textfeld,
+  darunter das Frontcover des Spiels, wenn sein Screenshot-Ordner eines hat.
+  Einstellung "Frontcover auf der Info-Seite anzeigen" im Abschnitt
+  Profil-Editor (eingeschaltet).
+- Sicherungen: Ein Doppelklick auf eine Sicherung öffnet sie. Der Knopf
+  "Entsperren" zeigt ein geöffnetes Schloss.
+- Einstellungen, TV-Modus: Knopf "Standardfarben" für die vier Knöpfe des
+  Controllers.
 
 Geändert
 - Savestates von DOSBox-X liegen jetzt in einem eigenen Ordner,
@@ -54,6 +66,19 @@ Geändert
   savestates\deleted, auch wenn der Screenshot-Ordner bleibt. Das
   Sicherungsfenster zeigt die Sicherung vor dem Umzug und die Savestates
   gelöschter Profile.
+- Neue Installation: Die Spalten der Profilliste sind so voreingestellt, wie der
+  Entwickler sie nutzt (für einen 1920 Pixel breiten Bildschirm, auf einem
+  schmaleren einmal im selben Verhältnis schmaler). Bestehende Einstellungen
+  bleiben, wie sie sind.
+- Neue Installation: "Beim Anlegen eines Profils Handbücher und Extras
+  verknüpfen" ist eingeschaltet. Im Abschnitt Profil-Editor steht "Vor dem
+  Speichern zeigen, was sich in der Konfigurationsdatei ändert" jetzt ganz oben;
+  "Profile mit Problemen in der Liste markieren" steht eine Zeile höher.
+- Hinweise zu CHD-Dateien: in Absätzen, jeder chdman-Befehl in einer eigenen
+  Zeile.
+- Update mit einem Klick: Nach einem gelungenen Update kommen seine Protokolle
+  aus dem Ordner update in den Ordner logs (update-log-<Zeit>.txt,
+  updater-output-<Zeit>.txt); der leere Ordner update wird entfernt.
 
 Fehler behoben
 - Steam-Einträge, die DOSBox-X direkt starten (ohne „Über DBGL starten“):
@@ -66,6 +91,9 @@ Fehler behoben
   „mount“ eingebunden ist (etwa „mount D spiel.chd -t cdrom“), wird für
   DOSBox-X und ältere Versionen zu „imgmount“. Vorschau und Bericht zeigen
   das jetzt auch.
+- Pakete: Der Ordner licenses enthielt nur README.txt, obwohl die Datei die
+  Lizenztexte der Bibliotheken ankündigt. Jetzt liegen sie dort, je Bibliothek
+  ein Ordner.
 
 
 0.101 alpha 55 (2026-12-03)

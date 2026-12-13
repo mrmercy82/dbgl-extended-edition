@@ -144,9 +144,13 @@ public final class BackupManager {
 			table.setHeaderForeground(DarkTheme.tableHeaderForeground);
 		}
 		org.eclipse.swt.graphics.Image lockImage = org.dbgl.service.ImageService.getResourceImage(display, org.dbgl.service.ImageService.IMG_LOCK);
+		// alpha 56: an open padlock on the button while it unlocks
+		org.eclipse.swt.graphics.Image unlockImage = org.dbgl.service.ImageService.getResourceImage(display, org.dbgl.service.ImageService.IMG_UNLOCK);
 		dlg.addDisposeListener(e -> {
 			if (lockImage != null)
 				lockImage.dispose();
+			if (unlockImage != null)
+				unlockImage.dispose();
 		});
 		String[] heads = {"lock", "kind", "content", "version", "date", "size", "file"};
 		// the widths and the order of the columns as the user left them
@@ -393,6 +397,17 @@ public final class BackupManager {
 			}
 			dlg.forceActive();
 		});
+		// alpha 56: a double click opens the backup (the ZIP with the program the system has for it, a folder in the file manager)
+		table.addListener(SWT.DefaultSelection, e -> {
+			int i = table.getSelectionIndex();
+			if ((i < 0) || (i >= shown.size()))
+				return;
+			File f = shown.get(i).file();
+			if (f.isDirectory())
+				SystemUtils.openDirForViewing(f, dlg);
+			else if (f.isFile())
+				SystemUtils.openForEditing(f, dlg);
+		});
 		folder.addListener(SWT.Selection, e -> {
 			int[] sel = table.getSelectionIndices();
 			// alpha 49: with the backup marked in the file manager (before: only its folder, the file to be looked for)
@@ -418,12 +433,13 @@ public final class BackupManager {
 		// buttons (a picture set on the button would move the text to the right); drawn after the button itself
 		if (lockImage != null)
 			lock.addListener(SWT.Paint, e -> {
-				Rectangle img = lockImage.getBounds();
+				org.eclipse.swt.graphics.Image shownImage = (unlockImage != null) && lock.getText().equals(text.get("dialog.backups.unlock")) ? unlockImage: lockImage;
+				Rectangle img = shownImage.getBounds();
 				org.eclipse.swt.graphics.Point size = lock.getSize(), te = e.gc.textExtent(lock.getText(), SWT.DRAW_MNEMONIC);
 				int x = Math.max(4, (size.x - te.x) / 2 - img.width - 6);
 				if (!lock.isEnabled())
 					e.gc.setAlpha(110);
-				e.gc.drawImage(lockImage, x, (size.y - img.height) / 2);
+				e.gc.drawImage(shownImage, x, (size.y - img.height) / 2);
 			});
 		dlg.pack();
 		Rectangle area = shell.getMonitor().getClientArea(), parent = shell.getBounds();

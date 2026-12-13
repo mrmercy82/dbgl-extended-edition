@@ -4834,6 +4834,45 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** alpha 56: the front cover for the page "Info"; the logs of an update that worked go to the folder "logs" */
+	@Test
+	public void testFrontCoverAndUpdateLogs() throws Exception {
+		File dir = Files.createTempDirectory("dbgl-a56-").toFile();
+		try {
+			File caps = new File(dir, "captures");
+			caps.mkdirs();
+			assertNull(org.dbgl.util.FrontCover.of(caps));
+			Files.write(new File(caps, "000-Title screen.png").toPath(), new byte[1]);
+			assertNull(org.dbgl.util.FrontCover.of(caps)); // a screenshot is no cover
+			Files.write(new File(caps, "001-Back Cover.jpg").toPath(), new byte[1]);
+			assertEquals("001-Back Cover.jpg", org.dbgl.util.FrontCover.of(caps).getName()); // cover art fetched by the editor
+			Files.write(new File(caps, "002-Front Cover.jpg").toPath(), new byte[1]);
+			assertEquals("002-Front Cover.jpg", org.dbgl.util.FrontCover.of(caps).getName());
+			Files.write(new File(caps, "Cover.PNG").toPath(), new byte[1]);
+			assertEquals("Cover.PNG", org.dbgl.util.FrontCover.of(caps).getName());
+			assertNull(org.dbgl.util.FrontCover.of(new File(dir, "none")));
+
+			File work = new File(dir, "update"), logs = new File(dir, "logs");
+			work.mkdirs();
+			Files.writeString(new File(work, "update-log.txt").toPath(), "Installed dbgl.jar\nFailed\n");
+			assertTrue(org.dbgl.util.EditionUpdater.moveLogs(work, logs).isEmpty()); // failed: stays to see what went wrong
+			Files.writeString(new File(work, "update-log.txt").toPath(), "Installed dbgl.jar\nDone\n");
+			Files.writeString(new File(work, "updater-output.txt").toPath(), "");
+			Files.write(new File(work, "dbgl-0.101-update.zip").toPath(), new byte[1]);
+			assertTrue(org.dbgl.util.EditionUpdater.moveLogs(work, logs).isEmpty()); // not cleaned up yet
+			new File(work, "dbgl-0.101-update.zip").delete();
+			List<File> moved = org.dbgl.util.EditionUpdater.moveLogs(work, logs);
+			assertEquals(2, moved.size());
+			assertFalse(work.exists());
+			for (File f: moved) {
+				assertTrue(f.getName(), f.isFile() && org.dbgl.util.OldFiles.isDiagnostic(f.getName()));
+				assertEquals(logs, f.getParentFile());
+			}
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+	}
+
 	/** a CHD file of the given version with metadata entries of the given tags, nothing else */
 	private static File chd(File dir, String name, int version, String... tags) throws IOException {
 		java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(124 + 32 * tags.length);

@@ -22,6 +22,16 @@ New
   loading a save state makes DOSBox-X quit. Solution: switch the card off (a
   save state made with it gives a blue screen in Windows afterwards; start
   anew then and save again).
+- Settings, GUI options, profile overview: "Jump to the profile chosen last at
+  the start" (the first entry, off). DBGL finds the profile by its number, also
+  when the list is sorted otherwise now, and scrolls to it.
+- Profile editor, Info page: "Notes" stands at the top next to its field, below
+  it the front cover of the game if its captures folder has one. Setting "Show
+  the front cover on the Info page" in the section Profile editor (on).
+- Backups: a double click on a backup opens it. The button "Unlock" shows an
+  open padlock.
+- Settings, TV mode: button "Default colours" for the four buttons of the
+  controller.
 
 Changed
 - Save states of DOSBox-X are kept in a folder of their own now,
@@ -51,6 +61,18 @@ Changed
   savestates\deleted now, also when the screenshot folder stays. The window
   of the backups shows the backup before the move and the save states of
   deleted profiles.
+- New installation: the columns of the list of profiles are preset as the
+  developer uses them (for a screen 1920 pixels wide; on a narrower one once
+  made narrower in the same ratio). Existing settings stay as they are.
+- New installation: "Link manuals and extras when a profile is added" is on. In
+  the section Profile editor "Show the changes to the configuration file before
+  saving" is at the top now; "Mark profiles with problems in the list" is one
+  line higher.
+- Notices about CHD files: in paragraphs, each chdman command on a line of its
+  own.
+- Update with one click: after an update that worked, its logs go from the
+  folder update to the folder logs (update-log-<time>.txt,
+  updater-output-<time>.txt); the empty folder update is removed.
 
 Fixed
 - Steam entries that start DOSBox-X directly (without "Start through DBGL"):
@@ -62,6 +84,9 @@ Fixed
 - Switching the DOSBox version: an image mounted with "mount" for DOSBox
   Staging 0.83 (such as "mount D game.chd -t cdrom") becomes "imgmount" for
   DOSBox-X and older versions. The preview and the report show it now too.
+- Packages: the folder licenses held only README.txt, though that file announces
+  the license texts of the libraries. Now they are there, one folder per
+  library.
 
 
 0.101 alpha 55 (2026-12-03)

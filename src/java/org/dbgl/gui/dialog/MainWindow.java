@@ -336,7 +336,22 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 
 		profileTable_.setFocus();
 		int selected = settings_.getIntValue("gui", "selectedprofile");
-		if (selected >= 0)
+		// alpha 56: on wish the profile chosen last, found by its ID (its row may be another one now), and scrolled into view
+		int jumpTo = -1;
+		if (settings_.getBooleanValue("gui", "jumptolastprofile")) {
+			int id = settings_.getIntValue("gui", "selectedprofileid");
+			for (int i = 0; (i < profilesList_.size()) && (jumpTo < 0); i++)
+				if (profilesList_.get(i).getId() == id)
+					jumpTo = i;
+		}
+		if (jumpTo >= 0) {
+			profileTable_.setSelection(jumpTo);
+			profileTable_.showSelection();
+			display_.asyncExec(() -> { // once the list has its size
+				if (!shell_.isDisposed())
+					profileTable_.showSelection();
+			});
+		} else if (selected >= 0)
 			profileTable_.setSelection(selected);
 		displayProfileInformation(false);
 
@@ -2055,8 +2070,12 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	 */
 	private void cleanUpAfterEditionUpdate() {
 		File archive = org.dbgl.util.EditionUpdater.installedArchive();
-		if ((archive == null) || shell_.isDisposed())
+		if (shell_.isDisposed())
 			return;
+		if (archive == null) { // alpha 56: cleaned up (now or at an earlier start): its logs belong to the folder "logs"
+			org.dbgl.util.EditionUpdater.moveLogs(org.dbgl.util.EditionUpdater.workDir(), org.dbgl.util.DosboxLog.logsDir());
+			return;
+		}
 		boolean keep = org.dbgl.gui.controls.Choice.ask(shell_, text_.get("dialog.main.menu.editionupdate").replace("&", "").replace("...", ""),
 			text_.get("dialog.main.editionupdate.keeparchive", new Object[] {Constants.EDITION_NAME, org.dbgl.util.EditionUpdateChecker.readable(Constants.PROGRAM_VERSION),
 				archive.getName(), (archive.length() + 512 * 1024) / (1024 * 1024), org.dbgl.service.BackupService.backupDir().getPath()}),
@@ -2066,6 +2085,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		} catch (IOException e) {
 			Mess_.on(shell_).exception(e).warning();
 		}
+		org.dbgl.util.EditionUpdater.moveLogs(org.dbgl.util.EditionUpdater.workDir(), org.dbgl.util.DosboxLog.logsDir());
 	}
 
 	private void offerEditionRelease(org.dbgl.util.EditionUpdateChecker.Release r) {
@@ -3445,7 +3465,29 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		}).build();
 	}
 
+	/** the width of the screen the columns of a new installation were made for (see SettingsService) */
+	private static final int COLUMNS_SCREEN_WIDTH = 1920;
+
+	/**
+	 * alpha 56: a new installation (no settings.conf at this start) on a screen narrower than 1920 pixels: the shown columns
+	 * of the list become narrower in the same ratio, so that they fit as on the wider screen; once
+	 */
+	private void fitColumnsToScreen() {
+		String done = settings_.getValue("gui", "uidefaults");
+		if (!settings_.isNewSettings() || java.util.Arrays.asList(done.split(" ")).contains("a56colsfit"))
+			return;
+		settings_.setValue("gui", "uidefaults", (done + " a56colsfit").strip());
+		int screen = display_.getPrimaryMonitor().getClientArea().width;
+		if ((screen <= 0) || (screen >= COLUMNS_SCREEN_WIDTH))
+			return;
+		double factor = (double)screen / COLUMNS_SCREEN_WIDTH;
+		for (int i = 1; i <= 37; i++)
+			if (settings_.getBooleanValue("gui", "column" + i + "visible"))
+				settings_.setIntValue("gui", "column" + i + "width", Math.max(24, (int)Math.round(settings_.getIntValue("gui", "column" + i + "width") * factor)));
+	}
+
 	private void constructProfilesList() {
+		fitColumnsToScreen();
 		if (settings_.getValue("gui", "viewstyle").equalsIgnoreCase(ProfilesListType.SMALL_TILES.toString())) {
 			profileTable_ = new ProfilesList(filterFolder_, ProfilesListType.SMALL_TILES);
 		} else if (settings_.getValue("gui", "viewstyle").equalsIgnoreCase(ProfilesListType.MEDIUM_TILES.toString())) {
@@ -4744,6 +4786,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		} else {
 			settings_.setIntValue("gui", "selectedprofile", index);
 			Profile prof = profilesList_.get(index);
+			settings_.setIntValue("gui", "selectedprofileid", prof.getId()); // alpha 56: for "jump to it at the start"
 			ThumbInfo thumbInfo = (ThumbInfo)profileTable_.getItem(index).getData();
 			if (forceRefresh)
 				thumbInfo.resetCachedInfo();

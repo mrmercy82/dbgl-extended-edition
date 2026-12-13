@@ -44,6 +44,8 @@ public final class OldFiles {
 	private static final Pattern FREEZE = Pattern.compile("freeze-\\d{8}-\\d{6}\\.txt");
 	/** alpha 51: the pictures of the windows, made for an error report (Help menu) */
 	private static final Pattern WINDOW_TOUR = Pattern.compile("window-tour-\\d{8}-\\d{6}\\.zip");
+	/** alpha 56: the logs of an update installed with one click, moved here from the folder "update" once it worked */
+	private static final Pattern UPDATE_LOG = Pattern.compile("update(?:-log|r-output)-\\d{8}-\\d{6}\\.txt");
 	/** alpha 51: what DBGL wrote after it started itself again (e.g. for another theme) */
 	public static final String RESTART_OUTPUT = "restart-output.txt";
 	private static final List<String> DIAGNOSTICS = List.of("menubar-check.txt", "toolbar-metrics.txt", RESTART_OUTPUT, OutputLog.NAME, OutputLog.PREVIOUS);
@@ -53,7 +55,7 @@ public final class OldFiles {
 
 	/** alpha 50: is this the name of a diagnostic file DBGL writes into its folder "logs"? */
 	public static boolean isDiagnostic(String name) {
-		return DIAGNOSTICS.contains(name) || FREEZE.matcher(name).matches() || WINDOW_TOUR.matcher(name).matches();
+		return DIAGNOSTICS.contains(name) || FREEZE.matcher(name).matches() || WINDOW_TOUR.matcher(name).matches() || UPDATE_LOG.matcher(name).matches();
 	}
 
 	private static Map<String, String> docs() {

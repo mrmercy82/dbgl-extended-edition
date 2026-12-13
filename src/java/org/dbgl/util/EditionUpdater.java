@@ -427,7 +427,10 @@ public final class EditionUpdater {
 	 * to see what went wrong).
 	 */
 	public static File installedArchive() {
-		File work = workDir();
+		return installedArchive(workDir());
+	}
+
+	static File installedArchive(File work) {
 		File log = new File(work, "update-log.txt");
 		try {
 			if (!log.isFile() || Files.readAllLines(log.toPath(), StandardCharsets.UTF_8).stream().noneMatch(l -> l.trim().equals("Done")))
@@ -462,6 +465,40 @@ public final class EditionUpdater {
 		org.apache.commons.io.FileUtils.deleteQuietly(new File(work, "dbgl-updater.jar"));
 		org.apache.commons.io.FileUtils.deleteQuietly(new File(work, "java")); // alpha 52: the Java that came along, in place now
 		return kept;
+	}
+
+	/**
+	 * alpha 56: the logs of an update that worked (its log ends with "Done") go from the folder "update" to the folder "logs",
+	 * with the time they were written in their names; the folder "update" goes when it is empty then. After an update that
+	 * failed they stay where they are, next to what it left, to see what went wrong.
+	 *
+	 * @return the logs moved
+	 */
+	public static List<File> moveLogs(File work, File logsDir) {
+		List<File> moved = new ArrayList<>();
+		File log = new File(work, "update-log.txt");
+		try {
+			if (!log.isFile() || Files.readAllLines(log.toPath(), StandardCharsets.UTF_8).stream().noneMatch(l -> l.trim().equals("Done")))
+				return moved;
+			if (installedArchive(work) != null)
+				return moved; // not cleaned up yet: the log says where the archive came from
+			String stamp = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss").format(new java.util.Date(log.lastModified()));
+			Files.createDirectories(logsDir.toPath());
+			for (String name: new String[] {"update-log", "updater-output"}) {
+				File f = new File(work, name + ".txt");
+				if (f.isFile()) {
+					File to = new File(logsDir, name + "-" + stamp + ".txt");
+					Files.move(f.toPath(), to.toPath(), StandardCopyOption.REPLACE_EXISTING);
+					moved.add(to);
+				}
+			}
+			String[] left = work.list();
+			if ((left != null) && (left.length == 0))
+				Files.delete(work.toPath());
+		} catch (IOException | RuntimeException e) {
+			e.printStackTrace();
+		}
+		return moved;
 	}
 
 	static final String JRE_PROPERTY = "dbgl.update.jre";

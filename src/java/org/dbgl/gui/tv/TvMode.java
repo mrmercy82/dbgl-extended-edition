@@ -1279,6 +1279,12 @@ public final class TvMode {
 	/** how much the picture is darkened (of 255) */
 	static final int BACKGROUND_SHADE = 160;
 
+	/** alpha 56: the colour of button 1 to 4 as it came */
+	public static org.eclipse.swt.graphics.RGB defaultButtonColor(int n) {
+		int[] d = DEFAULT_COLORS[n - 1];
+		return new org.eclipse.swt.graphics.RGB(d[0], d[1], d[2]);
+	}
+
 	public static org.eclipse.swt.graphics.RGB buttonColor(int n) {
 		int[] d = DEFAULT_COLORS[n - 1];
 		try {

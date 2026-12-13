@@ -77,6 +77,8 @@ public class SettingsService {
 	/** alpha 55: a settings.conf of an older version found at the top again and renamed at this start, else null */
 	private File olderRenamed_;
 	private boolean movedNow_;
+	/** alpha 56: no settings.conf was there at this start (a new installation): the defaults are all it has */
+	private boolean newSettings_;
 
 	private SettingsService() {
 		settings_ = new Settings();
@@ -86,6 +88,7 @@ public class SettingsService {
 		File base = !SystemUtils.PORTABLE && (SystemUtils.USE_USER_HOME_DIR || !FilesUtils.isWritableDirectory(new File("."))) ? SystemUtils.USER_DATA_DIR: null;
 		top_ = new File(base, SETTINGS_CONF);
 		File inConfig = new File(new File(base, CONF_DIR), SETTINGS_CONF);
+		newSettings_ = !inConfig.isFile() && !top_.isFile();
 		settings_.setFileLocation(new FileLocation((inConfig.isFile() ? inConfig: top_).getPath()));
 
 		try {
@@ -128,6 +131,11 @@ public class SettingsService {
 
 	private static class SettingsServiceHolder {
 		private static final SettingsService instance_ = new SettingsService();
+	}
+
+	/** alpha 56: no settings.conf was there at this start */
+	public boolean isNewSettings() {
+		return newSettings_;
 	}
 
 	public static SettingsService getInstance() {
@@ -381,17 +389,17 @@ public class SettingsService {
 		settings_.setValue("gui", "filterdialog_height", "540");
 		settings_.setValue("gui", "filtertab", "0");
 		settings_.setValue("gui", "maximized", false);
-		settings_.setValue("gui", "column1width", "150");
-		settings_.setValue("gui", "column2width", "48");
-		settings_.setValue("gui", "column3width", "100");
-		settings_.setValue("gui", "column4width", "100");
-		settings_.setValue("gui", "column5width", "70");
+		settings_.setValue("gui", "column1width", "608");
+		settings_.setValue("gui", "column2width", "43");
+		settings_.setValue("gui", "column3width", "240");
+		settings_.setValue("gui", "column4width", "234");
+		settings_.setValue("gui", "column5width", "217");
 		settings_.setValue("gui", "column6width", "40");
 		settings_.setValue("gui", "column7width", "60");
 		settings_.setValue("gui", "column8width", "60");
 		settings_.setValue("gui", "column9width", "38");
 		settings_.setValue("gui", "column10width", "40");
-		settings_.setValue("gui", "column11width", "70");
+		settings_.setValue("gui", "column11width", "56");
 		settings_.setValue("gui", "column12width", "70");
 		settings_.setValue("gui", "column13width", "70");
 		settings_.setValue("gui", "column14width", "70");
@@ -402,22 +410,22 @@ public class SettingsService {
 		settings_.setValue("gui", "column19width", "44");
 		settings_.setValue("gui", "column20width", "44");
 		settings_.setValue("gui", "column21width", "82");
-		settings_.setValue("gui", "column22width", "70");
-		settings_.setValue("gui", "column23width", "150");
-		settings_.setValue("gui", "column24width", "150");
-		settings_.setValue("gui", "column25width", "150");
+		settings_.setValue("gui", "column22width", "179");
+		settings_.setValue("gui", "column23width", "94");
+		settings_.setValue("gui", "column24width", "95");
+		settings_.setValue("gui", "column25width", "98");
 		settings_.setValue("gui", "column26width", "150");
-		settings_.setValue("gui", "column27width", "70");
+		settings_.setValue("gui", "column27width", "65");
 		settings_.setValue("gui", "column28width", "70");
 		settings_.setValue("gui", "column29width", "70");
 		settings_.setValue("gui", "column30width", "70");
 		settings_.setValue("gui", "column31width", "70");
 		settings_.setValue("gui", "column32width", "70");
 		settings_.setValue("gui", "column33width", "70");
-		settings_.setValue("gui", "column34width", "160"); // alpha 49: the game series
-		settings_.setValue("gui", "column35width", "90"); // alpha 49: the disk space of the game folder
-		settings_.setValue("gui", "column36width", "90"); // alpha 55: the version of the game
-		settings_.setValue("gui", "column37width", "90"); // alpha 55: its languages
+		settings_.setValue("gui", "column34width", "161"); // alpha 49: the game series
+		settings_.setValue("gui", "column35width", "83"); // alpha 49: the disk space of the game folder
+		settings_.setValue("gui", "column36width", "51"); // alpha 55: the version of the game
+		settings_.setValue("gui", "column37width", "81"); // alpha 55: its languages
 		for (int i = 1; i <= 37; i++)
 			settings_.setValue("gui", "column" + i + "align", "0"); // alpha 49: 0 as built, 1 left, 2 centred, 3 right
 		settings_.setValue("gui", "column1visible", true);
@@ -426,8 +434,8 @@ public class SettingsService {
 		settings_.setValue("gui", "column4visible", true);
 		settings_.setValue("gui", "column5visible", true);
 		settings_.setValue("gui", "column6visible", true);
-		settings_.setValue("gui", "column7visible", true);
-		settings_.setValue("gui", "column8visible", true);
+		settings_.setValue("gui", "column7visible", false);
+		settings_.setValue("gui", "column8visible", false);
 		settings_.setValue("gui", "column9visible", true);
 		settings_.setValue("gui", "column10visible", false);
 		settings_.setValue("gui", "column11visible", false);
@@ -444,7 +452,7 @@ public class SettingsService {
 		settings_.setValue("gui", "column22visible", false);
 		settings_.setValue("gui", "column23visible", false);
 		settings_.setValue("gui", "column24visible", false);
-		settings_.setValue("gui", "column25visible", false);
+		settings_.setValue("gui", "column25visible", true);
 		settings_.setValue("gui", "column26visible", false);
 		settings_.setValue("gui", "column27visible", false);
 		settings_.setValue("gui", "column28visible", false);
@@ -453,8 +461,8 @@ public class SettingsService {
 		settings_.setValue("gui", "column31visible", false);
 		settings_.setValue("gui", "column32visible", false);
 		settings_.setValue("gui", "column33visible", false);
-		settings_.setValue("gui", "column34visible", false);
-		settings_.setValue("gui", "column35visible", false);
+		settings_.setValue("gui", "column34visible", true);
+		settings_.setValue("gui", "column35visible", true);
 		settings_.setValue("gui", "column36visible", true); // alpha 55: the version of the game and its languages, shown until hidden
 		settings_.setValue("gui", "column37visible", true);
 		settings_.setValue("gui", "column2_1width", "300");
@@ -474,9 +482,11 @@ public class SettingsService {
 		settings_.setValue("gui", "column3_5width", "150");
 		settings_.setValue("gui", "column3_6width", "150");
 		settings_.setValue("gui", "column3_7width", "112");
-		settings_.setValue("gui", "sortcolumn", "0 8");
-		settings_.setValue("gui", "sortascending", "true true");
-		settings_.setValue("gui", "columnorder", "0 1 2 3 4 5 6 7 8 9 10"); // alpha 55: with the version and the languages
+		// alpha 56: the columns of a new installation as the developer of the Extended Edition has them, made for a screen 1920
+		// pixels wide (narrower screens: see MainWindow.fitColumnsToScreen); an existing settings.conf keeps its own
+		settings_.setValue("gui", "sortcolumn", "0 24 33 34 8 2 1");
+		settings_.setValue("gui", "sortascending", "true false true true true true true");
+		settings_.setValue("gui", "columnorder", "0 10 11 1 5 2 3 4 8 9 7 6");
 		settings_.setValue("gui", "sashweights", "777 222");
 		settings_.setValue("gui", "screenshotsheight", "100");
 		settings_.setValue("gui", "screenshotscolumnheight", "50");
@@ -577,6 +587,8 @@ public class SettingsService {
 		settings_.setValue("checkprofiles", "previewsort", "name"); // the games in the previews: by title ("name") or by profile ID ("id")
 		settings_.setValue("profile", "charsetkeepalways", false); // files in Windows-1252 (umlauts) kept so without asking (CharsetQuestion)
 		settings_.setValue("gui", "profilewarnings", true);
+		settings_.setValue("gui", "jumptolastprofile", false); // alpha 56: at the start to the profile chosen last (by its ID), scrolled into view
+		settings_.setValue("gui", "selectedprofileid", -1);
 		settings_.setValue("gui", "profilehints", true); // a note in the list for profiles with hints only (on since alpha 48)
 		settings_.setValue("gui", "longtooltips", true);
 		settings_.setValue("edition", "checkforupdates", false);
@@ -587,7 +599,8 @@ public class SettingsService {
 		settings_.setValue("autoexec", "unknownlines", "ask"); // the user decides, until set otherwise
 		settings_.setValue("autoexec", "nomarkers", false);
 		settings_.setValue("profiles", "allsettings", false); // see FullConfProfiles: only on request, it has drawbacks
-		settings_.setValue("profiles", "findextras", false); // see ExtrasFinder: link manuals etc. when a profile is added
+		settings_.setValue("profiles", "findextras", true); // see ExtrasFinder: link manuals etc. when a profile is added (alpha 56: on)
+		settings_.setValue("gui", "showcoverininfo", true); // alpha 56: the front cover on the page "Info" of the profile editor
 		settings_.setValue("gui", "viewsize_tiles", 1); // the size the Tiles button brings back (0 small, 1 medium, 2 large)
 		settings_.setValue("gui", "viewsize_boxes", 1);
 		settings_.setValue("gui", "viewhintshown", false);

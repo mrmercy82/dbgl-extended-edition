@@ -318,10 +318,12 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 		// alpha 48: settings of the profile editor
 		Group editorGroup = Group_.on(generalComposite).layout(new GridLayout(3, false)).key("dialog.settings.profileeditor").build();
 		// alpha 49: in this order: play time, manuals and extras, unsupported settings, then all about the groups of "More settings"
-		Button showDiskSpace = Chain.on(editorGroup).lbl(l -> l.key("dialog.settings.showdiskspaceininfo")).but(b -> b.horSpan(2).select(settings_.getBooleanValue("gui", "showdiskspaceininfo"))).button();
-		// alpha 54: before saving an edited profile, what changes in its configuration file (off unless wanted)
+		// alpha 54: before saving an edited profile, what changes in its configuration file (alpha 56: first in the group)
 		Button previewConf = Chain.on(editorGroup).lbl(l -> l.key("dialog.settings.previewconfchanges")).but(b -> b.horSpan(2).tooltip("dialog.settings.previewconfchanges.tooltip")
 				.select(settings_.getBooleanValue("gui", "confpreview"))).button();
+		// alpha 56: on the page "Info" below the word "Notes" the front cover of the game, if it has one
+		Button showCover = Chain.on(editorGroup).lbl(l -> l.key("dialog.settings.showcoverininfo")).but(b -> b.horSpan(2).select(settings_.getBooleanValue("gui", "showcoverininfo"))).button();
+		Button showDiskSpace = Chain.on(editorGroup).lbl(l -> l.key("dialog.settings.showdiskspaceininfo")).but(b -> b.horSpan(2).select(settings_.getBooleanValue("gui", "showdiskspaceininfo"))).button();
 		Button showPlayTime = Chain.on(editorGroup).lbl(l -> l.key("dialog.settings.showplaytimeininfo")).but(b -> b.horSpan(2).select(settings_.getBooleanValue("gui", "showplaytimeininfo"))).button();
 		Button findExtras = Chain.on(editorGroup).lbl(l -> l.key("dialog.settings.findextras")).but(b -> b.horSpan(2).tooltip("dialog.settings.findextras.tooltip")
 				.select(settings_.getBooleanValue(org.dbgl.util.ExtrasFinder.SECTION, org.dbgl.util.ExtrasFinder.ON_ADD))).button();
@@ -591,11 +593,12 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 
 		// alpha 48: what the list of profiles and the area below it show
 		Group overviewGroup = Group_.on(guiComposite).layout(new GridLayout(2, false)).layoutData(new GridData(SWT.FILL, SWT.FILL, true, false, 4, 1)).key("dialog.settings.profileoverview").build();
+		Button jumpToLastProfile = Chain.on(overviewGroup).lbl(l -> l.key("dialog.settings.jumptolastprofile")).but(b -> b.select(settings_.getBooleanValue("gui", "jumptolastprofile"))).button(); // alpha 56
 		Button showDiskSpaceInNotes = Chain.on(overviewGroup).lbl(l -> l.key("dialog.settings.showdiskspaceinnotes")).but(b -> b.select(settings_.getBooleanValue("gui", "showdiskspaceinnotes"))).button();
 		Button showPlayTimeInNotes = Chain.on(overviewGroup).lbl(l -> l.key("dialog.settings.showplaytimeinnotes")).but(b -> b.select(settings_.getBooleanValue("gui", "showplaytimeinnotes"))).button();
 		Button profileHints = Chain.on(overviewGroup).lbl(l -> l.key("dialog.settings.profilehints")).but(b -> b.tooltip("dialog.settings.profilehints.tooltip").select(settings_.getBooleanValue("gui", "profilehints"))).button();
-		Button offerNextPart = Chain.on(overviewGroup).lbl(l -> l.key("dialog.settings.offernextpart")).but(b -> b.select(settings_.getBooleanValue("gui", "offernextpart"))).button(); // alpha 52
 		Button profileWarnings = Chain.on(overviewGroup).lbl(l -> l.key("dialog.settings.profilewarnings")).but(b -> b.tooltip("dialog.settings.profilewarnings.tooltip").select(settings_.getBooleanValue("gui", "profilewarnings"))).button();
+		Button offerNextPart = Chain.on(overviewGroup).lbl(l -> l.key("dialog.settings.offernextpart")).but(b -> b.select(settings_.getBooleanValue("gui", "offernextpart"))).button(); // alpha 52
 		// alpha 49: the screenshots below the profiles, per view: as chosen with the button in the toolbar, always shown, always hidden
 		// alpha 50: the tab with the profiles that have no pictures: never, always, or only while there are such profiles
 		Combo noImagesTab = Chain.on(overviewGroup).lbl(l -> l.key("dialog.settings.noimages")).cmb(
@@ -638,6 +641,7 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 		tvHints.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false, 5, 1));
 		Text[] tvLabels = new Text[4];
 		org.eclipse.swt.graphics.RGB[] tvColors = new org.eclipse.swt.graphics.RGB[4];
+		Runnable[] tvSwatches = new Runnable[4];
 		for (int i = 0; i < 4; i++) {
 			int n = i;
 			Label buttonLabel = new Label(tvGroup, SWT.NONE);
@@ -668,6 +672,7 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 					old.dispose();
 			};
 			swatch.run();
+			tvSwatches[i] = swatch;
 			color.addDisposeListener(e -> {
 				if (color.getImage() != null)
 					color.getImage().dispose();
@@ -682,6 +687,16 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 				}
 			});
 		}
+		// alpha 56: the four colours as they came (saved with OK, as the colours chosen)
+		Button tvDefaultColors = new Button(tvGroup, SWT.PUSH);
+		tvDefaultColors.setText(TextService.getInstance().get("dialog.settings.tv.defaultcolors"));
+		tvDefaultColors.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false, 6, 1));
+		tvDefaultColors.addListener(SWT.Selection, e -> {
+			for (int i = 0; i < 4; i++) {
+				tvColors[i] = org.dbgl.gui.tv.TvMode.defaultButtonColor(i + 1);
+				tvSwatches[i].run();
+			}
+		});
 		// alpha 52: the background: a colour (made darker where it is light, for the writing), a picture behind if wanted
 		// in a row of its own across the group: its path field must not widen the columns of the four buttons above
 		Composite tvBackRow = new Composite(tvGroup, SWT.NONE);
@@ -1052,6 +1067,7 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 					org.dbgl.util.ProfileWarnings.forgetAll(); // the signs in the list without (or with) these notes
 				settings_.setBooleanValue(org.dbgl.gui.controls.CharsetQuestion.SECTION, org.dbgl.gui.controls.CharsetQuestion.ITEM, !askCharset.getSelection());
 				settings_.setBooleanValue("gui", "profilewarnings", profileWarnings.getSelection());
+				settings_.setBooleanValue("gui", "jumptolastprofile", jumpToLastProfile.getSelection());
 				settings_.setBooleanValue("gui", "profilehints", profileHints.getSelection());
 				settings_.setBooleanValue("gui", "longtooltips", longToolTips.getSelection());
 				settings_.setBooleanValue(org.dbgl.util.EditionUpdateChecker.SECTION, org.dbgl.util.EditionUpdateChecker.CHECK, editionCheck.getSelection());
@@ -1067,6 +1083,7 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 				settings_.setBooleanValue("gui", org.dbgl.util.Scummvm.SETTING, scummvmWanted.getSelection());
 				settings_.setBooleanValue("gui", "showdiskspaceininfo", showDiskSpace.getSelection());
 				settings_.setBooleanValue("gui", "confpreview", previewConf.getSelection());
+				settings_.setBooleanValue("gui", "showcoverininfo", showCover.getSelection());
 				settings_.setBooleanValue("gui", "showstarthint", showStartHint.getSelection());
 				settings_.setBooleanValue("gui", "showdiskspaceinnotes", showDiskSpaceInNotes.getSelection());
 				settings_.setBooleanValue("gui", "showdiskspaceintv", tvDiskSpace.getSelection());
@@ -1323,14 +1340,14 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 			{"showplaytimeininfo", "playtimeininfo"}, {"hideunsupportedsettings", "hideunsupported"}, {"extrasexpand", "extrasexpand"}, {"extrascountchanges", "extrascount"},
 			{"autobackup.when", "autobackupwhen"}, {"autobackup.keep", "autobackupkeep"}, {"autobackup.captures", "autobackupcaptures"}, {"autobackup.savegames", "autobackupsavegames"}, {"autobackup.savestates", "autobackupsavestates"}, {"secondplace.savegames", "secondplacesavegames"}, {"secondplace.auto", "secondplaceauto"}, {"enableport", "enableport"}, {"port", "port"}, {"configfile", "configfile"},
 			{"captures", "captures"}, {"allsettings.new", "allsettings"}, {"autosort", "autosort"}, {"showplaytimeinnotes", "playtimeinnotes"}, {"height", "height"},
-			{"screenshotsfilename", "screenshotsfilename"}, {"screenshotsposition", "screenshotsposition"}, {"offernextpart", "offernextpart"}, {"screenshotscolumnstretch", "columnstretch"}, {"screenshotscolumnkeepaspectratio", "columnkeepaspect"},
+			{"screenshotsfilename", "screenshotsfilename"}, {"screenshotsposition", "screenshotsposition"}, {"offernextpart", "offernextpart"}, {"jumptolastprofile", "jumptolastprofile"}, {"screenshotscolumnstretch", "columnstretch"}, {"screenshotscolumnkeepaspectratio", "columnkeepaspect"},
 			{"display", "display"}, {"linking.tofile", "linking"}, {"font", "font"}, {"theme", "theme"}, {"apikey", "apikey"}, {"screenscraper.user", "screenscraper"},
 			{"screenscraper.password", "screenscraper"}, {"igdb.clientid", "igdb"}, {"igdb.clientsecret", "igdb"}, {"settitle", "setfield"}, {"setdeveloper", "setfield"},
 			{"setpublisher", "setfield"}, {"setyear", "setfield"}, {"setgenre", "setfield"}, {"setlink", "setlink"}, {"setrank", "setrank"}, {"setdescription", "setdescription"},
 			{"choosecoverart", "choosecoverart"}, {"allregionscoverart", "allregions"}, {"choosescreenshot", "choosescreenshot"}, {"multieditmaxcoverart", "multieditmax"},
 			{"multieditmaxscreenshot", "multieditmax"}, {"platformfilter", "platformfilter"}, {"enableenvironment", "environment"}, {"environmentvariables", "environment"},
 			{"noimages", "noimages"}, {"screenshots.list", "screenshotsrule"}, {"screenshots.tiles", "screenshotsrule"}, {"screenshots.boxes", "screenshotsrule"}, {"tv.stacks", "tvstacks"},
-			{"tv.playtime", "tvplaytime"}, {"showdiskspaceininfo", "diskspace"}, {"showdiskspaceinnotes", "diskspace"}, {"tv.diskspace", "diskspace"}, {"tv.hints", "tvhints"}, {"tv.button", "tvbutton"}, {"options", "options"}, {"values", "values"}};
+			{"tv.playtime", "tvplaytime"}, {"showcoverininfo", "coverininfo"}, {"showdiskspaceininfo", "diskspace"}, {"showdiskspaceinnotes", "diskspace"}, {"tv.diskspace", "diskspace"}, {"tv.hints", "tvhints"}, {"tv.button", "tvbutton"}, {"options", "options"}, {"values", "values"}};
 
 	/** alpha 49: the text of each such label (what is filled in later, like the name of an archive, as a gap) and its tooltip */
 	private List<String[]> tips() {

@@ -24,11 +24,22 @@ DBGL.app/Contents/Resources/DOSBoxSVN.app unchanged, after tools/verify-macos-ap
 packages, as the GPL and LGPL ask for with the program; without them there is no macOS package with DOSBox SVN.
 Since alpha 53 (rebuilt then and checked against the update packages of alpha 52).
 """
-import argparse, contextlib, glob, gzip, hashlib, io, os, shutil, subprocess, sys, tarfile, tempfile, time, zipfile
+import argparse, contextlib, glob, gzip, hashlib, io, os, re, shutil, subprocess, sys, tarfile, tempfile, time, zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEXTS = os.path.join(REPO, 'tools', 'release')
 EMPTY_DIRS = ['captures', 'db', 'dosroot', 'export', 'profiles']
+# alpha 56: the license texts inside the libraries, copied to licenses/<library>/ (as licenses/README.txt says)
+LICENSE_ENTRY = re.compile(r'^(about\.html|about_files/[^/]+|META-INF/(?:[^/]+/)?(?:LICENSE|NOTICE)[^/]*)$', re.I)
+
+
+def add_licenses(tr, prefix, jar):
+    name = os.path.basename(jar)[:-4]
+    with zipfile.ZipFile(jar) as z:
+        for i in z.infolist():
+            if not i.is_dir() and LICENSE_ENTRY.match(i.filename):
+                rel = i.filename[len('META-INF/'):] if i.filename.upper().startswith('META-INF/') else i.filename
+                tr.add(prefix + 'licenses/' + name + '/' + rel, data=z.read(i))
 DOCS = {'CHANGELOG-de.txt': 'changelog-de.txt', 'CHANGELOG-en.txt': 'changelog-en.txt', 'NEU-IN-DER-EXTENDED-EDITION.txt': 'whats-new-de.txt',
         'NEW-IN-EXTENDED-EDITION.txt': 'whats-new-en.txt'}
 TS = None
@@ -262,6 +273,8 @@ def main():
                 if p.startswith(prefix + 'templates/') or p.startswith(prefix + 'xsl/') or p == prefix + 'COPYING':
                     d, m = tr.files[p]; tr.files[p] = (unix(d), m)
         tr.add(prefix + 'dbgl.jar', data=jarbytes)
+        for l in libs:
+            add_licenses(tr, prefix, T + '/src/dist/shared/lib/' + l)
         for p in sorted(docs):
             tr.add(prefix + p, data=docs[p])
         for d in EMPTY_DIRS:
@@ -270,6 +283,7 @@ def main():
 
     # 4. Windows, with and without Java
     win = Tree(); shared(win); win.adddir(T + '/src/dist/winshared', '')
+    add_licenses(win, '', T + '/src/dist/winshared/lib/swtwin64.jar')
     win.zip(OUT + '/%s-windows-without-java.zip' % name)
     if not a.jre:
         print('no --jre: no %s-windows.zip' % name)
@@ -284,6 +298,7 @@ def main():
 
     # 5. Linux
     lin = Tree(); shared(lin, lf=True); lin.adddir(T + '/src/dist/linuxshared', '')
+    add_licenses(lin, '', T + '/src/dist/linuxshared/lib/swtlin64.jar')
     d, m = lin.files['dbgl']; lin.files['dbgl'] = (unix(d), 0o755)
     lin.tar(OUT + '/%s-linux.tar.xz' % name, 'w:xz')
 
@@ -293,6 +308,7 @@ def main():
         mac.adddir(T + '/src/dist/macshared', '')
         mac.adddir(T + '/src/dist/mac_' + a, '')
         shared(mac, mo, lf=True)
+        add_licenses(mac, mo, T + '/src/dist/mac_' + a + '/' + mo + 'lib/swtmac64.jar')
         d, m = mac.files[mo + 'dbgl']; mac.files[mo + 'dbgl'] = (unix(d), 0o755)
         p = 'DBGL.app/Contents/Resources/DOSBox.app/Contents/MacOS/DOSBox'; d, m = mac.files[p]; mac.files[p] = (d, 0o755)
         d, m = mac.files['DBGL.app/Contents/Info.plist']; mac.files['DBGL.app/Contents/Info.plist'] = (d.replace(b'@@version@@', v.encode()), m)
