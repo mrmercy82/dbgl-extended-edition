@@ -306,6 +306,11 @@ public final class SteamShortcuts {
 	 * @return how many entries have (had) such a folder
 	 */
 	public static int fixSavedirs(User user, Map<String, String> moved, boolean write) throws IOException {
+		return fixSavedirs(user, moved, write, new java.util.HashSet<>());
+	}
+
+	/** the same, and the new folders that went into an entry are added to used (to be made: DOSBox-X does not make them) */
+	public static int fixSavedirs(User user, Map<String, String> moved, boolean write, java.util.Set<String> used) throws IOException {
 		File config = new File(user.dir(), "config");
 		File vdf = new File(config, "shortcuts.vdf");
 		if (!vdf.isFile() || moved.isEmpty())
@@ -321,7 +326,10 @@ public final class SteamShortcuts {
 			String options = String.valueOf(value(m, "LaunchOptions"));
 			String changed = options;
 			for (Map.Entry<String, String> e: moved.entrySet())
-				changed = changed.replace("-savedir \"" + e.getKey() + "\"", "-savedir \"" + e.getValue() + "\"");
+				if (changed.contains("-savedir \"" + e.getKey() + "\"")) {
+					changed = changed.replace("-savedir \"" + e.getKey() + "\"", "-savedir \"" + e.getValue() + "\"");
+					used.add(e.getValue());
+				}
 			if (!changed.equals(options)) {
 				found++;
 				@SuppressWarnings("unchecked")

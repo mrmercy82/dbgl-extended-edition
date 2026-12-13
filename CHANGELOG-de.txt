@@ -45,6 +45,10 @@ Geändert
   gelöschter Profile.
 
 Fehler behoben
+- Steam-Einträge, die DOSBox-X direkt starten (ohne „Über DBGL starten“):
+  DOSBox-X konnte keinen Savestate speichern („failed to save the current
+  state“), solange es den Ordner dafür noch nicht gab; DBGL legt ihn jetzt
+  beim Eintragen in Steam an (bisher nur vor einem Start aus DBGL).
 - USB-Stick: Seit alpha 55 kam der Ordner savestates\deleted (Savestates
   gelöschter Profile) mit auf den Stick.
 

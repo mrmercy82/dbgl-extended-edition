@@ -163,8 +163,17 @@ public final class SteamDialog {
 		options.append("-conf \"").append(profile.getConfigurationCanonicalFile()).append('"');
 		if (SettingsService.getInstance().getBooleanValue("dosbox", "hideconsole"))
 			options.append(" -noconsole");
-		if (org.dbgl.util.ExecuteUtils.usesOwnSavestates(db))
-			options.append(" -savedir \"").append(org.dbgl.util.ExecuteUtils.savestatesDir(profile)).append('"');
+		if (org.dbgl.util.ExecuteUtils.usesOwnSavestates(db)) {
+			File saveDir = org.dbgl.util.ExecuteUtils.savestatesDir(profile);
+			try {
+				// alpha 56: Steam starts DOSBox-X itself here, and DOSBox-X does not make the folder: without it, it cannot save
+				// a state ("failed to save the current state"); DBGL makes it before each start of its own
+				java.nio.file.Files.createDirectories(saveDir.toPath());
+			} catch (java.io.IOException e) {
+				// as before: DOSBox-X tells it when saving
+			}
+			options.append(" -savedir \"").append(saveDir).append('"');
+		}
 		return new SteamShortcuts.Game(profile.getTitle(), db.getCanonicalExecutable(), FileLocationService.getInstance().getDosroot(), options.toString(), coverOf(profile));
 	}
 

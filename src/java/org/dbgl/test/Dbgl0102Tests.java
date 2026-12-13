@@ -3632,7 +3632,9 @@ public class Dbgl0102Tests {
 			java.util.Map<String, String> moved = java.util.Map.of("/data/captures/1/savestates", "/data/savestates/1");
 			assertEquals(1, org.dbgl.util.SteamShortcuts.fixSavedirs(user, moved, false)); // Steam runs: only counted
 			org.junit.Assert.assertArrayEquals(before, Files.readAllBytes(vdf.toPath()));
-			assertEquals(1, org.dbgl.util.SteamShortcuts.fixSavedirs(user, moved, true));
+			java.util.Set<String> used = new java.util.HashSet<>();
+			assertEquals(1, org.dbgl.util.SteamShortcuts.fixSavedirs(user, moved, true, used));
+			assertEquals(java.util.Set.of("/data/savestates/1"), used); // to be made: DOSBox-X does not make it
 			java.util.Map<String, Object> after = org.dbgl.util.SteamShortcuts.read(Files.readAllBytes(vdf.toPath()));
 			java.util.Map<?, ?> all = (java.util.Map<?, ?>)after.get("shortcuts");
 			assertEquals("-conf \"/p/1.conf\" -savedir \"/data/savestates/1\"", ((java.util.Map<?, ?>)all.get("0")).get("LaunchOptions"));

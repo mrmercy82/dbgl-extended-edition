@@ -549,8 +549,16 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		try {
 			boolean running = org.dbgl.util.SteamShortcuts.steamRunning();
 			int found = 0;
+			java.util.Set<String> used = new java.util.HashSet<>();
 			for (org.dbgl.util.SteamShortcuts.User user: org.dbgl.util.SteamShortcuts.users(steam))
-				found += org.dbgl.util.SteamShortcuts.fixSavedirs(user, moved, !running);
+				found += org.dbgl.util.SteamShortcuts.fixSavedirs(user, moved, !running, used);
+			if (!running)
+				for (String dir: used) // Steam starts DOSBox-X with it, which does not make the folder (it could not save then)
+					try {
+						java.nio.file.Files.createDirectories(new File(dir).toPath());
+					} catch (IOException e) {
+						// DOSBox-X tells it when saving
+					}
 			if (found > 0)
 				Mess_.on(shell_).key(running ? "dialog.savestates.steamrunning": "dialog.savestates.steamfixed", new Object[] {found}).display();
 		} catch (IOException | RuntimeException e) {
