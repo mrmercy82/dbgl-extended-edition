@@ -4873,6 +4873,17 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** alpha 56: the template for Windows 95/98 is known in every language (made twice only if wanted) */
+	@Test
+	public void testWindows9xTemplateKnown() throws Exception {
+		List<String> titles = List.of("Windows 95/98 (Pentium, 64 MB, S3, SB16, Booter)", "Windows 95/98 (Pentium, 64 Mo, S3, SB16, amorçage)",
+			"Windows 95/98 (Pentium, 64 МБ, S3, SB16, загрузка)", "Windows 95/98（Pentium，64 MB，S3，SB16，引导）", "Windows 95/98 (Pentium، 64 ميغابايت، S3، SB16، إقلاع)");
+		org.dbgl.model.aggregate.DosboxVersion v = DosboxVersionFactory.create("DOSBox", SettingsService.OFFICIAL_DOSBOX_FAM.title_, "0.74-3", false, false, false, null, "", "", "", "");
+		for (String t: titles)
+			assertTrue(t, org.dbgl.gui.dialog.MainWindow.isWindows9xTemplate(org.dbgl.model.factory.TemplateFactory.create(t, v)));
+		assertFalse(org.dbgl.gui.dialog.MainWindow.isWindows9xTemplate(org.dbgl.model.factory.TemplateFactory.create("Windows 3.11", v)));
+	}
+
 	/** a CHD file of the given version with metadata entries of the given tags, nothing else */
 	private static File chd(File dir, String name, int version, String... tags) throws IOException {
 		java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(124 + 32 * tags.length);

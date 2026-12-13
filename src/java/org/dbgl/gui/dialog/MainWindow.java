@@ -7664,6 +7664,19 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	 * else the newest), the settings of the preset Windows 95/98 and an S3 card and a Sound Blaster 16, booting
 	 */
 	private void doAddWindows9xTemplate() {
+		// alpha 56: there is one already (made here, in any language): open it, or make another one only if wanted
+		Template existing = templatesList_.stream().filter(MainWindow::isWindows9xTemplate).findFirst().orElse(null);
+		if (existing != null) {
+			int answer = org.dbgl.gui.controls.Choice.ask(shell_, text_.get("dialog.main.menu.addwin9xtemplate"), text_.get("dialog.main.template.win9x.exists",
+				new Object[] {existing.getTitle()}), SWT.ICON_QUESTION, text_.get("dialog.main.template.win9x.openexisting"), text_.get("dialog.main.template.win9x.addanother"),
+				text_.get("button.cancel"));
+			if (answer == 0) {
+				templateTable_.setSelection(BaseRepository.indexOf(templatesList_, existing));
+				doEditTemplate();
+			}
+			if (answer != 1)
+				return;
+		}
 		DosboxVersion x = dbversionsList_.stream().filter(v -> StringUtils.defaultString(v.getFamily()).toLowerCase(java.util.Locale.ROOT).contains("dosbox-x"))
 				.max(java.util.Comparator.comparing(DosboxVersion::isDefault).thenComparing(v -> StringUtils.defaultString(v.getVersion()))).orElse(null);
 		DosboxVersion dbv = x != null ? x: requireDefaultDBVersion();
@@ -7687,6 +7700,12 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		} catch (SQLException | IOException | RuntimeException e) {
 			Mess_.on(shell_).exception(e).warning();
 		}
+	}
+
+	/** alpha 56: a template as "Create template for Windows 95/98" names it, in any of the languages */
+	public static boolean isWindows9xTemplate(Template t) {
+		String title = StringUtils.defaultString(t.getTitle());
+		return title.startsWith("Windows 95/98") && title.contains("SB16");
 	}
 
 	private void doImportDefaultTemplates(boolean interactive) {

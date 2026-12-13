@@ -94,6 +94,9 @@ Fehler behoben
 - Pakete: Der Ordner licenses enthielt nur README.txt, obwohl die Datei die
   Lizenztexte der Bibliotheken ankündigt. Jetzt liegen sie dort, je Bibliothek
   ein Ordner.
+- „Vorlage für Windows 95/98 anlegen“ ein zweites Mal legte eine zweite, gleiche
+  Vorlage an. Jetzt fragt DBGL, ob die vorhandene geöffnet oder eine weitere
+  angelegt werden soll.
 
 
 0.101 alpha 55 (2026-12-03)

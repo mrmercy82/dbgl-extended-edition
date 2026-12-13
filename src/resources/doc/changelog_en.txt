@@ -87,6 +87,9 @@ Fixed
 - Packages: the folder licenses held only README.txt, though that file announces
   the license texts of the libraries. Now they are there, one folder per
   library.
+- "Add template for Windows 95/98" a second time made a second, equal
+  template. Now DBGL asks whether to open the one there is or to make another
+  one.
 
 
 0.101 alpha 55 (2026-12-03)
