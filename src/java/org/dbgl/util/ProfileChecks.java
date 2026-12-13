@@ -641,6 +641,12 @@ public final class ProfileChecks {
 						} else if (FilesUtils.mdsOf(img) != null)
 							result.add(new Problem("mdfinsteadofmds", img.getName(), FilesUtils.mdsOf(img).getName()));
 					}
+					// alpha 56: a CHD file that holds no CD DOSBox-X reads (a hard disk of MAME, a DVD, ...): it mounts nothing
+					if (img.isFile() && FilesUtils.isChdImage(name)) {
+						String chd = ChdImage.problemKey(ChdImage.kindOf(img));
+						if (chd != null)
+							result.add(new Problem(chd, img.getName()));
+					}
 				}
 			}
 		}

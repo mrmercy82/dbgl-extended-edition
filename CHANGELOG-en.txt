@@ -13,6 +13,10 @@ New
   and DOSBox 0.74 cannot mount them: "Check profiles" advises DOSBox-X then
   and offers to switch. DBGL does not look into a CHD image: the start
   program on it is not suggested but entered by hand.
+  DBGL reads the header of the file, though: if it holds no CD that DOSBox-X
+  can read (such as a hard disk of MAME, a DVD or a CD in the older CHD
+  format), DBGL says so when mounting and in "Check profiles", with the
+  fitting command of chdman.
 - Check: the network card NE2000 of DOSBox-X is on, but has no connection
   (on Windows, WinPcap or Npcap is missing). It is of no use then, and
   loading a save state makes DOSBox-X quit. Solution: switch the card off (a

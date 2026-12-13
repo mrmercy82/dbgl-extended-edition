@@ -14,6 +14,10 @@ Neu
   „Profile prüfen“ rät dann zu DOSBox-X und bietet die Umstellung an. In ein
   CHD-Abbild schaut DBGL nicht hinein: Das Startprogramm darauf wird nicht
   vorgeschlagen, sondern selbst eingetragen.
+  DBGL liest aber den Kopf der Datei: Enthält sie keine CD, die DOSBox-X
+  lesen kann (etwa eine Festplatte von MAME, eine DVD oder eine CD im
+  älteren CHD-Format), sagt DBGL das beim Einbinden und in „Profile prüfen“,
+  mit dem passenden Befehl von chdman.
 - Prüfen: Die Netzwerkkarte NE2000 von DOSBox-X ist eingeschaltet, hat aber
   keine Verbindung (unter Windows fehlt WinPcap oder Npcap). Dann nützt sie
   nichts, und das Laden eines Savestates lässt DOSBox-X abstürzen. Lösung:

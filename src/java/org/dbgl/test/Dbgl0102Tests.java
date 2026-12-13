@@ -4773,6 +4773,70 @@ public class Dbgl0102Tests {
 		assertNull(org.dbgl.util.Win9x.linkTarget("MZ not a shortcut, long enough to be read as one, but no header of 0x4C at its start......".getBytes()));
 	}
 
+	/** alpha 56: what a CHD file holds, from its header and metadata tags (DOSBox-X mounts only a CD with CHT2) */
+	@Test
+	public void testChdKinds() throws Exception {
+		File dir = Files.createTempDirectory("dbgl-chd-").toFile();
+		try {
+			assertEquals(org.dbgl.util.ChdImage.Kind.CD, org.dbgl.util.ChdImage.kindOf(chd(dir, "cd.chd", 5, "CHT2", "CHT2")));
+			assertEquals(org.dbgl.util.ChdImage.Kind.CD, org.dbgl.util.ChdImage.kindOf(chd(dir, "cd4.chd", 4, "CHT2")));
+			assertEquals(org.dbgl.util.ChdImage.Kind.OLD_CD, org.dbgl.util.ChdImage.kindOf(chd(dir, "old.chd", 4, "CHTR")));
+			assertEquals(org.dbgl.util.ChdImage.Kind.HARDDISK, org.dbgl.util.ChdImage.kindOf(chd(dir, "hd.chd", 5, "GDDD", "IDNT")));
+			assertEquals(org.dbgl.util.ChdImage.Kind.HARDDISK, org.dbgl.util.ChdImage.kindOf(chd(dir, "hd2.chd", 2)));
+			assertEquals(org.dbgl.util.ChdImage.Kind.DVD, org.dbgl.util.ChdImage.kindOf(chd(dir, "dvd.chd", 5, "DVD ")));
+			assertEquals(org.dbgl.util.ChdImage.Kind.GDROM, org.dbgl.util.ChdImage.kindOf(chd(dir, "gd.chd", 5, "CHGD", "CHGD")));
+			assertEquals(org.dbgl.util.ChdImage.Kind.OTHER, org.dbgl.util.ChdImage.kindOf(chd(dir, "none.chd", 5)));
+			File notChd = new File(dir, "iso.chd");
+			Files.write(notChd.toPath(), new byte[4096]);
+			assertEquals(org.dbgl.util.ChdImage.Kind.OTHER, org.dbgl.util.ChdImage.kindOf(notChd));
+			assertEquals(org.dbgl.util.ChdImage.Kind.OTHER, org.dbgl.util.ChdImage.kindOf(new File(dir, "missing.chd")));
+			// a chain that points back to itself ends
+			File loop = chd(dir, "loop.chd", 5, "GDDD");
+			try (java.io.RandomAccessFile f = new java.io.RandomAccessFile(loop, "rw")) {
+				f.seek(124 + 8);
+				f.writeLong(124);
+			}
+			assertEquals(org.dbgl.util.ChdImage.Kind.HARDDISK, org.dbgl.util.ChdImage.kindOf(loop));
+			assertNull(org.dbgl.util.ChdImage.problemKey(org.dbgl.util.ChdImage.Kind.CD));
+			assertEquals("chdharddisk", org.dbgl.util.ChdImage.problemKey(org.dbgl.util.ChdImage.Kind.HARDDISK));
+			for (org.dbgl.util.ChdImage.Kind k: org.dbgl.util.ChdImage.Kind.values())
+				if (k != org.dbgl.util.ChdImage.Kind.CD)
+					assertTrue(k.name(), org.dbgl.service.TextService.getInstance().get("dialog.checkprofiles." + org.dbgl.util.ChdImage.problemKey(k), new Object[] {"x.chd"}).endsWith("x.chd"));
+
+			// in "Profile prüfen": a hard disk of MAME mounted as a CD, and a CD that DOSBox-X reads
+			org.dbgl.model.aggregate.DosboxVersion vx = DosboxVersionFactory.create("DOSBox-X", SettingsService.DOSBOX_X_DOSBOX_FAM.title_, "2026.12.01", false, true, false, null,
+				dir.getPath(), "", "", new File(dir, "dosbox-x.conf").getPath());
+			for (String[] c: new String[][] {{"hd.chd", "chdharddisk"}, {"cd.chd", null}}) {
+				org.dbgl.model.aggregate.Profile p = org.dbgl.model.factory.ProfileFactory.create(vx, null);
+				p.setConfigurationFileLocation(new File(dir, "game.conf").getPath());
+				p.loadConfigurationData(GenericTextService.getInstance(), "[autoexec]\nmount c \"" + dir.getPath() + "\"\nimgmount d \"" + new File(dir, c[0]).getPath() + "\" -t iso\n", new File(dir, "game.conf"));
+				List<String> keys = org.dbgl.util.ProfileChecks.check(p).stream().map(org.dbgl.util.ProfileChecks.Problem::key).filter(k -> k.startsWith("chd")).toList();
+				assertEquals(c[0], c[1] == null ? List.of(): List.of(c[1]), keys);
+			}
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+	}
+
+	/** a CHD file of the given version with metadata entries of the given tags, nothing else */
+	private static File chd(File dir, String name, int version, String... tags) throws IOException {
+		java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(124 + 32 * tags.length);
+		b.put("MComprHD".getBytes(StandardCharsets.US_ASCII)).putInt(124).putInt(version);
+		long first = tags.length == 0 ? 0: 124;
+		if ((version == 3) || (version == 4))
+			b.putLong(36, first);
+		else if (version == 5)
+			b.putLong(48, first);
+		for (int i = 0; i < tags.length; i++) {
+			int at = 124 + 32 * i;
+			b.position(at);
+			b.put(tags[i].getBytes(StandardCharsets.US_ASCII)).putInt(16).putLong(i + 1 < tags.length ? at + 32: 0);
+		}
+		File f = new File(dir, name);
+		Files.write(f.toPath(), b.array());
+		return f;
+	}
+
 	/** alpha 54: the start sound of Windows 3.x with a program started at the same time; lines of the autoexec whose program is nowhere */
 	@Test
 	public void testWin3StartSoundAndMissingCommands() throws Exception {

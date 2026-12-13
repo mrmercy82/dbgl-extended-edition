@@ -443,6 +443,8 @@ public final class ProfileFindings {
 					list.add(plain(prof, "pc98", new Object[0], text.get("dialog.profile.pc98needsdosboxx.short")));
 				// also a CD on the IDE bus, or booting a hard disk image (e.g. Windows 95): better with DOSBox-X
 				String reason = prof.dosboxXReason();
+				if ("chd".equals(reason) && problems.stream().anyMatch(pr -> pr.key().startsWith("chd"))) // alpha 56: DOSBox-X does not mount it either
+					reason = null;
 				if (reason != null) {
 					dosboxX.put(prof, reason);
 					if (!"pc98".equals(reason))
