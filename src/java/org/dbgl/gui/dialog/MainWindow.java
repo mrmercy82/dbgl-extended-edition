@@ -7609,7 +7609,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		String shown = settings_.getValue("gui", "whatsnewversion");
 		if (Constants.PROGRAM_VERSION.equals(shown))
 			return false;
-		if (settings_.isNewSettings() || (profilesList_ == null) || profilesList_.isEmpty()) { // nothing was new for this one
+		if (settings_.isNewSettings()) { // a new installation: nothing was new for it (the list may be filtered: not asked)
 			settings_.setValue("gui", "whatsnewversion", Constants.PROGRAM_VERSION);
 			return false;
 		}

@@ -6,6 +6,17 @@ Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellco
 
 0.101 alpha 56 (in Arbeit)
 --------------------------
+WICHTIG - Umzug der Savestates von DOSBox-X
+  Beim ersten Start zieht diese Version die Savestates von DOSBox-X aus dem
+  Screenshot-Ordner jedes Spiels (captures\<Nummer>\savestates) in den
+  neuen Ordner savestates\<Nummer> um. DBGL sichert sie vorher in einer
+  gesperrten ZIP-Datei und prüft jede Kopie, bevor ein Original entfernt
+  wird. Trotzdem bitte vor dem Update den Ordner captures (oder den ganzen
+  DBGL-Ordner) selbst sichern.
+  Bitte melden, ob der Umzug geklappt hat oder was schiefging (im
+  Vogons-Thread oder als Issue auf GitHub), am besten mit dem Text des
+  Fensters „Neu in dieser Version“ und der Datei logs\dbgl-output.txt.
+
 Neu
 - CD-Abbilder im CHD-Format (.chd, auf Wunsch eines Nutzers): DOSBox-X
   bindet sie wie ISO-Abbilder ein, DBGL behandelt sie jetzt genauso
@@ -90,6 +101,10 @@ Geändert
 - Update mit einem Klick: Nach einem gelungenen Update kommen seine Protokolle
   aus dem Ordner update in den Ordner logs (update-log-<Zeit>.txt,
   updater-output-<Zeit>.txt); der leere Ordner update wird entfernt.
+- Savestates in einem Screenshot-Ordner, den mehrere Profile nutzen (der
+  gemeinsame Ordner aller Screenshots, oder ein Ordner, den ein Import zwei
+  Profilen gab), bleiben, wo sie sind: Sie werden weder umgezogen noch beim
+  Löschen eines dieser Profile entfernt.
 
 Fehler behoben
 - Steam-Einträge, die DOSBox-X direkt starten (ohne „Über DBGL starten“):

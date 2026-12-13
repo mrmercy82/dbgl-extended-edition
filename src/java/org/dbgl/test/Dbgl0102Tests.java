@@ -3500,6 +3500,14 @@ public class Dbgl0102Tests {
 			Files.writeString(new File(oldB, "same.sav").toPath(), "same");
 			Files.writeString(new File(oldB, "other.sav").toPath(), "old one");
 			Files.writeString(new File(oldB, "sub/new.sav").toPath(), "to copy");
+			// a third profile with the folder of screenshots of A (e.g. from an import): A's save states stay where they are, for both
+			org.dbgl.model.aggregate.Profile c = org.dbgl.model.factory.ProfileFactory.create(dbv, null);
+			c.setId(9404);
+			c.setTitle("Game 9404");
+			c.setCapturesFileLocation(a.getCapturesString());
+			assertEquals(oldA, org.dbgl.util.Savestates.oldDir(c));
+			assertEquals(java.util.List.of(), org.dbgl.util.Savestates.toMove(java.util.List.of(a, c)).profiles());
+			assertEquals(java.util.List.of(a), org.dbgl.util.Savestates.toMove(java.util.List.of(a)).profiles());
 			File nowB = org.dbgl.util.Savestates.dir(b);
 			nowB.mkdirs();
 			Files.writeString(new File(nowB, "same.sav").toPath(), "same");

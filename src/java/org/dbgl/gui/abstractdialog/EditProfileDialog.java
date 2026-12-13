@@ -262,7 +262,19 @@ public abstract class EditProfileDialog<T> extends EditConfigurableDialog<T> {
 		org.eclipse.swt.graphics.Image coverImage = null;
 		if (cover != null)
 			try {
-				coverImage = new org.eclipse.swt.graphics.Image(display_, cover.getPath());
+				// at most 400 pixels high (smoothly made smaller): a large scan is not kept whole while the editor is open
+				org.eclipse.swt.graphics.Image full = new org.eclipse.swt.graphics.Image(display_, cover.getPath());
+				org.eclipse.swt.graphics.Rectangle fb = full.getBounds();
+				if (fb.height > 400) {
+					coverImage = new org.eclipse.swt.graphics.Image(display_, Math.max(1, fb.width * 400 / fb.height), 400);
+					org.eclipse.swt.graphics.GC gc = new org.eclipse.swt.graphics.GC(coverImage);
+					gc.setAntialias(SWT.ON);
+					gc.setInterpolation(SWT.HIGH);
+					gc.drawImage(full, 0, 0, fb.width, fb.height, 0, 0, coverImage.getBounds().width, 400);
+					gc.dispose();
+					full.dispose();
+				} else
+					coverImage = full;
 			} catch (org.eclipse.swt.SWTException | IllegalArgumentException e) {
 				coverImage = null; // a picture SWT cannot read: no cover
 			}

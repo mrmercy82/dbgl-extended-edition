@@ -58,6 +58,10 @@ is not "."), settings.conf stays at the top and nothing changes.
 
 SAVE STATES OF DOSBOX-X (from 0.101 alpha 56 on)
 
+Before updating to 0.101 alpha 56 please back up the folder captures (or
+the whole DBGL folder) yourself, and please report whether the move
+worked (Vogons thread or GitHub issue, with logs/dbgl-output.txt).
+
 The save states of DOSBox-X (with "own save states per game" in the
 settings) are kept in savestates/<number of the profile> now. At the first
 start DBGL moves them there from the screenshot folder of each game
@@ -143,6 +147,10 @@ settings.conf ist nicht "."), bleibt settings.conf oben und es aendert sich
 nichts.
 
 SAVESTATES VON DOSBOX-X (ab 0.101 alpha 56)
+
+Vor dem Update auf 0.101 alpha 56 bitte den Ordner captures (oder den
+ganzen DBGL-Ordner) selbst sichern, und bitte melden, ob der Umzug
+geklappt hat (Vogons-Thread oder GitHub-Issue, mit logs/dbgl-output.txt).
 
 Die Savestates von DOSBox-X (mit "eigene Savestates je Spiel" in den
 Einstellungen) liegen jetzt in savestates/<Nummer des Profils>. Beim ersten

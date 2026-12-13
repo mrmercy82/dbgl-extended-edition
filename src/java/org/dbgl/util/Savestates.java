@@ -107,13 +107,15 @@ public final class Savestates {
 		return (!hasFiles(now) && hasFiles(old)) ? old: now;
 	}
 
-	/** the files of the save states of this profile, at both places, in all folders below; none if there are none */
+	/**
+	 * the files of the save states of this profile, at both places, in all folders below; none if there are none. Alpha 56:
+	 * none for a profile whose screenshots are the folder of all screenshots: what is there belongs to all such profiles, so
+	 * deleting one of them leaves it (before, it was kept in savestates\deleted and removed for all)
+	 */
 	public static List<File> files(Profile p) {
 		List<File> result = new ArrayList<>();
-		if (sharedCaptures(p)) {
-			collect(oldDir(p), result);
+		if (sharedCaptures(p))
 			return result;
-		}
 		collect(dir(p), result);
 		collect(oldDir(p), result);
 		return result;
@@ -257,8 +259,13 @@ public final class Savestates {
 		List<Profile> list = new ArrayList<>();
 		int count = 0;
 		long size = 0;
+		// a folder of screenshots that two profiles have (e.g. set so in an import): whose save states are they? they stay
+		// where they are, and both profiles keep using them there (see current)
+		Map<String, Integer> users = new java.util.HashMap<>();
+		for (Profile p: profiles)
+			users.merge(oldDir(p).getAbsolutePath(), 1, Integer::sum);
 		for (Profile p: profiles) {
-			if (!needsMove(p))
+			if (!needsMove(p) || (users.get(oldDir(p).getAbsolutePath()) > 1))
 				continue;
 			List<File> files = new ArrayList<>();
 			collect(oldDir(p), files);
@@ -377,8 +384,9 @@ public final class Savestates {
 
 	/** alpha 56: removes the save states of the profile at both places (asked for when it is deleted, or kept before) */
 	public static void deleteAll(Profile p) {
-		if (!sharedCaptures(p))
-			org.apache.commons.io.FileUtils.deleteQuietly(dir(p));
+		if (sharedCaptures(p))
+			return; // those of all profiles with the folder of all screenshots: left (see files)
+		org.apache.commons.io.FileUtils.deleteQuietly(dir(p));
 		org.apache.commons.io.FileUtils.deleteQuietly(oldDir(p));
 	}
 }

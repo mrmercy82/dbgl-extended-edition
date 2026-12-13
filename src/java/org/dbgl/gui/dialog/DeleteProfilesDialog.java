@@ -76,8 +76,17 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 		// they are in savestates\<number> now (or still in the folder of the screenshots): not ticked they are kept in
 		// savestates\deleted, whatever happens to the screenshots
 		java.util.Map<Profile, Long> withStates = new java.util.LinkedHashMap<>();
+		// alpha 56: a folder of screenshots another profile has too (e.g. from an import): its save states are left alone
+		java.util.Map<String, Integer> users = new java.util.HashMap<>();
+		try {
+			for (Profile p: new org.dbgl.model.repository.ProfileRepository().list("", "", new org.dbgl.model.repository.DosboxVersionRepository().listAll()))
+				users.merge(org.dbgl.util.Savestates.oldDir(p).getAbsolutePath(), 1, Integer::sum);
+		} catch (SQLException e) {
+			// not known: as before
+		}
 		for (Profile prof: profilesToBeDeleted_)
-			if (!org.dbgl.service.FileLocationService.getInstance().isCapturesDir(prof.getCanonicalCaptures())) {
+			if (!org.dbgl.service.FileLocationService.getInstance().isCapturesDir(prof.getCanonicalCaptures())
+					&& (users.getOrDefault(org.dbgl.util.Savestates.oldDir(prof).getAbsolutePath(), 1) <= 1)) {
 				List<java.io.File> states = org.dbgl.util.Savestates.files(prof);
 				if (!states.isEmpty())
 					withStates.put(prof, states.stream().mapToLong(java.io.File::length).sum());
