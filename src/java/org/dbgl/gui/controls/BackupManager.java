@@ -228,6 +228,9 @@ public final class BackupManager {
 		create.setToolTipText(text.get("dialog.backups.tip.create"));
 		Button restoreFile = sideButton(side, text.get("dialog.backups.restorefile"));
 		restoreFile.setToolTipText(text.get("dialog.backups.tip.restorefile"));
+		// alpha 56: the saved games of all profiles set up for it, at once
+		Button saveAll = sideButton(side, text.get("dialog.backups.savegamesall"));
+		saveAll.setToolTipText(text.get("dialog.backups.tip.savegamesall"));
 		new Label(side, SWT.SEPARATOR | SWT.HORIZONTAL).setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
 		Button lock = sideButton(side, text.get("dialog.backups.lock"));
 		Button delete = sideButton(side, text.get("dialog.backups.delete"));
@@ -397,6 +400,11 @@ public final class BackupManager {
 			}
 			dlg.forceActive();
 		});
+		saveAll.addListener(SWT.Selection, e -> {
+			backUpAllSavegames(dlg, text);
+			fill.run();
+			state[0].run();
+		});
 		// alpha 56: a double click opens the backup (the ZIP with the program the system has for it, a folder in the file manager)
 		table.addListener(SWT.DefaultSelection, e -> {
 			int i = table.getSelectionIndex();
@@ -565,6 +573,40 @@ public final class BackupManager {
 		if (!ascending)
 			c = c.reversed();
 		return c.thenComparing(java.util.Comparator.comparingLong(Backup::when).reversed());
+	}
+
+	/** alpha 56: a backup of the saved games of each profile set up for it (patterns on its page "Saved games"), then what was done */
+	static void backUpAllSavegames(Shell dlg, ITextService text) {
+		try {
+			List<org.dbgl.model.aggregate.DosboxVersion> versions = new org.dbgl.model.repository.DosboxVersionRepository().listAll();
+			List<org.dbgl.model.aggregate.Profile> setUp = org.dbgl.util.SavegameBackup.setUp(new org.dbgl.model.repository.ProfileRepository().list("", "", versions));
+			String page = text.get("dialog.template.tab.savegames");
+			if (setUp.isEmpty()) {
+				Mess_.on(dlg).key("dialog.backups.savegamesall.none", new Object[] {page}).display();
+				return;
+			}
+			if (org.dbgl.util.ExecuteUtils.anyDosboxRunning(versions.stream().map(org.dbgl.model.aggregate.DosboxVersion::getCanonicalExecutable).toList())
+					&& !Mess_.on(dlg).key("dialog.backups.savegamesall.running").confirm())
+				return;
+			if (!Mess_.on(dlg).key("dialog.backups.savegamesall.confirm", new Object[] {setUp.size()}).confirm())
+				return;
+			java.util.concurrent.atomic.AtomicInteger progress = new java.util.concurrent.atomic.AtomicInteger();
+			org.dbgl.util.SavegameBackup.AllResult r = BusyTask.run(dlg, text.get("dialog.backups.savegamesall.saving"), progress, setUp.size(),
+				() -> org.dbgl.util.SavegameBackup.backupAll(setUp, progress::incrementAndGet));
+			StringBuilder msg = new StringBuilder(text.get("dialog.backups.savegamesall.done", new Object[] {r.made().size(), r.unchanged().size(), r.nothing().size()}));
+			if (!r.tooLarge().isEmpty())
+				msg.append("\n\n").append(text.get("dialog.backups.savegamesall.toolarge", new Object[] {String.join(", ", r.tooLarge()), page}));
+			if (!r.failed().isEmpty())
+				msg.append("\n\n").append(text.get("dialog.backups.savegamesall.failed", new Object[] {String.join("\n", r.failed())}));
+			if (r.failed().isEmpty())
+				Mess_.on(dlg).txt(msg.toString()).display();
+			else
+				Mess_.on(dlg).txt(msg.toString()).warning();
+		} catch (BusyTask.Cancelled ex) {
+			// stopped: what was made so far stays
+		} catch (Exception ex) {
+			Mess_.on(dlg).exception(ex).warning();
+		}
 	}
 
 	private static Button sideButton(Composite side, String label) {

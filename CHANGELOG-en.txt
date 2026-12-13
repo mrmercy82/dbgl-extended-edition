@@ -32,6 +32,11 @@ New
   open padlock.
 - Settings, TV mode: button "Default colours" for the four buttons of the
   controller.
+- Backups: button "Back up all saved games...". It backs up the saved games of
+  every profile that has files set on its page "Saved games", as "Back up now"
+  there does: unchanged ones are skipped, each profile keeps its number of
+  backups, and a backup over 50 MB is made only where it was allowed. At the end
+  DBGL says what was backed up.
 
 Changed
 - Save states of DOSBox-X are kept in a folder of their own now,

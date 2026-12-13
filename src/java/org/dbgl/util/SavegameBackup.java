@@ -652,6 +652,49 @@ public final class SavegameBackup {
 		return zip;
 	}
 
+	/** alpha 56: what "back up the saved games of all profiles" did, by the titles of the profiles */
+	public record AllResult(List<String> made, List<String> unchanged, List<String> nothing, List<String> tooLarge, List<String> failed) {
+	}
+
+	/** alpha 56: the profiles set up for backups of saved games: with patterns on their page "Saved games" */
+	public static List<Profile> setUp(List<Profile> profiles) {
+		List<Profile> result = new java.util.ArrayList<>();
+		for (Profile p: profiles)
+			if (!load(p).patterns().isBlank())
+				result.add(p);
+		return result;
+	}
+
+	/**
+	 * alpha 56: a backup of the saved games of each of these profiles, as "Back up now" on its page would make it: one with
+	 * the same files as its newest backup is not made again, one from LARGE on only where such backups were allowed for it
+	 * (else told, to be made on its page), each keeps its number of backups and goes to the second place if one is set
+	 *
+	 * @param each told after each profile, may be null
+	 */
+	public static AllResult backupAll(List<Profile> profiles, Runnable each) {
+		AllResult r = new AllResult(new java.util.ArrayList<>(), new java.util.ArrayList<>(), new java.util.ArrayList<>(), new java.util.ArrayList<>(),
+			new java.util.ArrayList<>());
+		for (Profile p: profiles) {
+			try {
+				Map<String, File> files = matching(gameDir(p), load(p).patterns());
+				if (files.isEmpty())
+					r.nothing().add(p.getTitle());
+				else if ((size(files) >= LARGE) && !largeAllowed(p))
+					r.tooLarge().add(p.getTitle());
+				else if (backup(p, null) != null)
+					r.made().add(p.getTitle());
+				else
+					r.unchanged().add(p.getTitle());
+			} catch (IOException | RuntimeException e) {
+				r.failed().add(p.getTitle() + ": " + e.getMessage());
+			}
+			if (each != null)
+				each.run();
+		}
+		return r;
+	}
+
 	private static String commentOf(File zip) {
 		try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(zip)) {
 			return z.getComment();

@@ -3389,6 +3389,15 @@ public class Dbgl0102Tests {
 			assertNotNull(org.dbgl.util.SavegameBackup.backup(p, null));
 			assertEquals(3, old.list().length);
 			assertEquals(1, org.dbgl.util.SavegameBackup.backups(p).size());
+			// alpha 56: all profiles set up at once: unchanged is not made again, a change is
+			assertEquals(1, org.dbgl.util.SavegameBackup.setUp(java.util.List.of(p)).size());
+			org.dbgl.util.SavegameBackup.AllResult all = org.dbgl.util.SavegameBackup.backupAll(java.util.List.of(p), null);
+			assertEquals(1, all.unchanged().size());
+			assertTrue(all.made().isEmpty() && all.failed().isEmpty());
+			Files.writeString(new File(game, "SAVE1.SAV").toPath(), "later");
+			all = org.dbgl.util.SavegameBackup.backupAll(java.util.List.of(p), null);
+			assertEquals(1, all.made().size());
+			assertEquals(1, org.dbgl.util.SavegameBackup.backups(p).size()); // keeps its number
 			// back on an earlier alpha: it makes one at the earlier place; shown, and moved the next time
 			try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(Files.newOutputStream(new File(old, "20261120-100000.zip").toPath()))) {
 				z.putNextEntry(new java.util.zip.ZipEntry("SAVE1.SAV"));

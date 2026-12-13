@@ -35,6 +35,12 @@ Neu
   "Entsperren" zeigt ein geöffnetes Schloss.
 - Einstellungen, TV-Modus: Knopf "Standardfarben" für die vier Knöpfe des
   Controllers.
+- Sicherungen: Knopf „Spielstände aller Profile sichern...“. Er sichert die
+  Spielstände jedes Profils, bei dem auf der Seite „Savegames“ Dateien
+  eingetragen sind, wie „Jetzt sichern“ dort: Unveränderte werden übersprungen,
+  jedes Profil behält seine Anzahl an Sicherungen, und eine Sicherung über 50 MB
+  wird nur gemacht, wo sie erlaubt wurde. Zum Schluss sagt DBGL, was gesichert
+  wurde.
 
 Geändert
 - Savestates von DOSBox-X liegen jetzt in einem eigenen Ordner,
