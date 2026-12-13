@@ -18,6 +18,29 @@ Thema der Extended Edition im VOGONS-Forum (Neuigkeiten, Fragen, Probleme):
 https://www.vogons.org/viewtopic.php?t=113077
 
 
+DAS NEUESTE IN 0.101 ALPHA 56
+-----------------------------
+  - WICHTIG: Die Savestates von DOSBox-X ziehen beim ersten Start aus dem
+    Screenshot-Ordner jedes Spiels in den Ordner savestates um. DBGL fragt
+    vorher ("Jetzt umziehen", "Ordner öffnen", "Später"), sichert sie in
+    einer gesperrten ZIP-Datei und prüft jede Kopie. Bitte vorher den Ordner
+    captures selbst sichern und melden, ob der Umzug geklappt hat.
+  - CD-Abbilder im CHD-Format für DOSBox-X; DBGL sagt, wenn eine CHD-Datei
+    keine lesbare CD enthält (z. B. eine Festplatte von MAME).
+  - Prüfen: Netzwerkkarte NE2000 von DOSBox-X ohne Verbindung (das Laden
+    eines Savestates lässt DOSBox-X sonst abstürzen).
+  - Sicherungen: "Spielstände aller Profile sichern...", Doppelklick öffnet
+    eine Sicherung.
+  - Profileditor (auch für ScummVM-Spiele): das Frontcover auf der
+    Info-Seite.
+  - Fenster "Neu in dieser Version" nach einem Update, mit den Hinweisen
+    des Starts.
+  - Einstellungen: zum zuletzt markierten Profil springen,
+    Standardfarben für den TV-Modus.
+  - Update mit einem Klick: Protokolle im Ordner logs; Pakete mit den
+    Lizenztexten der Bibliotheken.
+
+
 DAS NEUESTE IN 0.101 ALPHA 55
 -----------------------------
   - Einstellungen: settings.conf liegt jetzt im Ordner config; beim ersten

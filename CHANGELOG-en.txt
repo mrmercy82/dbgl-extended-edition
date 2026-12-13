@@ -4,8 +4,8 @@ DBGL Extended Edition - Changes since 0.100 beta 17
 Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source code.
 
 
-0.101 alpha 56 (in progress)
-----------------------------
+0.101 alpha 56 (2026-12-13)
+---------------------------
 IMPORTANT - save states of DOSBox-X move
   At its first start this version moves the save states of DOSBox-X from the
   screenshot folder of each game (captures\<number>\savestates) to the new
@@ -94,8 +94,6 @@ Changed
   the section Profile editor "Show the changes to the configuration file before
   saving" is at the top now; "Mark profiles with problems in the list" is one
   line higher.
-- Notices about CHD files: in paragraphs, each chdman command on a line of its
-  own.
 - Update with one click: after an update that worked, its logs go from the
   folder update to the folder logs (update-log-<time>.txt,
   updater-output-<time>.txt); the empty folder update is removed.
@@ -106,12 +104,11 @@ Changed
 - Empty folders savestates in the screenshot folders (alpha 55 made one before
   each start, also when nothing was saved) are removed at the start. If any file
   is in one, the folder stays. Not while a DOSBox or Steam runs.
+- Steam entries that start DOSBox-X directly (without "Start through DBGL"):
+  DBGL makes the folder for the save states when adding to Steam already, not
+  only before a start from DBGL.
 
 Fixed
-- Steam entries that start DOSBox-X directly (without "Start through DBGL"):
-  DOSBox-X could not save a state ("failed to save the current state") as
-  long as its folder was not there yet; DBGL makes it when adding to Steam
-  now (so far only before a start from DBGL).
 - USB stick: since alpha 55 the folder savestates\deleted (save states of
   deleted profiles) went onto the stick too.
 - Switching the DOSBox version: an image mounted with "mount" for DOSBox

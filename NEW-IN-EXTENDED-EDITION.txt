@@ -17,6 +17,28 @@ Thread of the Extended Edition on VOGONS (news, questions, problems):
 https://www.vogons.org/viewtopic.php?t=113077
 
 
+NEWEST IN 0.101 ALPHA 56
+------------------------
+  - IMPORTANT: at the first start the save states of DOSBox-X move from the
+    screenshot folder of each game to the folder savestates. DBGL asks
+    first ("Move now", "Open folder", "Later"), backs them up in a locked
+    ZIP file and checks every copy. Please back up the folder captures
+    yourself first and report whether the move worked.
+  - CD images in CHD format for DOSBox-X; DBGL says when a CHD file holds
+    no CD it can read (e.g. a hard disk of MAME).
+  - Check: the network card NE2000 of DOSBox-X without a connection
+    (otherwise loading a save state makes DOSBox-X quit).
+  - Backups: "Back up all saved games...", a double click opens a backup.
+  - Profile editor (also for ScummVM games): the front cover on the Info
+    page.
+  - Window "New in this version" after an update, with the notices of the
+    start.
+  - Settings: jump to the profile chosen last, default colours for the TV
+    mode.
+  - Update with one click: logs in the folder logs; packages with the
+    license texts of the libraries.
+
+
 NEWEST IN 0.101 ALPHA 55
 ------------------------
   - Settings: settings.conf is in the folder config now; it moves there at

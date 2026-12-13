@@ -4,8 +4,8 @@ DBGL Extended Edition - Änderungen seit 0.100 beta 17
 Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellcode.
 
 
-0.101 alpha 56 (in Arbeit)
---------------------------
+0.101 alpha 56 (2026-12-13)
+---------------------------
 WICHTIG - Umzug der Savestates von DOSBox-X
   Beim ersten Start zieht diese Version die Savestates von DOSBox-X aus dem
   Screenshot-Ordner jedes Spiels (captures\<Nummer>\savestates) in den
@@ -100,8 +100,6 @@ Geändert
   verknüpfen" ist eingeschaltet. Im Abschnitt Profil-Editor steht "Vor dem
   Speichern zeigen, was sich in der Konfigurationsdatei ändert" jetzt ganz oben;
   "Profile mit Problemen in der Liste markieren" steht eine Zeile höher.
-- Hinweise zu CHD-Dateien: in Absätzen, jeder chdman-Befehl in einer eigenen
-  Zeile.
 - Update mit einem Klick: Nach einem gelungenen Update kommen seine Protokolle
   aus dem Ordner update in den Ordner logs (update-log-<Zeit>.txt,
   updater-output-<Zeit>.txt); der leere Ordner update wird entfernt.
@@ -113,12 +111,11 @@ Geändert
   Start einen an, auch wenn nichts gespeichert wurde) entfernt DBGL beim Start.
   Liegt darin irgendeine Datei, bleibt der Ordner. Nicht, solange eine DOSBox
   oder Steam läuft.
+- Steam-Einträge, die DOSBox-X direkt starten (ohne „Über DBGL starten“): DBGL
+  legt den Ordner für die Savestates schon beim Eintragen in Steam an, nicht
+  erst vor einem Start aus DBGL.
 
 Fehler behoben
-- Steam-Einträge, die DOSBox-X direkt starten (ohne „Über DBGL starten“):
-  DOSBox-X konnte keinen Savestate speichern („failed to save the current
-  state“), solange es den Ordner dafür noch nicht gab; DBGL legt ihn jetzt
-  beim Eintragen in Steam an (bisher nur vor einem Start aus DBGL).
 - USB-Stick: Seit alpha 55 kam der Ordner savestates\deleted (Savestates
   gelöschter Profile) mit auf den Stick.
 - DOSBox-Version umstellen: Ein Abbild, das für DOSBox Staging 0.83 mit
