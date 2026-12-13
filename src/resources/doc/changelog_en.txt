@@ -38,9 +38,12 @@ New
 - Settings, GUI options, profile overview: "Jump to the profile chosen last at
   the start" (the first entry, off). DBGL finds the profile by its number, also
   when the list is sorted otherwise now, and scrolls to it.
-- Profile editor, Info page: "Notes" stands at the top next to its field, below
-  it the front cover of the game if its captures folder has one. Setting "Show
-  the front cover on the Info page" in the section Profile editor (on).
+- Profile editor (also the one for ScummVM games), Info page: "Notes" stands at
+  the top next to its field, below it the front cover of the game if its
+  captures folder has one. A cover is a picture with "cover", "front" or "box"
+  in its name (such as "1-cover.jpg") or the cover art fetched by the profile
+  editor, never one with "back" in its name. Setting "Show the front cover on
+  the Info page" in the section Profile editor (on).
 - Backups: a double click on a backup opens it. The button "Unlock" shows an
   open padlock.
 - Settings, TV mode: button "Default colours" for the four buttons of the
@@ -100,6 +103,9 @@ Changed
   folder of all screenshots, or a folder an import gave to two profiles) stay
   where they are: they are neither moved nor removed when one of these profiles
   is deleted.
+- Empty folders savestates in the screenshot folders (alpha 55 made one before
+  each start, also when nothing was saved) are removed at the start. If any file
+  is in one, the folder stays. Not while a DOSBox or Steam runs.
 
 Fixed
 - Steam entries that start DOSBox-X directly (without "Start through DBGL"):

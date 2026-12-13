@@ -25,10 +25,11 @@ import org.apache.commons.io.FilenameUtils;
 
 
 /**
- * alpha 56: the front cover of a game among the pictures in its captures folder, for the page "Info" of the profile editor.
- * Only a picture that is a cover by its name: one called "cover" (as imports name it), one with "front" in its name, or one
- * fetched as cover art by the profile editor ("000-....jpg"; its screenshots are "000-....png"). Else none: the first
- * screenshot is no cover.
+ * alpha 56: the front cover of a game among the pictures in its captures folder, for the page "Info" of the profile editors.
+ * Only a picture that is a cover by its name, in this order: one called "cover"; one with "front" in its name; one with
+ * "cover", then one with "box" in its name ("1-cover.jpg", "Boxart.png"); one fetched as cover art by the profile editor ("000-....jpg";
+ * its screenshots are "000-....png"). Never one with "back", "spine" or "side" in its name. Else none: the first screenshot
+ * is no cover.
  */
 public final class FrontCover {
 
@@ -38,7 +39,7 @@ public final class FrontCover {
 	public static File of(File capturesDir) {
 		if (capturesDir == null)
 			return null;
-		File[] images = capturesDir.listFiles(f -> f.isFile() && Arrays.asList("png", "jpg", "jpeg", "gif", "bmp").contains(ext(f)));
+		File[] images = capturesDir.listFiles(f -> f.isFile() && Arrays.asList("png", "jpg", "jpeg", "gif", "bmp").contains(ext(f)) && !otherSide(f));
 		if ((images == null) || (images.length == 0))
 			return null;
 		Arrays.sort(images);
@@ -46,12 +47,25 @@ public final class FrontCover {
 			if (FilenameUtils.getBaseName(f.getName()).equalsIgnoreCase("cover"))
 				return f;
 		for (File f: images)
-			if (f.getName().toLowerCase(Locale.ROOT).contains("front"))
+			if (name(f).contains("front"))
 				return f;
+		for (String word: new String[] {"cover", "box"})
+			for (File f: images)
+				if (name(f).contains(word))
+					return f;
 		for (File f: images)
 			if (f.getName().matches("\\d{3}-.*") && (ext(f).equals("jpg") || ext(f).equals("jpeg")))
 				return f;
 		return null;
+	}
+
+	private static boolean otherSide(File f) {
+		String n = name(f);
+		return n.contains("back") || n.contains("spine") || n.contains("side");
+	}
+
+	private static String name(File f) {
+		return FilenameUtils.getBaseName(f.getName()).toLowerCase(Locale.ROOT);
 	}
 
 	private static String ext(File f) {

@@ -251,6 +251,22 @@ public final class Savestates {
 		return empty && dir.delete();
 	}
 
+	/**
+	 * alpha 56: the empty folders "savestates" left at the earlier place (alpha 55 made one before each start, also when
+	 * nothing was saved): removed, only if there is no file in them
+	 *
+	 * @return how many were removed
+	 */
+	public static int removeEmptyEarlierFolders(List<Profile> profiles) {
+		int removed = 0;
+		for (Profile p: profiles) {
+			File old = oldDir(p);
+			if (!sharedCaptures(p) && old.isDirectory() && !hasFiles(old) && removeEmptyFolders(old))
+				removed++;
+		}
+		return removed;
+	}
+
 	/** what is about to move: the profiles with save states at the earlier place, the number of files and their size */
 	public record ToMove(List<Profile> profiles, int files, long size) {
 	}

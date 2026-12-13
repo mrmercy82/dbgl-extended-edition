@@ -3569,6 +3569,15 @@ public class Dbgl0102Tests {
 				assertFalse(oldA.exists());
 				for (File f: org.apache.commons.io.FileUtils.listFiles(org.dbgl.util.Savestates.root(), null, true))
 					assertFalse(f.getPath(), f.getName().endsWith(".dbgl-part"));
+				// alpha 56: an empty folder left at the earlier place (alpha 55 made one before each start) goes, one with a file stays
+				new File(oldA, "slot").mkdirs();
+				assertEquals(1, org.dbgl.util.Savestates.removeEmptyEarlierFolders(java.util.List.of(a)));
+				assertFalse(oldA.exists());
+				new File(oldA, "slot").mkdirs();
+				Files.writeString(new File(oldA, "slot/4.sav").toPath(), "keep");
+				assertEquals(0, org.dbgl.util.Savestates.removeEmptyEarlierFolders(java.util.List.of(a)));
+				assertTrue(new File(oldA, "slot/4.sav").isFile());
+				org.apache.commons.io.FileUtils.deleteQuietly(oldA);
 			} finally {
 				org.dbgl.util.Savestates.copyOnlyForTests(false);
 			}
@@ -4862,7 +4871,11 @@ public class Dbgl0102Tests {
 			Files.write(new File(caps, "000-Title screen.png").toPath(), new byte[1]);
 			assertNull(org.dbgl.util.FrontCover.of(caps)); // a screenshot is no cover
 			Files.write(new File(caps, "001-Back Cover.jpg").toPath(), new byte[1]);
-			assertEquals("001-Back Cover.jpg", org.dbgl.util.FrontCover.of(caps).getName()); // cover art fetched by the editor
+			assertNull(org.dbgl.util.FrontCover.of(caps)); // the back is no front cover
+			Files.write(new File(caps, "003-Box.jpg").toPath(), new byte[1]);
+			assertEquals("003-Box.jpg", org.dbgl.util.FrontCover.of(caps).getName());
+			Files.write(new File(caps, "1-cover.jpg").toPath(), new byte[1]);
+			assertEquals("1-cover.jpg", org.dbgl.util.FrontCover.of(caps).getName()); // "cover" in its name
 			Files.write(new File(caps, "002-Front Cover.jpg").toPath(), new byte[1]);
 			assertEquals("002-Front Cover.jpg", org.dbgl.util.FrontCover.of(caps).getName());
 			Files.write(new File(caps, "Cover.PNG").toPath(), new byte[1]);

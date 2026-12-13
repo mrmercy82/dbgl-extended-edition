@@ -320,9 +320,9 @@ public final class ScummvmEditDialogs {
 			});
 		}
 
-		Label notesLabel = new Label(main, SWT.NONE);
-		notesLabel.setText(text.get("dialog.profile.notes"));
-		notesLabel.setLayoutData(new GridData(SWT.BEGINNING, SWT.BEGINNING, false, false));
+		// alpha 56: below the word the front cover of the game, if it has one (as in the editor of DOS games)
+		org.dbgl.gui.controls.NotesCell.create(main, text.get("dialog.profile.notes"), (profile.getId() >= 0)
+			&& org.dbgl.service.SettingsService.getInstance().getBooleanValue("gui", "showcoverininfo") ? org.dbgl.util.FrontCover.of(profile.getCanonicalCaptures()): null);
 		Text notes = new Text(main, SWT.BORDER | SWT.MULTI | SWT.WRAP | SWT.V_SCROLL);
 		GridData nd = new GridData(SWT.FILL, SWT.FILL, true, true, 3, 1);
 		nd.heightHint = 110;

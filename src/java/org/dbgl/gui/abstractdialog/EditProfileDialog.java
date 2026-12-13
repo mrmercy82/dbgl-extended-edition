@@ -247,57 +247,10 @@ public abstract class EditProfileDialog<T> extends EditConfigurableDialog<T> {
 			startHint_.setMessage(text_.get(cdChangeKey(configurable)));
 		
 		// alpha 56: "Notes" at the top of its row (as in the editor of ScummVM games), below it the front cover of the game if it
-		// has one, its bottom on the bottom of the notes (setting "showcoverininfo")
-		Composite notesCell = new Composite(composite, SWT.NONE);
-		org.eclipse.swt.layout.GridLayout notesCellLayout = new org.eclipse.swt.layout.GridLayout(1, false);
-		notesCellLayout.marginWidth = 0;
-		notesCellLayout.marginHeight = 0;
-		notesCell.setLayout(notesCellLayout);
-		notesCell.setLayoutData(new GridData(SWT.FILL, SWT.FILL, false, true));
-		org.eclipse.swt.widgets.Label notesLabel = new org.eclipse.swt.widgets.Label(notesCell, SWT.NONE);
-		notesLabel.setText(text_.get("dialog.profile.notes"));
-		notesLabel.setLayoutData(new GridData(SWT.BEGINNING, SWT.BEGINNING, false, false));
-		java.io.File cover = (configurable instanceof Profile coverOf) && (coverOf.getId() >= 0) && settings_.getBooleanValue("gui", "showcoverininfo")
-			? org.dbgl.util.FrontCover.of(coverOf.getCanonicalCaptures()): null;
-		org.eclipse.swt.graphics.Image coverImage = null;
-		if (cover != null)
-			try {
-				// at most 400 pixels high (smoothly made smaller): a large scan is not kept whole while the editor is open
-				org.eclipse.swt.graphics.Image full = new org.eclipse.swt.graphics.Image(display_, cover.getPath());
-				org.eclipse.swt.graphics.Rectangle fb = full.getBounds();
-				if (fb.height > 400) {
-					coverImage = new org.eclipse.swt.graphics.Image(display_, Math.max(1, fb.width * 400 / fb.height), 400);
-					org.eclipse.swt.graphics.GC gc = new org.eclipse.swt.graphics.GC(coverImage);
-					gc.setAntialias(SWT.ON);
-					gc.setInterpolation(SWT.HIGH);
-					gc.drawImage(full, 0, 0, fb.width, fb.height, 0, 0, coverImage.getBounds().width, 400);
-					gc.dispose();
-					full.dispose();
-				} else
-					coverImage = full;
-			} catch (org.eclipse.swt.SWTException | IllegalArgumentException e) {
-				coverImage = null; // a picture SWT cannot read: no cover
-			}
-		if (coverImage != null) {
-			final org.eclipse.swt.graphics.Image img = coverImage;
-			org.eclipse.swt.widgets.Canvas coverCanvas = new org.eclipse.swt.widgets.Canvas(notesCell, SWT.DOUBLE_BUFFERED);
-			GridData coverData = new GridData(SWT.FILL, SWT.FILL, true, true);
-			coverData.widthHint = 1; // as wide as the column of the labels, which it does not widen
-			coverData.heightHint = 1;
-			coverCanvas.setLayoutData(coverData);
-			coverCanvas.setToolTipText(cover.getName());
-			coverCanvas.addPaintListener(e -> {
-				org.eclipse.swt.graphics.Rectangle area = coverCanvas.getClientArea(), size = img.getBounds();
-				if ((area.width <= 0) || (area.height <= 0))
-					return;
-				double f = Math.min(1.0, Math.min((double)area.width / size.width, (double)area.height / size.height));
-				int w = Math.max(1, (int)(size.width * f)), h = Math.max(1, (int)(size.height * f));
-				e.gc.setAntialias(SWT.ON);
-				e.gc.setInterpolation(SWT.HIGH);
-				e.gc.drawImage(img, 0, 0, size.width, size.height, 0, area.height - h, w, h);
-			});
-			coverCanvas.addDisposeListener(e -> img.dispose());
-		}
+		// has one (setting "showcoverininfo")
+		org.dbgl.gui.controls.NotesCell.create(composite, text_.get("dialog.profile.notes"),
+			(configurable instanceof Profile coverOf) && (coverOf.getId() >= 0) && settings_.getBooleanValue("gui", "showcoverininfo")
+				? org.dbgl.util.FrontCover.of(coverOf.getCanonicalCaptures()): null);
 		notes_ = Chain.on(composite).txt(t -> t.horSpan(5).multi().wrap()).profile(Profile::getNotes, Profile::setNotes).build(metaControls_).init(configurable).getText();
 		notes_.setFont(stringToFont(display_, settings_.getValues("gui", "notesfont"), notes_.getFont()));
 		notes_.addDisposeListener(e -> notes_.getFont().dispose());

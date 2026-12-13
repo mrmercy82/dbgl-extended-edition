@@ -40,10 +40,12 @@ Neu
   markierten Profil springen" (als erster Eintrag, ausgeschaltet). DBGL findet
   das Profil an seiner Nummer, auch wenn die Liste inzwischen anders sortiert
   ist, und blättert dorthin.
-- Profileditor, Info-Seite: "Informationen" steht oben neben dem Textfeld,
-  darunter das Frontcover des Spiels, wenn sein Screenshot-Ordner eines hat.
-  Einstellung "Frontcover auf der Info-Seite anzeigen" im Abschnitt
-  Profil-Editor (eingeschaltet).
+- Profileditor (auch der für ScummVM-Spiele), Info-Seite: "Informationen" steht
+  oben neben dem Textfeld, darunter das Frontcover des Spiels, wenn sein
+  Screenshot-Ordner eines hat. Als Cover gilt ein Bild mit "cover", "front" oder
+  "box" im Namen (etwa "1-cover.jpg") oder ein vom Profileditor geholtes Cover,
+  nie eines mit "back" im Namen. Einstellung "Frontcover auf der Info-Seite
+  anzeigen" im Abschnitt Profil-Editor (eingeschaltet).
 - Sicherungen: Ein Doppelklick auf eine Sicherung öffnet sie. Der Knopf
   "Entsperren" zeigt ein geöffnetes Schloss.
 - Einstellungen, TV-Modus: Knopf "Standardfarben" für die vier Knöpfe des
@@ -107,6 +109,10 @@ Geändert
   gemeinsame Ordner aller Screenshots, oder ein Ordner, den ein Import zwei
   Profilen gab), bleiben, wo sie sind: Sie werden weder umgezogen noch beim
   Löschen eines dieser Profile entfernt.
+- Leere Ordner savestates in den Screenshot-Ordnern (alpha 55 legte vor jedem
+  Start einen an, auch wenn nichts gespeichert wurde) entfernt DBGL beim Start.
+  Liegt darin irgendeine Datei, bleibt der Ordner. Nicht, solange eine DOSBox
+  oder Steam läuft.
 
 Fehler behoben
 - Steam-Einträge, die DOSBox-X direkt starten (ohne „Über DBGL starten“):

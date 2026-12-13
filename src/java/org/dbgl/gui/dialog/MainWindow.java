@@ -573,6 +573,11 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				settings_.setValue("gui", "savestatesproblemstold", problems);
 			}
 		}
+		// alpha 56: empty folders of the earlier place go (not while a DOSBox or Steam runs: an entry of Steam not fitted yet
+		// may still give DOSBox-X that folder, which does not make it itself)
+		if (atStart && !org.dbgl.util.SteamShortcuts.steamRunning()
+				&& !ExecuteUtils.anyDosboxRunning(dbversionsList_.stream().map(DosboxVersion::getCanonicalExecutable).toList()))
+			org.dbgl.util.Savestates.removeEmptyEarlierFolders(all);
 		if (atStart)
 			fixSteamSavedirs(all);
 	}
