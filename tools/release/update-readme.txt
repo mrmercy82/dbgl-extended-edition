@@ -19,7 +19,9 @@ Unzip it into a folder of its own and start launch.exe (Windows), dbgl
 https://adoptium.net/temurin/releases/?version=21
 
 
-UPDATE (DBGL 0.92 to 0.100 beta 17, or an earlier DBGL Extended Edition alpha)
+UPDATING AN EXISTING INSTALLATION
+(the official DBGL from 0.92 up to 0.100 beta 17, or an older version of
+the DBGL Extended Edition)
 
 1. Close DBGL. Java 21 must be installed (or come with the Windows package).
 2. Unzip this archive into your DBGL folder and replace existing files.
@@ -104,7 +106,9 @@ oder DBGL.app (macOS) starten. Linux und macOS brauchen Java 21:
 https://adoptium.net/temurin/releases/?version=21
 
 
-UPDATE (DBGL 0.92 bis 0.100 beta 17 oder eine fruehere Alpha der DBGL Extended Edition)
+EINE BESTEHENDE INSTALLATION AKTUALISIEREN
+(das offizielle DBGL von 0.92 bis 0.100 beta 17 oder eine aeltere Version
+der DBGL Extended Edition)
 
 1. DBGL schliessen. Java 21 muss installiert sein (oder im Windows-Paket
    mitgekommen sein).

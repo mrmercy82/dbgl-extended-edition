@@ -6,12 +6,14 @@ Ronald Blankendaal (https://dbgl.org), who is not involved in it.
 Inoffizielle, unabhaengige Weiterfuehrung von DBGL 0.100 beta 17 von
 Ronald Blankendaal (https://dbgl.org), der daran nicht beteiligt ist.
 
-update\    Unzip over an existing DBGL 0.92 to 0.100 beta 17 or an earlier
-           DBGL Extended Edition 0.101 alpha (copy the DBGL folder and all
-           DOSBox folders first). See update-readme.txt.
-           Ueber eine bestehende Installation von DBGL 0.92 bis 0.100 beta 17
-           oder eine fruehere DBGL Extended Edition 0.101 alpha entpacken
-           (vorher den DBGL-Ordner und alle DOSBox-Ordner kopieren).
+update\    Unzip over an existing installation: the official DBGL (any version
+           from 0.92 up to 0.100 beta 17) or an older version of the DBGL
+           Extended Edition (copy the DBGL folder and all DOSBox folders
+           first). See update-readme.txt.
+           Ueber eine bestehende Installation entpacken: das offizielle DBGL
+           (eine Version von 0.92 bis 0.100 beta 17) oder eine aeltere
+           Version der DBGL Extended Edition (vorher den DBGL-Ordner und
+           alle DOSBox-Ordner kopieren).
            Siehe update-readme.txt.
 source\    Complete source code (GPL) and patch against 0.100 beta 17.
            Vollstaendiger Quellcode (GPL) und Patch gegen 0.100 beta 17.

@@ -63,8 +63,8 @@ This is an alpha version. Keep backups of your games and of the DBGL
 folder, on macOS also of ~/Library/dbgl (File menu > Manage backups).
 
 
-Already using DBGL 0.92 to 0.100 beta 17 or an earlier DBGL Extended
-Edition 0.101 alpha?
+Updating an existing installation? (the official DBGL, any version from
+0.92 up to 0.100 beta 17, or an older version of the Extended Edition)
 -----------------------------------------------------------------------
 Windows and Linux: you do not need this package. Unzip the update package
 (dbgl-<version>-update.zip from the same download page) over your DBGL
@@ -152,8 +152,9 @@ Dies ist eine Alpha-Version. Bitte Sicherungen der Spiele und des
 DBGL-Ordners behalten, auf dem Mac auch von ~/Library/dbgl (Menue Datei >
 Sicherungen verwalten).
 
-Wer schon DBGL 0.92 bis 0.100 beta 17 oder eine fruehere DBGL Extended
-Edition 0.101 alpha benutzt:
+Eine bestehende Installation aktualisieren (das offizielle DBGL, eine
+Version von 0.92 bis 0.100 beta 17, oder eine aeltere Version der Extended
+Edition):
 Windows und Linux: Dieses Paket ist nicht noetig. Das Update-Paket
 (dbgl-<Version>-update.zip von derselben Download-Seite) ueber den
 DBGL-Ordner entpacken; ab DBGL Extended Edition 0.101 alpha 46 erledigt
