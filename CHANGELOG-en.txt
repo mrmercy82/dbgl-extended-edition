@@ -43,7 +43,7 @@ Changed
   deleted profiles.
 
 Fixed
-- Steam entries that start DOSBox-X directly (without "Start via DBGL"):
+- Steam entries that start DOSBox-X directly (without "Start through DBGL"):
   DOSBox-X could not save a state ("failed to save the current state") as
   long as its folder was not there yet; DBGL makes it when adding to Steam
   now (so far only before a start from DBGL).
