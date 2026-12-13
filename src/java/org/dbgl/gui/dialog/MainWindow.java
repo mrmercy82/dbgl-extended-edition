@@ -514,6 +514,23 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			}
 			boolean first = !org.dbgl.util.Savestates.packedBefore();
 			File backups = BackupService.backupDir();
+			// alpha 56: the first time asked before (an update with one click comes from the version before, which cannot warn):
+			// whoever wants to back them up first chooses "Later"; until then DOSBox-X keeps using the earlier place
+			if (first) {
+				File captures = FileLocationService.getInstance().getCapturesDir();
+				while (true) {
+					int answer = org.dbgl.gui.controls.Choice.ask(shell_, text_.get("dialog.savestates.ask.title"), text_.get("dialog.savestates.ask",
+						new Object[] {todo.profiles().size(), org.dbgl.util.DiskUsage.format(todo.size(), uiLocale()), captures.getPath()}), SWT.ICON_WARNING,
+						text_.get("dialog.savestates.ask.now"), text_.get("dialog.savestates.ask.open"), text_.get("dialog.savestates.ask.later"));
+					if (answer == 1) {
+						SystemUtils.openDirForViewing(captures, shell_);
+						continue;
+					}
+					if (answer != 0)
+						return; // later (also closed): asked again at the next start
+					break;
+				}
+			}
 			if (first && !org.dbgl.util.Savestates.roomToPack(backups, todo.size())) {
 				if (!Mess_.on(shell_).key("dialog.savestates.nospace", new Object[] {org.dbgl.util.DiskUsage.format(todo.size(), uiLocale()), backups.getPath()}).confirm())
 					return; // later: they stay at the earlier place, DOSBox-X uses them there

@@ -12,7 +12,9 @@ IMPORTANT - save states of DOSBox-X move
   folder savestates\<number>. DBGL backs them up in a locked ZIP file first
   and checks each copy before an original is removed. All the same, please
   back up the folder captures (or the whole DBGL folder) yourself before
-  updating.
+  updating. Before the move DBGL asks once: "Move now", "Open folder" or
+  "Later" (then everything stays as it is, and the question comes again at
+  the next start).
   Please report whether the move worked or what went wrong (in the Vogons
   thread or as an issue on GitHub), best with the text of the window "New in
   this version" and the file logs\dbgl-output.txt.

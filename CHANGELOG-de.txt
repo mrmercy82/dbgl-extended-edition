@@ -12,7 +12,9 @@ WICHTIG - Umzug der Savestates von DOSBox-X
   neuen Ordner savestates\<Nummer> um. DBGL sichert sie vorher in einer
   gesperrten ZIP-Datei und prüft jede Kopie, bevor ein Original entfernt
   wird. Trotzdem bitte vor dem Update den Ordner captures (oder den ganzen
-  DBGL-Ordner) selbst sichern.
+  DBGL-Ordner) selbst sichern. Vor dem Umzug fragt DBGL einmal nach:
+  „Jetzt umziehen“, „Ordner öffnen“ oder „Später“ (dann bleibt alles, wie
+  es ist, und die Frage kommt beim nächsten Start wieder).
   Bitte melden, ob der Umzug geklappt hat oder was schiefging (im
   Vogons-Thread oder als Issue auf GitHub), am besten mit dem Text des
   Fensters „Neu in dieser Version“ und der Datei logs\dbgl-output.txt.
