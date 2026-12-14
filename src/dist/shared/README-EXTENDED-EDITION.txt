@@ -39,6 +39,16 @@ Windows:  unpack the archive into a folder of your own (not into "Program
           one in the PATH.
           launch.exe is not signed: if SmartScreen says "Windows protected
           your PC", click "More info", then "Run anyway".
+          Instead of the archive there is a setup ("...-windows-setup.exe",
+          with Java 21): it installs for the signed-in user without
+          administrator rights, adds an entry to the Start menu and can be
+          uninstalled in the Windows settings; a newer setup updates an
+          installed version. DBGL can also be installed with Scoop:
+            scoop bucket add dbgl https://github.com/mrmercy82/scoop-dbgl
+            scoop install dbgl/dbgl-ee
+          Both keep profiles, settings and games in %LOCALAPPDATA%\DBGL,
+          where they stay when DBGL is uninstalled (with the archive they
+          are kept in the folder of DBGL).
 Linux:    unpack the archive, then start ./dbgl. DOSBox is not included:
           install it with your distribution and add it on the tab "DOSBox
           versions". DBGL keeps its data in your home folder.
@@ -125,6 +135,17 @@ Windows:  Archiv in einen eigenen Ordner entpacken (nicht unter
           launch.exe ist nicht signiert: Meldet SmartScreen "Der Computer
           wurde durch Windows geschuetzt", auf "Weitere Informationen" und
           dann "Trotzdem ausfuehren" klicken.
+          Statt des Archivs gibt es ein Setup ("...-windows-setup.exe", mit
+          Java 21): Es installiert ohne Administratorrechte fuer den
+          angemeldeten Benutzer, legt einen Eintrag im Startmenue an und
+          laesst sich ueber die Windows-Einstellungen deinstallieren; ein
+          neueres Setup aktualisiert eine installierte Version. DBGL laesst
+          sich auch mit Scoop installieren:
+            scoop bucket add dbgl https://github.com/mrmercy82/scoop-dbgl
+            scoop install dbgl/dbgl-ee
+          Bei beiden liegen Profile, Einstellungen und Spiele in
+          %LOCALAPPDATA%\DBGL und bleiben beim Deinstallieren erhalten (beim
+          Archiv liegen sie im Ordner von DBGL).
 Linux:    Archiv entpacken, dann ./dbgl starten. DOSBox liegt nicht bei:
           ueber die Distribution installieren und auf dem Reiter
           "DOSBox-Versionen" eintragen. DBGL legt seine Daten im

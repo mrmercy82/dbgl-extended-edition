@@ -25,11 +25,13 @@ https://adoptium.net/temurin/releases/?version=21
 No DBGL yet? Take the stand-alone package for your system instead
 (DBGL-Extended-Edition-0.101alpha@N@-windows.zip with Java,
 -windows-without-java.zip, -linux.tar.xz, -macos-x86.tar.gz or
--macos-arm.tar.gz); it needs no other DBGL.
+-macos-arm.tar.gz); it needs no other DBGL. For Windows there is also a
+setup (-windows-setup.exe).
 Noch kein DBGL? Stattdessen das eigenstaendige Paket fuer das eigene
 System nehmen (DBGL-Extended-Edition-0.101alpha@N@-windows.zip mit Java,
 -windows-without-java.zip, -linux.tar.xz, -macos-x86.tar.gz oder
--macos-arm.tar.gz); es braucht kein anderes DBGL.
+-macos-arm.tar.gz); es braucht kein anderes DBGL. Fuer Windows gibt es
+auch ein Setup (-windows-setup.exe).
 
 License / Lizenz: GPL version 2 or later / oder spaeter.
 
