@@ -424,24 +424,25 @@ public class FileLocationService {
 	}
 
 	/**
-	 * alpha 57: a DOSBox Staging or DOSBox-X installed on Linux (e.g. with the package manager), as "Locate DOSBox" does not
-	 * know them (it looks for the official DOSBox): the program found first, or null
+	 * alpha 57: the DOSBox Staging and DOSBox-X installed on Linux (e.g. with the package manager), as "Locate DOSBox" does not
+	 * know them (it looks for the official DOSBox): one program of each at most, Staging first
 	 */
-	public static File findLinuxFork() {
-		if (!SystemUtils.IS_LINUX)
-			return null;
-		return findForkIn(linuxProgramDirs());
+	public static List<File> findLinuxForks() {
+		return SystemUtils.IS_LINUX ? findForksIn(linuxProgramDirs()): List.of();
 	}
 
 	/** the same for the folders given (for tests on any system) */
-	public static File findForkIn(List<String> dirs) {
+	public static List<File> findForksIn(List<String> dirs) {
+		List<File> found = new ArrayList<>();
 		for (String name: List.of("dosbox-staging", "dosbox-x"))
 			for (String dir: dirs) {
 				File exe = new File(dir, name);
-				if (exe.isFile() && exe.canExecute())
-					return exe;
+				if (exe.isFile() && exe.canExecute()) {
+					found.add(exe);
+					break;
+				}
 			}
-		return null;
+		return found;
 	}
 
 	private SearchResult findDosbox(String versionToSearch) {

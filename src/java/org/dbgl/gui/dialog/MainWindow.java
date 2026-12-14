@@ -7579,26 +7579,51 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 
 	private void doLocateDosbox(boolean interactive) {
 		SearchResult result = FileLocationService.getInstance().findDosbox();
-		if (result.result_ == ResultType.NOTFOUND) {
-			// alpha 57, Linux: no official DOSBox, but a DOSBox Staging or DOSBox-X of the system: offered in the window "Add DOSBox
-			// version", with a configuration file of DBGL's own (in the data folder; the one of the user is left alone)
-			File fork = interactive ? FileLocationService.findLinuxFork(): null;
-			if (fork != null) {
-				org.dbgl.util.DosboxVersionDetector.Result d = org.dbgl.util.DosboxVersionDetector.detect(fork, fork.getParentFile(), false);
-				boolean x = fork.getName().contains("dosbox-x");
-				org.dbgl.model.DosboxFamily fam = x ? SettingsService.DOSBOX_X_DOSBOX_FAM: SettingsService.STAGING_DOSBOX_FAM;
-				String family = d != null ? d.family_: fam.title_;
-				String version = d != null ? d.version_: fam.versions_.get(fam.versions_.size() - 1);
-				File conf = new File(new File(FileLocationService.getInstance().getDataDir(), org.dbgl.util.Scummvm.CONF_DIR), x ? "dosbox-x.conf": "dosbox-staging.conf");
-				conf.getParentFile().mkdirs();
-				boolean first = BaseRepository.findDefault(dbversionsList_) == null;
-				DosboxVersion fresh = DosboxVersionFactory.create(family + " " + version, family, version, first, true, false, null, fork.getParentFile().getAbsolutePath(), fork.getAbsolutePath(),
-					StringUtils.EMPTY, conf.getAbsolutePath());
-				DosboxVersion added = new EditDosboxVersionDialog(shell_, first, fresh).open();
-				if (added != null)
-					updateDosboxVersionList(added);
+		// alpha 57, Linux, asked for by hand (menu, welcome wizard): also a DOSBox Staging and a DOSBox-X of the system; of several
+		// not entered yet the user chooses one, or all (each then in the window "Add DOSBox version")
+		if (interactive && SystemUtils.IS_LINUX) {
+			List<String> labels = new ArrayList<>();
+			List<Runnable> adds = new ArrayList<>();
+			if ((result.result_ != ResultType.NOTFOUND) && !dosboxEntered(result.dosbox_.getCanonicalExecutable())) {
+				labels.add(result.dosbox_.getTitle() + "  (" + result.dosbox_.getCanonicalExecutable() + ")");
+				adds.add(() -> {
+					DosboxVersion dbversion = new EditDosboxVersionDialog(shell_, BaseRepository.findDefault(dbversionsList_) == null, result.dosbox_).open();
+					if (dbversion != null)
+						updateDosboxVersionList(dbversion);
+				});
+			}
+			for (File fork: FileLocationService.findLinuxForks()) {
+				if (dosboxEntered(fork))
+					continue;
+				DosboxVersion fresh = linuxFork(fork);
+				labels.add(fresh.getTitle() + "  (" + fork + ")");
+				adds.add(() -> {
+					fresh.setDefault(BaseRepository.findDefault(dbversionsList_) == null);
+					DosboxVersion added = new EditDosboxVersionDialog(shell_, BaseRepository.findDefault(dbversionsList_) == null, fresh).open();
+					if (added != null)
+						updateDosboxVersionList(added);
+				});
+			}
+			if (adds.size() == 1) {
+				adds.get(0).run();
 				return;
 			}
+			if (adds.size() > 1) {
+				List<String> buttons = new ArrayList<>();
+				for (String label: labels)
+					buttons.add(label.substring(0, label.indexOf("  (")));
+				buttons.add(text_.get("dialog.locatedosbox.all"));
+				buttons.add(text_.get("button.cancel"));
+				int choice = org.dbgl.gui.controls.Choice.ask(shell_, text_.get("dialog.main.menu.locatedosbox").replace("&", "").replace("...", ""),
+					text_.get("dialog.locatedosbox.several", new Object[] {String.join("\n", labels)}), SWT.ICON_QUESTION, buttons.toArray(new String[0]));
+				if ((choice >= 0) && (choice < adds.size()))
+					adds.get(choice).run();
+				else if (choice == adds.size())
+					adds.forEach(Runnable::run);
+				return;
+			}
+		}
+		if (result.result_ == ResultType.NOTFOUND) {
 			Mess_.on(shell_).key("dialog.locatedosbox.notice.notfound").warning();
 			// alpha 57: asked for by hand (menu, welcome wizard): the window to enter it by hand follows, as the notice says
 			if (interactive)
@@ -7620,6 +7645,35 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			if (dbversion != null)
 				updateDosboxVersionList(dbversion);
 		}
+	}
+
+	private boolean dosboxEntered(File executable) {
+		if (executable == null)
+			return false;
+		File wanted;
+		try {
+			wanted = executable.getCanonicalFile();
+		} catch (IOException e) {
+			wanted = executable.getAbsoluteFile();
+		}
+		File exe = wanted;
+		return dbversionsList_.stream().anyMatch(v -> exe.equals(v.getCanonicalExecutable()));
+	}
+
+	/**
+	 * alpha 57: a DOSBox Staging or DOSBox-X of the system (Linux) as a version to enter: family and version as read from the
+	 * program, a configuration file of DBGL's own in the data folder (the one of the user is left alone)
+	 */
+	private DosboxVersion linuxFork(File fork) {
+		org.dbgl.util.DosboxVersionDetector.Result d = org.dbgl.util.DosboxVersionDetector.detect(fork, fork.getParentFile(), false);
+		boolean x = fork.getName().contains("dosbox-x");
+		org.dbgl.model.DosboxFamily fam = x ? SettingsService.DOSBOX_X_DOSBOX_FAM: SettingsService.STAGING_DOSBOX_FAM;
+		String family = d != null ? d.family_: fam.title_;
+		String version = d != null ? d.version_: fam.versions_.get(fam.versions_.size() - 1);
+		File conf = new File(new File(FileLocationService.getInstance().getDataDir(), org.dbgl.util.Scummvm.CONF_DIR), x ? "dosbox-x.conf": "dosbox-staging.conf");
+		conf.getParentFile().mkdirs();
+		return DosboxVersionFactory.create(family + " " + version, family, version, BaseRepository.findDefault(dbversionsList_) == null, true, false, null,
+			fork.getParentFile().getAbsolutePath(), fork.getAbsolutePath(), StringUtils.EMPTY, conf.getAbsolutePath());
 	}
 
 	/**

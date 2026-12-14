@@ -8996,24 +8996,24 @@ public class Dbgl0102Tests {
 	}
 	@Test
 	public void testFindLinuxFork() throws Exception {
-		// alpha 57: a DOSBox Staging or DOSBox-X of the system, by the name of its program; Staging first; not a file that cannot be run
+		// alpha 57: a DOSBox Staging or DOSBox-X of the system, by the names of their programs; Staging first; not a file that cannot be run
 		File a = Files.createTempDirectory("dbglfork").toFile(), b = Files.createTempDirectory("dbglfork").toFile();
 		try {
 			List<String> dirs = List.of(a.getPath(), b.getPath());
-			assertNull(org.dbgl.service.FileLocationService.findForkIn(dirs));
+			assertTrue(org.dbgl.service.FileLocationService.findForksIn(dirs).isEmpty());
 			File x = new File(b, "dosbox-x");
 			Files.write(x.toPath(), new byte[] {1});
 			x.setExecutable(false);
 			if (!x.canExecute()) // (as root every file can be run)
-				assertNull(org.dbgl.service.FileLocationService.findForkIn(dirs));
+				assertTrue(org.dbgl.service.FileLocationService.findForksIn(dirs).isEmpty());
 			x.setExecutable(true);
-			assertEquals(x, org.dbgl.service.FileLocationService.findForkIn(dirs));
+			assertEquals(List.of(x), org.dbgl.service.FileLocationService.findForksIn(dirs));
 			File s = new File(b, "dosbox-staging");
 			Files.write(s.toPath(), new byte[] {1});
 			s.setExecutable(true);
-			assertEquals(s, org.dbgl.service.FileLocationService.findForkIn(dirs));
+			assertEquals(List.of(s, x), org.dbgl.service.FileLocationService.findForksIn(dirs));
 			new File(a, "dosbox").mkdir();
-			assertEquals(s, org.dbgl.service.FileLocationService.findForkIn(dirs));
+			assertEquals(List.of(s, x), org.dbgl.service.FileLocationService.findForksIn(dirs));
 		} finally {
 			org.apache.commons.io.FileUtils.deleteDirectory(a);
 			org.apache.commons.io.FileUtils.deleteDirectory(b);
