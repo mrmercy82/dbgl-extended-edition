@@ -14,6 +14,13 @@ Neu
   dabei in %LOCALAPPDATA%\DBGL, nicht im Ordner von Scoop. Ein so
   installiertes DBGL bietet kein Update mit einem Klick an, sondern nennt den
   Befehl von Scoop.
+- Windows-Installer: neu gibt es DBGL Extended Edition auch als Setup
+  (...-windows-setup.exe, mit Java). Es installiert ohne Administratorrechte
+  für den angemeldeten Benutzer, legt einen Eintrag im Startmenü an (auf
+  Wunsch auch auf dem Desktop) und lässt sich über die Windows-Einstellungen
+  wieder deinstallieren. Profile, Einstellungen und Spiele liegen in
+  %LOCALAPPDATA%\DBGL und bleiben beim Deinstallieren erhalten. Das Setup ist
+  auch die Grundlage für winget.
 
 0.101 alpha 56 (2026-12-13)
 ---------------------------

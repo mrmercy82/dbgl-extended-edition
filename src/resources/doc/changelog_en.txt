@@ -13,6 +13,12 @@ New
   dbgl/dbgl-ee). Profiles, settings and games are kept in %LOCALAPPDATA%\DBGL,
   not in the folder of Scoop. A DBGL installed this way offers no update with
   one click but names the command of Scoop.
+- Windows installer: DBGL Extended Edition now also comes as a setup
+  (...-windows-setup.exe, with Java). It installs for the signed-in user
+  without administrator rights, adds an entry to the Start menu (and on request
+  to the desktop) and can be uninstalled in the Windows settings. Profiles,
+  settings and games are kept in %LOCALAPPDATA%\DBGL and stay there when DBGL
+  is uninstalled. The setup is also the basis for winget.
 
 0.101 alpha 56 (2026-12-13)
 ---------------------------
