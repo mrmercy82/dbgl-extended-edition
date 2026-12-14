@@ -77,7 +77,8 @@ jobs:
 
   # alpha 57: the Windows installer (src/installer/dbgl-ee.iss, Inno Setup) from the -windows.zip of the job above, plus the
   # winget manifest; replaces the artifact "release-packages" with the same packages, the setup and the new SHA256SUMS.txt.
-  # Inno Setup is not on the runner: downloaded from its maker, it must be validly signed and, once INNO_SHA256 is set,
+  # Inno Setup is not on the runner: downloaded from its maker (releases of jrsoftware/issrc), it must be validly signed by
+  # Pyrsys B.V. (the publisher named on jrsoftware.org/isdl.php) and, once INNO_SHA256 is set,
   # have exactly that SHA-256 (the step prints both).
   installer:
     needs: packages
@@ -86,7 +87,7 @@ jobs:
       run:
         shell: pwsh
     env:
-      INNO_VERSION: '6.7.1'
+      INNO_VERSION: '6.7.4'
       INNO_SHA256: ''
     steps:
       - uses: actions/checkout@v5
@@ -99,12 +100,12 @@ jobs:
       - name: Get Inno Setup and check it
         run: |
           $f = "$env:RUNNER_TEMP\innosetup-$env:INNO_VERSION.exe"
-          Invoke-WebRequest -Uri "https://files.jrsoftware.org/is/6/innosetup-$env:INNO_VERSION.exe" -OutFile $f
+          Invoke-WebRequest -Uri "https://github.com/jrsoftware/issrc/releases/download/is-$($env:INNO_VERSION -replace '\.', '_')/innosetup-$env:INNO_VERSION.exe" -OutFile $f
           $s = Get-AuthenticodeSignature $f
           $h = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
           "signature: $($s.Status), $($s.SignerCertificate.Subject)"
           "sha256: $h"
-          if ($s.Status -ne 'Valid') { throw "Inno Setup is not validly signed" }
+          if ($s.Status -ne 'Valid' -or $s.SignerCertificate.Subject -notmatch '(^|, )(CN|O)="?Pyrsys B\.V\.') { throw "Inno Setup is not validly signed by Pyrsys B.V. (its maker)" }
           if ($env:INNO_SHA256 -and $h -ne $env:INNO_SHA256) { throw "Inno Setup is not the expected file" }
           $p = Start-Process -Wait -PassThru -FilePath $f -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/DIR=$env:RUNNER_TEMP\inno"
           if ($p.ExitCode -ne 0) { throw "installing Inno Setup failed ($($p.ExitCode))" }
