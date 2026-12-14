@@ -367,8 +367,10 @@ public class SettingsService {
 		settings_.setValue("gui", "import_height", "500");
 		settings_.setValue("gui", "migratedialog_width", "600");
 		settings_.setValue("gui", "migratedialog_height", "375");
-		settings_.setValue("gui", "settingsdialog_width", "715");
-		settings_.setValue("gui", "settingsdialog_height", "560");
+		// alpha 57: larger (was 715 x 560): the pages did not fit, a horizontal scroll bar (found by a tester on Debian; GTK draws
+		// its controls larger, but more room is of use everywhere)
+		settings_.setValue("gui", "settingsdialog_width", "960");
+		settings_.setValue("gui", "settingsdialog_height", "700");
 		settings_.setValue("gui", "sharedconfbrowser_width", "860");
 		settings_.setValue("gui", "sharedconfbrowser_height", "540");
 		settings_.setValue("gui", "importdirdialog_width", "1680");

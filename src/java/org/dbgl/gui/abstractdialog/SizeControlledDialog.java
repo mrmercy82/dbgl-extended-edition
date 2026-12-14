@@ -54,6 +54,9 @@ public abstract class SizeControlledDialog<T> extends BaseDialog<T> {
 	@Override
 	protected void onShellInit() {
 		if ((shellStyle_ == SWT.PRIMARY_MODAL) && settings_.getBooleanValue("gui", "maximized")) {
+			// alpha 57: first the size it has when it is no longer maximized (it was a tiny one of the system; asked by a tester)
+			if (settings_.getIntValue("gui", prefix_ + "width") >= 200 && settings_.getIntValue("gui", prefix_ + "height") >= 150)
+				shell_.setSize(settings_.getIntValue("gui", prefix_ + "width"), settings_.getIntValue("gui", prefix_ + "height"));
 			shell_.setMaximized(true);
 		} else {
 			// the main window where it was; other windows are placed in placeShell, when their size is known

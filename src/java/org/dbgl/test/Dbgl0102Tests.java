@@ -9019,4 +9019,13 @@ public class Dbgl0102Tests {
 			org.apache.commons.io.FileUtils.deleteDirectory(b);
 		}
 	}
+	@Test
+	public void testFirstWindowSize() {
+		// alpha 57: a new installation: maximized, but not on a very wide screen; the size of the window fits the screen
+		org.junit.Assert.assertArrayEquals(new int[] {1280, 800, 1}, org.dbgl.gui.dialog.MainWindow.firstWindowSize(1920, 1040));
+		org.junit.Assert.assertArrayEquals(new int[] {1092, 582, 1}, org.dbgl.gui.dialog.MainWindow.firstWindowSize(1366, 728));
+		org.junit.Assert.assertArrayEquals(new int[] {1280, 800, 0}, org.dbgl.gui.dialog.MainWindow.firstWindowSize(5120, 1400));
+		org.junit.Assert.assertArrayEquals(new int[] {1280, 800, 0}, org.dbgl.gui.dialog.MainWindow.firstWindowSize(3440, 1400));
+		org.junit.Assert.assertArrayEquals(new int[] {904, 475, 1}, org.dbgl.gui.dialog.MainWindow.firstWindowSize(800, 560));
+	}
 }

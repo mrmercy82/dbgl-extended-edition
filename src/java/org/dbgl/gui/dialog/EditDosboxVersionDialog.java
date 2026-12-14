@@ -102,6 +102,7 @@ public class EditDosboxVersionDialog extends SizeControlledTabbedDialog<DosboxVe
 		Chain exePath = Chain.on(composite).lbl(l -> l.key("dialog.dosboxversion.executable")).txt(t -> t.horSpan(3).tooltip("dialog.dosboxversion.executable.tooltip", FileLocationService.DOSBOX_EXE_STRING)).but(
 			b -> b.browse(false, Button_.BrowseType.FILE, Button_.CanonicalType.DOSBOXEXE, false)).build();
 		Text exe = exePath.getText();
+		exe.setMessage(FileLocationService.DOSBOX_EXE_STRING); // alpha 57: empty means this name in the folder above (asked by a tester)
 		Text conf = Chain.on(composite).lbl(l -> l.key("dialog.profile.configfile")).txt(t -> t.horSpan(3)).but(b -> b.browse(false, Button_.BrowseType.FILE, Button_.CanonicalType.DOSBOXCONF, false)).text();
 
 		Text parameters = Chain.on(composite).lbl(l -> l.key("dialog.dosboxversion.parameters")).txt(t -> t.horSpan(4)).text();

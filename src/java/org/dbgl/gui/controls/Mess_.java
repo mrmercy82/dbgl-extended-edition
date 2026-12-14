@@ -347,8 +347,10 @@ public class Mess_ {
 					result[0] = b[0];
 					dlg.close();
 				});
-				if (b == buttons.get(0))
+				if (b == buttons.get(0)) {
 					dlg.setDefaultButton(button);
+					button.setFocus(); // alpha 57: on Linux (GTK) the default button alone did not take Enter
+				}
 			}
 			if (dark)
 				DarkTheme.apply(dlg);

@@ -431,6 +431,33 @@ public class FileLocationService {
 		return SystemUtils.IS_LINUX ? findForksIn(linuxProgramDirs()): List.of();
 	}
 
+	/**
+	 * alpha 57: the same on Windows: where the setups of DOSBox Staging and DOSBox-X install them (the program folders, for
+	 * DOSBox-X also C:\\DOSBox-X), one of each at most, Staging first. macOS: none (DBGL brings a DOSBox along there)
+	 */
+	public static List<File> findSystemForks() {
+		if (SystemUtils.IS_LINUX)
+			return findLinuxForks();
+		if (!SystemUtils.IS_WINDOWS)
+			return List.of();
+		List<String> roots = new ArrayList<>();
+		for (String env: List.of("ProgramFiles", "ProgramFiles(x86)", "ProgramW6432"))
+			if ((System.getenv(env) != null) && !roots.contains(System.getenv(env)))
+				roots.add(System.getenv(env));
+		if (System.getenv("LOCALAPPDATA") != null)
+			roots.add(System.getenv("LOCALAPPDATA") + "\\Programs");
+		List<String> staging = new ArrayList<>(), x = new ArrayList<>();
+		for (String root: roots) {
+			staging.add(root + "\\DOSBox Staging\\dosbox.exe");
+			x.add(root + "\\DOSBox-X\\dosbox-x.exe");
+		}
+		x.add((System.getenv("SystemDrive") != null ? System.getenv("SystemDrive"): "C:") + "\\DOSBox-X\\dosbox-x.exe");
+		List<File> found = new ArrayList<>();
+		for (List<String> candidates: List.of(staging, x))
+			candidates.stream().map(File::new).filter(File::isFile).findFirst().ifPresent(found::add);
+		return found;
+	}
+
 	/** the same for the folders given (for tests on any system) */
 	public static List<File> findForksIn(List<String> dirs) {
 		List<File> found = new ArrayList<>();

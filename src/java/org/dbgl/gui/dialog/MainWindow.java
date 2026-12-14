@@ -289,8 +289,14 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		}
 
 		// alpha 53: a new installation opens the main window maximized (later, as it was left)
-		if (DatabaseService.getInstance().isInitializedNewDatabase())
-			settings_.setBooleanValue("gui", "maximized", true);
+		// alpha 57 (asked by a tester with a 32:9 screen): not on a very wide screen, and with a size for the window when it is
+		// no longer maximized that fits the screen (it was 904 x 475 everywhere)
+		if (DatabaseService.getInstance().isInitializedNewDatabase()) {
+			int[] first = firstWindowSize(display_.getPrimaryMonitor().getClientArea().width, display_.getPrimaryMonitor().getClientArea().height);
+			settings_.setIntValue("gui", "width", first[0]);
+			settings_.setIntValue("gui", "height", first[1]);
+			settings_.setBooleanValue("gui", "maximized", first[2] == 1);
+		}
 		return true;
 	}
 
@@ -7579,9 +7585,9 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 
 	private void doLocateDosbox(boolean interactive) {
 		SearchResult result = FileLocationService.getInstance().findDosbox();
-		// alpha 57, Linux, asked for by hand (menu, welcome wizard): also a DOSBox Staging and a DOSBox-X of the system; of several
+		// alpha 57, Linux and Windows, asked for by hand (menu, welcome wizard): also a DOSBox Staging and a DOSBox-X of the system; of several
 		// not entered yet the user chooses one, or all (each then in the window "Add DOSBox version")
-		if (interactive && SystemUtils.IS_LINUX) {
+		if (interactive && !SystemUtils.IS_OSX) {
 			List<String> labels = new ArrayList<>();
 			List<Runnable> adds = new ArrayList<>();
 			if ((result.result_ != ResultType.NOTFOUND) && !dosboxEntered(result.dosbox_.getCanonicalExecutable())) {
@@ -7592,7 +7598,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 						updateDosboxVersionList(dbversion);
 				});
 			}
-			for (File fork: FileLocationService.findLinuxForks()) {
+			for (File fork: FileLocationService.findSystemForks()) {
 				if (dosboxEntered(fork))
 					continue;
 				DosboxVersion fresh = linuxFork(fork);
@@ -7647,6 +7653,16 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		}
 	}
 
+	/**
+	 * alpha 57: the main window of a new installation on a screen of this size (its area without task bars): width and height
+	 * of the window (four fifths of the screen, at least 904 x 475, at most 1280 x 800), and 1 if it starts maximized: not on a
+	 * very wide screen (21:9, 32:9), where a maximized list of games is of little use
+	 */
+	public static int[] firstWindowSize(int screenWidth, int screenHeight) {
+		int w = Math.max(904, Math.min(1280, screenWidth * 4 / 5)), h = Math.max(475, Math.min(800, screenHeight * 4 / 5));
+		return new int[] {w, h, (screenHeight > 0) && (screenWidth < 2 * screenHeight) ? 1: 0};
+	}
+
 	private boolean dosboxEntered(File executable) {
 		if (executable == null)
 			return false;
@@ -7666,7 +7682,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	 */
 	private DosboxVersion linuxFork(File fork) {
 		org.dbgl.util.DosboxVersionDetector.Result d = org.dbgl.util.DosboxVersionDetector.detect(fork, fork.getParentFile(), false);
-		boolean x = fork.getName().contains("dosbox-x");
+		boolean x = fork.getName().toLowerCase(java.util.Locale.ROOT).contains("dosbox-x");
 		org.dbgl.model.DosboxFamily fam = x ? SettingsService.DOSBOX_X_DOSBOX_FAM: SettingsService.STAGING_DOSBOX_FAM;
 		String family = d != null ? d.family_: fam.title_;
 		String version = d != null ? d.version_: fam.versions_.get(fam.versions_.size() - 1);
