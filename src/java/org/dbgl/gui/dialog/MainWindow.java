@@ -7590,6 +7590,9 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		if (interactive && !SystemUtils.IS_OSX) {
 			List<String> labels = new ArrayList<>();
 			List<Runnable> adds = new ArrayList<>();
+			List<String> entered = new ArrayList<>(); // found, but DBGL has them already
+			if ((result.result_ != ResultType.NOTFOUND) && dosboxEntered(result.dosbox_.getCanonicalExecutable()))
+				entered.add(result.dosbox_.getCanonicalExecutable().getPath());
 			if ((result.result_ != ResultType.NOTFOUND) && !dosboxEntered(result.dosbox_.getCanonicalExecutable())) {
 				labels.add(result.dosbox_.getTitle() + "  (" + result.dosbox_.getCanonicalExecutable() + ")");
 				adds.add(() -> {
@@ -7599,8 +7602,10 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				});
 			}
 			for (File fork: FileLocationService.findSystemForks()) {
-				if (dosboxEntered(fork))
+				if (dosboxEntered(fork)) {
+					entered.add(fork.getPath());
 					continue;
+				}
 				DosboxVersion fresh = linuxFork(fork);
 				labels.add(fresh.getTitle() + "  (" + fork + ")");
 				adds.add(() -> {
@@ -7609,6 +7614,10 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 					if (added != null)
 						updateDosboxVersionList(added);
 				});
+			}
+			if (adds.isEmpty() && !entered.isEmpty()) { // nothing new: said so, instead of offering the same again (a tester)
+				Mess_.on(shell_).key("dialog.locatedosbox.notice.allentered", new Object[] {String.join("\n", entered)}).display();
+				return;
 			}
 			if (adds.size() == 1) {
 				adds.get(0).run();

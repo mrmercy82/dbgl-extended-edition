@@ -70,8 +70,11 @@ public abstract class SizeControlledTabbedDialog<T> extends SizeControlledButton
 		scrolled.setContent(content);
 		Runnable updateMinSize = () -> {
 			if (!scrolled.isDisposed()) {
-				int width = Math.max(scrolled.getClientArea().width, content.computeSize(SWT.DEFAULT, SWT.DEFAULT).x); // never squeeze the controls
-				scrolled.setMinSize(content.computeSize(width, SWT.DEFAULT));
+				// never squeeze the controls. alpha 57: the least width is the one the controls need, not the width of the window:
+				// with that, Linux (GTK) showed a horizontal scroll bar at any size (a tester); a wider window stretches the page
+				int natural = content.computeSize(SWT.DEFAULT, SWT.DEFAULT).x;
+				int width = Math.max(scrolled.getClientArea().width, natural);
+				scrolled.setMinSize(natural, content.computeSize(width, SWT.DEFAULT).y);
 			}
 		};
 		scrolled.addListener(SWT.Resize, e -> updateMinSize.run());
