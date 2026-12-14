@@ -442,9 +442,19 @@ public class FileLocationService {
 					version = versionToSearch;
 				}
 			} else if (SystemUtils.IS_LINUX) {
-				File exePF = new File("/usr/bin", DOSBOX_EXE_STRING);
-				if (FilesUtils.isExistingFile(exePF)) {
-					canExePath = exePF.getParentFile();
+				// alpha 57: not only /usr/bin: also where games and programs of one's own are (Debian: /usr/games), then the PATH
+				List<String> dirs = new ArrayList<>(List.of("/usr/bin", "/usr/games", "/usr/local/bin", "/usr/local/games"));
+				String path = System.getenv("PATH");
+				if (path != null)
+					for (String dir: path.split(File.pathSeparator))
+						if (!dir.isBlank() && !dirs.contains(dir))
+							dirs.add(dir);
+				for (String dir: dirs) {
+					File exePF = new File(dir, DOSBOX_EXE_STRING);
+					if (FilesUtils.isExistingFile(exePF)) {
+						canExePath = exePF.getParentFile();
+						break;
+					}
 				}
 			} else if (SystemUtils.IS_OSX) {
 				File exePF = new File("/Applications/DOSBox.app/Contents/MacOS", DOSBOX_EXE_STRING);

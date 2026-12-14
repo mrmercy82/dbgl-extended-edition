@@ -7581,6 +7581,9 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		SearchResult result = FileLocationService.getInstance().findDosbox();
 		if (result.result_ == ResultType.NOTFOUND) {
 			Mess_.on(shell_).key("dialog.locatedosbox.notice.notfound").warning();
+			// alpha 57: asked for by hand (menu, welcome wizard): the window to enter it by hand follows, as the notice says
+			if (interactive)
+				doAddDosboxVersion();
 			return;
 		}
 
