@@ -5,7 +5,8 @@
 # Started by hand (Actions > Release packages > Run workflow) with the tag or commit to build, e.g. v0.101-alpha55.
 #
 # What it takes, each checked by its SHA-256 below before use (a different file stops the run):
-#   - the Java 21 JRE for Windows (Eclipse Temurin), from the API of Adoptium
+#   - the Java 21 JRE for Windows (Eclipse Temurin), from the API of Adoptium; since alpha 57 also the one for Linux and the
+#     runtime of AppImage (github.com/AppImage/type2-runtime), both for the AppImage
 #   - from the assets of the release "build-inputs" of this repository (uploaded once by hand):
 #       DOSBoxSVN.app.zip        DOSBox SVN r4484 for macOS by Dominus (signed, notarized; also checked against its signature
 #                                by tools/verify-macos-app.py inside mkrelease)
@@ -35,6 +36,12 @@ jobs:
       SVN_MAC_SHA256: '771d0271d9c3122e60a120a741f2922e34e17afe36e208267362dd543443a3e5'
       SVN_SOURCE_SHA256: 'bdf560ffe395b7bba728f35948ed601db768f1623157a2538ae188276b65d81b'
       SDL_SOUND_SHA256: '3999fd0bbb485289a52be14b2f68b571cb84e380cc43387eadf778f64c79e6df'
+      # alpha 57, for the AppImage: the same Java for Linux, and the runtime of AppImage (type 2) from its makers. While a
+      # SHA-256 here is empty the run only prints it (the Java is then checked against the sum Adoptium publishes with it)
+      JRE_LINUX_FILE: 'OpenJDK21U-jre_x64_linux_hotspot_21.0.13.1_2.tar.gz'
+      JRE_LINUX_SHA256: ''
+      APPIMAGE_RUNTIME_TAG: '20251108'
+      APPIMAGE_RUNTIME_SHA256: ''
     steps:
       - uses: actions/checkout@v5
         with:
@@ -61,11 +68,24 @@ jobs:
             echo "$SDL_SOUND_SHA256  SDL_sound-1.0.3.tar.gz"
           } > pins.txt
           sha256sum -c pins.txt
+          curl -fsSL --retry 3 -o "$JRE_LINUX_FILE" "https://api.adoptium.net/v3/binary/version/$(printf %s "$JRE_RELEASE" | sed 's/+/%2B/')/linux/x64/jre/hotspot/normal/eclipse"
+          curl -fsSL --retry 3 -o runtime-x86_64 "https://github.com/AppImage/type2-runtime/releases/download/$APPIMAGE_RUNTIME_TAG/runtime-x86_64"
+          echo "sha256 of the Java for Linux and of the AppImage runtime:"
+          sha256sum "$JRE_LINUX_FILE" runtime-x86_64
+          if [ -n "$JRE_LINUX_SHA256" ]; then
+            echo "$JRE_LINUX_SHA256  $JRE_LINUX_FILE" | sha256sum -c -
+          else
+            curl -fsSL --retry 3 -o jre-linux.sha256.txt "https://api.adoptium.net/v3/checksum/version/$(printf %s "$JRE_RELEASE" | sed 's/+/%2B/')/linux/x64/jre/hotspot/normal/eclipse"
+            echo "$(cut -d' ' -f1 jre-linux.sha256.txt)  $JRE_LINUX_FILE" | sha256sum -c -
+          fi
+          if [ -n "$APPIMAGE_RUNTIME_SHA256" ]; then echo "$APPIMAGE_RUNTIME_SHA256  runtime-x86_64" | sha256sum -c -; fi
+          command -v mksquashfs >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q squashfs-tools; }
       - name: Build the packages
         run: |
           I="$RUNNER_TEMP/inputs"
           python3 -I tools/mkrelease.py --jre "$I/$JRE_FILE" --dosbox-svn-mac "$I/DOSBoxSVN.app.zip" \
             --dosbox-svn-source "$I/dosbox-code-0-r4484.zip" --dosbox-svn-source "$I/SDL_sound-1.0.3.tar.gz" \
+            --jre-linux "$I/$JRE_LINUX_FILE" --appimage-runtime "$I/runtime-x86_64" \
             --out "$RUNNER_TEMP/out" HEAD
           ls -l "$RUNNER_TEMP/out"
           cat "$RUNNER_TEMP/out/SHA256SUMS.txt"

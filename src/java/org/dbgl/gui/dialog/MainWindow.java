@@ -2134,6 +2134,22 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		// buttons as wide as their texts (in a MessageBox of Windows they were cut off, alpha 48); alpha 48: also the changelog
 		boolean[] withJava = {false}, askedJava = {false};
 		// alpha 57: installed with a package manager (Scoop): updated there; the changelog can be read here
+		// alpha 57: an AppImage is one read-only file: the new one is downloaded from the page of the release and started instead
+		if ("appimage".equalsIgnoreCase(org.dbgl.util.SystemUtils.PACKAGE_MANAGER)) {
+			while (true) {
+				int choice = org.dbgl.gui.controls.Choice.ask(shell_, title,
+					text_.get("dialog.main.editionupdate.appimage", new Object[] {Constants.EDITION_NAME, r.version(),
+						org.dbgl.util.EditionUpdateChecker.readable(Constants.PROGRAM_VERSION), pre, r.url()}).trim(),
+					SWT.ICON_INFORMATION, text_.get("dialog.main.editionupdate.page"), text_.get("dialog.main.editionupdate.changelog"), text_.get("button.close"));
+				if (choice == 1) {
+					showReleaseNotes(r);
+					continue;
+				}
+				if (choice == 0)
+					SystemUtils.openForBrowsing(r.url(), shell_);
+				return;
+			}
+		}
 		if (org.dbgl.util.SystemUtils.PACKAGE_MANAGER != null) {
 			String manager = org.dbgl.util.SystemUtils.PACKAGE_MANAGER;
 			String command = "scoop".equalsIgnoreCase(manager) ? "scoop update dbgl-ee": manager;
@@ -2171,7 +2187,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			}
 			int answer = org.dbgl.gui.controls.Choice.ask(shell_, title,
 				text_.get("dialog.main.confirm.editionupdate", new Object[] {Constants.EDITION_NAME, r.version(), org.dbgl.util.EditionUpdateChecker.readable(Constants.PROGRAM_VERSION), pre}).trim(),
-				SWT.ICON_QUESTION, text_.get("dialog.main.editionupdate.manual"), text_.get("dialog.main.editionupdate.changelog"), text_.get("button.cancel"));
+				SWT.ICON_QUESTION, text_.get("dialog.main.editionupdate.manual"), text_.get("dialog.main.editionupdate.changelog"), text_.get("button.close"));
 			if (answer == 0)
 				downloadEditionUpdateManually(r);
 			else if (answer == 1) {

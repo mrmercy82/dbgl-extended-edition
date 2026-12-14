@@ -22,6 +22,12 @@ Neu
   %LOCALAPPDATA%\DBGL und bleiben beim Deinstallieren erhalten. Über eine
   installierte Version aktualisiert es; soll eine ältere Version über eine
   neuere, fragt es vorher. Das Setup ist auch die Grundlage für winget.
+- AppImage für Linux: DBGL Extended Edition gibt es neu auch als eine einzige
+  Datei (...-x86_64.AppImage) mit eigenem Java: herunterladen, ausführbar
+  machen (chmod +x), starten. Die Daten liegen wie beim anderen Linux-Paket
+  in ~/.local/share/dbgl; DOSBox kommt weiter vom System. Ein AppImage kann
+  sich nicht selbst aktualisieren: DBGL meldet eine neue Version und öffnet
+  auf Wunsch die Seite mit dem neuen AppImage.
 
 0.101 alpha 56 (2026-12-13)
 ---------------------------

@@ -55,7 +55,7 @@ public class SystemUtils {
 	public static final boolean PORTABLE = new File("portable").isFile() || new File("portable.txt").isFile() || Boolean.getBoolean("dbgl.portable");
 	public static final boolean USE_USER_HOME_DIR = !PORTABLE && (USE_DBGL_DATA_LOCAL_APP_DATA || USE_DBGL_DATA_USER_HOME);
 	/**
-	 * alpha 57: the package manager that installed DBGL (e.g. "scoop"), from -Ddbgl.packagemanager (launch.l4j.ini next to
+	 * alpha 57: the package manager that installed DBGL (e.g. "scoop"; "appimage" for the AppImage), from -Ddbgl.packagemanager (launch.l4j.ini next to
 	 * launch.exe); null if none. Such a DBGL is updated there, not with one click (that would change files the package
 	 * manager keeps)
 	 */

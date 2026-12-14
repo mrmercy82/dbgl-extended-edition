@@ -15,6 +15,8 @@ Builds all packages of a release of DBGL Extended Edition from a commit of this 
                                                LIESMICH-README.txt, COPYING.txt
   DBGL-Extended-Edition-<v>-windows.zip        with the Java of --jre in the folder jre (left out without --jre)
   DBGL-Extended-Edition-<v>-windows-without-java.zip, -linux.tar.xz, -macos-x86.tar.gz, -macos-arm.tar.gz   (layout of build.xml)
+  DBGL-Extended-Edition-<v>-x86_64.AppImage    Linux, one file with its Java (alpha 57; with --jre-linux and
+                                               --appimage-runtime, needs mksquashfs)
   SHA256SUMS.txt
 
 The texts update-readme.txt and LIESMICH-README.txt come from tools/release (@N@ = the number of the alpha).
@@ -175,6 +177,67 @@ def dosbox_svn_mac(path):
 REPO_URL = 'https://github.com/mrmercy82/dbgl-extended-edition'
 
 
+APPRUN = """#!/bin/sh
+# DBGL Extended Edition as an AppImage: its own Java; the data in ~/.local/share/dbgl as with the other Linux package (so
+# both can be used in turn); "appimage" tells DBGL that it cannot update itself (the file is read-only)
+export SWT_GTK3=0
+cd "$(dirname "$(readlink -f "$0")")" || exit 1
+exec ./jre/bin/java -Djdk.util.zip.disableZip64ExtraFieldValidation=true -Djava.library.path=lib -Ddbgl.data.userhome=true \\
+  -Ddbgl.packagemanager=appimage -jar dbgl.jar "$@"
+"""
+DESKTOP = """[Desktop Entry]
+Type=Application
+Name=DBGL Extended Edition
+GenericName=DOSBox Game Launcher
+Comment=Front end for DOSBox, DOSBox Staging, DOSBox-X and ScummVM
+Comment[de]=Oberfläche für DOSBox, DOSBox Staging, DOSBox-X und ScummVM
+Exec=AppRun
+Icon=dbgl-ee
+Categories=Game;Emulator;
+Terminal=false
+"""
+
+
+def appimage(lin, jre, runtime, icon, out):
+    """alpha 57: the Linux package with a Java of its own as one file: the runtime of AppImage (type 2), then the files as a
+    squashfs image (zstd). DOSBox is not inside: as an AppImage has no sandbox, DBGL starts the DOSBox of the system as ever"""
+    if open(runtime, 'rb').read(4) != b'\x7fELF':
+        sys.exit('--appimage-runtime: not a program for Linux: ' + runtime)
+    d = W + '/AppDir'
+    for p, (data, mode) in lin.files.items():
+        os.makedirs(os.path.dirname(d + '/' + p), exist_ok=True)
+        with open(d + '/' + p, 'wb') as f:
+            f.write(data)
+        os.chmod(d + '/' + p, mode)
+    for p in lin.dirs:
+        os.makedirs(d + '/' + p, exist_ok=True)
+    with tarfile.open(jre) as t:  # jdk-21.0.x+y-jre/... -> jre/...
+        members = []
+        for m in t.getmembers():
+            if '/' not in m.name:
+                continue
+            m.name = 'jre/' + m.name.split('/', 1)[1]
+            if m.islnk() and '/' in m.linkname:  # a hard link names its target from the top of the archive
+                m.linkname = 'jre/' + m.linkname.split('/', 1)[1]
+            members.append(m)
+        t.extractall(d, members=members, filter='data')
+    if not os.access(d + '/jre/bin/java', os.X_OK):
+        sys.exit('--jre-linux: no bin/java in ' + jre)
+    for p, text, mode in (('AppRun', APPRUN, 0o755), ('dbgl-ee.desktop', DESKTOP, 0o644)):
+        with open(d + '/' + p, 'w', newline='\n', encoding='utf-8') as f:
+            f.write(text)
+        os.chmod(d + '/' + p, mode)
+    shutil.copyfile(icon, d + '/dbgl-ee.png'); shutil.copyfile(icon, d + '/.DirIcon')
+    sq = W + '/app.squashfs'
+    run('mksquashfs', d, sq, '-noappend', '-root-owned', '-no-xattrs', '-comp', 'zstd', '-Xcompression-level', '19', '-b', '1M',
+        '-all-time', str(TS_EPOCH), '-mkfs-time', str(TS_EPOCH), '-quiet', '-no-progress')
+    with open(out, 'wb') as f:
+        for part in (runtime, sq):
+            with open(part, 'rb') as g:
+                shutil.copyfileobj(g, f)
+    os.chmod(out, 0o755)
+
+
 def scoop_manifest(v, win_zip):
     """alpha 57: the manifest for the Scoop bucket (bucket/dbgl-ee.json): the -windows.zip with its Java; launch.l4j.ini
     tells launch.exe to keep the data in %LOCALAPPDATA%\\DBGL (so that it survives updates) and that Scoop updates DBGL"""
@@ -207,6 +270,8 @@ def main():
     ap = argparse.ArgumentParser(description='all packages of a release of DBGL Extended Edition')
     ap.add_argument('commit', nargs='?', default='HEAD')
     ap.add_argument('--jre', help='the Java 21 JRE for Windows as Eclipse Temurin publishes it (zip); without it there is no -windows.zip')
+    ap.add_argument('--jre-linux', help='the Java 21 JRE for Linux x64 as Eclipse Temurin publishes it (tar.gz), for the AppImage')
+    ap.add_argument('--appimage-runtime', help='runtime-x86_64 of github.com/AppImage/type2-runtime; with --jre-linux: the AppImage')
     ap.add_argument('--dosbox-svn-mac', help='DOSBoxSVN.app (folder or ZIP) for the macOS packages; checked against its signature first')
     ap.add_argument('--dosbox-svn-source', action='append', default=[], help='source archive published with DOSBox SVN (r4484 snapshot, SDL_sound 1.0); once per file')
     ap.add_argument('--out', default=os.path.join(REPO, 'dist-release'), help='folder for the packages (emptied first)')
@@ -331,6 +396,10 @@ def main():
     add_licenses(lin, '', T + '/src/dist/linuxshared/lib/swtlin64.jar')
     d, m = lin.files['dbgl']; lin.files['dbgl'] = (unix(d), 0o755)
     lin.tar(OUT + '/%s-linux.tar.xz' % name, 'w:xz')
+    if bool(a.jre_linux) != bool(a.appimage_runtime):
+        sys.exit('the AppImage needs both --jre-linux and --appimage-runtime')
+    if a.jre_linux:
+        appimage(lin, a.jre_linux, a.appimage_runtime, T + '/src/resources/img/ico/256.png', OUT + '/%s-x86_64.AppImage' % name)
 
     # 6. macOS
     for a in ('x86', 'arm'):

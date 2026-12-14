@@ -20,6 +20,12 @@ New
   settings and games are kept in %LOCALAPPDATA%\DBGL and stay there when DBGL
   is uninstalled. Over an installed version it updates; installing an older
   version over a newer one asks first. The setup is also the basis for winget.
+- AppImage for Linux: DBGL Extended Edition now also comes as a single file
+  (...-x86_64.AppImage) with a Java of its own: download it, make it
+  executable (chmod +x), start it. The data is kept in ~/.local/share/dbgl as
+  with the other Linux package; DOSBox still comes from the system. An
+  AppImage cannot update itself: DBGL tells about a new version and on
+  request opens the page with the new AppImage.
 
 0.101 alpha 56 (2026-12-13)
 ---------------------------
