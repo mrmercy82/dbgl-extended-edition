@@ -26,6 +26,28 @@ New
   with the other Linux package; DOSBox still comes from the system. An
   AppImage cannot update itself: DBGL tells about a new version and on
   request opens the page with the new AppImage.
+- Locate DOSBox (menu and welcome wizard) now also finds an installed DOSBox
+  Staging and DOSBox-X on Linux and Windows. On Linux DBGL also looks in
+  /usr/games, /usr/local and the PATH. Of several found you choose one or all;
+  the window "Add DOSBox version" is then filled in already. With nothing
+  found the window to enter one by hand opens. If DBGL has them all already,
+  it says so.
+
+Changed
+- A new installation starts maximized only on screens that are not very wide
+  (not on 21:9 or 32:9). When no longer maximized the main window has a size
+  that fits the screen instead of a tiny one.
+- The settings window opens larger (960 x 700).
+- Welcome wizard: the first page says that language and appearance take effect
+  only when the wizard ends.
+- Add DOSBox version: the empty field of the executable shows the name DBGL
+  uses then.
+
+Fixed
+- Linux: the settings showed a horizontal scroll bar however large the window
+  was.
+- Linux: in questions with Yes and No the Enter key did not take the default
+  button.
 
 0.101 alpha 56 (2026-12-13)
 ---------------------------

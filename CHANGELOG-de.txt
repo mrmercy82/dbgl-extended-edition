@@ -28,6 +28,28 @@ Neu
   in ~/.local/share/dbgl; DOSBox kommt weiter vom System. Ein AppImage kann
   sich nicht selbst aktualisieren: DBGL meldet eine neue Version und öffnet
   auf Wunsch die Seite mit dem neuen AppImage.
+- DOSBox suchen (Menü und Willkommens-Assistent) findet unter Linux und
+  Windows jetzt auch ein installiertes DOSBox Staging und DOSBox-X. Unter
+  Linux sucht DBGL dafür auch in /usr/games, /usr/local und im PATH. Bei
+  mehreren Funden wählt man eine Version oder alle; das Fenster "DOSBox-Version
+  hinzufügen" ist dann schon ausgefüllt. Ist nichts zu finden, öffnet sich das
+  Fenster zum Eintragen von Hand. Kennt DBGL schon alles, sagt es das.
+
+Geändert
+- Eine neue Installation startet nur noch auf Bildschirmen maximiert, die
+  nicht sehr breit sind (nicht bei 21:9 oder 32:9). Verkleinert hat das
+  Hauptfenster eine zum Bildschirm passende Größe statt einer winzigen.
+- Das Fenster der Einstellungen öffnet sich größer (960 x 700).
+- Willkommens-Assistent: Die erste Seite sagt, dass Sprache und Aussehen erst
+  gelten, wenn der Assistent beendet ist.
+- DOSBox-Version hinzufügen: Das leere Feld der ausführbaren Datei zeigt den
+  Namen, den DBGL dann nimmt.
+
+Behoben
+- Linux: In den Einstellungen erschien ein waagerechter Rollbalken, egal wie
+  groß das Fenster war.
+- Linux: Bei Fragen mit Ja und Nein nahm die Eingabetaste nicht den
+  Standardknopf.
 
 0.101 alpha 56 (2026-12-13)
 ---------------------------
