@@ -75,6 +75,13 @@ public class Launcher {
 		}
 		// alpha 48: a new start as a new program, after the database is closed
 		if (MainWindow.isProcessRestartRequested()) {
+			// alpha 57: where the program that started DBGL must stay (an AppImage is unmounted when its first program ends, a
+			// sandbox like firejail ends everything in it then), DBGL ends with this code and its start script starts it again
+			Integer restartCode = Integer.getInteger("dbgl.restart.exitcode");
+			if (restartCode != null) {
+				org.dbgl.util.OutputLog.stop();
+				System.exit(restartCode);
+			}
 			java.util.List<String> cmd = org.dbgl.util.EditionUpdater.restartCommand();
 			if (!cmd.isEmpty()) {
 				try {

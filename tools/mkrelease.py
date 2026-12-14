@@ -179,11 +179,17 @@ REPO_URL = 'https://github.com/mrmercy82/dbgl-extended-edition'
 
 APPRUN = """#!/bin/sh
 # DBGL Extended Edition as an AppImage: its own Java; the data in ~/.local/share/dbgl as with the other Linux package (so
-# both can be used in turn); "appimage" tells DBGL that it cannot update itself (the file is read-only)
+# both can be used in turn); "appimage" tells DBGL that it cannot update itself (the file is read-only).
+# A new start of DBGL (e.g. for another appearance) is done here: this script has to stay, as the AppImage is unmounted
+# when it ends; DBGL then ends with the code 75.
 export SWT_GTK3=0
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
-exec ./jre/bin/java -Djdk.util.zip.disableZip64ExtraFieldValidation=true -Djava.library.path=lib -Ddbgl.data.userhome=true \\
-  -Ddbgl.packagemanager=appimage -jar dbgl.jar "$@"
+while :; do
+  ./jre/bin/java -Djdk.util.zip.disableZip64ExtraFieldValidation=true -Djava.library.path=lib -Ddbgl.data.userhome=true \\
+    -Ddbgl.packagemanager=appimage -Ddbgl.restart.exitcode=75 -jar dbgl.jar "$@"
+  code=$?
+  [ "$code" -eq 75 ] || exit "$code"
+done
 """
 DESKTOP = """[Desktop Entry]
 Type=Application
