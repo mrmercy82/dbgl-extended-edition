@@ -19,8 +19,9 @@ Neu
   für den angemeldeten Benutzer, legt einen Eintrag im Startmenü an (auf
   Wunsch auch auf dem Desktop) und lässt sich über die Windows-Einstellungen
   wieder deinstallieren. Profile, Einstellungen und Spiele liegen in
-  %LOCALAPPDATA%\DBGL und bleiben beim Deinstallieren erhalten. Das Setup ist
-  auch die Grundlage für winget.
+  %LOCALAPPDATA%\DBGL und bleiben beim Deinstallieren erhalten. Über eine
+  installierte Version aktualisiert es; soll eine ältere Version über eine
+  neuere, fragt es vorher. Das Setup ist auch die Grundlage für winget.
 
 0.101 alpha 56 (2026-12-13)
 ---------------------------

@@ -1,8 +1,10 @@
-; alpha 57: the Windows installer of the DBGL Extended Edition (Inno Setup 6), built by tools/mkinstaller.py in the workflow
+﻿; alpha 57: the Windows installer of the DBGL Extended Edition (Inno Setup 6), built by tools/mkinstaller.py in the workflow
 ; "Release packages" from the files of the -windows.zip (with its Java). Installs for the current user only (no admin
 ; needed, the program folder stays writable for the one-click update), into %LOCALAPPDATA%\Programs\DBGL Extended Edition.
 ; The data (database, profiles, captures, settings) is kept in %LOCALAPPDATA%\DBGL (launch.l4j.ini beside launch.exe) and
 ; stays there when DBGL is uninstalled. The same installer is used by winget (InstallerType inno, Scope user).
+; Over an installed version it updates (same folder, lib and jre renewed; the page "Ready" names both versions); over a
+; newer one it asks first (silent, as with winget, it then stops).
 ;
 ; Defined by mkinstaller.py on the command line of ISCC:
 ;   SrcDir   the unpacked -windows.zip          AppVer   the version as shown, e.g. "0.101 alpha 57"
@@ -120,3 +122,91 @@ Filename: "{app}\launch.exe"; WorkingDir: "{app}"; Description: "{cm:LaunchProgr
 Type: filesandordirs; Name: "{app}\lib"
 Type: filesandordirs; Name: "{app}\jre"
 Type: filesandordirs; Name: "{app}\docs"
+
+[CustomMessages]
+DowngradeWarning=A newer version of %1 is installed (%2).%n%nInstalling the older version %3 over it is not recommended: the newer version may already have changed your profiles and settings in a way the older one does not understand.%n%nInstall the older version anyway?
+de.DowngradeWarning=Es ist bereits eine neuere Version von %1 installiert (%2).%n%nDie ältere Version %3 darüber zu installieren, wird nicht empfohlen: Die neuere Version hat Ihre Profile und Einstellungen eventuell schon so geändert, dass die ältere sie nicht mehr versteht.%n%nDie ältere Version trotzdem installieren?
+UpdateInfo=Update of the installed version %1 to %2.%nProfiles, settings and games in %3 are kept.
+de.UpdateInfo=Update der installierten Version %1 auf %2.%nProfile, Einstellungen und Spiele in %3 bleiben erhalten.
+
+[Code]
+const
+  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{DD5E3EB1-B99A-45C1-B2E7-6DE716B93917}_is1';
+
+var
+  Installed: String;
+
+{ the next number of a version like 0.101.57, removed from S }
+function VersionPart(var S: String): Integer;
+var
+  P: Integer;
+begin
+  P := Pos('.', S);
+  if P = 0 then begin
+    Result := StrToIntDef(S, 0);
+    S := '';
+  end else begin
+    Result := StrToIntDef(Copy(S, 1, P - 1), 0);
+    Delete(S, 1, P);
+  end;
+end;
+
+function CompareVersions(A, B: String): Integer;
+var
+  X, Y: Integer;
+begin
+  Result := 0;
+  while (Result = 0) and ((A <> '') or (B <> '')) do begin
+    X := VersionPart(A);
+    Y := VersionPart(B);
+    if X < Y then
+      Result := -1
+    else if X > Y then
+      Result := 1;
+  end;
+end;
+
+{ '0.101.57' -> '0.101 alpha 57', numbered as tools/mkinstaller.py does (beta +200, rc +400, the release .999) }
+function ShownVersion(V: String): String;
+var
+  I, P, N: Integer;
+  Major: String;
+begin
+  Result := V;
+  P := 0;
+  for I := Length(V) downto 1 do
+    if (P = 0) and (V[I] = '.') then
+      P := I;
+  if P = 0 then
+    Exit;
+  Major := Copy(V, 1, P - 1);
+  N := StrToIntDef(Copy(V, P + 1, Length(V)), -1);
+  if N = 999 then
+    Result := Major
+  else if N >= 400 then
+    Result := Major + ' rc ' + IntToStr(N - 400)
+  else if N >= 200 then
+    Result := Major + ' beta ' + IntToStr(N - 200)
+  else if N >= 0 then
+    Result := Major + ' alpha ' + IntToStr(N);
+end;
+
+function InitializeSetup(): Boolean;
+begin
+  Result := True;
+  if not RegQueryStringValue(HKCU, UninstallKey, 'DisplayVersion', Installed) then
+    Installed := ''
+  else if CompareVersions(Installed, '{#VerNum}') > 0 then
+    Result := SuppressibleMsgBox(FmtMessage(CustomMessage('DowngradeWarning'), ['{#AppName}', ShownVersion(Installed), '{#AppVer}']),
+      mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES;
+end;
+
+function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo, MemoComponentsInfo, MemoGroupInfo, MemoTasksInfo: String): String;
+begin
+  Result := '';
+  if (Installed <> '') and (CompareVersions(Installed, '{#VerNum}') < 0) then
+    Result := FmtMessage(CustomMessage('UpdateInfo'), [ShownVersion(Installed), '{#AppVer}', ExpandConstant('{localappdata}\DBGL')]) + NewLine + NewLine;
+  Result := Result + MemoDirInfo;
+  if MemoTasksInfo <> '' then
+    Result := Result + NewLine + NewLine + MemoTasksInfo;
+end;

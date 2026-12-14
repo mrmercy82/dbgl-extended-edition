@@ -18,7 +18,8 @@ New
   without administrator rights, adds an entry to the Start menu (and on request
   to the desktop) and can be uninstalled in the Windows settings. Profiles,
   settings and games are kept in %LOCALAPPDATA%\DBGL and stay there when DBGL
-  is uninstalled. The setup is also the basis for winget.
+  is uninstalled. Over an installed version it updates; installing an older
+  version over a newer one asks first. The setup is also the basis for winget.
 
 0.101 alpha 56 (2026-12-13)
 ---------------------------
