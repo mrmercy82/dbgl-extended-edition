@@ -24,7 +24,7 @@ DBGL.app/Contents/Resources/DOSBoxSVN.app unchanged, after tools/verify-macos-ap
 packages, as the GPL and LGPL ask for with the program; without them there is no macOS package with DOSBox SVN.
 Since alpha 53 (rebuilt then and checked against the update packages of alpha 52).
 """
-import argparse, contextlib, glob, gzip, hashlib, io, os, re, shutil, subprocess, sys, tarfile, tempfile, time, zipfile
+import argparse, contextlib, glob, gzip, hashlib, io, json, os, re, shutil, subprocess, sys, tarfile, tempfile, time, zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEXTS = os.path.join(REPO, 'tools', 'release')
@@ -170,6 +170,36 @@ def dosbox_svn_mac(path):
         return files
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+REPO_URL = 'https://github.com/mrmercy82/dbgl-extended-edition'
+
+
+def scoop_manifest(v, win_zip):
+    """alpha 57: the manifest for the Scoop bucket (bucket/dbgl-ee.json): the -windows.zip with its Java; launch.l4j.ini
+    tells launch.exe to keep the data in %LOCALAPPDATA%\\DBGL (so that it survives updates) and that Scoop updates DBGL"""
+    tag = 'v' + re.sub(r'(\d)(alpha|beta|rc)', r'\1-\2', v)
+    return {
+        'version': tag[1:],
+        'description': 'DBGL Extended Edition: a front end for DOSBox, DOSBox Staging, DOSBox-X and ScummVM '
+                       '(unofficial continuation of DBGL by Ronald Blankendaal)',
+        'homepage': REPO_URL,
+        'license': 'GPL-2.0-or-later',
+        'notes': ['Profiles, settings and games are kept in %LOCALAPPDATA%\\DBGL, not in the folder of Scoop.',
+                  'Update with: scoop update dbgl-ee'],
+        'architecture': {'64bit': {
+            'url': '%s/releases/download/%s/%s' % (REPO_URL, tag, os.path.basename(win_zip)),
+            'hash': hashlib.sha256(open(win_zip, 'rb').read()).hexdigest()}},
+        'pre_install': 'Set-Content -Path "$dir\\launch.l4j.ini" -Value \'-Ddbgl.data.localappdata=true\', '
+                       '\'-Ddbgl.packagemanager=scoop\' -Encoding Ascii',
+        'shortcuts': [['launch.exe', 'DBGL Extended Edition']],
+        # the newest release whose tag is a version (not e.g. "build-inputs"), pre-releases too (the alphas are)
+        'checkver': {'url': 'https://api.github.com/repos/mrmercy82/dbgl-extended-edition/releases',
+                     'regex': r'"tag_name":\s*"v(?<version>(?<major>[\d.]+)-(?<pre>[a-z]+\d+))"'},
+        'autoupdate': {'architecture': {'64bit': {
+            'url': REPO_URL + '/releases/download/v$version/DBGL-Extended-Edition-$matchMajor$matchPre-windows.zip'}},
+            'hash': {'url': '$baseurl/SHA256SUMS.txt'}},
+    }
 
 
 def main():
@@ -328,9 +358,16 @@ def main():
     # 7. sums
     with open(OUT + '/SHA256SUMS.txt', 'w') as f:
         for n in sorted(os.listdir(OUT)):
-            if n != 'SHA256SUMS.txt':
+            if n != 'SHA256SUMS.txt' and os.path.isfile(OUT + '/' + n):
                 f.write(hashlib.sha256(open(OUT + '/' + n, 'rb').read()).hexdigest() + '  ' + n + '\n')
     print(open(OUT + '/SHA256SUMS.txt').read())
+    # 8. alpha 57: for the package managers (not to be uploaded with the release): the manifest of the Scoop bucket
+    win_zip = OUT + '/%s-windows.zip' % name
+    if os.path.isfile(win_zip):
+        os.makedirs(OUT + '/package-managers/scoop')
+        with open(OUT + '/package-managers/scoop/dbgl-ee.json', 'w', newline='\n') as f:
+            json.dump(scoop_manifest(v, win_zip), f, indent=4, ensure_ascii=False)
+            f.write('\n')
     shutil.rmtree(W, ignore_errors=True)
 
 

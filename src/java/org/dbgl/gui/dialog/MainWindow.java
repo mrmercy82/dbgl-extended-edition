@@ -2132,6 +2132,17 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		String title = text_.get("dialog.main.menu.editionupdate").replace("&", "").replace("...", "");
 		// buttons as wide as their texts (in a MessageBox of Windows they were cut off, alpha 48); alpha 48: also the changelog
 		boolean[] withJava = {false}, askedJava = {false};
+		// alpha 57: installed with a package manager (Scoop): updated there; the changelog can be read here
+		if (org.dbgl.util.SystemUtils.PACKAGE_MANAGER != null) {
+			String manager = org.dbgl.util.SystemUtils.PACKAGE_MANAGER;
+			String command = "scoop".equalsIgnoreCase(manager) ? "scoop update dbgl-ee": manager;
+			while (org.dbgl.gui.controls.Choice.ask(shell_, title,
+				text_.get("dialog.main.editionupdate.packagemanager", new Object[] {Constants.EDITION_NAME, r.version(),
+					org.dbgl.util.EditionUpdateChecker.readable(Constants.PROGRAM_VERSION), pre, "scoop".equalsIgnoreCase(manager) ? "Scoop": manager, command}).trim(),
+				SWT.ICON_INFORMATION, text_.get("button.ok"), text_.get("dialog.main.editionupdate.changelog")) == 1)
+				showReleaseNotes(r);
+			return;
+		}
 		while (true) {
 			// with one click: download, check, back up, install, start again (when the release has the files for it)
 			if (r.installable() && org.dbgl.util.EditionUpdater.canUpdate()) {

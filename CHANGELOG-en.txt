@@ -4,8 +4,19 @@ DBGL Extended Edition - Changes since 0.100 beta 17
 Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source code.
 
 
+0.101 alpha 57 (in progress)
+----------------------------
+
+New
+- Scoop: DBGL Extended Edition can be installed and updated with Scoop (scoop
+  bucket add dbgl https://github.com/mrmercy82/scoop-dbgl, then scoop install
+  dbgl/dbgl-ee). Profiles, settings and games are kept in %LOCALAPPDATA%\DBGL,
+  not in the folder of Scoop. A DBGL installed this way offers no update with
+  one click but names the command of Scoop.
+
 0.101 alpha 56 (2026-12-13)
 ---------------------------
+
 IMPORTANT - save states of DOSBox-X move
   At its first start this version moves the save states of DOSBox-X from the
   screenshot folder of each game (captures\<number>\savestates) to the new
