@@ -274,6 +274,8 @@ def main():
     ap.add_argument('--appimage-runtime', help='runtime-x86_64 of github.com/AppImage/type2-runtime; with --jre-linux: the AppImage')
     ap.add_argument('--dosbox-svn-mac', help='DOSBoxSVN.app (folder or ZIP) for the macOS packages; checked against its signature first')
     ap.add_argument('--dosbox-svn-source', action='append', default=[], help='source archive published with DOSBox SVN (r4484 snapshot, SDL_sound 1.0); once per file')
+    ap.add_argument('--test-version', metavar='MINOR', help='for tests only, never for a release: build as this version '
+                    '(e.g. 101alpha55), to try how an older DBGL finds and takes an update')
     ap.add_argument('--out', default=os.path.join(REPO, 'dist-release'), help='folder for the packages (emptied first)')
     a = ap.parse_args()
     svn_mac, svn_sources = None, list(a.dosbox_svn_source)
@@ -296,6 +298,18 @@ def main():
     with zipfile.ZipFile(arch) as z:
         z.extractall(W + '/tree')
     T = W + '/tree'
+    if a.test_version:  # alpha 57: packages that say they are an older version (their names say so too), to test updating
+        if not re.fullmatch(r'\d+(?:(?:alpha|beta|rc)\d+)?', a.test_version):
+            sys.exit('--test-version: expected e.g. 101alpha55')
+        vp = T + '/src/resources/version.properties'
+        text, n = re.subn(r'(?m)^minorversion=.*$', 'minorversion=' + a.test_version, open(vp).read())
+        if n != 1:
+            sys.exit('no minorversion in version.properties')
+        with open(vp, 'w', newline='') as f:
+            f.write(text)
+        with open(OUT + '/TEST-BUILD-NOT-A-RELEASE.txt', 'w') as f:
+            f.write('These packages were built from %s but say they are version %s, to test updating. Never publish them.\n'
+                    % (commit, a.test_version))
     props = dict(l.split('=', 1) for l in open(T + '/src/resources/version.properties').read().split('\n') if '=' in l)
     v = props['majorversion'].strip() + '.' + props['minorversion'].strip()          # 0.101alpha53
     vf = v.replace('.', '')                                                             # 0101alpha53

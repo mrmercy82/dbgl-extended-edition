@@ -22,6 +22,10 @@ on:
       ref:
         description: 'Tag or commit to build (e.g. v0.101-alpha55)'
         required: true
+      test_version:
+        description: 'Tests only, never for a release: build as this older version (e.g. 101alpha55) to try updating'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -81,11 +85,14 @@ jobs:
           if [ -n "$APPIMAGE_RUNTIME_SHA256" ]; then echo "$APPIMAGE_RUNTIME_SHA256  runtime-x86_64" | sha256sum -c -; fi
           command -v mksquashfs >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q squashfs-tools; }
       - name: Build the packages
+        env:
+          TEST_VERSION: ${{ inputs.test_version }}
         run: |
           I="$RUNNER_TEMP/inputs"
           python3 -I tools/mkrelease.py --jre "$I/$JRE_FILE" --dosbox-svn-mac "$I/DOSBoxSVN.app.zip" \
             --dosbox-svn-source "$I/dosbox-code-0-r4484.zip" --dosbox-svn-source "$I/SDL_sound-1.0.3.tar.gz" \
             --jre-linux "$I/$JRE_LINUX_FILE" --appimage-runtime "$I/runtime-x86_64" \
+            ${TEST_VERSION:+--test-version "$TEST_VERSION"} \
             --out "$RUNNER_TEMP/out" HEAD
           ls -l "$RUNNER_TEMP/out"
           cat "$RUNNER_TEMP/out/SHA256SUMS.txt"
