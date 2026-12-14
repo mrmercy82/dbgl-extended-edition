@@ -8978,4 +8978,20 @@ public class Dbgl0102Tests {
 			org.apache.commons.io.FileUtils.deleteDirectory(root);
 		}
 	}
+
+	@Test
+	public void testWindowsSetupEntry() {
+		// alpha 57: the version of the entry of the setup under "Apps", numbered as tools/mkinstaller.py does
+		assertEquals("0.101.57", org.dbgl.util.WindowsSetupEntry.numericVersion("0.101alpha57"));
+		assertEquals("0.101.203", org.dbgl.util.WindowsSetupEntry.numericVersion("0.101beta3"));
+		assertEquals("0.101.401", org.dbgl.util.WindowsSetupEntry.numericVersion("0.101rc1"));
+		assertEquals("0.101.999", org.dbgl.util.WindowsSetupEntry.numericVersion("0.101"));
+		assertNull(org.dbgl.util.WindowsSetupEntry.numericVersion("?.?"));
+		String out = "\r\nHKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{DD5E3EB1-B99A-45C1-B2E7-6DE716B93917}_is1\r\n"
+				+ "    DisplayVersion    REG_SZ    0.101.56\r\n\r\n";
+		assertEquals("0.101.56", org.dbgl.util.WindowsSetupEntry.value(out, "DisplayVersion"));
+		assertEquals("C:\\Users\\Name\\AppData\\Local\\Programs\\DBGL Extended Edition\\",
+			org.dbgl.util.WindowsSetupEntry.value("    InstallLocation    REG_SZ    C:\\Users\\Name\\AppData\\Local\\Programs\\DBGL Extended Edition\\\r\n", "InstallLocation"));
+		assertNull(org.dbgl.util.WindowsSetupEntry.value(out, "InstallLocation"));
+	}
 }
