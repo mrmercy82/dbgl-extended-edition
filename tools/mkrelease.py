@@ -211,6 +211,16 @@ def appimage(lin, jre, runtime, icon, out):
         os.chmod(d + '/' + p, mode)
     for p in lin.dirs:
         os.makedirs(d + '/' + p, exist_ok=True)
+    # the native libraries of SWT beside the jar (java.library.path is lib): otherwise SWT unpacks them into ~/.swt and loads
+    # them from there, which fails where the home folder allows no programs (noexec, e.g. in a sandbox like firejail)
+    with zipfile.ZipFile(d + '/lib/swtlin64.jar') as z:
+        natives = [n for n in z.namelist() if re.fullmatch(r'libswt-[^/]+\.so', n)]
+        if not natives:
+            sys.exit('no native libraries in swtlin64.jar')
+        for n in natives:
+            with open(d + '/lib/' + n, 'wb') as f:
+                f.write(z.read(n))
+            os.chmod(d + '/lib/' + n, 0o755)
     with tarfile.open(jre) as t:  # jdk-21.0.x+y-jre/... -> jre/...
         members = []
         for m in t.getmembers():
