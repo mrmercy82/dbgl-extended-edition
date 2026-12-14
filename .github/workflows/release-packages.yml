@@ -39,9 +39,9 @@ jobs:
       # alpha 57, for the AppImage: the same Java for Linux, and the runtime of AppImage (type 2) from its makers. While a
       # SHA-256 here is empty the run only prints it (the Java is then checked against the sum Adoptium publishes with it)
       JRE_LINUX_FILE: 'OpenJDK21U-jre_x64_linux_hotspot_21.0.13.1_2.tar.gz'
-      JRE_LINUX_SHA256: ''
+      JRE_LINUX_SHA256: '18f44fab9065217f3ba61d0eef8a7b5f3c3713aa7293001b0d4ac10ede3850f0'  # matched the sum of Adoptium in the first run
       APPIMAGE_RUNTIME_TAG: '20251108'
-      APPIMAGE_RUNTIME_SHA256: ''
+      APPIMAGE_RUNTIME_SHA256: '2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d'  # as downloaded in the first run
     steps:
       - uses: actions/checkout@v5
         with:
