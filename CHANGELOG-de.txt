@@ -44,6 +44,9 @@ Geändert
   gelten, wenn der Assistent beendet ist.
 - DOSBox-Version hinzufügen: Das leere Feld der ausführbaren Datei zeigt den
   Namen, den DBGL dann nimmt.
+- Treiber von Windows 3.x: Bevor ein Treiber aus einer Setup-Datei oder
+  experimentell eingetragen wird, bietet DBGL eine Sicherung des
+  Windows-Ordners an (als ZIP-Datei bei den Sicherungen von DBGL).
 
 Behoben
 - Linux: In den Einstellungen erschien ein waagerechter Rollbalken, egal wie

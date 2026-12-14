@@ -371,6 +371,8 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		if (!Mess_.on(shell_).txt(text_.get("dialog.win3drivers.infconfirm", new Object[] {driver.description(), driver.inf().getName(), seen.getName() + Win3IniDialog.BACKUP, lines(changes)}) + copies
 				+ "\n\n" + text_.get("dialog.win3drivers.infgoon")).confirmUnwrapped())
 			return;
+		if (!backupFirst())
+			return;
 		try {
 			if (!brought.isEmpty()) {
 				// unpacked first (a damaged file: nothing is changed then)
@@ -400,6 +402,37 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		refresh();
 	}
 
+	/**
+	 * alpha 57: before a driver is entered (from a setup file, or experimentally): offers a backup of the Windows folder, kept
+	 * with the backups of DBGL as before an installation into a shared Windows. Not with a shared Windows whose changes go into
+	 * the overlay of the profile: Windows itself stays as it is then.
+	 *
+	 * @return false if called off
+	 */
+	private boolean backupFirst() {
+		if (over_ != null)
+			return true;
+		File windows = in_.dir();
+		File backups = org.dbgl.service.BackupService.backupDir();
+		String question = text_.get("dialog.win3drivers.backup", new Object[] {windows.getPath(), org.dbgl.util.Win3Shared.windowsBackupsDir(backups).getPath()});
+		File last = org.dbgl.util.Win3Shared.lastWindowsBackup(windows, backups);
+		if (last != null)
+			question += "\n\n" + text_.get("dialog.win3install.backuplast", new Object[] {last.getName(),
+				java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(new java.util.Date(last.lastModified()))});
+		int answer = Mess_.on(shell_).txt(question).choose(getDialogTitle(), text_.get("dialog.win3drivers.backupyes"), text_.get("dialog.win3drivers.backupno"),
+			text_.get("button.cancel"));
+		if (answer == SWT.CANCEL)
+			return false;
+		if (answer == SWT.YES)
+			try (org.dbgl.gui.controls.UiProgress progress = new org.dbgl.gui.controls.UiProgress(shell_, text_.get("dialog.win3install.backingup"), 400)) {
+				org.dbgl.util.Win3Shared.backupWindows(windows, backups, progress::step);
+			} catch (IOException e) {
+				Mess_.on(shell_).exception(e).warning();
+				return false;
+			}
+		return true;
+	}
+
 	private String values(Map<String, String> m) {
 		return m.entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).collect(Collectors.joining(", "));
 	}
@@ -417,6 +450,8 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 			return;
 		String key = experimental ? "dialog.win3drivers.confirmexperimental": "dialog.win3drivers.confirm";
 		if (!Mess_.on(shell_).txt(sentences(text_.get(key, new Object[] {seen.getName() + Win3IniDialog.BACKUP, lines(changes)}))).confirmUnwrapped())
+			return;
+		if (experimental && !backupFirst())
 			return;
 		try {
 			File ini = Win3IniDialog.forWriting(seen, over_); // with a shared Windows: its copy in the overlay of the profile

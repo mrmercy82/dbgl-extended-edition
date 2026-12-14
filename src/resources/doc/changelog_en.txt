@@ -42,6 +42,9 @@ Changed
   only when the wizard ends.
 - Add DOSBox version: the empty field of the executable shows the name DBGL
   uses then.
+- Drivers of Windows 3.x: before a driver is entered from a setup file or
+  experimentally, DBGL offers a backup of the Windows folder (a ZIP file with
+  the backups of DBGL).
 
 Fixed
 - Linux: the settings showed a horizontal scroll bar however large the window
