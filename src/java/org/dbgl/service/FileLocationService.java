@@ -412,6 +412,38 @@ public class FileLocationService {
 		return new SearchResult(ResultType.COMPLETE, db);
 	}
 
+	/** alpha 57: where programs are on Linux: the usual folders (Debian has games in /usr/games), then the PATH */
+	public static List<String> linuxProgramDirs() {
+		List<String> dirs = new ArrayList<>(List.of("/usr/bin", "/usr/games", "/usr/local/bin", "/usr/local/games"));
+		String path = System.getenv("PATH");
+		if (path != null)
+			for (String dir: path.split(File.pathSeparator))
+				if (!dir.isBlank() && !dirs.contains(dir))
+					dirs.add(dir);
+		return dirs;
+	}
+
+	/**
+	 * alpha 57: a DOSBox Staging or DOSBox-X installed on Linux (e.g. with the package manager), as "Locate DOSBox" does not
+	 * know them (it looks for the official DOSBox): the program found first, or null
+	 */
+	public static File findLinuxFork() {
+		if (!SystemUtils.IS_LINUX)
+			return null;
+		return findForkIn(linuxProgramDirs());
+	}
+
+	/** the same for the folders given (for tests on any system) */
+	public static File findForkIn(List<String> dirs) {
+		for (String name: List.of("dosbox-staging", "dosbox-x"))
+			for (String dir: dirs) {
+				File exe = new File(dir, name);
+				if (exe.isFile() && exe.canExecute())
+					return exe;
+			}
+		return null;
+	}
+
 	private SearchResult findDosbox(String versionToSearch) {
 		File canExePath = null;
 		File canConf = null;
@@ -443,13 +475,7 @@ public class FileLocationService {
 				}
 			} else if (SystemUtils.IS_LINUX) {
 				// alpha 57: not only /usr/bin: also where games and programs of one's own are (Debian: /usr/games), then the PATH
-				List<String> dirs = new ArrayList<>(List.of("/usr/bin", "/usr/games", "/usr/local/bin", "/usr/local/games"));
-				String path = System.getenv("PATH");
-				if (path != null)
-					for (String dir: path.split(File.pathSeparator))
-						if (!dir.isBlank() && !dirs.contains(dir))
-							dirs.add(dir);
-				for (String dir: dirs) {
+				for (String dir: linuxProgramDirs()) {
 					File exePF = new File(dir, DOSBOX_EXE_STRING);
 					if (FilesUtils.isExistingFile(exePF)) {
 						canExePath = exePF.getParentFile();

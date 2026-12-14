@@ -7580,6 +7580,25 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	private void doLocateDosbox(boolean interactive) {
 		SearchResult result = FileLocationService.getInstance().findDosbox();
 		if (result.result_ == ResultType.NOTFOUND) {
+			// alpha 57, Linux: no official DOSBox, but a DOSBox Staging or DOSBox-X of the system: offered in the window "Add DOSBox
+			// version", with a configuration file of DBGL's own (in the data folder; the one of the user is left alone)
+			File fork = interactive ? FileLocationService.findLinuxFork(): null;
+			if (fork != null) {
+				org.dbgl.util.DosboxVersionDetector.Result d = org.dbgl.util.DosboxVersionDetector.detect(fork, fork.getParentFile(), false);
+				boolean x = fork.getName().contains("dosbox-x");
+				org.dbgl.model.DosboxFamily fam = x ? SettingsService.DOSBOX_X_DOSBOX_FAM: SettingsService.STAGING_DOSBOX_FAM;
+				String family = d != null ? d.family_: fam.title_;
+				String version = d != null ? d.version_: fam.versions_.get(fam.versions_.size() - 1);
+				File conf = new File(new File(FileLocationService.getInstance().getDataDir(), org.dbgl.util.Scummvm.CONF_DIR), x ? "dosbox-x.conf": "dosbox-staging.conf");
+				conf.getParentFile().mkdirs();
+				boolean first = BaseRepository.findDefault(dbversionsList_) == null;
+				DosboxVersion fresh = DosboxVersionFactory.create(family + " " + version, family, version, first, true, false, null, fork.getParentFile().getAbsolutePath(), fork.getAbsolutePath(),
+					StringUtils.EMPTY, conf.getAbsolutePath());
+				DosboxVersion added = new EditDosboxVersionDialog(shell_, first, fresh).open();
+				if (added != null)
+					updateDosboxVersionList(added);
+				return;
+			}
 			Mess_.on(shell_).key("dialog.locatedosbox.notice.notfound").warning();
 			// alpha 57: asked for by hand (menu, welcome wizard): the window to enter it by hand follows, as the notice says
 			if (interactive)
