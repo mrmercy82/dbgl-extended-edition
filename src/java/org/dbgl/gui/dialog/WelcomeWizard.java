@@ -159,6 +159,7 @@ public final class WelcomeWizard {
 		int theme = settings.getIntValue("gui", "theme");
 		Button[] themeButtons = {radio(themes, text.get("dialog.welcome.light")), radio(themes, text.get("dialog.welcome.dark")), radio(themes, text.get("dialog.welcome.system"))};
 		themeButtons[(theme >= 0) && (theme < 3) ? theme: 1].setSelection(true); // 3 (high contrast) is dark
+		wrap(p1, text.get("dialog.welcome.appliedatend"), 2); // alpha 57: the wizard itself keeps its look until then (asked by testers)
 
 		// page 2: DOSBox
 		Composite p2 = page(stack, 2);
