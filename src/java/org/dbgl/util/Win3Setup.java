@@ -1,0 +1,329 @@
+/*
+ *  Copyright (C) 2026  mrmercy82 (DBGL Extended Edition, written with the help of AI)
+ *  Part of a modified version of DBGL, Copyright (C) 2006-2025  Ronald Blankendaal
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ */
+package org.dbgl.util;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+
+
+/**
+ * alpha 57: sets up a new Windows 3.x from the installation disks the user has (DBGL brings no Windows along): finds them in
+ * what the user chose (their files in a folder, a folder for each disk, disk images whatever their names end in, ZIP files and
+ * the .imz of WinImage, which are ZIP files, with files or images inside), gathers the files in one folder as the setup of
+ * Windows wants them, and writes the answer file with which that setup runs without a question (SETUP /H:file; tried by the
+ * maintainer with the German Windows for Workgroups 3.11: not one click).
+ */
+public final class Win3Setup {
+
+	/** in the folder of the new Windows (drive C): the files of the disks, and the answer file there */
+	public static final String INSTALL = "INSTALL", ANSWER = "DBGL.SHH";
+	private static final long MAX_FILE = 16L * 1024 * 1024, MAX_TOTAL = 400L * 1024 * 1024;
+	private static final int MAX_FILES = 5000;
+
+	private Win3Setup() {
+	}
+
+	public enum Kind {
+		/** a folder with the files of all disks */
+		FILES,
+		/** a folder with a folder for each disk */
+		DISK_FOLDERS,
+		/** disk images and/or ZIP files */
+		IMAGES,
+		/** nothing DBGL can read as disks of Windows */
+		NONE
+	}
+
+	/** what was found where the user pointed: the folder or the files to take, in the order of the disks */
+	public record Source(Kind kind, List<File> parts) {
+	}
+
+	/** the Windows the gathered files install, from their SETUP.INF */
+	public record Windows(String name, String version) {
+
+		/** WIN311, WIN31, ... for the folder */
+		public String folder() {
+			Matcher m = Pattern.compile("(\\d)\\.(\\d{1,2})").matcher(version);
+			return m.find() ? "WIN" + m.group(1) + m.group(2): "WIN3X";
+		}
+	}
+
+	/** what the folder or file chosen holds */
+	public static Source inspect(File chosen) {
+		if ((chosen == null) || !chosen.exists())
+			return new Source(Kind.NONE, List.of());
+		if (chosen.isFile()) {
+			if (isZip(chosen) || isImage(chosen))
+				return isZip(chosen) ? new Source(Kind.IMAGES, List.of(chosen)): inspect(chosen.getAbsoluteFile().getParentFile());
+			return new Source(Kind.NONE, List.of());
+		}
+		File[] all = chosen.listFiles();
+		if (all == null)
+			return new Source(Kind.NONE, List.of());
+		List<File> files = new ArrayList<>(), dirs = new ArrayList<>();
+		for (File f: all)
+			(f.isDirectory() ? dirs: files).add(f);
+		Comparator<File> order = Comparator.comparing(f -> natural(f.getName()));
+		files.sort(order);
+		dirs.sort(order);
+		if (has(files, "SETUP.INF") && has(files, "SETUP.EXE"))
+			return new Source(Kind.FILES, List.of(chosen));
+		List<File> disks = new ArrayList<>();
+		boolean setup = false;
+		for (File d: dirs) {
+			File[] inside = d.listFiles(File::isFile);
+			if ((inside != null) && (inside.length > 0)) {
+				disks.add(d);
+				setup |= has(List.of(inside), "SETUP.INF");
+			}
+		}
+		if (setup)
+			return new Source(Kind.DISK_FOLDERS, disks);
+		List<File> images = new ArrayList<>();
+		for (File f: files)
+			if (isZip(f) || isImage(f))
+				images.add(f);
+		return images.isEmpty() ? new Source(Kind.NONE, List.of()): new Source(Kind.IMAGES, images);
+	}
+
+	/**
+	 * The files of the disks into the folder (made if needed), flat as the setup of Windows wants them (folders on a disk are
+	 * kept); of two files with the same name the first stays (each disk has a file that names it, e.g. DISK1).
+	 *
+	 * @return how many files were written
+	 */
+	public static int gather(Source source, File install, Runnable step) throws IOException {
+		Files.createDirectories(install.toPath());
+		Sink sink = new Sink(install, step);
+		switch (source.kind()) {
+			case FILES -> copyTree(source.parts().get(0), "", sink, 0);
+			case DISK_FOLDERS -> {
+				for (File d: source.parts())
+					copyTree(d, "", sink, 0);
+			}
+			case IMAGES -> {
+				for (File f: source.parts())
+					if (isZip(f))
+						try (InputStream in = Files.newInputStream(f.toPath())) {
+							zip(in, sink, 0);
+						}
+					else
+						image(Files.readAllBytes(f.toPath()), sink);
+			}
+			default -> {
+			}
+		}
+		return sink.count;
+	}
+
+	/** the Windows whose setup is in the folder, null if there is none (no SETUP.EXE and SETUP.INF with a start program) */
+	public static Windows windows(File install) {
+		File inf = Win3x.file(install, "SETUP.INF");
+		if ((inf == null) || (Win3x.file(install, "SETUP.EXE") == null))
+			return null;
+		try {
+			String text = text(Files.readAllBytes(inf.toPath()));
+			if (!Pattern.compile("(?im)^\\s*startup\\s*=\\s*WIN\\.COM").matcher(text).find())
+				return null;
+			Matcher name = Pattern.compile("(?im)^\\s*welcome\\s*=\\s*\"([^\"]{1,80})\"").matcher(text);
+			Matcher version = Pattern.compile("(?im)^\\s*Version\\s*=\\s*\"?(\\d\\.\\d{1,2}(?:\\.\\d{1,4})?)").matcher(text);
+			String n = name.find() ? name.group(1).replaceFirst("^Microsoft\\s+", "").strip(): "Windows 3.x";
+			return new Windows(n, version.find() ? version.group(1): "");
+		} catch (IOException e) {
+			return null;
+		}
+	}
+
+	/**
+	 * The answers to the questions of the setup of Windows (Express Setup, the usual PC, VGA for now, into C:\WINDOWS, no
+	 * printer, no network, nothing set up for programs found, back to DOS at the end). Mouse, keyboard and language are left
+	 * to the setup, which takes what it finds and what its language version has.
+	 */
+	public static String answer() {
+		return String.join("\r\n", "[sysinfo]", "showsysinfo=no", "", "[configuration]", "machine = ibm_compatible", "display = vga", "", "[windir]", "c:\\windows", "",
+			"[userinfo]", "\"DBGL\"", "", "[dontinstall]", "", "[options]", "", "[printers]", "", "[endinstall]", "configfiles = save", "endopt      = exit", "");
+	}
+
+	public static File writeAnswer(File install) throws IOException {
+		File f = new File(install, ANSWER);
+		Files.write(f.toPath(), answer().getBytes(StandardCharsets.US_ASCII));
+		return f;
+	}
+
+	/** the parameter of SETUP.EXE with drive C the folder that holds INSTALL */
+	public static String setupParameter() {
+		return "/H:C:\\" + INSTALL + "\\" + ANSWER;
+	}
+
+	/** what the setup of Windows would put into AUTOEXEC.BAT: before Windows starts, in the profile */
+	public static List<String> prelaunch() {
+		return List.of("SET PATH=%PATH%;C:\\WINDOWS", "SET TEMP=C:\\WINDOWS\\TEMP");
+	}
+
+	/** WIN.COM of the Windows the setup installed on this drive C, null while there is none (with its SYSTEM.INI) */
+	public static File installed(File drive) {
+		File windows = Win3x.folder(drive, "WINDOWS");
+		if (windows == null)
+			return null;
+		File winCom = Win3x.file(windows, "WIN.COM");
+		return (winCom != null) && (Win3x.file(windows, "SYSTEM.INI") != null) ? winCom: null;
+	}
+
+	/** a folder in dosroot not there yet: WIN311, then WIN311_2, ... */
+	public static File freeFolder(File dosroot, String name) {
+		File f = new File(dosroot, name);
+		for (int i = 2; f.exists() && (i < 1000); i++)
+			f = new File(dosroot, name + "_" + i);
+		return f;
+	}
+
+	private static final class Sink {
+
+		final File dir;
+		final Runnable step;
+		int count;
+		long total;
+
+		Sink(File dir, Runnable step) {
+			this.dir = dir;
+			this.step = step;
+		}
+
+		/** a file by its path on the disk ("/" between folders); only names a DOS disk can have, never outside the folder */
+		void put(String path, byte[] data) throws IOException {
+			File target = dir;
+			for (String part: path.split("/")) {
+				if (!part.matches("[A-Za-z0-9!#$%&'()@^_`{}~\\-]{1,8}(\\.[A-Za-z0-9!#$%&'()@^_`{}~\\-]{0,3})?"))
+					return;
+				target = new File(target, part.toUpperCase(Locale.ROOT));
+			}
+			if (target.equals(dir) || target.exists())
+				return;
+			total += data.length;
+			if ((++count > MAX_FILES) || (total > MAX_TOTAL))
+				throw new IOException("too many or too large files for disks of Windows 3.x");
+			Files.createDirectories(target.getParentFile().toPath());
+			Files.write(target.toPath(), data);
+			if (step != null)
+				step.run();
+		}
+	}
+
+	private static void copyTree(File dir, String prefix, Sink sink, int depth) throws IOException {
+		File[] all = dir.listFiles();
+		if ((all == null) || (depth > 6))
+			return;
+		java.util.Arrays.sort(all, Comparator.comparing(f -> natural(f.getName())));
+		for (File f: all)
+			if (f.isDirectory())
+				copyTree(f, prefix + f.getName() + "/", sink, depth + 1);
+			else if (f.isFile() && (f.length() <= MAX_FILE))
+				sink.put(prefix + f.getName(), Files.readAllBytes(f.toPath()));
+	}
+
+	/** the files of a ZIP file: disk images in it are read as disks, ZIP files in it as such (one level), the rest by their names */
+	private static void zip(InputStream in, Sink sink, int depth) throws IOException {
+		ZipInputStream z = new ZipInputStream(in);
+		List<String> names = new ArrayList<>();
+		List<byte[]> datas = new ArrayList<>();
+		long sum = 0;
+		for (ZipEntry e; (e = z.getNextEntry()) != null;) {
+			if (e.isDirectory())
+				continue;
+			byte[] data = z.readNBytes((int)MAX_FILE + 1);
+			sum += data.length;
+			if ((data.length > MAX_FILE) || (names.size() >= MAX_FILES) || (sum > MAX_TOTAL))
+				throw new IOException("too many or too large files in the ZIP file");
+			names.add(e.getName().replace('\\', '/'));
+			datas.add(data);
+		}
+		Integer[] order = new Integer[names.size()];
+		for (int i = 0; i < order.length; i++)
+			order[i] = i;
+		java.util.Arrays.sort(order, Comparator.comparing(i -> natural(names.get(i))));
+		for (int i: order) {
+			byte[] data = datas.get(i);
+			String name = names.get(i), base = name.substring(name.lastIndexOf('/') + 1);
+			if (FloppyImage.plausible(data, data.length))
+				image(data, sink);
+			else if ((depth == 0) && (data.length > 4) && (data[0] == 'P') && (data[1] == 'K') && (data[2] == 3) && (data[3] == 4))
+				zip(new java.io.ByteArrayInputStream(data), sink, depth + 1);
+			else
+				sink.put(base, data); // a folder for each disk in the ZIP file: flat, as the setup wants the files
+		}
+	}
+
+	private static void image(byte[] data, Sink sink) throws IOException {
+		FloppyImage image = FloppyImage.of(data);
+		for (FloppyImage.Entry e: image.files())
+			if (e.size() <= MAX_FILE)
+				sink.put(e.path(), image.read(e));
+	}
+
+	private static boolean has(List<File> files, String name) {
+		return files.stream().anyMatch(f -> f.getName().equalsIgnoreCase(name));
+	}
+
+	private static byte[] head(File f, int n) {
+		try (InputStream in = Files.newInputStream(f.toPath())) {
+			return in.readNBytes(n);
+		} catch (IOException e) {
+			return new byte[0];
+		}
+	}
+
+	static boolean isZip(File f) {
+		byte[] h = head(f, 4);
+		return (h.length == 4) && (h[0] == 'P') && (h[1] == 'K') && (h[2] == 3) && (h[3] == 4);
+	}
+
+	static boolean isImage(File f) {
+		return FloppyImage.plausible(head(f, 512), f.length());
+	}
+
+	/** names in the order of their numbers: DISK2 before DISK10 */
+	static String natural(String name) {
+		Matcher m = Pattern.compile("\\d+").matcher(name.toLowerCase(Locale.ROOT));
+		StringBuilder sb = new StringBuilder();
+		while (m.find())
+			m.appendReplacement(sb, String.format("%010d", Long.parseLong(m.group().length() > 9 ? m.group().substring(0, 9): m.group())));
+		m.appendTail(sb);
+		return sb.toString();
+	}
+
+	/** the text of a setup file: UTF-8 if it is that, else the ANSI of Windows */
+	private static String text(byte[] b) {
+		try {
+			return StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(b)).toString();
+		} catch (java.nio.charset.CharacterCodingException e) {
+			return new String(b, java.nio.charset.Charset.forName("windows-1252"));
+		}
+	}
+}

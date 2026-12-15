@@ -47,6 +47,15 @@ Changed
   the backups of DBGL).
 - Help > "Setting up Windows 3.x (guide)...": a guide in simple steps, from
   the disks to a running Windows with a display of 1024 x 768 and sound.
+- Profiles > Import > "Set up Windows 3.x...": sets up a new Windows 3.x from
+  your own disks. You point DBGL at the disks: their files in one folder, a
+  folder for each disk, or disk images (.ima, .img and the like, also in ZIP
+  or .imz files). DBGL copies them into a new folder in dosroot, creates the
+  profile and lets the setup of Windows run without a single question. After
+  that the profile starts Windows, has SETUP.EXE of Windows as its setup and
+  the two lines the setup wanted to write into AUTOEXEC.BAT. Tried with the
+  German Windows for Workgroups 3.11. Display and sound follow as before in
+  the drivers window.
 
 Fixed
 - Linux: the settings showed a horizontal scroll bar however large the window

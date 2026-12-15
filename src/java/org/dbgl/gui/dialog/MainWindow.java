@@ -3001,6 +3001,15 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				doAddWin3SharedGame();
 			}
 		}).build();
+		// alpha 57: a new Windows 3.x from the disks of the user, its setup without a question
+		MenuItem_.on(imports).key("dialog.main.menu.win3setup").image(ImageService.IMG_NEW).listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				Profile profile = new Win3SetupDialog(shell_, dbversionsList_).open();
+				if (profile != null)
+					updateProfilesList(java.util.Set.of(profile.getId()));
+			}
+		}).build();
 		MenuItem_.on(imports).build();
 		MenuItem_.on(imports).key("dialog.main.menu.importstoregames").image(ImageService.IMG_IMPORT).listen(new SelectionAdapter() {
 			@Override

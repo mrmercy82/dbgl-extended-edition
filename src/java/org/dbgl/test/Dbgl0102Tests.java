@@ -9028,4 +9028,175 @@ public class Dbgl0102Tests {
 		org.junit.Assert.assertArrayEquals(new int[] {1280, 800, 0}, org.dbgl.gui.dialog.MainWindow.firstWindowSize(3440, 1400));
 		org.junit.Assert.assertArrayEquals(new int[] {904, 475, 1}, org.dbgl.gui.dialog.MainWindow.firstWindowSize(800, 560));
 	}
+	/** alpha 57: a FAT12 disk image of 720 KB with these files (path with "/", one folder deep at most) */
+	private static byte[] floppy(java.util.Map<String, byte[]> files) {
+		int bps = 512, spc = 2, reserved = 1, fats = 2, rootEntries = 112, total = 1440, spf = 3;
+		byte[] d = new byte[total * bps];
+		d[11] = 0; d[12] = 2; d[13] = (byte)spc; d[14] = (byte)reserved; d[16] = (byte)fats; d[17] = (byte)rootEntries; d[19] = (byte)(total & 0xFF); d[20] = (byte)(total >> 8);
+		d[21] = (byte)0xF9; d[22] = (byte)spf; d[510] = 0x55; d[511] = (byte)0xAA;
+		int fat = reserved * bps, root = fat + fats * spf * bps, data = root + rootEntries * 32, cluster = spc * bps;
+		int[] next = {2}, rootAt = {root};
+		java.util.Map<String, int[]> dirs = new java.util.HashMap<>(); // folder -> {offset of its next entry}
+		java.util.function.BiConsumer<Integer, Integer> link = (c, v) -> {
+			int at = fat + c * 3 / 2, old = (d[at] & 0xFF) | ((d[at + 1] & 0xFF) << 8);
+			int val = (c & 1) == 1 ? (old & 0x000F) | (v << 4): (old & 0xF000) | v;
+			d[at] = (byte)val; d[at + 1] = (byte)(val >> 8);
+		};
+		java.util.function.Function<Integer, Integer> alloc = n -> {
+			int first = next[0];
+			for (int k = 0; k < n; k++)
+				link.accept(next[0] + k, k == n - 1 ? 0xFFF: next[0] + k + 1);
+			next[0] += n;
+			return first;
+		};
+		class Dir {
+			void entry(int at, String name, int attr, int start, int size) {
+				String base = name.contains(".") ? name.substring(0, name.indexOf('.')): name, ext = name.contains(".") ? name.substring(name.indexOf('.') + 1): "";
+				byte[] n = String.format("%-8s%-3s", base, ext).getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+				System.arraycopy(n, 0, d, at, 11);
+				d[at + 11] = (byte)attr; d[at + 26] = (byte)start; d[at + 27] = (byte)(start >> 8);
+				d[at + 28] = (byte)size; d[at + 29] = (byte)(size >> 8); d[at + 30] = (byte)(size >> 16);
+			}
+		}
+		Dir dir = new Dir();
+		for (java.util.Map.Entry<String, byte[]> f: files.entrySet()) {
+			String path = f.getKey();
+			int[] where = rootAt;
+			if (path.contains("/")) {
+				String folder = path.substring(0, path.indexOf('/'));
+				if (!dirs.containsKey(folder)) {
+					int c = alloc.apply(1);
+					dir.entry(rootAt[0], folder, 0x10, c, 0);
+					rootAt[0] += 32;
+					dirs.put(folder, new int[] {data + (c - 2) * cluster});
+				}
+				where = dirs.get(folder);
+				path = path.substring(path.indexOf('/') + 1);
+			}
+			int n = Math.max(1, (f.getValue().length + cluster - 1) / cluster), c = alloc.apply(n);
+			System.arraycopy(f.getValue(), 0, d, data + (c - 2) * cluster, f.getValue().length);
+			dir.entry(where[0], path, 0x20, c, f.getValue().length);
+			where[0] += 32;
+		}
+		return d;
+	}
+
+	@Test
+	public void testFloppyImage() throws Exception {
+		// alpha 57: the files of a disk image (FAT12): in the root and in a folder, over several clusters, byte for byte
+		byte[] big = new byte[5000];
+		for (int i = 0; i < big.length; i++)
+			big[i] = (byte)(i * 7);
+		java.util.Map<String, byte[]> files = new java.util.LinkedHashMap<>();
+		files.put("DISK1", "disk1 \r\n".getBytes());
+		files.put("SETUP.EXE", big);
+		files.put("SUB/README.TXT", "in a folder".getBytes());
+		byte[] img = floppy(files);
+		assertTrue(org.dbgl.util.FloppyImage.plausible(img, img.length));
+		org.dbgl.util.FloppyImage f = org.dbgl.util.FloppyImage.of(img);
+		java.util.Map<String, byte[]> read = new java.util.LinkedHashMap<>();
+		for (org.dbgl.util.FloppyImage.Entry e: f.files())
+			read.put(e.path(), f.read(e));
+		assertEquals(files.keySet(), read.keySet());
+		for (String k: files.keySet())
+			org.junit.Assert.assertArrayEquals(k, files.get(k), read.get(k));
+		// not an image: text, a file too small or too large, numbers that make no sense
+		assertFalse(org.dbgl.util.FloppyImage.plausible("just some text".getBytes(), 14));
+		assertFalse(org.dbgl.util.FloppyImage.plausible(new byte[512], 512 * 1440));
+		assertFalse(org.dbgl.util.FloppyImage.plausible(img, 64L * 1024 * 1024));
+		byte[] broken = img.clone();
+		broken[13] = 3; // sectors per cluster not a power of two
+		assertFalse(org.dbgl.util.FloppyImage.plausible(broken, broken.length));
+		// a chain of clusters that runs in a circle ends, and a size beyond the disk gives only what is there
+		byte[] loop = img.clone();
+		int fat = 512;
+		loop[fat + 4] = 0x03; loop[fat + 5] = (byte)(loop[fat + 5] & 0xF0); // cluster 3 -> 3
+		org.dbgl.util.FloppyImage l = org.dbgl.util.FloppyImage.of(loop);
+		for (org.dbgl.util.FloppyImage.Entry e: l.files())
+			assertTrue(l.read(e).length <= e.size());
+	}
+
+	@Test
+	public void testWin3Setup() throws Exception {
+		// alpha 57: the disks of Windows 3.x found as files, as a folder for each disk, as disk images and in a ZIP file; their
+		// files gathered in one folder; the Windows read from SETUP.INF; the answer file; the folder name
+		byte[] inf = "[data]\r\n    startup   = WIN.COM\r\n    welcome   = \"Microsoft Windows f\u00fcr Workgroups 3.11\"\r\n    Version   = \"3.11.050\"\r\n".getBytes("windows-1252");
+		java.util.Map<String, byte[]> d1 = new java.util.LinkedHashMap<>(), d2 = new java.util.LinkedHashMap<>();
+		d1.put("DISK1", "disk1".getBytes());
+		d1.put("SETUP.EXE", new byte[] {'M', 'Z', 1, 2});
+		d1.put("SETUP.INF", inf);
+		d2.put("DISK2", "disk2".getBytes());
+		d2.put("VGA.DR_", new byte[3000]);
+		File tmp = Files.createTempDirectory("dbglw3s").toFile();
+		try {
+			// 1. files in one folder
+			File flat = new File(tmp, "flat");
+			flat.mkdirs();
+			for (java.util.Map<String, byte[]> d: List.of(d1, d2))
+				for (java.util.Map.Entry<String, byte[]> e: d.entrySet())
+					Files.write(new File(flat, e.getKey().toLowerCase()).toPath(), e.getValue());
+			org.dbgl.util.Win3Setup.Source s = org.dbgl.util.Win3Setup.inspect(flat);
+			assertEquals(org.dbgl.util.Win3Setup.Kind.FILES, s.kind());
+			org.dbgl.util.Win3Setup.Windows w = org.dbgl.util.Win3Setup.windows(flat);
+			assertEquals("Windows f\u00fcr Workgroups 3.11", w.name());
+			assertEquals("WIN311", w.folder());
+			File out1 = new File(tmp, "out1");
+			assertEquals(5, org.dbgl.util.Win3Setup.gather(s, out1, null));
+			assertTrue(new File(out1, "SETUP.INF").isFile() && new File(out1, "VGA.DR_").isFile()); // in capitals
+			// 2. a folder for each disk, DISK10 after DISK2
+			File perDisk = new File(tmp, "perdisk");
+			for (String n: new String[] {"disk1", "disk2", "disk10"})
+				new File(perDisk, n).mkdirs();
+			for (java.util.Map.Entry<String, byte[]> e: d1.entrySet())
+				Files.write(new File(perDisk, "disk1/" + e.getKey()).toPath(), e.getValue());
+			Files.write(new File(perDisk, "disk2/VGA.DR_").toPath(), new byte[] {2});
+			Files.write(new File(perDisk, "disk10/VGA.DR_").toPath(), new byte[] {10});
+			s = org.dbgl.util.Win3Setup.inspect(perDisk);
+			assertEquals(org.dbgl.util.Win3Setup.Kind.DISK_FOLDERS, s.kind());
+			assertEquals(List.of("disk1", "disk2", "disk10"), s.parts().stream().map(File::getName).toList());
+			File out2 = new File(tmp, "out2");
+			assertEquals(4, org.dbgl.util.Win3Setup.gather(s, out2, null));
+			org.junit.Assert.assertArrayEquals(new byte[] {2}, Files.readAllBytes(new File(out2, "VGA.DR_").toPath())); // the first stays
+			// 3. disk images, whatever their names end in, and a ZIP file with an image and a file in a folder
+			File images = new File(tmp, "images");
+			images.mkdirs();
+			Files.write(new File(images, "Disk 1.ima").toPath(), floppy(d1));
+			Files.write(new File(images, "notes.txt").toPath(), "not a disk".getBytes());
+			try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(Files.newOutputStream(new File(images, "disk 2.imz").toPath()))) {
+				z.putNextEntry(new java.util.zip.ZipEntry("DISK2.IMA"));
+				z.write(floppy(d2));
+				z.closeEntry();
+				z.putNextEntry(new java.util.zip.ZipEntry("extra/../../EVIL.TXT")); // only its name counts, it stays inside
+				z.write("x".getBytes());
+				z.closeEntry();
+			}
+			s = org.dbgl.util.Win3Setup.inspect(images);
+			assertEquals(org.dbgl.util.Win3Setup.Kind.IMAGES, s.kind());
+			assertEquals(2, s.parts().size());
+			File out3 = new File(tmp, "out3");
+			assertEquals(6, org.dbgl.util.Win3Setup.gather(s, out3, null));
+			assertTrue(new File(out3, "EVIL.TXT").isFile() && !new File(tmp, "EVIL.TXT").exists());
+			org.junit.Assert.assertArrayEquals(inf, Files.readAllBytes(new File(out3, "SETUP.INF").toPath()));
+			assertEquals("3.11.050", org.dbgl.util.Win3Setup.windows(out3).version());
+			// 4. nothing to read: a folder with other files, and no Windows without SETUP.EXE
+			File other = new File(tmp, "other");
+			other.mkdirs();
+			Files.write(new File(other, "readme.txt").toPath(), "x".getBytes());
+			assertEquals(org.dbgl.util.Win3Setup.Kind.NONE, org.dbgl.util.Win3Setup.inspect(other).kind());
+			assertNull(org.dbgl.util.Win3Setup.windows(other));
+			// the answer file: as tried by the maintainer, in a file with a DOS name; the folder: the next free name
+			String answer = new String(Files.readAllBytes(org.dbgl.util.Win3Setup.writeAnswer(out3).toPath()), java.nio.charset.StandardCharsets.US_ASCII);
+			assertTrue(answer.contains("[windir]\r\nc:\\windows\r\n") && answer.contains("endopt      = exit") && answer.contains("showsysinfo=no"));
+			assertEquals("/H:C:\\INSTALL\\DBGL.SHH", org.dbgl.util.Win3Setup.setupParameter());
+			assertEquals("out3_2", org.dbgl.util.Win3Setup.freeFolder(tmp, "out3").getName());
+			assertNull(org.dbgl.util.Win3Setup.installed(out3));
+			new File(out3, "WINDOWS").mkdirs();
+			Files.write(new File(out3, "WINDOWS/win.com").toPath(), new byte[] {1});
+			assertNull(org.dbgl.util.Win3Setup.installed(out3));
+			Files.write(new File(out3, "WINDOWS/SYSTEM.INI").toPath(), new byte[] {1});
+			assertEquals("win.com", org.dbgl.util.Win3Setup.installed(out3).getName());
+		} finally {
+			org.apache.commons.io.FileUtils.deleteDirectory(tmp);
+		}
+	}
 }
