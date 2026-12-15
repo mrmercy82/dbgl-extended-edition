@@ -63,7 +63,10 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 	private static final String SETTING = "win3setup";
 
 	private final List<DosboxVersion> versions_;
-	private Text source_, title_, target_;
+	private Text source_, title_, target_, display_, sound_;
+	private File displayDir_, soundDir_; // the folders of the drivers in the new drive C, null if none was given
+	private Runnable after_; // what follows when DOSBox has closed
+	private boolean soundSet_, displaySet_;
 	private Combo dosbox_;
 	private Label state_;
 	private Button start_, cancel_, browse_;
@@ -71,6 +74,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 	private File drive_;
 	private String windowsName_;
 	private Thread running_;
+	private File winCom_;
 	private static final String TITLE = "Windows 3.x", FOLDER = "WIN3X";
 	private boolean suggesting_;
 	private String peeked_, suggestedTitle_ = TITLE, suggestedFolder_ = FOLDER;
@@ -137,6 +141,9 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		dosbox_.select(def);
 		dosbox_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
 
+		display_ = folderRow("dialog.win3setup.display");
+		sound_ = folderRow("dialog.win3setup.sound");
+
 		state_ = new Label(contents_, SWT.WRAP);
 		GridData stateData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 3, 1);
 		stateData.widthHint = 640;
@@ -161,8 +168,40 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		source_.addModifyListener(e -> update());
 		title_.addModifyListener(e -> update());
 		target_.addModifyListener(e -> update());
+		display_.addModifyListener(e -> update());
+		sound_.addModifyListener(e -> update());
 		update();
 		DarkTheme.apply(shell_);
+	}
+
+	/** a row for a folder that may stay empty */
+	private Text folderRow(String key) {
+		new Label(contents_, SWT.NONE).setText(text_.get(key));
+		Text text = new Text(contents_, SWT.BORDER);
+		text.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+		Button browse = new Button(contents_, SWT.PUSH);
+		browse.setText(text_.get("button.browse"));
+		browse.addListener(SWT.Selection, e -> {
+			DirectoryDialog d = new DirectoryDialog(shell_);
+			d.setFilterPath(StringUtils.isBlank(text.getText()) ? source_.getText(): text.getText());
+			String dir = d.open();
+			if (dir != null)
+				text.setText(dir);
+		});
+		return text;
+	}
+
+	private static File chosen(Text text) {
+		return StringUtils.isBlank(text.getText()) ? null: new File(text.getText().strip());
+	}
+
+	/** INSTALL.EXE of the setup of Creative in the folder of the sound driver, null if it has none */
+	private static File creative(File dir) {
+		return (dir == null) || !dir.isDirectory() ? null: Win3x.file(dir, "INSTALL.EXE");
+	}
+
+	private static boolean hasInf(File dir) {
+		return (dir != null) && dir.isDirectory() && !org.dbgl.util.Win3Inf.infs(dir).isEmpty();
 	}
 
 	private static File dosroot() {
@@ -209,6 +248,10 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			state = text_.get("dialog.win3setup.nosource");
 		else if ((target == null) || target.exists())
 			state = text_.get("dialog.win3setup.targetexists", new Object[] {target == null ? target_.getText(): target.getPath()});
+		else if ((chosen(display_) != null) && !hasInf(chosen(display_)))
+			state = text_.get("dialog.win3setup.nodisplay", new Object[] {chosen(display_).getPath()});
+		else if ((chosen(sound_) != null) && (creative(chosen(sound_)) == null) && !hasInf(chosen(sound_)))
+			state = text_.get("dialog.win3setup.nosound", new Object[] {chosen(sound_).getPath()});
 		else {
 			state = source.kind() == Win3Setup.Kind.FILES ? text_.get("dialog.win3setup.found")
 					: peekedWindows_ != null ? text_.get("dialog.win3setup.foundnamed", new Object[] {peekedWindows_.name(), source.parts().size()})
@@ -246,6 +289,9 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 				}
 			}
 			Win3Setup.writeAnswer(install);
+			// the drivers next to it, as they are: C:\\DRIVERS\\VIDEO and C:\\DRIVERS\\SOUND in DOSBox
+			displayDir_ = copyDriver(chosen(display_), new File(drive, "DRIVERS/VIDEO"));
+			soundDir_ = copyDriver(chosen(sound_), new File(drive, "DRIVERS/SOUND"));
 			DosboxVersion dv = versions_.get(Math.max(0, dosbox_.getSelectionIndex()));
 			dv.resetAndLoadConfiguration();
 			Profile p = ProfileFactory.create(dv, (Template)null);
@@ -266,30 +312,55 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			drive_ = drive;
 			windowsName_ = windows.name();
 			settings_.setValue("gui", SETTING, source_.getText());
-			for (org.eclipse.swt.widgets.Control c: new org.eclipse.swt.widgets.Control[] {source_, browse_, title_, target_, dosbox_})
-				c.setEnabled(false);
+			for (org.eclipse.swt.widgets.Control c: contents_.getChildren())
+				if (!(c instanceof Label))
+					c.setEnabled(false);
 			runSetup();
 		} catch (Exception e) {
 			Mess_.on(shell_).exception(e).warning();
 		}
 	}
 
+	/** the folder of a driver into the new drive C, as it is; null if none was given */
+	private File copyDriver(File from, File to) throws java.io.IOException {
+		if ((from == null) || !from.isDirectory())
+			return null;
+		long[] sum = new long[2];
+		try (java.util.stream.Stream<java.nio.file.Path> walk = java.nio.file.Files.walk(from.toPath(), 6)) {
+			walk.filter(java.nio.file.Files::isRegularFile).forEach(p -> {
+				sum[0]++;
+				sum[1] += p.toFile().length();
+			});
+		}
+		if ((sum[0] > 3000) || (sum[1] > 64L * 1024 * 1024)) // a driver disk, not a whole drive chosen by mistake
+			throw new java.io.IOException(text_.get("dialog.win3setup.toolarge", new Object[] {from.getPath()}));
+		org.apache.commons.io.FileUtils.copyDirectory(from, to);
+		return to;
+	}
+
 	/** the setup of Windows in DOSBox; DBGL goes on when DOSBox has closed */
 	private void runSetup() {
+		run(ExecuteUtils.ProfileRunMode.NORMAL, text_.get("dialog.win3setup.running"), this::finish);
+	}
+
+	private boolean run(ExecuteUtils.ProfileRunMode mode, String state, Runnable after) {
 		try {
 			Thread before = ExecuteUtils.lastStarted();
-			ExecuteUtils.doRunProfile(ExecuteUtils.ProfileRunMode.NORMAL, profile_, false, shell_.getDisplay());
+			ExecuteUtils.doRunProfile(mode, profile_, false, shell_.getDisplay());
 			Thread started = ExecuteUtils.lastStarted();
 			running_ = started != before ? started: null;
 			if (running_ == null)
-				return;
-			state_.setText(text_.get("dialog.win3setup.running"));
+				return false;
+			after_ = after;
+			state_.setText(state);
 			start_.setEnabled(false);
 			cancel_.setEnabled(false);
-			contents_.layout(true, true);
+			shell_.layout(true, true);
 			watch();
+			return true;
 		} catch (java.io.IOException | RuntimeException e) {
 			Mess_.on(shell_).exception(e).warning();
+			return false;
 		}
 	}
 
@@ -303,7 +374,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			}
 			running_ = null;
 			cancel_.setEnabled(true);
-			finish();
+			after_.run();
 		});
 	}
 
@@ -331,10 +402,92 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			profile_.getConfiguration().getAutoexec().setCustomSection(1, String.join(SystemUtils.EOLN, Win3Setup.prelaunch()));
 			new ProfileRepository().update(profile_);
 			result_ = profile_;
-			Mess_.on(shell_).key("dialog.win3setup.done", new Object[] {windowsName_, profile_.getTitle(), drive_.getPath()}).display();
-			shell_.close();
+			winCom_ = winCom;
+			if ((displayDir_ == null) && (soundDir_ == null)) {
+				Mess_.on(shell_).key("dialog.win3setup.done", new Object[] {windowsName_, profile_.getTitle(), drive_.getPath()}).display();
+				shell_.close();
+				return;
+			}
+			start_.setEnabled(false);
+			soundStep();
 		} catch (Exception e) {
 			Mess_.on(shell_).exception(e).warning();
 		}
+	}
+
+	/** the values of the Sound Blaster of DOSBox as the profile has them */
+	private java.util.Map<String, String> dosboxSound() {
+		return org.dbgl.util.Win3Drivers.dosboxSound(profile_.getCombinedConfigurationForReading());
+	}
+
+	private String soundSteps() {
+		return text_.get("dialog.win3setup.soundsteps", new Object[] {StringUtils.defaultIfBlank(dosboxSound().get("irq"), "7"), "C:\\WINDOWS"});
+	}
+
+	/**
+	 * Sound: the setup of Creative cannot be answered for the user (only it unpacks its files), so its answers are shown before
+	 * and while it runs; when DOSBox has closed, the values of the driver are set to those of DOSBox. A folder with a setup
+	 * file instead goes to the drivers window with the one of the display.
+	 */
+	private void soundStep() {
+		File install = creative(soundDir_);
+		if (install == null) {
+			displayStep();
+			return;
+		}
+		int answer = Mess_.on(shell_).txt(soundSteps()).choose(getDialogTitle(), text_.get("dialog.win3setup.soundstart"), text_.get("dialog.win3setup.skip"), null);
+		if (answer != SWT.YES) {
+			displayStep();
+			return;
+		}
+		String wasSetup = profile_.hasSetup() ? profile_.getSetupString(): null;
+		boolean started;
+		try { // as the setup program of the profile for this start only (the start works on a copy made right away)
+			profile_.setSetupFileLocation(install.getPath());
+			started = run(ExecuteUtils.ProfileRunMode.SETUP, soundSteps(), this::soundDone);
+		} finally {
+			profile_.setSetupFileLocation(wasSetup);
+		}
+		if (!started)
+			displayStep();
+	}
+
+	private void soundDone() {
+		try {
+			Win3x.Install in = Win3x.of(winCom_);
+			if ((in == null) || Win3x.sound(in).isEmpty()) {
+				if (Mess_.on(shell_).key("dialog.win3setup.soundmissing").confirm())
+					soundStep();
+				else
+					displayStep();
+				return;
+			}
+			List<org.dbgl.util.Win3Drivers.Change> changes = org.dbgl.util.Win3Drivers.soundToDosbox(in, dosboxSound());
+			File ini = Win3x.file(in, "SYSTEM.INI");
+			if (!changes.isEmpty() && (ini != null))
+				Win3IniDialog.write(ini, org.dbgl.util.Win3Drivers.apply(Win3IniDialog.read(ini), changes));
+			soundSet_ = true;
+		} catch (java.io.IOException | RuntimeException e) {
+			Mess_.on(shell_).exception(e).warning();
+		}
+		displayStep();
+	}
+
+	/** Display (and a sound driver with a setup file): in the drivers window, with the folders chosen and a suggestion */
+	private void displayStep() {
+		List<File> folders = new java.util.ArrayList<>();
+		if (displayDir_ != null)
+			folders.add(displayDir_);
+		if ((soundDir_ != null) && (creative(soundDir_) == null))
+			folders.add(soundDir_);
+		if (!folders.isEmpty()) {
+			state_.setText(StringUtils.EMPTY);
+			String suggested = displayDir_ == null ? null: Win3DriversDialog.suggested(winCom_, displayDir_);
+			Mess_.on(shell_).txt(suggested == null ? text_.get("dialog.win3setup.driverschoose"): text_.get("dialog.win3setup.driversnext", new Object[] {suggested})).display();
+			displaySet_ = Boolean.TRUE.equals(new Win3DriversDialog(shell_, profile_, winCom_, folders).open());
+		}
+		String yes = text_.get("dialog.win3setup.set"), no = text_.get("dialog.win3setup.notset");
+		Mess_.on(shell_).key("dialog.win3setup.doneall", new Object[] {windowsName_, profile_.getTitle(), drive_.getPath(), soundSet_ ? yes: no, displaySet_ ? yes: no}).display();
+		shell_.close();
 	}
 }

@@ -73,6 +73,35 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		winCom_ = winCom;
 	}
 
+	/** alpha 57: with folders of drivers already chosen (the assistant for a new Windows); the first is the one of the display */
+	public Win3DriversDialog(Shell parent, Profile profile, File winCom, List<File> folders) {
+		this(parent, profile, winCom);
+		infFolders_.addAll(folders);
+	}
+
+	/** the display driver the window suggests of the first folder handed over, null if none */
+	public static String suggested(File winCom, File folder) {
+		Win3x.Install in = Win3x.of(winCom);
+		if (in == null)
+			return null;
+		String fonts = null;
+		try {
+			File setupInf = Win3x.file(Win3x.folders(in, "SYSTEM").isEmpty() ? in.dir(): Win3x.folders(in, "SYSTEM").get(0), "SETUP.INF");
+			fonts = setupInf == null ? null: org.dbgl.util.Win3Inf.read(setupInf);
+		} catch (IOException e) {
+			// without the fonts then
+		}
+		List<org.dbgl.util.Win3Inf.Driver> all = new java.util.ArrayList<>();
+		for (File f: org.dbgl.util.Win3Inf.infs(folder))
+			try {
+				all.addAll(org.dbgl.util.Win3Inf.displays(org.dbgl.util.Win3Inf.read(f), fonts, f));
+			} catch (IOException e) {
+				// not to be read: as not there
+			}
+		int i = org.dbgl.util.Win3Inf.suggest(all, folder);
+		return i < 0 ? null: all.get(i).description();
+	}
+
 	@Override
 	protected String getDialogTitle() {
 		return text_.get("dialog.win3drivers.title");
@@ -167,6 +196,13 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		}).ctrl();
 		setLayoutDataButtons(close);
 		refresh();
+		if (!infFolders_.isEmpty()) { // handed over by the assistant: its suggestion is chosen, entering it stays a click of the user
+			int i = org.dbgl.util.Win3Inf.suggest(infDisplays_, infFolders_.get(0));
+			if (i >= 0) {
+				infDisplay_.select(i);
+				infButtons();
+			}
+		}
 		// all of it visible on opening (the size saved, or 800x600 at first, may be too low for the four groups)
 		org.eclipse.swt.graphics.Point size = shell_.getSize();
 		int want = shell_.computeSize(size.x, SWT.DEFAULT).y;

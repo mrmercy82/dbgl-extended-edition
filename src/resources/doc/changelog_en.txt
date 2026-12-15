@@ -55,9 +55,16 @@ Changed
   profile and lets the setup of Windows run without a single question. After
   that the profile starts Windows, has SETUP.EXE of Windows as its setup and
   the two lines the setup wanted to write into AUTOEXEC.BAT; developer,
-  publisher, genre, year, version and language are filled in. Tried with the
-  German Windows for Workgroups 3.11. Display and sound follow as before in
-  the drivers window.
+  publisher, genre, year, version and language are filled in. Tried with
+  Windows for Workgroups 3.11 (German and English) and Windows 3.1 (German).
+- The assistant also takes the folders with the display driver and the sound
+  driver (both optional) and copies them to DRIVERS on the new drive C. For
+  the sound it starts the setup of Creative (INSTALL.EXE), shows before and
+  while it runs what to enter there, and afterwards sets port, IRQ and DMA of
+  the driver to those of DOSBox. For the display it opens the drivers window
+  with the folder and an entry chosen already (1024 x 768, if possible 64K
+  colours and small fonts); entering it stays one click with a question and
+  the backup offered. At the end it says what is set up.
 
 Fixed
 - Linux: the settings showed a horizontal scroll bar however large the window

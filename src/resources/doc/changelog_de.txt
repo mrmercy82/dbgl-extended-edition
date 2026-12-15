@@ -59,9 +59,16 @@ Geändert
   Windows ohne eine einzige Rückfrage laufen. Danach startet das Profil
   Windows, hat SETUP.EXE von Windows als Setup und die beiden Zeilen, die das
   Setup in die AUTOEXEC.BAT schreiben wollte; Entwickler, Herausgeber, Genre,
-  Jahr, Version und Sprache sind eingetragen. Erprobt mit dem deutschen
-  Windows für Workgroups 3.11. Grafik und Sound folgen wie bisher über das
-  Treiberfenster.
+  Jahr, Version und Sprache sind eingetragen. Erprobt mit Windows für
+  Workgroups 3.11 (deutsch und englisch) und Windows 3.1 (deutsch).
+- Der Assistent nimmt auch die Ordner mit dem Grafik- und dem Soundtreiber
+  (beide freiwillig) und kopiert sie nach DRIVERS im neuen Laufwerk C. Für
+  den Sound startet er das Setup von Creative (INSTALL.EXE), zeigt davor und
+  währenddessen, was dort einzugeben ist, und gleicht danach Port, IRQ und DMA
+  des Treibers an DOSBox an. Für die Grafik öffnet er das Treiberfenster mit
+  dem Ordner und einem vorgewählten Eintrag (1024 x 768, möglichst 64K Farben
+  und kleine Schrift); das Eintragen bleibt ein Klick mit Rückfrage und
+  angebotener Sicherung. Am Ende steht, was eingerichtet ist.
 
 Behoben
 - Linux: In den Einstellungen erschien ein waagerechter Rollbalken, egal wie

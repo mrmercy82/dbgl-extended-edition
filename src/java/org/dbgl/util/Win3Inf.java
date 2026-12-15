@@ -246,6 +246,34 @@ public final class Win3Inf {
 	}
 
 	/** the text of a setup file (the code page of Windows; these files are plain ASCII but for names) */
+	/**
+	 * alpha 57: the display driver to suggest of those a folder brings, for the assistant that sets up a new Windows: 1024 x 768,
+	 * rather with 64K colours than with 256, rather with small fonts; -1 if the folder has none in 1024 x 768.
+	 */
+	public static int suggest(List<Driver> displays, File folder) {
+		int best = -1, bestScore = 0;
+		for (int i = 0; i < displays.size(); i++) {
+			Driver d = displays.get(i);
+			if ((d.inf() == null) || (folder == null) || !folder.equals(d.inf().getParentFile()))
+				continue;
+			String s = d.description().toLowerCase(java.util.Locale.ROOT);
+			if (!s.matches(".*1024\\s*x\\s*768.*"))
+				continue;
+			int score = 1;
+			if (s.matches(".*(64k|65k|65536|hi-?colou?r).*"))
+				score += 4;
+			else if (s.matches(".*\\b256\\b.*"))
+				score += 2;
+			if (s.matches(".*(\\bsf\\b|small|klein).*"))
+				score += 1;
+			if (score > bestScore) {
+				bestScore = score;
+				best = i;
+			}
+		}
+		return best;
+	}
+
 	public static String read(File inf) throws IOException {
 		return new String(Files.readAllBytes(inf.toPath()), Charset.forName("windows-1252"));
 	}

@@ -9116,6 +9116,21 @@ public class Dbgl0102Tests {
 			assertTrue(l.read(e).length <= e.size());
 	}
 
+	/** alpha 57: the display driver the assistant suggests of a driver folder: 1024 x 768, rather 64K colours, rather small fonts */
+	@Test
+	public void testWin3DisplaySuggestion() {
+		File folder = new File("DRIVERS/VIDEO"), other = new File("WINDOWS/SYSTEM");
+		java.util.function.BiFunction<String, File, org.dbgl.util.Win3Inf.Driver> d = (text, dir) -> new org.dbgl.util.Win3Inf.Driver("x", text, List.of(), List.of(),
+			new File(dir, "OEMSETUP.INF"));
+		List<org.dbgl.util.Win3Inf.Driver> all = List.of(d.apply("Card 1.0 640x480 256 C", folder), d.apply("Card 1.0 1024x768 256 C LF", folder),
+			d.apply("Card 1.0 1024x768 64K C LF", folder), d.apply("Card 1.0 1024x768 64K C SF", folder), d.apply("Card 1.0 1280x1024 64K C SF", folder),
+			d.apply("Other 1024x768 64K C SF", other));
+		assertEquals(3, org.dbgl.util.Win3Inf.suggest(all, folder));
+		assertEquals(1, org.dbgl.util.Win3Inf.suggest(all.subList(0, 2), folder));
+		assertEquals(-1, org.dbgl.util.Win3Inf.suggest(all.subList(0, 1), folder)); // none in 1024 x 768: the user chooses
+		assertEquals(-1, org.dbgl.util.Win3Inf.suggest(all.subList(5, 6), folder)); // not of this folder
+	}
+
 	@Test
 	public void testWin3Setup() throws Exception {
 		// alpha 57: the disks of Windows 3.x found as files, as a folder for each disk, as disk images and in a ZIP file; their
