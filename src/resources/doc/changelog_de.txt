@@ -69,6 +69,13 @@ Geändert
   dem Ordner und einem vorgewählten Eintrag (1024 x 768, möglichst 64K Farben
   und kleine Schrift); das Eintragen bleibt ein Klick mit Rückfrage und
   angebotener Sicherung. Am Ende steht, was eingerichtet ist.
+- Der Assistent nennt das gefundene Windows mit Version und Sprache, auch bei
+  entpackten Dateien, und sagt, welche Treiber zu DOSBox passen (S3 Trio64,
+  Sound Blaster 16). Nach dem DOS-Teil des Setups von Creative startet er
+  Windows einmal, damit es dort abgeschlossen wird. Im neuen Windows öffnet
+  sich der Programm-Manager als Vollbild, und die Klänge beim Start und beim
+  Beenden lassen sich gleich abschalten (empfohlen: bei Spielen, die über
+  dieses Windows starten, kämen sie vor und nach jedem Spiel).
 
 Behoben
 - Linux: In den Einstellungen erschien ein waagerechter Rollbalken, egal wie

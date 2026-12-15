@@ -289,6 +289,29 @@ public final class Win3Setup {
 		return List.of("SET PATH=%PATH%;C:\\WINDOWS", "SET TEMP=C:\\WINDOWS\\TEMP");
 	}
 
+	/**
+	 * PROGMAN.INI with the Program Manager opening maximized (the fifth number of Window= in [Settings]: 1 as a window, 2 as an
+	 * icon, 3 maximized; any other value leaves the screen empty, so only these are written).
+	 */
+	public static String maximizeProgman(String ini) {
+		Matcher m = Pattern.compile("(?im)^[ \\t]*Window[ \\t]*=[ \\t]*(-?\\d+)[ \\t]+(-?\\d+)[ \\t]+(-?\\d+)[ \\t]+(-?\\d+)[ \\t]+\\d+[ \\t]*$").matcher(ini);
+		String value = m.find() ? m.group(1) + " " + m.group(2) + " " + m.group(3) + " " + m.group(4) + " 3": "0 0 640 480 3";
+		return Win3Drivers.apply(ini, List.of(new Win3Drivers.Change("Settings", "Window", value, false)));
+	}
+
+	/**
+	 * WIN.INI without the sounds at the start and the end of Windows: the file name before the comma taken out, as the Control
+	 * Panel writes it for "none" (the description after the comma stays).
+	 */
+	public static String silence(String winIni) {
+		List<Win3Drivers.Change> changes = new ArrayList<>();
+		for (String[] k: new String[][] {{"SystemStart", "Windows Start"}, {"SystemExit", "Windows Exit"}}) {
+			Matcher m = Pattern.compile("(?im)^[ \\t]*" + k[0] + "[ \\t]*=[^,\\r\\n]*,[ \\t]*([^\\r\\n]*)$").matcher(winIni);
+			changes.add(new Win3Drivers.Change("Sounds", k[0], "," + (m.find() ? m.group(1).strip(): k[1]), false));
+		}
+		return Win3Drivers.apply(winIni, changes);
+	}
+
 	/** WIN.COM of the Windows the setup installed on this drive C, null while there is none (with its SYSTEM.INI) */
 	public static File installed(File drive) {
 		File windows = Win3x.folder(drive, "WINDOWS");

@@ -69,7 +69,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 	private boolean soundSet_, displaySet_;
 	private Combo dosbox_;
 	private Label state_;
-	private Button start_, cancel_, browse_;
+	private Button start_, cancel_, browse_, noSounds_;
 	private Profile profile_;
 	private File drive_;
 	private String windowsName_;
@@ -141,8 +141,27 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		dosbox_.select(def);
 		dosbox_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
 
+		Label hint = new Label(contents_, SWT.WRAP);
+		hint.setText(text_.get("dialog.win3setup.drivershint"));
+		GridData hintData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 3, 1);
+		hintData.widthHint = 640;
+		hintData.verticalIndent = 8;
+		hint.setLayoutData(hintData);
 		display_ = folderRow("dialog.win3setup.display");
 		sound_ = folderRow("dialog.win3setup.sound");
+
+		noSounds_ = new Button(contents_, SWT.CHECK);
+		noSounds_.setText(text_.get("dialog.win3setup.nosounds"));
+		noSounds_.setSelection(true);
+		GridData noSoundsData = new GridData(SWT.FILL, SWT.CENTER, true, false, 3, 1);
+		noSoundsData.verticalIndent = 8;
+		noSounds_.setLayoutData(noSoundsData);
+		Label noSoundsInfo = new Label(contents_, SWT.WRAP);
+		noSoundsInfo.setText(text_.get("dialog.win3setup.nosoundsinfo"));
+		GridData noSoundsInfoData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 3, 1);
+		noSoundsInfoData.widthHint = 640;
+		noSoundsInfoData.horizontalIndent = 20;
+		noSoundsInfo.setLayoutData(noSoundsInfoData);
 
 		state_ = new Label(contents_, SWT.WRAP);
 		GridData stateData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 3, 1);
@@ -171,7 +190,17 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		display_.addModifyListener(e -> update());
 		sound_.addModifyListener(e -> update());
 		update();
+		fit();
 		DarkTheme.apply(shell_);
+	}
+
+	/** all of the window visible: it grows when its text does (the steps of the sound setup), never beyond the screen */
+	private void fit() {
+		org.eclipse.swt.graphics.Point size = shell_.getSize();
+		int want = shell_.computeSize(size.x, SWT.DEFAULT).y;
+		int max = shell_.getDisplay().getClientArea().height - 40;
+		if (want > size.y)
+			shell_.setSize(size.x, Math.min(want, Math.max(size.y, max)));
 	}
 
 	/** a row for a folder that may stay empty */
@@ -189,6 +218,28 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 				text.setText(dir);
 		});
 		return text;
+	}
+
+	/** the language by its name in the language of DBGL, "-" if SETUP.INF names none DBGL knows */
+	private String language(String code) {
+		if (StringUtils.isBlank(code))
+			return "-";
+		java.util.Locale ui = java.util.Locale.of(StringUtils.defaultIfBlank(settings_.getValue("locale", "language"), "en"));
+		return java.util.Locale.of(code).getDisplayLanguage(ui);
+	}
+
+	/** an INI file of the new Windows changed (nothing if it is not there or cannot be read: Windows runs as it is) */
+	private static void change(File windows, String name, java.util.function.UnaryOperator<String> how) {
+		File f = Win3x.file(windows, name);
+		if (f == null)
+			return;
+		try {
+			String was = Win3IniDialog.read(f), now = how.apply(was);
+			if (!now.equals(was))
+				Win3IniDialog.write(f, now);
+		} catch (java.io.IOException | RuntimeException e) {
+			e.printStackTrace();
+		}
 	}
 
 	private static File chosen(Text text) {
@@ -253,9 +304,10 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		else if ((chosen(sound_) != null) && (creative(chosen(sound_)) == null) && !hasInf(chosen(sound_)))
 			state = text_.get("dialog.win3setup.nosound", new Object[] {chosen(sound_).getPath()});
 		else {
-			state = source.kind() == Win3Setup.Kind.FILES ? text_.get("dialog.win3setup.found")
-					: peekedWindows_ != null ? text_.get("dialog.win3setup.foundnamed", new Object[] {peekedWindows_.name(), source.parts().size()})
-							: text_.get("dialog.win3setup.foundimages", new Object[] {source.parts().size()});
+			// which Windows, its version and its language, for files in a folder as for disk images
+			state = peekedWindows_ != null
+					? text_.get("dialog.win3setup.foundwindows", new Object[] {peekedWindows_.name(), StringUtils.defaultIfBlank(peekedWindows_.shortVersion(), "-"), language(peekedWindows_.language())})
+					: source.kind() == Win3Setup.Kind.FILES ? text_.get("dialog.win3setup.found"): text_.get("dialog.win3setup.foundimages", new Object[] {source.parts().size()});
 			ok = StringUtils.isNotBlank(title_.getText());
 		}
 		state_.setText(state);
@@ -356,6 +408,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			start_.setEnabled(false);
 			cancel_.setEnabled(false);
 			shell_.layout(true, true);
+			fit();
 			watch();
 			return true;
 		} catch (java.io.IOException | RuntimeException e) {
@@ -400,6 +453,9 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 				profile_.setSetupParams(StringUtils.EMPTY);
 			}
 			profile_.getConfiguration().getAutoexec().setCustomSection(1, String.join(SystemUtils.EOLN, Win3Setup.prelaunch()));
+			change(windows, "PROGMAN.INI", Win3Setup::maximizeProgman); // the Program Manager fills the screen
+			if (noSounds_.getSelection())
+				change(windows, "WIN.INI", Win3Setup::silence);
 			new ProfileRepository().update(profile_);
 			result_ = profile_;
 			winCom_ = winCom;
@@ -462,15 +518,34 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 					displayStep();
 				return;
 			}
-			List<org.dbgl.util.Win3Drivers.Change> changes = org.dbgl.util.Win3Drivers.soundToDosbox(in, dosboxSound());
-			File ini = Win3x.file(in, "SYSTEM.INI");
-			if (!changes.isEmpty() && (ini != null))
-				Win3IniDialog.write(ini, org.dbgl.util.Win3Drivers.apply(Win3IniDialog.read(ini), changes));
+			alignSound(in);
 			soundSet_ = true;
+			// the setup of Creative finishes its work at the next start of Windows: once now, before the display driver
+			String text = text_.get("dialog.win3setup.soundwindows");
+			Mess_.on(shell_).txt(text).display();
+			if (run(ExecuteUtils.ProfileRunMode.NORMAL, text, () -> {
+				try {
+					Win3x.Install after = Win3x.of(winCom_);
+					if (after != null)
+						alignSound(after); // again, should the part in Windows have set its own values
+				} catch (java.io.IOException | RuntimeException e) {
+					Mess_.on(shell_).exception(e).warning();
+				}
+				displayStep();
+			}))
+				return;
 		} catch (java.io.IOException | RuntimeException e) {
 			Mess_.on(shell_).exception(e).warning();
 		}
 		displayStep();
+	}
+
+	/** port, IRQ and DMA of the Sound Blaster driver of Windows set to those of DOSBox, where they differ */
+	private void alignSound(Win3x.Install in) throws java.io.IOException {
+		List<org.dbgl.util.Win3Drivers.Change> changes = org.dbgl.util.Win3Drivers.soundToDosbox(in, dosboxSound());
+		File ini = Win3x.file(in, "SYSTEM.INI");
+		if (!changes.isEmpty() && (ini != null))
+			Win3IniDialog.write(ini, org.dbgl.util.Win3Drivers.apply(Win3IniDialog.read(ini), changes));
 	}
 
 	/** Display (and a sound driver with a setup file): in the drivers window, with the folders chosen and a suggestion */

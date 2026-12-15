@@ -9116,6 +9116,20 @@ public class Dbgl0102Tests {
 			assertTrue(l.read(e).length <= e.size());
 	}
 
+	/** alpha 57: a new Windows 3.x opens its Program Manager maximized, and its sounds at start and exit can be turned off */
+	@Test
+	public void testWin3SetupIniChanges() {
+		String progman = "[Settings]\r\nWindow=68 48 580 384 1\r\ndisplay.drv=vga.drv\r\n\r\n[Groups]\r\nGroup1=C:\\WINDOWS\\MAIN.GRP\r\n";
+		assertEquals(progman.replace("384 1", "384 3"), org.dbgl.util.Win3Setup.maximizeProgman(progman));
+		assertEquals(progman.replace("384 1", "384 3"), org.dbgl.util.Win3Setup.maximizeProgman(progman.replace("384 1", "384 3")));
+		assertTrue(org.dbgl.util.Win3Setup.maximizeProgman("[Groups]\r\nGroup1=X\r\n").contains("[Settings]\r\nWindow=0 0 640 480 3"));
+		String win = "[windows]\r\nBeep=yes\r\n\r\n[Sounds]\r\nSystemDefault=ding.wav, Default Beep\r\nSystemStart=chimes.wav, Windows Start\r\nSystemExit=chimes.wav, Windows-Ende\r\n\r\n[ports]\r\n";
+		String silent = org.dbgl.util.Win3Setup.silence(win);
+		assertTrue(silent.contains("SystemStart=,Windows Start\r\n") && silent.contains("SystemExit=,Windows-Ende\r\n")); // the description stays
+		assertTrue(silent.contains("SystemDefault=ding.wav, Default Beep\r\n") && silent.endsWith("[ports]\r\n"));
+		assertEquals(silent, org.dbgl.util.Win3Setup.silence(silent));
+	}
+
 	/** alpha 57: the display driver the assistant suggests of a driver folder: 1024 x 768, rather 64K colours, rather small fonts */
 	@Test
 	public void testWin3DisplaySuggestion() {

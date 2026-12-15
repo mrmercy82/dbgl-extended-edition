@@ -65,6 +65,13 @@ Changed
   with the folder and an entry chosen already (1024 x 768, if possible 64K
   colours and small fonts); entering it stays one click with a question and
   the backup offered. At the end it says what is set up.
+- The assistant names the Windows it found with version and language, also
+  for unpacked files, and says which drivers fit DOSBox (S3 Trio64, Sound
+  Blaster 16). After the DOS part of the setup of Creative it starts Windows
+  once, so that it is finished there. In the new Windows the Program Manager
+  opens maximized, and the sounds at start and exit can be turned off right
+  away (recommended: with games that start through this Windows they would
+  play before and after every game).
 
 Fixed
 - Linux: the settings showed a horizontal scroll bar however large the window
