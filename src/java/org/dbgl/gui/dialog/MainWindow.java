@@ -3341,6 +3341,13 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				doWelcomeWizard();
 			}
 		}).build();
+		// alpha 57: how to set up a new Windows 3.x, step by step (doc/win3guide_de.txt, _en.txt)
+		MenuItem_.on(helpMenu).key("dialog.main.menu.win3guide").image(ImageService.IMG_WHATSNEW).listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				showDocument("win3guide", "dialog.main.menu.win3guide");
+			}
+		}).build();
 		MenuItem_.on(helpMenu).build();
 		MenuItem_.on(helpMenu).key("dialog.main.menu.newfeatures").image(ImageService.IMG_WHATSNEW).listen(new SelectionAdapter() {
 			@Override

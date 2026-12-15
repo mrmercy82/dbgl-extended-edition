@@ -45,6 +45,8 @@ Changed
 - Drivers of Windows 3.x: before a driver is entered from a setup file or
   experimentally, DBGL offers a backup of the Windows folder (a ZIP file with
   the backups of DBGL).
+- Help > "Setting up Windows 3.x (guide)...": a guide in simple steps, from
+  the disks to a running Windows with a display of 1024 x 768 and sound.
 
 Fixed
 - Linux: the settings showed a horizontal scroll bar however large the window

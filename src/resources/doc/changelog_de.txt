@@ -47,6 +47,9 @@ Geändert
 - Treiber von Windows 3.x: Bevor ein Treiber aus einer Setup-Datei oder
   experimentell eingetragen wird, bietet DBGL eine Sicherung des
   Windows-Ordners an (als ZIP-Datei bei den Sicherungen von DBGL).
+- Hilfe > "Windows 3.x einrichten (Anleitung)...": eine Anleitung in
+  einfachen Schritten, von den Disketten bis zum laufenden Windows mit Grafik
+  in 1024 x 768 und Sound.
 
 Behoben
 - Linux: In den Einstellungen erschien ein waagerechter Rollbalken, egal wie

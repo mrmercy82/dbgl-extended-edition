@@ -1,0 +1,92 @@
+Setting up a new Windows 3.x
+============================
+
+This guide sets up Windows for Workgroups 3.11 in DBGL, step by step, with a
+display of 1024 x 768 and sound. It was tried with DOSBox Staging and
+DOSBox-X and applies to Windows 3.1 in the same way.
+
+DBGL does not bring Windows or the drivers along. You need your own disks, or
+images of them.
+
+
+1. WHAT YOU NEED
+----------------
+  - The installation disks of Windows 3.1 or 3.11 (as files or images).
+  - The display driver "S3 Trio64V" for Windows 3.1, version 1.70.04.
+  - The driver of the Sound Blaster 16 for Windows 3.1 (S16-31STD-1-US,
+    revision 2, as the file DISK.ID says).
+  - DOSBox Staging or DOSBox-X, entered in DBGL.
+
+
+2. PUTTING THE FILES IN PLACE
+-----------------------------
+  - In the folder dosroot of DBGL create the folder WIN311, and in it the
+    folders INSTALL and DRIVERS.
+  - Copy or unpack the contents of all Windows disks into WIN311\INSTALL,
+    all into the same folder.
+  - Unpack the S3 driver into WIN311\DRIVERS\S3.
+  - Unpack the Sound Blaster driver into WIN311\DRIVERS\SB16.
+
+
+3. CREATING THE PROFILE
+-----------------------
+  - In DBGL add a new profile with the title "Windows 3.11".
+  - On the tab "Mounting" click "Add", mount the folder dosroot\WIN311 as
+    drive C and confirm with OK.
+  - Choose WIN311\INSTALL\SETUP.EXE as "Main" and save the profile.
+
+
+4. INSTALLING WINDOWS
+---------------------
+  - Run the profile. The setup of Windows starts.
+  - Choose the Express Setup.
+  - Select no printer and click "Install".
+  - Select no network and click "Continue".
+  - At the end click "Return to MS-DOS", not "Restart". DOSBox then closes.
+
+
+5. SETTING UP SOUND
+-------------------
+  - In the profile choose WIN311\DRIVERS\SB16\INSTALL.EXE as "Main" and run
+    the profile.
+  - In the setup of the Sound Blaster choose the "Custom Installation".
+  - Continue at the selection of the programs.
+  - Answer the question about installing the DOS drivers with N.
+  - Enter C:\WINDOWS as the path of Windows 3.1, leave the rest, choose
+    "Proceed".
+  - On the next screen set the IRQ to 7, leave the rest, choose "Proceed".
+  - If asked: let it overwrite files.
+  - End the setup with the Enter key, do not restart.
+
+
+6. WINDOWS AS THE MAIN FILE
+---------------------------
+  - In the profile choose WIN311\WINDOWS\WIN.COM as "Main" and save.
+
+
+7. SETTING UP THE DISPLAY
+-------------------------
+  - Right-click the profile, "Tools", "Drivers of Windows 3.x...".
+  - Click "Choose a folder with drivers..." and choose WIN311\DRIVERS\S3.
+  - Under "Display" choose the entry "S3 Trio64V 1.70.04 1024x768 64K C SF"
+    and click "Enter...".
+  - Confirm the question with Yes.
+  - DBGL offers a backup of the Windows folder: best choose "Back up and
+    enter".
+  - Confirm the message at the end with OK.
+
+
+8. STARTING WINDOWS
+-------------------
+  - Run the profile. Windows now runs in 1024 x 768 with sound.
+  - If Windows no longer starts: next to SYSTEM.INI is the file as it was
+    before, and the backup of step 7 holds the whole Windows folder.
+
+
+WHAT NEXT
+---------
+  - Add games for Windows 3.x with "Profiles", "Import", "Game with a shared
+    Windows 3.x...". Each game then keeps its changes to itself, and this
+    Windows stays as it is.
+  - Right-click the profile, "View", "INI files of Windows 3.x..." shows
+    and changes WIN.INI and SYSTEM.INI.
