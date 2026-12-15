@@ -9116,6 +9116,86 @@ public class Dbgl0102Tests {
 			assertTrue(l.read(e).length <= e.size());
 	}
 
+	/** alpha 57: drivers, runtime programs and their archives are told by their files, recommended archives by their SHA-256 */
+	@Test
+	public void testWin3Extras() throws Exception {
+		File tmp = Files.createTempDirectory("dbgl-w3x").toFile();
+		try {
+			java.util.function.BiConsumer<File, String[]> files = (dir, names) -> {
+				dir.mkdirs();
+				for (String n: names)
+					try {
+						File f = new File(dir, n);
+						f.getParentFile().mkdirs();
+						Files.write(f.toPath(), n.getBytes());
+					} catch (java.io.IOException e) {
+						throw new RuntimeException(e);
+					}
+			};
+			File all = new File(tmp, "all");
+			files.accept(new File(all, "VFW11E"), new String[] {"SETUP.EXE", "MSVIDEO.DL_", "SETUP.INF"});
+			files.accept(new File(all, "wing"), new String[] {"wsetup.exe", "wing.dl_"});
+			files.accept(new File(all, "QTEASY16"), new String[] {"QTINSTAL.EXE", "README16.TXT"});
+			files.accept(new File(all, "joy/IBMJOY"), new String[] {"IBMJOY.DRV", "OEMSETUP.INF"}); // one folder deeper
+			files.accept(new File(all, "other"), new String[] {"SETUP.EXE", "README.TXT"}); // some setup: not known
+			// archives: Win32s as a ZIP file (with a name that tries to leave the folder), a sound driver in a folder of a ZIP
+			try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(Files.newOutputStream(new File(all, "Win32s.zip").toPath()))) {
+				for (String n: new String[] {"SETUP.EXE", "W32S.386", "../../EVIL.TXT", "sub/../UP.TXT"}) {
+					z.putNextEntry(new java.util.zip.ZipEntry(n));
+					z.write(n.getBytes());
+					z.closeEntry();
+				}
+			}
+			try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(Files.newOutputStream(new File(all, "sound.zip").toPath()))) {
+				for (String n: new String[] {"SB16/INSTALL.EXE", "SB16/INSTALL.PVL", "README.TXT"}) {
+					z.putNextEntry(new java.util.zip.ZipEntry(n));
+					z.write(n.getBytes());
+					z.closeEntry();
+				}
+			}
+			Files.write(new File(all, "notes.exe").toPath(), "no archive".getBytes());
+			java.util.Map<org.dbgl.util.Win3Extras.Kind, org.dbgl.util.Win3Extras.Found> found = new java.util.EnumMap<>(org.dbgl.util.Win3Extras.Kind.class);
+			for (org.dbgl.util.Win3Extras.Found f: org.dbgl.util.Win3Extras.scan(all))
+				found.put(f.kind(), f);
+			assertEquals(java.util.EnumSet.of(org.dbgl.util.Win3Extras.Kind.VFW, org.dbgl.util.Win3Extras.Kind.WING, org.dbgl.util.Win3Extras.Kind.QUICKTIME,
+				org.dbgl.util.Win3Extras.Kind.JOYSTICK, org.dbgl.util.Win3Extras.Kind.WIN32S, org.dbgl.util.Win3Extras.Kind.SOUND), found.keySet());
+			assertTrue(found.get(org.dbgl.util.Win3Extras.Kind.WIN32S).archive() && !found.get(org.dbgl.util.Win3Extras.Kind.WIN32S).recognized());
+			assertFalse(found.get(org.dbgl.util.Win3Extras.Kind.VFW).archive());
+			assertNull(org.dbgl.util.Win3Extras.known(new File(all, "Win32s.zip"))); // not the recommended archive: its SHA-256 differs
+			assertEquals(7, org.dbgl.util.Win3Extras.KNOWN.size());
+			assertTrue(org.dbgl.util.Win3Extras.KNOWN.stream().allMatch(k -> k.sha256().matches("[0-9a-f]{64}")));
+			// placed on the new drive C: the folder with the setup program, nothing outside
+			File drive = new File(tmp, "drive");
+			File win32s = org.dbgl.util.Win3Extras.place(found.get(org.dbgl.util.Win3Extras.Kind.WIN32S), new File(drive, "TOOLS/WIN32S"));
+			assertEquals(new File(drive, "TOOLS/WIN32S"), win32s);
+			assertTrue(new File(win32s, "W32S.386").isFile() && !new File(tmp, "EVIL.TXT").exists() && !new File(drive, "EVIL.TXT").exists() && !new File(drive, "TOOLS/EVIL.TXT").exists());
+			File sound = org.dbgl.util.Win3Extras.place(found.get(org.dbgl.util.Win3Extras.Kind.SOUND), new File(drive, "DRIVERS/SOUND"));
+			assertEquals(new File(drive, "DRIVERS/SOUND/SB16"), sound);
+			assertEquals("C:\\DRIVERS\\SOUND\\SB16\\INSTALL.EXE", org.dbgl.util.Win3Extras.dosPath(drive, new File(sound, "INSTALL.EXE")));
+			File joy = org.dbgl.util.Win3Extras.place(found.get(org.dbgl.util.Win3Extras.Kind.JOYSTICK), new File(drive, "DRIVERS/IBMJOY"));
+			assertTrue(new File(joy, "IBMJOY.DRV").isFile());
+			assertNull(org.dbgl.util.Win3Extras.dosPath(drive, new File(drive, "a long name/SETUP.EXE")));
+			assertNull(org.dbgl.util.Win3Extras.inspect(new File(all, "other")));
+			assertNull(org.dbgl.util.Win3Extras.inspect(new File(all, "notes.exe")));
+			// a display driver: a setup file with a driver file next to it
+			assertEquals(org.dbgl.util.Win3Extras.Kind.DISPLAY, org.dbgl.util.Win3Extras.kindOf(java.util.Set.of("oemsetup.inf", "S3TRIO.DRV")));
+			assertNull(org.dbgl.util.Win3Extras.kindOf(java.util.Set.of("OEMSETUP.INF")));
+		} finally {
+			org.apache.commons.io.FileUtils.deleteDirectory(tmp);
+		}
+		// the joystick driver and the driver for audio CDs, entered as the Control Panel and Windows Setup do
+		String system = "[boot]\r\nshell=progman.exe\r\n\r\n[drivers]\r\ntimer=timer.drv\r\n\r\n[mci]\r\nWaveAudio=mciwave.drv\r\n";
+		String joy = org.dbgl.util.Win3Extras.joystickSystem(system);
+		assertTrue(joy.contains("timer=timer.drv\r\njoystick=ibmjoy.drv\r\n") && joy.contains("[ibmjoy.drv]\r\nAxes=2"));
+		assertEquals(joy, org.dbgl.util.Win3Extras.joystickSystem(joy));
+		String control = org.dbgl.util.Win3Extras.joystickControl("[drivers.desc]\r\nmidimap.drv=MIDI Mapper\r\n");
+		assertTrue(control.contains("ibmjoy.drv=Driver for Joystick") && control.contains("[Userinstallable.drivers]\r\njoystick=ibmjoy.drv") && control.contains("[related.desc]\r\njoystick="));
+		assertFalse(org.dbgl.util.Win3Extras.hasCdAudio(system));
+		assertTrue(org.dbgl.util.Win3Extras.hasCdAudio(org.dbgl.util.Win3Extras.cdAudio(system)));
+		assertTrue(org.dbgl.util.Win3Extras.cdAudio(system).contains("WaveAudio=mciwave.drv\r\nCDAudio=mcicda.drv"));
+		assertFalse(org.dbgl.util.Win3Extras.hasCdAudio("[drivers]\r\ncdaudio=x\r\n")); // only in [mci]
+	}
+
 	/** alpha 57: a new Windows 3.x opens its Program Manager maximized, and its sounds at start and exit can be turned off */
 	@Test
 	public void testWin3SetupIniChanges() {

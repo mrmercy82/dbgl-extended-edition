@@ -36,6 +36,7 @@ import org.dbgl.service.FileLocationService;
 import org.dbgl.util.ExecuteUtils;
 import org.dbgl.util.Presets;
 import org.dbgl.util.SystemUtils;
+import org.dbgl.util.Win3Extras;
 import org.dbgl.util.Win3Setup;
 import org.dbgl.util.Win3x;
 import org.eclipse.swt.SWT;
@@ -63,7 +64,13 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 	private static final String SETTING = "win3setup";
 
 	private final List<DosboxVersion> versions_;
-	private Text source_, title_, target_, display_, sound_;
+	private Text source_, title_, target_, display_, sound_, extras_;
+	private String planned_; // the fields the plan was made for (archives are read and hashed once, not at every key)
+	private java.util.Map<Win3Extras.Kind, Win3Extras.Found> plan_ = new java.util.EnumMap<>(Win3Extras.Kind.class);
+	private String planError_;
+	private final java.util.Map<Win3Extras.Kind, File> placed_ = new java.util.EnumMap<>(Win3Extras.Kind.class);
+	private final java.util.Deque<Win3Extras.Kind> pending_ = new java.util.ArrayDeque<>();
+	private final List<String> extrasDone_ = new java.util.ArrayList<>();
 	private File displayDir_, soundDir_; // the folders of the drivers in the new drive C, null if none was given
 	private Runnable after_; // what follows when DOSBox has closed
 	private boolean soundSet_, displaySet_;
@@ -147,8 +154,14 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		hintData.widthHint = 640;
 		hintData.verticalIndent = 8;
 		hint.setLayoutData(hintData);
-		display_ = folderRow("dialog.win3setup.display");
-		sound_ = folderRow("dialog.win3setup.sound");
+		display_ = folderRow("dialog.win3setup.display", true);
+		sound_ = folderRow("dialog.win3setup.sound", true);
+		extras_ = folderRow("dialog.win3setup.extras", false);
+		Label extrasHint = new Label(contents_, SWT.WRAP);
+		extrasHint.setText(text_.get("dialog.win3setup.extrashint"));
+		GridData extrasHintData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 3, 1);
+		extrasHintData.widthHint = 640;
+		extrasHint.setLayoutData(extrasHintData);
 
 		noSounds_ = new Button(contents_, SWT.CHECK);
 		noSounds_.setText(text_.get("dialog.win3setup.nosounds"));
@@ -189,8 +202,12 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		target_.addModifyListener(e -> update());
 		display_.addModifyListener(e -> update());
 		sound_.addModifyListener(e -> update());
+		extras_.addModifyListener(e -> update());
 		update();
-		fit();
+		shell_.getDisplay().asyncExec(() -> { // once the window has its size
+			if (!shell_.isDisposed())
+				fit();
+		});
 		DarkTheme.apply(shell_);
 	}
 
@@ -203,21 +220,106 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			shell_.setSize(size.x, Math.min(want, Math.max(size.y, max)));
 	}
 
-	/** a row for a folder that may stay empty */
-	private Text folderRow(String key) {
+	/** a row for a folder that may stay empty; for a driver also a ZIP file (the button then asks which of the two) */
+	private Text folderRow(String key, boolean orArchive) {
 		new Label(contents_, SWT.NONE).setText(text_.get(key));
 		Text text = new Text(contents_, SWT.BORDER);
 		text.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
 		Button browse = new Button(contents_, SWT.PUSH);
 		browse.setText(text_.get("button.browse"));
-		browse.addListener(SWT.Selection, e -> {
+		Runnable folder = () -> {
 			DirectoryDialog d = new DirectoryDialog(shell_);
-			d.setFilterPath(StringUtils.isBlank(text.getText()) ? source_.getText(): text.getText());
+			File was = chosen(text);
+			d.setFilterPath(was == null ? source_.getText(): was.isFile() ? was.getParent(): was.getPath());
 			String dir = d.open();
 			if (dir != null)
 				text.setText(dir);
+		};
+		if (!orArchive) {
+			browse.addListener(SWT.Selection, e -> folder.run());
+			return text;
+		}
+		org.eclipse.swt.widgets.Menu menu = new org.eclipse.swt.widgets.Menu(browse);
+		org.eclipse.swt.widgets.MenuItem asFolder = new org.eclipse.swt.widgets.MenuItem(menu, SWT.PUSH);
+		asFolder.setText(text_.get("dialog.win3setup.browsefolder"));
+		asFolder.addListener(SWT.Selection, e -> folder.run());
+		org.eclipse.swt.widgets.MenuItem asFile = new org.eclipse.swt.widgets.MenuItem(menu, SWT.PUSH);
+		asFile.setText(text_.get("dialog.win3setup.browsefile"));
+		asFile.addListener(SWT.Selection, e -> {
+			org.eclipse.swt.widgets.FileDialog d = new org.eclipse.swt.widgets.FileDialog(shell_, SWT.OPEN);
+			d.setFilterExtensions(new String[] {"*.zip;*.ZIP", "*"});
+			File was = chosen(text);
+			d.setFilterPath(was == null ? source_.getText(): was.isFile() ? was.getParent(): was.getPath());
+			String file = d.open();
+			if (file != null)
+				text.setText(file);
+		});
+		browse.addListener(SWT.Selection, e -> {
+			org.eclipse.swt.graphics.Rectangle r = browse.getBounds();
+			menu.setLocation(browse.getParent().toDisplay(r.x, r.y + r.height));
+			menu.setVisible(true);
 		});
 		return text;
+	}
+
+	/**
+	 * What the three fields bring, one of each kind: all the folder of the extra programs holds (also drivers), then what the
+	 * fields of the drivers name, which count more. planError_ says what is wrong with a field, null if nothing.
+	 */
+	private void plan() {
+		String key = display_.getText() + "|" + sound_.getText() + "|" + extras_.getText();
+		if (key.equals(planned_))
+			return;
+		planned_ = key;
+		plan_.clear();
+		planError_ = null;
+		File extras = chosen(extras_);
+		if (extras != null) {
+			for (Win3Extras.Found f: Win3Extras.scan(extras))
+				plan_.put(f.kind(), f);
+			if (plan_.isEmpty())
+				planError_ = text_.get("dialog.win3setup.noextras", new Object[] {extras.getPath()});
+		}
+		driver(chosen(display_), Win3Extras.Kind.DISPLAY, "dialog.win3setup.nodisplay");
+		driver(chosen(sound_), Win3Extras.Kind.SOUND, "dialog.win3setup.nosound");
+	}
+
+	private void driver(File chosen, Win3Extras.Kind kind, String missing) {
+		if (chosen == null)
+			return;
+		Win3Extras.Found found = Win3Extras.inspect(chosen);
+		if ((found != null) && (found.kind() == kind) && found.readable())
+			plan_.put(kind, found);
+		else if (chosen.isDirectory() && (hasInf(chosen) || ((kind == Win3Extras.Kind.SOUND) && (creative(chosen) != null))))
+			plan_.put(kind, new Win3Extras.Found(kind, chosen, false, false, true)); // a driver DBGL has no name for
+		else if (planError_ == null)
+			planError_ = chosen.isFile() && ((found == null) || !found.readable()) ? text_.get("dialog.win3setup.notarchive", new Object[] {chosen.getPath()})
+					: text_.get(missing, new Object[] {chosen.getPath()});
+	}
+
+	/** "s3drivers.zip - recognized" for the lines that say what was found */
+	private String named(Win3Extras.Found f) {
+		return text_.get(!f.readable() ? "dialog.win3setup.unpack": f.recognized() ? "dialog.win3setup.recognized": "dialog.win3setup.unknown");
+	}
+
+	private String foundLines() {
+		StringBuilder sb = new StringBuilder();
+		Win3Extras.Found display = plan_.get(Win3Extras.Kind.DISPLAY), sound = plan_.get(Win3Extras.Kind.SOUND);
+		if (display != null)
+			sb.append('\n').append(text_.get("dialog.win3setup.founddisplay", new Object[] {display.source().getName(), named(display)}));
+		if (sound != null)
+			sb.append('\n').append(text_.get("dialog.win3setup.foundsound", new Object[] {sound.source().getName(), named(sound)}));
+		List<String> extras = new java.util.ArrayList<>();
+		for (Win3Extras.Found f: plan_.values())
+			if ((f.kind() != Win3Extras.Kind.DISPLAY) && (f.kind() != Win3Extras.Kind.SOUND))
+				extras.add(title(f.kind()) + " (" + named(f) + ")");
+		if (!extras.isEmpty())
+			sb.append('\n').append(text_.get("dialog.win3setup.foundextras", new Object[] {String.join(", ", extras)}));
+		return sb.toString();
+	}
+
+	private String title(Win3Extras.Kind kind) {
+		return kind == Win3Extras.Kind.JOYSTICK ? text_.get("dialog.win3setup.joystick"): Win3Extras.title(kind);
 	}
 
 	/** the language by its name in the language of DBGL, "-" if SETUP.INF names none DBGL knows */
@@ -240,6 +342,11 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		} catch (java.io.IOException | RuntimeException e) {
 			e.printStackTrace();
 		}
+	}
+
+	private String planError() {
+		plan();
+		return planError_;
 	}
 
 	private static File chosen(Text text) {
@@ -299,20 +406,21 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			state = text_.get("dialog.win3setup.nosource");
 		else if ((target == null) || target.exists())
 			state = text_.get("dialog.win3setup.targetexists", new Object[] {target == null ? target_.getText(): target.getPath()});
-		else if ((chosen(display_) != null) && !hasInf(chosen(display_)))
-			state = text_.get("dialog.win3setup.nodisplay", new Object[] {chosen(display_).getPath()});
-		else if ((chosen(sound_) != null) && (creative(chosen(sound_)) == null) && !hasInf(chosen(sound_)))
-			state = text_.get("dialog.win3setup.nosound", new Object[] {chosen(sound_).getPath()});
+		else if (planError() != null)
+			state = planError_;
 		else {
 			// which Windows, its version and its language, for files in a folder as for disk images
 			state = peekedWindows_ != null
 					? text_.get("dialog.win3setup.foundwindows", new Object[] {peekedWindows_.name(), StringUtils.defaultIfBlank(peekedWindows_.shortVersion(), "-"), language(peekedWindows_.language())})
 					: source.kind() == Win3Setup.Kind.FILES ? text_.get("dialog.win3setup.found"): text_.get("dialog.win3setup.foundimages", new Object[] {source.parts().size()});
+			state += foundLines(); // the drivers and programs found, each with whether DBGL knows its archive
 			ok = StringUtils.isNotBlank(title_.getText());
 		}
 		state_.setText(state);
 		start_.setEnabled(ok);
 		contents_.layout(true, true);
+		if (shell_.isVisible())
+			fit(); // the lines that say what was found
 	}
 
 	/** the files into the new folder, the profile, then the setup of Windows */
@@ -341,9 +449,20 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 				}
 			}
 			Win3Setup.writeAnswer(install);
-			// the drivers next to it, as they are: C:\\DRIVERS\\VIDEO and C:\\DRIVERS\\SOUND in DOSBox
-			displayDir_ = copyDriver(chosen(display_), new File(drive, "DRIVERS/VIDEO"));
-			soundDir_ = copyDriver(chosen(sound_), new File(drive, "DRIVERS/SOUND"));
+			// the drivers and the extra programs next to it, folders as they are and archives unpacked: C:\\DRIVERS\\... and
+			// C:\\TOOLS\\... in DOSBox
+			plan();
+			placed_.clear();
+			for (Win3Extras.Found f: plan_.values()) {
+				if (!f.readable())
+					continue;
+				File target = new File(drive, Win3Extras.folder(f.kind())), holds = Win3Extras.place(f, target);
+				boolean driver = (f.kind() == Win3Extras.Kind.DISPLAY) || (f.kind() == Win3Extras.Kind.SOUND);
+				if ((holds != null) || driver)
+					placed_.put(f.kind(), holds != null ? holds: target);
+			}
+			displayDir_ = placed_.get(Win3Extras.Kind.DISPLAY);
+			soundDir_ = placed_.get(Win3Extras.Kind.SOUND);
 			DosboxVersion dv = versions_.get(Math.max(0, dosbox_.getSelectionIndex()));
 			dv.resetAndLoadConfiguration();
 			Profile p = ProfileFactory.create(dv, (Template)null);
@@ -371,23 +490,6 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		} catch (Exception e) {
 			Mess_.on(shell_).exception(e).warning();
 		}
-	}
-
-	/** the folder of a driver into the new drive C, as it is; null if none was given */
-	private File copyDriver(File from, File to) throws java.io.IOException {
-		if ((from == null) || !from.isDirectory())
-			return null;
-		long[] sum = new long[2];
-		try (java.util.stream.Stream<java.nio.file.Path> walk = java.nio.file.Files.walk(from.toPath(), 6)) {
-			walk.filter(java.nio.file.Files::isRegularFile).forEach(p -> {
-				sum[0]++;
-				sum[1] += p.toFile().length();
-			});
-		}
-		if ((sum[0] > 3000) || (sum[1] > 64L * 1024 * 1024)) // a driver disk, not a whole drive chosen by mistake
-			throw new java.io.IOException(text_.get("dialog.win3setup.toolarge", new Object[] {from.getPath()}));
-		org.apache.commons.io.FileUtils.copyDirectory(from, to);
-		return to;
 	}
 
 	/** the setup of Windows in DOSBox; DBGL goes on when DOSBox has closed */
@@ -459,7 +561,8 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			new ProfileRepository().update(profile_);
 			result_ = profile_;
 			winCom_ = winCom;
-			if ((displayDir_ == null) && (soundDir_ == null)) {
+			auto(windows);
+			if (placed_.isEmpty()) {
 				Mess_.on(shell_).key("dialog.win3setup.done", new Object[] {windowsName_, profile_.getTitle(), drive_.getPath()}).display();
 				shell_.close();
 				return;
@@ -468,6 +571,39 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			soundStep();
 		} catch (Exception e) {
 			Mess_.on(shell_).exception(e).warning();
+		}
+	}
+
+	/**
+	 * What needs no click: the driver for audio CDs where the setup of Windows did not enter it (its file is on the disks), and
+	 * the joystick driver, entered as the Control Panel does; with it the profile gets joystick timed=false, where DOSBox has
+	 * that setting.
+	 */
+	private void auto(File windows) throws Exception {
+		File system = Win3x.folder(windows, "SYSTEM") != null ? Win3x.folder(windows, "SYSTEM"): new File(windows, "SYSTEM");
+		File systemIni = Win3x.file(windows, "SYSTEM.INI"), install = new File(drive_, Win3Setup.INSTALL);
+		if ((systemIni != null) && !Win3Extras.hasCdAudio(Win3IniDialog.read(systemIni))) {
+			File packed = Win3x.file(install, "MCICDA.DR_"), plain = Win3x.file(install, "MCICDA.DRV");
+			if (Win3x.file(system, "MCICDA.DRV") == null) {
+				if (plain != null)
+					java.nio.file.Files.copy(plain.toPath(), new File(system, "MCICDA.DRV").toPath());
+				else if (packed != null)
+					java.nio.file.Files.write(new File(system, "MCICDA.DRV").toPath(), org.dbgl.util.Win3Inf.expand(packed));
+			}
+			if (Win3x.file(system, "MCICDA.DRV") != null)
+				change(windows, "SYSTEM.INI", Win3Extras::cdAudio);
+		}
+		File joystick = placed_.remove(Win3Extras.Kind.JOYSTICK), driver = joystick == null ? null: Win3x.file(joystick, "IBMJOY.DRV");
+		if (driver != null) {
+			if (Win3x.file(system, "IBMJOY.DRV") == null)
+				java.nio.file.Files.copy(driver.toPath(), new File(system, "IBMJOY.DRV").toPath());
+			change(windows, "SYSTEM.INI", Win3Extras::joystickSystem);
+			change(windows, "CONTROL.INI", Win3Extras::joystickControl);
+			if (profile_.getCombinedConfigurationForReading().hasValue("joystick", "timed")) {
+				profile_.getConfiguration().setValue("joystick", "timed", "false");
+				new ProfileRepository().update(profile_);
+			}
+			extrasDone_.add(text_.get("dialog.win3setup.joystick"));
 		}
 	}
 
@@ -561,8 +697,58 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			Mess_.on(shell_).txt(suggested == null ? text_.get("dialog.win3setup.driverschoose"): text_.get("dialog.win3setup.driversnext", new Object[] {suggested})).display();
 			displaySet_ = Boolean.TRUE.equals(new Win3DriversDialog(shell_, profile_, winCom_, folders).open());
 		}
-		String yes = text_.get("dialog.win3setup.set"), no = text_.get("dialog.win3setup.notset");
-		Mess_.on(shell_).key("dialog.win3setup.doneall", new Object[] {windowsName_, profile_.getTitle(), drive_.getPath(), soundSet_ ? yes: no, displaySet_ ? yes: no}).display();
-		shell_.close();
+		for (Win3Extras.Kind kind: new Win3Extras.Kind[] {Win3Extras.Kind.VFW, Win3Extras.Kind.WING, Win3Extras.Kind.WIN32S, Win3Extras.Kind.QUICKTIME})
+			if (placed_.containsKey(kind))
+				pending_.add(kind);
+		extraStep();
+	}
+
+	private String steps(Win3Extras.Kind kind) {
+		String steps = text_.get(switch (kind) {
+			case VFW -> "dialog.win3setup.vfwsteps";
+			case WING -> "dialog.win3setup.wingsteps";
+			case WIN32S -> "dialog.win3setup.win32ssteps";
+			default -> "dialog.win3setup.qtsteps";
+		});
+		return text_.get("dialog.win3setup.extrarun", new Object[] {Win3Extras.title(kind), steps});
+	}
+
+	/**
+	 * The extra programs one after the other: each is a setup under Windows, started as WIN.COM with its setup program; what to
+	 * answer is shown before and while it runs. When none is left, the message that says what is set up.
+	 */
+	private void extraStep() {
+		Win3Extras.Kind kind = pending_.poll();
+		if (kind == null) {
+			String yes = text_.get("dialog.win3setup.set"), no = text_.get("dialog.win3setup.notset");
+			Mess_.on(shell_).txt(text_.get("dialog.win3setup.doneall", new Object[] {windowsName_, profile_.getTitle(), drive_.getPath(), soundSet_ ? yes: no, displaySet_ ? yes: no})
+					+ "\n\n" + text_.get("dialog.win3setup.doneextras", new Object[] {extrasDone_.isEmpty() ? "-": String.join(", ", extrasDone_)})).display();
+			shell_.close();
+			return;
+		}
+		File setup = Win3x.file(placed_.get(kind), Win3Extras.marker(kind));
+		String dos = setup == null ? null: Win3Extras.dosPath(drive_, setup);
+		if ((dos == null) || (Mess_.on(shell_).txt(steps(kind)).choose(getDialogTitle(), text_.get("dialog.win3setup.extrastart"), text_.get("dialog.win3setup.skip"), null) != SWT.YES)) {
+			extraStep();
+			return;
+		}
+		String wasSetup = profile_.hasSetup() ? profile_.getSetupString(): null, wasParams = profile_.getSetupParams();
+		boolean started;
+		try { // Windows with the setup program, for this start only (the start works on a copy made right away)
+			profile_.setSetupFileLocation(winCom_.getPath());
+			profile_.setSetupParams(dos);
+			started = run(ExecuteUtils.ProfileRunMode.SETUP, steps(kind), () -> {
+				File system = Win3x.folder(winCom_.getParentFile(), "SYSTEM");
+				String marker = Win3Extras.installedFile(kind);
+				if ((marker == null) || ((system != null) && (Win3x.file(system, marker) != null)))
+					extrasDone_.add(Win3Extras.title(kind));
+				extraStep();
+			});
+		} finally {
+			profile_.setSetupFileLocation(wasSetup);
+			profile_.setSetupParams(wasParams);
+		}
+		if (!started)
+			extraStep();
 	}
 }

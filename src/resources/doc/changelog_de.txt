@@ -76,6 +76,17 @@ Geändert
   sich der Programm-Manager als Vollbild, und die Klänge beim Start und beim
   Beenden lassen sich gleich abschalten (empfohlen: bei Spielen, die über
   dieses Windows starten, kämen sie vor und nach jedem Spiel).
+- Der Assistent richtet auch die Zusatzprogramme ein, die viele Spiele
+  brauchen: Ein Feld nimmt den Ordner mit dem Heruntergeladenen (Archive oder
+  entpackt), und das Fenster listet, was es findet: Video for Windows, WinG,
+  Win32s, QuickTime und den Joystick-Treiber von IBM, dazu die Treiber für
+  Grafik und Sound, wenn sie dort liegen. Die Felder der Treiber nehmen auch
+  eine ZIP-Datei. Die empfohlenen Archive erkennt DBGL an ihrer SHA-256 und
+  sagt das dazu; DBGL lädt nichts davon selbst herunter. Die Setups der
+  Programme startet der Assistent nacheinander in Windows und zeigt jeweils,
+  was zu klicken ist. Den Joystick-Treiber trägt DBGL selbst ein (das Profil
+  bekommt dazu joystick timed=false), ebenso den Treiber für Audio-CDs, wo
+  das Setup von Windows ihn nicht eingetragen hat.
 
 Behoben
 - Linux: In den Einstellungen erschien ein waagerechter Rollbalken, egal wie

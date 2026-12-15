@@ -72,6 +72,16 @@ Changed
   opens maximized, and the sounds at start and exit can be turned off right
   away (recommended: with games that start through this Windows they would
   play before and after every game).
+- The assistant also sets up the extra programs many games need: one field
+  takes the folder with what was downloaded (archives or unpacked), and the
+  window lists what it finds: Video for Windows, WinG, Win32s, QuickTime and
+  the joystick driver of IBM, and the drivers for display and sound if they
+  are there too. The fields of the drivers take a ZIP file as well. DBGL
+  knows the recommended archives by their SHA-256 and says so; it downloads
+  none of them itself. The assistant starts the setups of the programs in
+  Windows one after the other and shows what to click for each. DBGL enters
+  the joystick driver itself (the profile gets joystick timed=false with
+  it), and the driver for audio CDs where the setup of Windows did not.
 
 Fixed
 - Linux: the settings showed a horizontal scroll bar however large the window

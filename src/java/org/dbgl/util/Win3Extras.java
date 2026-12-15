@@ -1,0 +1,399 @@
+/*
+ *  Copyright (C) 2026  mrmercy82 (DBGL Extended Edition, written with the help of AI)
+ *  Part of a modified version of DBGL, Copyright (C) 2006-2025  Ronald Blankendaal
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ */
+package org.dbgl.util;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Enumeration;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+import org.dbgl.util.Win3Drivers.Change;
+
+
+/**
+ * alpha 57: what the assistant for a new Windows 3.x takes besides the disks of Windows: the drivers for the display and the
+ * sound, the joystick driver and the runtime programs many games need (Video for Windows, WinG, Win32s, QuickTime). DBGL
+ * brings none of them along and downloads none: the user points at folders or at the archives as downloaded, and DBGL tells
+ * by their files what they are, and by their SHA-256 whether an archive is one of those the guide recommends.
+ */
+public final class Win3Extras {
+
+	private Win3Extras() {
+	}
+
+	public enum Kind {
+		DISPLAY, SOUND, JOYSTICK, VFW, WING, WIN32S, QUICKTIME
+	}
+
+	/** an archive the guide recommends: its name as downloaded, its SHA-256, what it is */
+	public record Known(String file, String sha256, Kind kind) {
+	}
+
+	public static final List<Known> KNOWN = List.of(new Known("s3drivers.zip", "40c0172d9f727bcfe0e6388e59bd15786d26a3712672291ee2b85657ea317318", Kind.DISPLAY),
+		new Known("SB16W3x.zip", "fc860c8da651f3bfd54100fac2ac52b12ec19c6f3b28a82c3f389a1db7550473", Kind.SOUND),
+		new Known("IBMJOY.zip", "fd37bccce006e5ef9ca43eaa9f959e227cb0ae524ef857e15bb2e49868a20487", Kind.JOYSTICK),
+		new Known("VFW11E.zip", "0f850efa3735e6e8dc83e68b4b9f2e6dd16471bd831cd0add66eb2fda3faaf5b", Kind.VFW),
+		new Known("WinG.zip", "180dfba3886ca6ca67f8d345ff61fc88b2403171279048345690b46a8aae6bb8", Kind.WING),
+		new Known("Win32s.zip", "70d9503719a0b0a55da3ce5bb9b02b8c630b63a8fd1f1a72d4fac51dfd36bd3a", Kind.WIN32S),
+		new Known("qteasy16.exe", "48d3c9c3526e2e5f4a52cd4e42fc78b92d75e1b8681758f774283fc7331c2dfd", Kind.QUICKTIME));
+
+	private static final long MAX_ARCHIVE = 64L * 1024 * 1024, MAX_TOTAL = 96L * 1024 * 1024;
+	private static final int MAX_FILES = 3000;
+
+	/**
+	 * Something found: what it is, the folder or archive it is in, whether it is an archive, whether DBGL knows the archive by
+	 * its SHA-256, and whether DBGL can read it (a known archive that is no ZIP file has to be unpacked by the user).
+	 */
+	public record Found(Kind kind, File source, boolean archive, boolean recognized, boolean readable) {
+	}
+
+	/** the programs by their names (they are names of products, the same in every language); null for the drivers */
+	public static String title(Kind kind) {
+		return switch (kind) {
+			case VFW -> "Video for Windows";
+			case WING -> "WinG";
+			case WIN32S -> "Win32s";
+			case QUICKTIME -> "QuickTime";
+			default -> null;
+		};
+	}
+
+	/** the folder on the new drive C, below DRIVERS (the drivers) or TOOLS (the programs) */
+	public static String folder(Kind kind) {
+		return switch (kind) {
+			case DISPLAY -> "DRIVERS/VIDEO";
+			case SOUND -> "DRIVERS/SOUND";
+			case JOYSTICK -> "DRIVERS/IBMJOY";
+			case VFW -> "TOOLS/VFW";
+			case WING -> "TOOLS/WING";
+			case WIN32S -> "TOOLS/WIN32S";
+			case QUICKTIME -> "TOOLS/QT";
+		};
+	}
+
+	/** the file that tells where in a folder tree the thing is: the setup program, or the setup file of a driver */
+	public static String marker(Kind kind) {
+		return switch (kind) {
+			case DISPLAY, JOYSTICK -> "OEMSETUP.INF";
+			case SOUND -> "INSTALL.EXE";
+			case VFW, WIN32S -> "SETUP.EXE";
+			case WING -> "WSETUP.EXE";
+			case QUICKTIME -> "QTINSTAL.EXE";
+		};
+	}
+
+	/** a file in the folder SYSTEM of Windows that is there once the program is installed; null where DBGL knows none */
+	public static String installedFile(Kind kind) {
+		return switch (kind) {
+			case VFW -> "MSVIDEO.DLL";
+			case WING -> "WING.DLL";
+			case WIN32S -> "W32SYS.DLL";
+			default -> null;
+		};
+	}
+
+	/** what the files of one folder are (their names, any case), null if nothing DBGL knows */
+	public static Kind kindOf(Set<String> names) {
+		Set<String> n = new TreeSet<>();
+		for (String s: names)
+			n.add(s.toUpperCase(Locale.ROOT));
+		if (n.contains("QTINSTAL.EXE"))
+			return Kind.QUICKTIME;
+		if (n.contains("WSETUP.EXE") && (n.contains("WING.DL_") || n.contains("WING.DLL")))
+			return Kind.WING;
+		if (n.contains("SETUP.EXE") && n.contains("W32S.386"))
+			return Kind.WIN32S;
+		if (n.contains("SETUP.EXE") && (n.contains("MSVIDEO.DL_") || n.contains("MSVIDEO.DLL")))
+			return Kind.VFW;
+		if (n.contains("IBMJOY.DRV") && n.contains("OEMSETUP.INF"))
+			return Kind.JOYSTICK;
+		if (n.contains("INSTALL.EXE") && n.contains("INSTALL.PVL"))
+			return Kind.SOUND;
+		if (n.contains("OEMSETUP.INF") && n.stream().anyMatch(x -> x.endsWith(".DRV") || x.endsWith(".DR_")))
+			return Kind.DISPLAY;
+		return null;
+	}
+
+	public static String sha256(File file) throws IOException {
+		try (InputStream in = Files.newInputStream(file.toPath())) {
+			java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+			byte[] buffer = new byte[1 << 16];
+			for (int n; (n = in.read(buffer)) > 0;)
+				md.update(buffer, 0, n);
+			return java.util.HexFormat.of().formatHex(md.digest());
+		} catch (java.security.NoSuchAlgorithmException e) {
+			throw new IOException(e);
+		}
+	}
+
+	/** the recommended archive this file is, by its SHA-256 (its name counts for nothing); null if none */
+	public static Known known(File file) {
+		if ((file == null) || !file.isFile() || (file.length() > MAX_ARCHIVE))
+			return null;
+		try {
+			String sha = sha256(file);
+			return KNOWN.stream().filter(k -> k.sha256().equals(sha)).findFirst().orElse(null);
+		} catch (IOException e) {
+			return null;
+		}
+	}
+
+	/** the files of an archive by folder ("" the top one): their names without the path; null if it is no ZIP file DBGL can read */
+	static Map<String, Set<String>> names(File archive) {
+		if ((archive == null) || !archive.isFile() || (archive.length() > MAX_ARCHIVE))
+			return null;
+		Map<String, Set<String>> result = new LinkedHashMap<>();
+		try (ZipFile zip = new ZipFile(archive)) {
+			int n = 0;
+			for (Enumeration<? extends ZipEntry> e = zip.entries(); e.hasMoreElements();) {
+				ZipEntry entry = e.nextElement();
+				if (entry.isDirectory() || (++n > MAX_FILES))
+					continue;
+				String name = entry.getName().replace('\\', '/');
+				int slash = name.lastIndexOf('/');
+				result.computeIfAbsent(slash < 0 ? "": name.substring(0, slash), k -> new TreeSet<>()).add(name.substring(slash + 1));
+			}
+			return result;
+		} catch (IOException | RuntimeException e) {
+			return null;
+		}
+	}
+
+	private static boolean archiveName(File f) {
+		String n = f.getName().toLowerCase(Locale.ROOT);
+		return f.isFile() && (n.endsWith(".zip") || n.endsWith(".exe"));
+	}
+
+	/**
+	 * What a folder or an archive is: by its own files, else by those of a folder in it (two levels down at most); null if
+	 * nothing DBGL knows. An archive DBGL knows by its SHA-256 is what the list says, also if DBGL cannot read it.
+	 */
+	public static Found inspect(File chosen) {
+		if (chosen == null)
+			return null;
+		if (chosen.isDirectory()) {
+			Kind kind = inFolder(chosen, 0);
+			return kind == null ? null: new Found(kind, chosen, false, false, true);
+		}
+		if (!archiveName(chosen))
+			return null;
+		Known known = known(chosen);
+		Map<String, Set<String>> names = names(chosen);
+		if (names == null)
+			return known == null ? null: new Found(known.kind(), chosen, true, true, false);
+		Kind kind = null;
+		for (Set<String> folder: names.values())
+			if (kind == null)
+				kind = kindOf(folder);
+		if ((kind == null) && (known == null))
+			return null;
+		return new Found(known != null ? known.kind(): kind, chosen, true, known != null, kind != null);
+	}
+
+	private static Kind inFolder(File dir, int depth) {
+		File[] all = dir.listFiles();
+		if (all == null)
+			return null;
+		Set<String> names = new TreeSet<>();
+		for (File f: all)
+			if (f.isFile())
+				names.add(f.getName());
+		Kind kind = kindOf(names);
+		if ((kind != null) || (depth >= 2))
+			return kind;
+		java.util.Arrays.sort(all, Comparator.comparing(f -> f.getName().toLowerCase(Locale.ROOT)));
+		for (File f: all)
+			if (f.isDirectory() && ((kind = inFolder(f, depth + 1)) != null))
+				return kind;
+		return null;
+	}
+
+	/**
+	 * All a folder holds, one of each kind: the folder itself, the folders in it and the archives in it (.zip, .exe). Of two of
+	 * a kind the one DBGL knows by its SHA-256 stays, else a folder rather than an archive, else the first by name.
+	 */
+	public static List<Found> scan(File folder) {
+		Map<Kind, Found> result = new java.util.EnumMap<>(Kind.class);
+		if ((folder == null) || !folder.isDirectory())
+			return List.of();
+		File[] all = folder.listFiles();
+		if (all == null)
+			return List.of();
+		Set<String> own = new TreeSet<>();
+		for (File f: all)
+			if (f.isFile())
+				own.add(f.getName());
+		Kind self = kindOf(own);
+		if (self != null)
+			result.put(self, new Found(self, folder, false, false, true));
+		java.util.Arrays.sort(all, Comparator.comparing(f -> f.getName().toLowerCase(Locale.ROOT)));
+		for (File f: all) {
+			Found found = f.isDirectory() || archiveName(f) ? inspect(f): null;
+			if (found == null)
+				continue;
+			Found was = result.get(found.kind());
+			if ((was == null) || (rank(found) > rank(was)))
+				result.put(found.kind(), found);
+		}
+		return new ArrayList<>(result.values());
+	}
+
+	private static int rank(Found f) {
+		return !f.readable() ? 0: f.recognized() ? 3: f.archive() ? 1: 2;
+	}
+
+	/**
+	 * The folder or the archive into the target folder (made new), then the folder in it that holds the marker file of the
+	 * kind: what DOSBox has to see. Names of an archive are taken part by part, never outside the target.
+	 *
+	 * @return the folder with the marker file, null if there is none after all
+	 */
+	public static File place(Found found, File target) throws IOException {
+		if (!found.readable())
+			throw new IOException("not a ZIP file: " + found.source().getName());
+		Files.createDirectories(target.toPath());
+		if (found.archive())
+			unpack(found.source(), target);
+		else
+			copy(found.source(), target);
+		return holding(target, marker(found.kind()), 0);
+	}
+
+	private static void copy(File from, File to) throws IOException {
+		long[] sum = new long[2];
+		try (java.util.stream.Stream<java.nio.file.Path> walk = Files.walk(from.toPath(), 6)) {
+			walk.filter(Files::isRegularFile).forEach(p -> {
+				sum[0]++;
+				sum[1] += p.toFile().length();
+			});
+		}
+		if ((sum[0] > MAX_FILES) || (sum[1] > MAX_TOTAL)) // a driver or a program, not a whole drive chosen by mistake
+			throw new IOException("too many or too large files: " + from.getPath());
+		org.apache.commons.io.FileUtils.copyDirectory(from, to);
+	}
+
+	private static void unpack(File archive, File target) throws IOException {
+		try (ZipFile zip = new ZipFile(archive)) {
+			int n = 0;
+			long total = 0;
+			for (Enumeration<? extends ZipEntry> e = zip.entries(); e.hasMoreElements();) {
+				ZipEntry entry = e.nextElement();
+				if (entry.isDirectory())
+					continue;
+				File out = target;
+				boolean safe = true;
+				for (String part: entry.getName().replace('\\', '/').split("/")) {
+					if (part.isEmpty() || part.equals("."))
+						continue;
+					if (!part.matches("[A-Za-z0-9!#$%&'()@^_`{}~+,;=\\[\\] .\\-]{1,64}") || part.matches("\\.+") || part.endsWith(".") || part.endsWith(" "))
+						safe = false;
+					out = new File(out, part);
+				}
+				if (!safe || out.equals(target))
+					continue;
+				if (++n > MAX_FILES)
+					throw new IOException("too many files in " + archive.getName());
+				Files.createDirectories(out.getParentFile().toPath());
+				try (InputStream in = zip.getInputStream(entry)) {
+					byte[] data = in.readNBytes((int)Math.min(Integer.MAX_VALUE - 8, MAX_TOTAL - total + 1));
+					total += data.length;
+					if (total > MAX_TOTAL)
+						throw new IOException("too large: " + archive.getName());
+					Files.write(out.toPath(), data);
+				}
+			}
+		}
+	}
+
+	/** the folder nearest to the top that has the file (any case), null if none down to three levels */
+	static File holding(File dir, String name, int depth) {
+		File[] all = dir.listFiles();
+		if (all == null)
+			return null;
+		for (File f: all)
+			if (f.isFile() && f.getName().equalsIgnoreCase(name))
+				return dir;
+		if (depth >= 3)
+			return null;
+		java.util.Arrays.sort(all, Comparator.comparing(f -> f.getName().toLowerCase(Locale.ROOT)));
+		for (File f: all) {
+			File in = f.isDirectory() ? holding(f, name, depth + 1): null;
+			if (in != null)
+				return in;
+		}
+		return null;
+	}
+
+	/** a folder of the new drive C as DOSBox names it: C:\TOOLS\VFW; null if a name in it is none of DOS (8.3) */
+	public static String dosPath(File drive, File file) {
+		String rel = drive.toPath().relativize(file.toPath()).toString().replace('\\', '/');
+		StringBuilder sb = new StringBuilder("C:");
+		for (String part: rel.split("/")) {
+			if (!part.matches("[A-Za-z0-9!#$%&'()@^_`{}~\\-]{1,8}(\\.[A-Za-z0-9!#$%&'()@^_`{}~\\-]{1,3})?"))
+				return null;
+			sb.append('\\').append(part.toUpperCase(Locale.ROOT));
+		}
+		return sb.toString();
+	}
+
+	/**
+	 * The joystick driver of IBM as the Control Panel enters it (Drivers, Add, "Driver for Joystick", one or two joysticks with
+	 * two axes): SYSTEM.INI, then CONTROL.INI. Its file IBMJOY.DRV has to be in the folder SYSTEM.
+	 */
+	public static String joystickSystem(String systemIni) {
+		return Win3Drivers.apply(systemIni, List.of(new Change("drivers", "joystick", "ibmjoy.drv", false), new Change("ibmjoy.drv", "Axes", "2", false)));
+	}
+
+	public static String joystickControl(String controlIni) {
+		return Win3Drivers.apply(controlIni, List.of(new Change("drivers.desc", "ibmjoy.drv", "Driver for Joystick", false),
+			new Change("Userinstallable.drivers", "joystick", "ibmjoy.drv", false), new Change("related.desc", "joystick", "", false)));
+	}
+
+	/** whether SYSTEM.INI has the driver that plays audio CDs ([mci] CDAudio=mcicda.drv; Windows Setup enters it in most versions) */
+	public static boolean hasCdAudio(String systemIni) {
+		return java.util.regex.Pattern.compile("(?im)^[ \\t]*cdaudio[ \\t]*=[ \\t]*\\S").matcher(section(systemIni, "mci")).find();
+	}
+
+	public static String cdAudio(String systemIni) {
+		return Win3Drivers.apply(systemIni, List.of(new Change("mci", "CDAudio", "mcicda.drv", false)));
+	}
+
+	private static String section(String ini, String name) {
+		StringBuilder sb = new StringBuilder();
+		boolean in = false;
+		for (String line: ini.split("\r?\n")) {
+			String t = line.strip();
+			if (t.startsWith("[") && t.endsWith("]"))
+				in = t.substring(1, t.length() - 1).strip().equalsIgnoreCase(name);
+			else if (in)
+				sb.append(line).append('\n');
+		}
+		return sb.toString();
+	}
+}
