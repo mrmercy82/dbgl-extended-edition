@@ -50,7 +50,8 @@ Changed
 - Profiles > Import > "Set up Windows 3.x...": sets up a new Windows 3.x from
   your own disks. You point DBGL at the disks: their files in one folder, a
   folder for each disk, or disk images (.ima, .img and the like, also in ZIP
-  or .imz files). DBGL copies them into a new folder in dosroot, creates the
+  or .imz files). Which Windows it is shows as the title at once. DBGL
+  copies the files into a new folder in dosroot, creates the
   profile and lets the setup of Windows run without a single question. After
   that the profile starts Windows, has SETUP.EXE of Windows as its setup and
   the two lines the setup wanted to write into AUTOEXEC.BAT; developer,

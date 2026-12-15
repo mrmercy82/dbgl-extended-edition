@@ -9178,6 +9178,9 @@ public class Dbgl0102Tests {
 			s = org.dbgl.util.Win3Setup.inspect(images);
 			assertEquals(org.dbgl.util.Win3Setup.Kind.IMAGES, s.kind());
 			assertEquals(2, s.parts().size());
+			assertEquals("Windows f\u00fcr Workgroups 3.11", org.dbgl.util.Win3Setup.peek(s).name()); // named before anything is copied
+			assertEquals("de", org.dbgl.util.Win3Setup.peek(s).language());
+			assertNull(org.dbgl.util.Win3Setup.peek(new org.dbgl.util.Win3Setup.Source(org.dbgl.util.Win3Setup.Kind.IMAGES, s.parts().subList(1, 2)))); // the disk without SETUP.INF
 			File out3 = new File(tmp, "out3");
 			assertEquals(6, org.dbgl.util.Win3Setup.gather(s, out3, null));
 			assertTrue(new File(out3, "EVIL.TXT").isFile() && !new File(tmp, "EVIL.TXT").exists());

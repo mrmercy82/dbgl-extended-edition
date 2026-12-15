@@ -73,6 +73,8 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 	private Thread running_;
 	private static final String TITLE = "Windows 3.x", FOLDER = "WIN3X";
 	private boolean suggesting_;
+	private String peeked_, suggestedTitle_ = TITLE, suggestedFolder_ = FOLDER;
+	private Win3Setup.Windows peekedWindows_;
 
 	public Win3SetupDialog(Shell parent, List<DosboxVersion> versions) {
 		super(parent, "win3setupdialog");
@@ -177,15 +179,26 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		if ((profile_ != null) || suggesting_)
 			return;
 		Win3Setup.Source source = Win3Setup.inspect(StringUtils.isBlank(source_.getText()) ? null: new File(source_.getText().strip()));
-		// the files in one folder: which Windows it is can be read at once; title and folder as long as the user set none
-		if (source.kind() == Win3Setup.Kind.FILES) {
-			Win3Setup.Windows w = Win3Setup.windows(source.parts().get(0));
+		// which Windows it is can be read at once, also from disk images: title and folder as long as the user set none
+		// (read once for each place chosen, not at every key in the other fields)
+		if (source.kind() != Win3Setup.Kind.NONE) {
+			String key = source.kind() + "|" + source.parts();
+			if (!key.equals(peeked_)) {
+				peeked_ = key;
+				peekedWindows_ = Win3Setup.peek(source);
+			}
+			Win3Setup.Windows w = peekedWindows_;
 			if (w != null) {
 				suggesting_ = true;
-				if (TITLE.equals(title_.getText().strip()))
-					title_.setText(w.name());
-				if (target_.getText().strip().toUpperCase(java.util.Locale.ROOT).startsWith(FOLDER))
-					target_.setText(Win3Setup.freeFolder(dosroot(), w.folder()).getName());
+				String title = title_.getText().strip(), folder = target_.getText().strip();
+				if (TITLE.equals(title) || title.equals(suggestedTitle_)) {
+					suggestedTitle_ = w.name();
+					title_.setText(suggestedTitle_);
+				}
+				if (folder.toUpperCase(java.util.Locale.ROOT).startsWith(FOLDER) || folder.equals(suggestedFolder_)) {
+					suggestedFolder_ = Win3Setup.freeFolder(dosroot(), w.folder()).getName();
+					target_.setText(suggestedFolder_);
+				}
 				suggesting_ = false;
 			}
 		}
@@ -198,7 +211,8 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			state = text_.get("dialog.win3setup.targetexists", new Object[] {target == null ? target_.getText(): target.getPath()});
 		else {
 			state = source.kind() == Win3Setup.Kind.FILES ? text_.get("dialog.win3setup.found")
-					: text_.get("dialog.win3setup.foundimages", new Object[] {source.parts().size()});
+					: peekedWindows_ != null ? text_.get("dialog.win3setup.foundnamed", new Object[] {peekedWindows_.name(), source.parts().size()})
+							: text_.get("dialog.win3setup.foundimages", new Object[] {source.parts().size()});
 			ok = StringUtils.isNotBlank(title_.getText());
 		}
 		state_.setText(state);
@@ -237,8 +251,8 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			Profile p = ProfileFactory.create(dv, (Template)null);
 			String title = title_.getText().strip();
 			p.setTitle(TITLE.equals(title) ? windows.name(): title);
-			p.setDeveloper("Microsoft");
-			p.setPublisher("Microsoft");
+			p.setDeveloper("Microsoft Corporation");
+			p.setPublisher("Microsoft Corporation");
 			p.setGenre(text_.get("dialog.win3setup.genre"));
 			p.setYear(windows.year());
 			p.setGameVersionText(windows.shortVersion());

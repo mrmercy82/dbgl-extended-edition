@@ -53,7 +53,8 @@ Geändert
 - Profile > Importieren > "Windows 3.x einrichten...": richtet ein neues
   Windows 3.x aus den eigenen Disketten ein. Man zeigt DBGL die Disketten: ihre
   Dateien in einem Ordner, ein Ordner je Diskette oder Diskettenabbilder (.ima,
-  .img und ähnliche, auch in ZIP- oder .imz-Dateien). DBGL kopiert sie in
+  .img und ähnliche, auch in ZIP- oder .imz-Dateien). Welches Windows es ist,
+  steht sofort als Titel da. DBGL kopiert die Dateien in
   einen neuen Ordner in dosroot, legt das Profil an und lässt das Setup von
   Windows ohne eine einzige Rückfrage laufen. Danach startet das Profil
   Windows, hat SETUP.EXE von Windows als Setup und die beiden Zeilen, die das

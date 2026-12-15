@@ -172,7 +172,86 @@ public final class Win3Setup {
 		if ((inf == null) || (Win3x.file(install, "SETUP.EXE") == null))
 			return null;
 		try {
-			String text = text(Files.readAllBytes(inf.toPath()));
+			return windows(Files.readAllBytes(inf.toPath()));
+		} catch (IOException e) {
+			return null;
+		}
+	}
+
+	/**
+	 * The Windows of the disks before anything is copied, so the window can name it at once: from the SETUP.INF in the folder,
+	 * in one of the folders of the disks, or on one of the disk images (also in ZIP files); null if none is found.
+	 */
+	public static Windows peek(Source source) {
+		try {
+			switch (source.kind()) {
+				case FILES:
+					return windows(source.parts().get(0));
+				case DISK_FOLDERS:
+					for (File d: source.parts()) {
+						File inf = Win3x.file(d, "SETUP.INF");
+						if ((inf != null) && (inf.length() <= MAX_FILE))
+							return windows(Files.readAllBytes(inf.toPath()));
+					}
+					return null;
+				case IMAGES:
+					for (File f: source.parts()) {
+						byte[] inf = null;
+						if (isZip(f))
+							try (InputStream in = Files.newInputStream(f.toPath())) {
+								inf = infInZip(in, 0);
+							}
+						else if (f.length() <= FloppyImage.MAX_SIZE)
+							inf = infOnImage(Files.readAllBytes(f.toPath()));
+						if (inf != null)
+							return windows(inf);
+					}
+					return null;
+				default:
+					return null;
+			}
+		} catch (IOException | RuntimeException e) {
+			return null; // not readable: the name shows after the files are copied
+		}
+	}
+
+	private static byte[] infOnImage(byte[] data) throws IOException {
+		FloppyImage image = FloppyImage.of(data);
+		for (FloppyImage.Entry e: image.files())
+			if (e.path().equalsIgnoreCase("SETUP.INF") && (e.size() <= MAX_FILE))
+				return image.read(e);
+		return null;
+	}
+
+	private static byte[] infInZip(InputStream in, int depth) throws IOException {
+		ZipInputStream z = new ZipInputStream(in);
+		long sum = 0;
+		int n = 0;
+		for (ZipEntry e; (e = z.getNextEntry()) != null;) {
+			if (e.isDirectory())
+				continue;
+			byte[] data = z.readNBytes((int)MAX_FILE + 1);
+			sum += data.length;
+			if ((data.length > MAX_FILE) || (++n > MAX_FILES) || (sum > MAX_TOTAL))
+				return null;
+			String name = e.getName().replace('\\', '/');
+			byte[] inf = null;
+			if (FloppyImage.plausible(data, data.length))
+				inf = infOnImage(data);
+			else if ((depth == 0) && (data.length > 4) && (data[0] == 'P') && (data[1] == 'K') && (data[2] == 3) && (data[3] == 4))
+				inf = infInZip(new java.io.ByteArrayInputStream(data), depth + 1);
+			else if (name.substring(name.lastIndexOf('/') + 1).equalsIgnoreCase("SETUP.INF"))
+				inf = data;
+			if (inf != null)
+				return inf;
+		}
+		return null;
+	}
+
+	/** the Windows a SETUP.INF describes, null if it is not one of Windows (no start program WIN.COM) */
+	static Windows windows(byte[] inf) {
+		String text = text(inf);
+		{
 			if (!Pattern.compile("(?im)^\\s*startup\\s*=\\s*WIN\\.COM").matcher(text).find())
 				return null;
 			Matcher name = Pattern.compile("(?im)^\\s*welcome\\s*=\\s*\"([^\"]{1,80})\"").matcher(text);
@@ -181,8 +260,6 @@ public final class Win3Setup {
 			Matcher language = Pattern.compile("(?im)^\\s*deflang\\s*=\\s*([a-z]{3})\\b").matcher(text);
 			String l = language.find() ? LANGUAGES.getOrDefault(language.group(1).toLowerCase(java.util.Locale.ROOT), ""): "";
 			return new Windows(n, version.find() ? version.group(1): "", l);
-		} catch (IOException e) {
-			return null;
 		}
 	}
 
