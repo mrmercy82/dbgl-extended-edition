@@ -9120,7 +9120,7 @@ public class Dbgl0102Tests {
 	public void testWin3Setup() throws Exception {
 		// alpha 57: the disks of Windows 3.x found as files, as a folder for each disk, as disk images and in a ZIP file; their
 		// files gathered in one folder; the Windows read from SETUP.INF; the answer file; the folder name
-		byte[] inf = "[data]\r\n    startup   = WIN.COM\r\n    welcome   = \"Microsoft Windows f\u00fcr Workgroups 3.11\"\r\n    Version   = \"3.11.050\"\r\n".getBytes("windows-1252");
+		byte[] inf = "[data]\r\n    startup   = WIN.COM\r\n    welcome   = \"Microsoft Windows f\u00fcr Workgroups 3.11\"\r\n    Version   = \"3.11.050\"\r\n    deflang   = deu\r\n".getBytes("windows-1252");
 		java.util.Map<String, byte[]> d1 = new java.util.LinkedHashMap<>(), d2 = new java.util.LinkedHashMap<>();
 		d1.put("DISK1", "disk1".getBytes());
 		d1.put("SETUP.EXE", new byte[] {'M', 'Z', 1, 2});
@@ -9140,6 +9140,11 @@ public class Dbgl0102Tests {
 			org.dbgl.util.Win3Setup.Windows w = org.dbgl.util.Win3Setup.windows(flat);
 			assertEquals("Windows f\u00fcr Workgroups 3.11", w.name());
 			assertEquals("WIN311", w.folder());
+			assertEquals("3.11", w.shortVersion()); // for the fields of the profile
+			assertEquals("1993", w.year());
+			assertEquals("de", w.language());
+			assertEquals("1992", new org.dbgl.util.Win3Setup.Windows("Windows 3.1", "3.10", "").year());
+			assertEquals("", new org.dbgl.util.Win3Setup.Windows("Windows 3.x", "", "").year());
 			File out1 = new File(tmp, "out1");
 			assertEquals(5, org.dbgl.util.Win3Setup.gather(s, out1, null));
 			assertTrue(new File(out1, "SETUP.INF").isFile() && new File(out1, "VGA.DR_").isFile()); // in capitals

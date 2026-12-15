@@ -237,6 +237,12 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			Profile p = ProfileFactory.create(dv, (Template)null);
 			String title = title_.getText().strip();
 			p.setTitle(TITLE.equals(title) ? windows.name(): title);
+			p.setDeveloper("Microsoft");
+			p.setPublisher("Microsoft");
+			p.setGenre(text_.get("dialog.win3setup.genre"));
+			p.setYear(windows.year());
+			p.setGameVersionText(windows.shortVersion());
+			p.setLanguagesText(windows.language());
 			p.getConfiguration().getAutoexec().setMountingpoints(new java.util.ArrayList<>(List.of(MountFactory.createDirMount("C", drive.getPath(), null, null, null, null, null))));
 			p.setAutoexecSettings(Win3x.file(install, "SETUP.EXE").getPath(), Win3Setup.setupParameter());
 			p.setAutoexecSettings(Boolean.FALSE, Boolean.TRUE);
@@ -294,8 +300,8 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			state_.setText(text_.get("dialog.win3setup.failed", new Object[] {drive_.getPath(), profile_.getTitle()}));
 			start_.setText(text_.get("dialog.win3setup.again"));
 			start_.setEnabled(true);
-			okCancelButtons_.layout(true, true);
-			contents_.layout(true, true);
+			setLayoutDataButtons(start_, cancel_); // the longer text needs a wider button
+			shell_.layout(true, true); // the row of the buttons grows with them
 			return;
 		}
 		try {

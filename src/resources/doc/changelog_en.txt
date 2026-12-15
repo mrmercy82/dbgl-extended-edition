@@ -53,7 +53,8 @@ Changed
   or .imz files). DBGL copies them into a new folder in dosroot, creates the
   profile and lets the setup of Windows run without a single question. After
   that the profile starts Windows, has SETUP.EXE of Windows as its setup and
-  the two lines the setup wanted to write into AUTOEXEC.BAT. Tried with the
+  the two lines the setup wanted to write into AUTOEXEC.BAT; developer,
+  publisher, genre, year, version and language are filled in. Tried with the
   German Windows for Workgroups 3.11. Display and sound follow as before in
   the drivers window.
 

@@ -57,7 +57,8 @@ Geändert
   einen neuen Ordner in dosroot, legt das Profil an und lässt das Setup von
   Windows ohne eine einzige Rückfrage laufen. Danach startet das Profil
   Windows, hat SETUP.EXE von Windows als Setup und die beiden Zeilen, die das
-  Setup in die AUTOEXEC.BAT schreiben wollte. Erprobt mit dem deutschen
+  Setup in die AUTOEXEC.BAT schreiben wollte; Entwickler, Herausgeber, Genre,
+  Jahr, Version und Sprache sind eingetragen. Erprobt mit dem deutschen
   Windows für Workgroups 3.11. Grafik und Sound folgen wie bisher über das
   Treiberfenster.
 

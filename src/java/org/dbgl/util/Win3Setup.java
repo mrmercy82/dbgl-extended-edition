@@ -66,7 +66,23 @@ public final class Win3Setup {
 	}
 
 	/** the Windows the gathered files install, from their SETUP.INF */
-	public record Windows(String name, String version) {
+	public record Windows(String name, String version, String language) {
+
+		/** "3.11" of "3.11.050": the version as it is known, "" if SETUP.INF names none */
+		public String shortVersion() {
+			Matcher m = Pattern.compile("(\\d)\\.(\\d{1,2})").matcher(version);
+			return m.find() ? m.group(): "";
+		}
+
+		/** the year this version came out, "" if not known */
+		public String year() {
+			return switch (shortVersion()) {
+				case "3.0", "3.00" -> "1990";
+				case "3.1", "3.10" -> "1992";
+				case "3.11" -> "1993";
+				default -> "";
+			};
+		}
 
 		/** WIN311, WIN31, ... for the folder */
 		public String folder() {
@@ -143,6 +159,13 @@ public final class Win3Setup {
 		return sink.count;
 	}
 
+	/** the languages of Windows 3.x as SETUP.INF names them (deflang), with their code of ISO 639-1 */
+	private static final java.util.Map<String, String> LANGUAGES = java.util.Map.ofEntries(java.util.Map.entry("dan", "da"), java.util.Map.entry("deu", "de"),
+		java.util.Map.entry("enu", "en"), java.util.Map.entry("eng", "en"), java.util.Map.entry("fin", "fi"), java.util.Map.entry("fra", "fr"), java.util.Map.entry("frc", "fr"),
+		java.util.Map.entry("nld", "nl"), java.util.Map.entry("isl", "is"), java.util.Map.entry("ita", "it"), java.util.Map.entry("nor", "no"), java.util.Map.entry("ptg", "pt"),
+		java.util.Map.entry("ptb", "pt"), java.util.Map.entry("esp", "es"), java.util.Map.entry("esn", "es"), java.util.Map.entry("sve", "sv"), java.util.Map.entry("plk", "pl"),
+		java.util.Map.entry("csy", "cs"), java.util.Map.entry("hun", "hu"), java.util.Map.entry("rus", "ru"), java.util.Map.entry("trk", "tr"), java.util.Map.entry("ell", "el"));
+
 	/** the Windows whose setup is in the folder, null if there is none (no SETUP.EXE and SETUP.INF with a start program) */
 	public static Windows windows(File install) {
 		File inf = Win3x.file(install, "SETUP.INF");
@@ -155,7 +178,9 @@ public final class Win3Setup {
 			Matcher name = Pattern.compile("(?im)^\\s*welcome\\s*=\\s*\"([^\"]{1,80})\"").matcher(text);
 			Matcher version = Pattern.compile("(?im)^\\s*Version\\s*=\\s*\"?(\\d\\.\\d{1,2}(?:\\.\\d{1,4})?)").matcher(text);
 			String n = name.find() ? name.group(1).replaceFirst("^Microsoft\\s+", "").strip(): "Windows 3.x";
-			return new Windows(n, version.find() ? version.group(1): "");
+			Matcher language = Pattern.compile("(?im)^\\s*deflang\\s*=\\s*([a-z]{3})\\b").matcher(text);
+			String l = language.find() ? LANGUAGES.getOrDefault(language.group(1).toLowerCase(java.util.Locale.ROOT), ""): "";
+			return new Windows(n, version.find() ? version.group(1): "", l);
 		} catch (IOException e) {
 			return null;
 		}
