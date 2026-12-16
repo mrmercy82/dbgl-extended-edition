@@ -82,6 +82,12 @@ Changed
   Windows one after the other and shows what to click for each. DBGL enters
   the joystick driver itself (the profile gets joystick timed=false with
   it), and the driver for audio CDs where the setup of Windows did not.
+- Drivers of Windows 3.x: a new group "Extra programs" shows with ticks what
+  this Windows has (Video for Windows, joystick driver, WinG, Win32s,
+  QuickTime, driver for audio CDs). "Install what is missing..." adds the
+  rest from a folder with the downloads, as the assistant does.
+- The guide "Setting up Windows 3.x" in Help now describes the way with the
+  assistant and names the recommended archives with their SHA-256.
 
 Fixed
 - Linux: the settings showed a horizontal scroll bar however large the window

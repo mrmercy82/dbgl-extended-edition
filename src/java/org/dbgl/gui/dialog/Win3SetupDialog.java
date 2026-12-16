@@ -331,7 +331,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 	}
 
 	/** an INI file of the new Windows changed (nothing if it is not there or cannot be read: Windows runs as it is) */
-	private static void change(File windows, String name, java.util.function.UnaryOperator<String> how) {
+	static void change(File windows, String name, java.util.function.UnaryOperator<String> how) {
 		File f = Win3x.file(windows, name);
 		if (f == null)
 			return;
@@ -576,35 +576,68 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 
 	/**
 	 * What needs no click: the driver for audio CDs where the setup of Windows did not enter it (its file is on the disks), and
-	 * the joystick driver, entered as the Control Panel does; with it the profile gets joystick timed=false, where DOSBox has
-	 * that setting.
+	 * the joystick driver, entered as the Control Panel does.
 	 */
 	private void auto(File windows) throws Exception {
-		File system = Win3x.folder(windows, "SYSTEM") != null ? Win3x.folder(windows, "SYSTEM"): new File(windows, "SYSTEM");
-		File systemIni = Win3x.file(windows, "SYSTEM.INI"), install = new File(drive_, Win3Setup.INSTALL);
-		if ((systemIni != null) && !Win3Extras.hasCdAudio(Win3IniDialog.read(systemIni))) {
-			File packed = Win3x.file(install, "MCICDA.DR_"), plain = Win3x.file(install, "MCICDA.DRV");
-			if (Win3x.file(system, "MCICDA.DRV") == null) {
-				if (plain != null)
-					java.nio.file.Files.copy(plain.toPath(), new File(system, "MCICDA.DRV").toPath());
-				else if (packed != null)
-					java.nio.file.Files.write(new File(system, "MCICDA.DRV").toPath(), org.dbgl.util.Win3Inf.expand(packed));
-			}
-			if (Win3x.file(system, "MCICDA.DRV") != null)
-				change(windows, "SYSTEM.INI", Win3Extras::cdAudio);
-		}
-		File joystick = placed_.remove(Win3Extras.Kind.JOYSTICK), driver = joystick == null ? null: Win3x.file(joystick, "IBMJOY.DRV");
-		if (driver != null) {
-			if (Win3x.file(system, "IBMJOY.DRV") == null)
-				java.nio.file.Files.copy(driver.toPath(), new File(system, "IBMJOY.DRV").toPath());
-			change(windows, "SYSTEM.INI", Win3Extras::joystickSystem);
-			change(windows, "CONTROL.INI", Win3Extras::joystickControl);
-			if (profile_.getCombinedConfigurationForReading().hasValue("joystick", "timed")) {
-				profile_.getConfiguration().setValue("joystick", "timed", "false");
-				new ProfileRepository().update(profile_);
-			}
+		enterCdAudio(windows, List.of(new File(drive_, Win3Setup.INSTALL)));
+		File joystick = placed_.remove(Win3Extras.Kind.JOYSTICK);
+		if ((joystick != null) && enterJoystick(windows, joystick, profile_))
 			extrasDone_.add(text_.get("dialog.win3setup.joystick"));
+	}
+
+	/**
+	 * The driver for audio CDs ([mci] CDAudio=mcicda.drv) entered if it is not: its file MCICDA.DRV from one of the folders
+	 * (packed as MCICDA.DR_ on the disks of Windows) into the folder SYSTEM.
+	 *
+	 * @return whether Windows has it now
+	 */
+	static boolean enterCdAudio(File windows, List<File> sources) throws java.io.IOException {
+		if (Win3Extras.cdAudioInstalled(windows))
+			return true;
+		File system = Win3x.folder(windows, "SYSTEM") != null ? Win3x.folder(windows, "SYSTEM"): new File(windows, "SYSTEM");
+		for (File source: sources) {
+			if (Win3x.file(system, "MCICDA.DRV") != null)
+				break;
+			File packed = source == null ? null: Win3x.file(source, "MCICDA.DR_"), plain = source == null ? null: Win3x.file(source, "MCICDA.DRV");
+			if (plain != null)
+				java.nio.file.Files.copy(plain.toPath(), new File(system, "MCICDA.DRV").toPath());
+			else if (packed != null)
+				java.nio.file.Files.write(new File(system, "MCICDA.DRV").toPath(), org.dbgl.util.Win3Inf.expand(packed));
 		}
+		if (Win3x.file(system, "MCICDA.DRV") == null)
+			return false;
+		change(windows, "SYSTEM.INI", Win3Extras::cdAudio);
+		return Win3Extras.cdAudioInstalled(windows);
+	}
+
+	/**
+	 * The joystick driver of IBM from its folder, entered as the Control Panel does; the profile gets joystick timed=false with
+	 * it, where its DOSBox has that setting.
+	 */
+	static boolean enterJoystick(File windows, File folder, Profile profile) throws Exception {
+		File driver = Win3x.file(folder, "IBMJOY.DRV");
+		if (driver == null)
+			return false;
+		File system = Win3x.folder(windows, "SYSTEM") != null ? Win3x.folder(windows, "SYSTEM"): new File(windows, "SYSTEM");
+		if (Win3x.file(system, "IBMJOY.DRV") == null)
+			java.nio.file.Files.copy(driver.toPath(), new File(system, "IBMJOY.DRV").toPath());
+		change(windows, "SYSTEM.INI", Win3Extras::joystickSystem);
+		change(windows, "CONTROL.INI", Win3Extras::joystickControl);
+		if (profile.getCombinedConfigurationForReading().hasValue("joystick", "timed")) {
+			profile.getConfiguration().setValue("joystick", "timed", "false");
+			new ProfileRepository().update(profile);
+		}
+		return true;
+	}
+
+	/** the key of the text with the clicks of the setup of a program */
+	static String stepsKey(Win3Extras.Kind kind) {
+		return switch (kind) {
+			case VFW -> "dialog.win3setup.vfwsteps";
+			case WING -> "dialog.win3setup.wingsteps";
+			case WIN32S -> "dialog.win3setup.win32ssteps";
+			default -> "dialog.win3setup.qtsteps";
+		};
 	}
 
 	/** the values of the Sound Blaster of DOSBox as the profile has them */
@@ -704,13 +737,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 	}
 
 	private String steps(Win3Extras.Kind kind) {
-		String steps = text_.get(switch (kind) {
-			case VFW -> "dialog.win3setup.vfwsteps";
-			case WING -> "dialog.win3setup.wingsteps";
-			case WIN32S -> "dialog.win3setup.win32ssteps";
-			default -> "dialog.win3setup.qtsteps";
-		});
-		return text_.get("dialog.win3setup.extrarun", new Object[] {Win3Extras.title(kind), steps});
+		return text_.get("dialog.win3setup.extrarun", new Object[] {Win3Extras.title(kind), text_.get(stepsKey(kind))});
 	}
 
 	/**
@@ -738,9 +765,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			profile_.setSetupFileLocation(winCom_.getPath());
 			profile_.setSetupParams(dos);
 			started = run(ExecuteUtils.ProfileRunMode.SETUP, steps(kind), () -> {
-				File system = Win3x.folder(winCom_.getParentFile(), "SYSTEM");
-				String marker = Win3Extras.installedFile(kind);
-				if ((marker == null) || ((system != null) && (Win3x.file(system, marker) != null)))
+				if (Win3Extras.installed(kind, winCom_.getParentFile()))
 					extrasDone_.add(Win3Extras.title(kind));
 				extraStep();
 			});

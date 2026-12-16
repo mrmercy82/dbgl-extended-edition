@@ -30,6 +30,7 @@ import org.dbgl.gui.controls.DarkTheme;
 import org.dbgl.gui.controls.Mess_;
 import org.dbgl.model.aggregate.Profile;
 import org.dbgl.model.conf.Configuration;
+import org.dbgl.util.Win3Extras;
 import org.dbgl.util.Win3Drivers;
 import org.dbgl.util.Win3Drivers.Change;
 import org.dbgl.util.Win3x;
@@ -63,7 +64,10 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	// alpha 55: the drivers the setup files offer (SETUP.INF of Windows, OEMSETUP.INF of a driver disk)
 	private org.eclipse.swt.widgets.Combo infDisplay_, infSound_;
 	private Button infDisplayEnter_, infSoundEnter_;
-	private Label infState_;
+	private Label infState_, extras_;
+	private Button extrasAdd_;
+	private final java.util.Deque<Win3Extras.Kind> pendingExtras_ = new java.util.ArrayDeque<>();
+	private final Map<Win3Extras.Kind, File> placedExtras_ = new java.util.EnumMap<>(Win3Extras.Kind.class);
 	private final List<File> infFolders_ = new java.util.ArrayList<>();
 	private List<org.dbgl.util.Win3Inf.Driver> infDisplays_ = List.of(), infSounds_ = List.of();
 
@@ -182,6 +186,13 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		infDisplay_.addListener(SWT.Selection, e -> infButtons());
 		infSound_.addListener(SWT.Selection, e -> infButtons());
 
+		// alpha 57: the runtime programs and small drivers many games need - what this Windows has, and the rest on request
+		Group extras = group("dialog.win3drivers.extrasgroup");
+		Label extrasInfo = label(extras);
+		extrasInfo.setText(text_.get(over_ == null ? "dialog.win3drivers.extrasinfo": "dialog.win3drivers.extrasshared"));
+		extras_ = label(extras);
+		extrasAdd_ = button(extras, "dialog.win3drivers.extrasadd", this::addExtras);
+
 		Group experimental = group("dialog.win3drivers.experimentalgroup");
 		Label expInfo = label(experimental);
 		expInfo.setText(text_.get("dialog.win3drivers.experimental"));
@@ -271,8 +282,146 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		s3_.setEnabled(Win3Drivers.s3(in_) != null);
 		sb16_.setEnabled(Win3Drivers.sb16(in_, Win3Drivers.dosboxSbtype(applies()), dosbox) != null);
 		loadInfs();
+		StringBuilder lines = new StringBuilder();
+		boolean missing = false;
+		for (Win3Extras.Kind kind: Win3Extras.PROGRAMS) {
+			boolean has = Win3Extras.installed(kind, in_.dir());
+			missing |= !has;
+			lines.append(has ? YES: NO).append(extraTitle(kind)).append('\n');
+		}
+		boolean cd = Win3Extras.cdAudioInstalled(in_.dir());
+		String cdTitle = text_.get("dialog.win3drivers.cdaudio");
+		lines.append(cd ? YES: NO).append(cdTitle.substring(0, 1).toUpperCase()).append(cdTitle.substring(1));
+		extras_.setText(lines.toString());
+		extrasAdd_.setEnabled((over_ == null) && (missing || !cd) && (driveC() != null));
 		contents_.layout(true, true);
 		shell_.layout(true, true);
+	}
+
+	private String extraTitle(Win3Extras.Kind kind) {
+		String title = Win3Extras.title(kind);
+		if (title != null)
+			return title;
+		String joystick = text_.get("dialog.win3setup.joystick");
+		return joystick.substring(0, 1).toUpperCase() + joystick.substring(1);
+	}
+
+	/** the folder that is drive C of the profile and holds this Windows; null if it is not on such a drive (an image, another letter) */
+	private File driveC() {
+		try {
+			java.nio.file.Path windows = in_.dir().getCanonicalFile().toPath();
+			for (org.dbgl.model.conf.mount.Mount m: profile_.getConfiguration().getAutoexec().getMountingpoints())
+				if ((m instanceof org.dbgl.model.conf.mount.DirMount dm) && !(m instanceof org.dbgl.model.conf.mount.OverlayMount) && !(m instanceof org.dbgl.model.conf.mount.PhysFsMount)
+						&& !m.isUnmounted() && m.matchesDrive('C')) {
+					File root = dm.getCanonicalPath();
+					if (windows.startsWith(root.toPath()))
+						return root;
+				}
+		} catch (IOException | RuntimeException e) {
+			// as not found
+		}
+		return null;
+	}
+
+	/**
+	 * alpha 57: what is missing of the extra programs, from a folder with the downloads: the driver for audio CDs and the
+	 * joystick driver entered by DBGL, the programs by their own setups under Windows, one after the other, each with what to
+	 * click shown before (as the assistant for a new Windows does it).
+	 */
+	private void addExtras() {
+		File drive = driveC();
+		if (drive == null)
+			return;
+		org.eclipse.swt.widgets.DirectoryDialog d = new org.eclipse.swt.widgets.DirectoryDialog(shell_);
+		d.setFilterPath(drive.getPath());
+		String chosen = d.open();
+		if (chosen == null)
+			return;
+		File folder = new File(chosen), windows = in_.dir();
+		List<Win3Extras.Found> found = new java.util.ArrayList<>();
+		for (Win3Extras.Found f: Win3Extras.scan(folder))
+			if (Win3Extras.PROGRAMS.contains(f.kind()) && f.readable() && !Win3Extras.installed(f.kind(), windows))
+				found.add(f);
+		boolean cd = !Win3Extras.cdAudioInstalled(windows) && ((Win3x.file(folder, "MCICDA.DR_") != null) || (Win3x.file(folder, "MCICDA.DRV") != null)
+				|| (Win3x.file(new File(drive, "INSTALL"), "MCICDA.DR_") != null) || (Win3x.file(new File(drive, "INSTALL"), "MCICDA.DRV") != null));
+		if (found.isEmpty() && !cd) {
+			Mess_.on(shell_).key("dialog.win3drivers.extrasnothing", new Object[] {folder.getPath()}).display();
+			return;
+		}
+		if (!backupFirst())
+			return;
+		try {
+			if (cd)
+				Win3SetupDialog.enterCdAudio(windows, List.of(new File(drive, "INSTALL"), folder));
+			pendingExtras_.clear();
+			placedExtras_.clear();
+			for (Win3Extras.Found f: found) {
+				File target = new File(drive, Win3Extras.folder(f.kind()));
+				File holds = target.isDirectory() ? Win3Extras.holding(target, Win3Extras.marker(f.kind()), 0): null; // there from the assistant
+				if (holds == null)
+					holds = Win3Extras.place(f, target);
+				if (holds == null)
+					continue;
+				if (f.kind() == Win3Extras.Kind.JOYSTICK)
+					Win3SetupDialog.enterJoystick(windows, holds, profile_);
+				else
+					placedExtras_.put(f.kind(), holds);
+			}
+			for (Win3Extras.Kind kind: Win3Extras.PROGRAMS)
+				if (placedExtras_.containsKey(kind))
+					pendingExtras_.add(kind);
+			result_ = Boolean.TRUE;
+		} catch (Exception e) {
+			Mess_.on(shell_).exception(e).warning();
+		}
+		refresh();
+		nextExtra(drive);
+	}
+
+	private void nextExtra(File drive) {
+		Win3Extras.Kind kind = pendingExtras_.poll();
+		if (kind == null) {
+			refresh();
+			return;
+		}
+		File setup = Win3x.file(placedExtras_.get(kind), Win3Extras.marker(kind));
+		String dos = setup == null ? null: Win3Extras.dosPath(drive, setup);
+		String steps = text_.get("dialog.win3setup.extrarun", new Object[] {Win3Extras.title(kind), text_.get(Win3SetupDialog.stepsKey(kind))});
+		if ((dos == null) || (Mess_.on(shell_).txt(steps).choose(getDialogTitle(), text_.get("dialog.win3setup.extrastart"), text_.get("dialog.win3setup.skip"), null) != SWT.YES)) {
+			nextExtra(drive);
+			return;
+		}
+		String wasSetup = profile_.hasSetup() ? profile_.getSetupString(): null, wasParams = profile_.getSetupParams();
+		Thread started = null;
+		try { // Windows with the setup program, for this start only (the start works on a copy made right away)
+			Thread before = org.dbgl.util.ExecuteUtils.lastStarted();
+			profile_.setSetupFileLocation(winCom_.getPath());
+			profile_.setSetupParams(dos);
+			org.dbgl.util.ExecuteUtils.doRunProfile(org.dbgl.util.ExecuteUtils.ProfileRunMode.SETUP, profile_, false, shell_.getDisplay());
+			Thread now = org.dbgl.util.ExecuteUtils.lastStarted();
+			started = now != before ? now: null;
+		} catch (IOException | RuntimeException e) {
+			Mess_.on(shell_).exception(e).warning();
+		} finally {
+			profile_.setSetupFileLocation(wasSetup);
+			profile_.setSetupParams(wasParams);
+		}
+		extrasAdd_.setEnabled(false);
+		waitFor(started, drive);
+	}
+
+	/** goes on with the next program when DOSBox has closed */
+	private void waitFor(Thread running, File drive) {
+		shell_.getDisplay().timerExec(500, () -> {
+			if (shell_.isDisposed())
+				return;
+			if ((running != null) && running.isAlive())
+				waitFor(running, drive);
+			else {
+				refresh();
+				nextExtra(drive);
+			}
+		});
 	}
 
 	/** the drivers of the setup files: of the folder SYSTEM (and its overlay), of Windows itself and of the folders chosen */

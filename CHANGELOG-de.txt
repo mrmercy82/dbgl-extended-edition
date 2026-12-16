@@ -87,6 +87,13 @@ Geändert
   was zu klicken ist. Den Joystick-Treiber trägt DBGL selbst ein (das Profil
   bekommt dazu joystick timed=false), ebenso den Treiber für Audio-CDs, wo
   das Setup von Windows ihn nicht eingetragen hat.
+- Treiber von Windows 3.x: Eine neue Gruppe "Zusatzprogramme" zeigt mit
+  Häkchen, was dieses Windows hat (Video for Windows, Joystick-Treiber, WinG,
+  Win32s, QuickTime, Treiber für Audio-CDs). "Fehlendes nachinstallieren..."
+  holt den Rest aus einem Ordner mit den Downloads nach, so wie der Assistent.
+- Die Anleitung "Windows 3.x einrichten" in der Hilfe beschreibt jetzt den
+  Weg mit dem Assistenten und nennt die empfohlenen Archive mit ihrer
+  SHA-256.
 
 Behoben
 - Linux: In den Einstellungen erschien ein waagerechter Rollbalken, egal wie

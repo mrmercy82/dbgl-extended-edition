@@ -1,92 +1,105 @@
 Setting up a new Windows 3.x
 ============================
 
-This guide sets up Windows for Workgroups 3.11 in DBGL, step by step, with a
-display of 1024 x 768 and sound. It was tried with DOSBox Staging and
-DOSBox-X and applies to Windows 3.1 in the same way.
+This guide sets up a new Windows 3.1 or 3.11 in DBGL, with a display of
+1024 x 768, sound and the extra programs many games need. The assistant
+"Set up Windows 3.x..." does the work. Tried with Windows for Workgroups
+3.11 (German and English) and Windows 3.1 (German).
 
-DBGL does not bring Windows or the drivers along. You need your own disks, or
-images of them.
+DBGL does not bring Windows, the drivers or the extra programs along and
+does not download them either. You need your own disks or images of them,
+and you download the drivers and programs yourself.
 
 
 1. WHAT YOU NEED
 ----------------
-  - The installation disks of Windows 3.1 or 3.11 (as files or images).
-  - The display driver "S3 Trio64V" for Windows 3.1, version 1.70.04.
-  - The driver of the Sound Blaster 16 for Windows 3.1 (S16-31STD-1-US,
-    revision 2, as the file DISK.ID says).
+  - The installation disks of Windows 3.1 or 3.11: their files in one
+    folder, a folder for each disk, or images (.ima, .img and the like, also
+    in ZIP or .imz files).
   - DOSBox Staging or DOSBox-X, entered in DBGL.
+  - Recommended: the drivers and extra programs of step 2, all in one
+    folder. They can stay archives as they were downloaded.
 
 
-2. PUTTING THE FILES IN PLACE
------------------------------
-  - In the folder dosroot of DBGL create the folder WIN311, and in it the
-    folders INSTALL and DRIVERS.
-  - Copy or unpack the contents of all Windows disks into WIN311\INSTALL,
-    all into the same folder.
-  - Unpack the S3 driver into WIN311\DRIVERS\S3.
-  - Unpack the Sound Blaster driver into WIN311\DRIVERS\SB16.
-
-
-3. CREATING THE PROFILE
------------------------
-  - In DBGL add a new profile with the title "Windows 3.11".
-  - On the tab "Mounting" click "Add", mount the folder dosroot\WIN311 as
-    drive C and confirm with OK.
-  - Choose WIN311\INSTALL\SETUP.EXE as "Main" and save the profile.
-
-
-4. INSTALLING WINDOWS
----------------------
-  - Run the profile. The setup of Windows starts.
-  - Choose the Express Setup.
-  - Select no printer and click "Install".
-  - Select no network and click "Continue".
-  - At the end click "Return to MS-DOS", not "Restart". DOSBox then closes.
-
-
-5. SETTING UP SOUND
--------------------
-  - In the profile choose WIN311\DRIVERS\SB16\INSTALL.EXE as "Main" and run
-    the profile.
-  - In the setup of the Sound Blaster choose the "Custom Installation".
-  - Continue at the selection of the programs.
-  - Answer the question about installing the DOS drivers with N.
-  - Enter C:\WINDOWS as the path of Windows 3.1, leave the rest, choose
-    "Proceed".
-  - On the next screen set the IRQ to 7, leave the rest, choose "Proceed".
-  - If asked: let it overwrite files.
-  - End the setup with the Enter key, do not restart.
-
-
-6. WINDOWS AS THE MAIN FILE
+2. THE RECOMMENDED ARCHIVES
 ---------------------------
-  - In the profile choose WIN311\WINDOWS\WIN.COM as "Main" and save.
+DBGL knows these archives by their checksum (SHA-256) and says "recognized"
+then; the file name counts for nothing. With name and checksum you can
+search for them on the internet and check them after the download.
+
+  - s3drivers.zip (display driver S3 Trio64V 1.70.04)
+    40c0172d9f727bcfe0e6388e59bd15786d26a3712672291ee2b85657ea317318
+  - SB16W3x.zip (driver of the Sound Blaster 16)
+    fc860c8da651f3bfd54100fac2ac52b12ec19c6f3b28a82c3f389a1db7550473
+  - VFW11E.zip (Video for Windows 1.1e)
+    0f850efa3735e6e8dc83e68b4b9f2e6dd16471bd831cd0add66eb2fda3faaf5b
+  - IBMJOY.zip (joystick driver of IBM)
+    fd37bccce006e5ef9ca43eaa9f959e227cb0ae524ef857e15bb2e49868a20487
+  - WinG.zip (WinG)
+    180dfba3886ca6ca67f8d345ff61fc88b2403171279048345690b46a8aae6bb8
+  - Win32s.zip (Win32s)
+    70d9503719a0b0a55da3ce5bb9b02b8c630b63a8fd1f1a72d4fac51dfd36bd3a
+  - qteasy16.exe (QuickTime)
+    48d3c9c3526e2e5f4a52cd4e42fc78b92d75e1b8681758f774283fc7331c2dfd
+
+DBGL takes other versions too if the right files are in them; it says "not
+known to DBGL" then. The clicks the assistant names are those of the
+versions above.
 
 
-7. SETTING UP THE DISPLAY
+3. STARTING THE ASSISTANT
 -------------------------
-  - Right-click the profile, "Tools", "Drivers of Windows 3.x...".
-  - Click "Choose a folder with drivers..." and choose WIN311\DRIVERS\S3.
-  - Under "Display" choose the entry "S3 Trio64V 1.70.04 1024x768 64K C SF"
-    and click "Enter...".
-  - Confirm the question with Yes.
-  - DBGL offers a backup of the Windows folder: best choose "Back up and
-    enter".
-  - Confirm the message at the end with OK.
+  - Choose "Profiles", "Import", "Set up Windows 3.x...".
+  - At "Disks of Windows" choose the folder with the disks. DBGL suggests
+    title and folder; below it says which Windows it found, with version
+    and language.
+  - At "Extra programs" choose the folder with the archives of step 2. If
+    the archives of the drivers are there too, the two fields of the
+    drivers stay empty. The window lists what it found.
+  - Best leave the box for the sounds at start and exit ticked: with games
+    that start through this Windows they would play before and after every
+    game.
+  - Click "Set up".
 
 
-8. STARTING WINDOWS
--------------------
-  - Run the profile. Windows now runs in 1024 x 768 with sound.
+4. WHAT HAPPENS THEN
+--------------------
+  - DBGL copies everything into a new folder in dosroot, creates the
+    profile and starts the setup of Windows. It needs no input: click
+    nothing and wait until DOSBox closes.
+  - Sound: DBGL shows what to enter in the setup of Creative and starts it.
+    The steps stay readable in the window of DBGL. Then Windows starts once
+    so that the setup finishes there: when it is done, close the Program
+    Manager. DBGL sets port, IRQ and DMA to those of DOSBox itself.
+  - Display: the drivers window opens with the entry "S3 Trio64V 1.70.04
+    1024x768 64K C SF" chosen. Click "Enter..." next to it, confirm the
+    question and best choose "Back up and enter". Then close the drivers
+    window.
+  - Extra programs: Video for Windows, WinG, Win32s and QuickTime start in
+    Windows one after the other. DBGL shows the clicks before each; leave
+    Windows afterwards if it is still running.
+  - DBGL enters the joystick driver and the driver for audio CDs itself.
+  - At the end a message says what is set up.
+
+
+5. AFTERWARDS
+-------------
+  - Start the profile. Windows runs in 1024 x 768 with sound.
+  - Right-click the profile, "Tools", "Drivers of Windows 3.x..." shows
+    under "Extra programs", with ticks, what this Windows has. "Install
+    what is missing..." adds the rest.
   - If Windows no longer starts: next to SYSTEM.INI is the file as it was
-    before, and the backup of step 7 holds the whole Windows folder.
+    before (SYSTEM.INI.dbgl-bak), and the backup of step 4 holds the whole
+    Windows folder. With the setup of the profile (SETUP.EXE of Windows
+    under DOS) you can set the display back to VGA.
+  - The files of the disks stay in C:\INSTALL: Windows finds them there
+    when it asks for a disk later.
 
 
 WHAT NEXT
 ---------
-  - Add games for Windows 3.x with "Profiles", "Import", "Game with a shared
-    Windows 3.x...". Each game then keeps its changes to itself, and this
-    Windows stays as it is.
+  - Add games for Windows 3.x with "Profiles", "Import", "Game with a
+    shared Windows 3.x...". Each game keeps its changes to itself then, and
+    this Windows stays as it is.
   - Right-click the profile, "View", "INI files of Windows 3.x..." shows
     and changes WIN.INI and SYSTEM.INI.

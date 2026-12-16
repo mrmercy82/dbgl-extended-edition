@@ -108,12 +108,38 @@ public final class Win3Extras {
 		};
 	}
 
+	/** what the drivers window lists as installed or not, in the order the assistant sets them up */
+	public static final List<Kind> PROGRAMS = List.of(Kind.VFW, Kind.JOYSTICK, Kind.WING, Kind.WIN32S, Kind.QUICKTIME);
+
+	/** whether this Windows has it: the programs by a file in its folder SYSTEM, the joystick driver by its line in SYSTEM.INI */
+	public static boolean installed(Kind kind, File windows) {
+		if (kind == Kind.JOYSTICK)
+			return java.util.regex.Pattern.compile("(?im)^[ \\t]*joystick[ \\t]*=[ \\t]*\\S").matcher(section(systemIni(windows), "drivers")).find();
+		String name = installedFile(kind);
+		File system = Win3x.folder(windows, "SYSTEM");
+		return (name != null) && (system != null) && (Win3x.file(system, name) != null);
+	}
+
+	public static boolean cdAudioInstalled(File windows) {
+		return hasCdAudio(systemIni(windows));
+	}
+
+	private static String systemIni(File windows) {
+		File f = Win3x.file(windows, "SYSTEM.INI");
+		try {
+			return f == null ? "": new String(Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.ISO_8859_1);
+		} catch (IOException e) {
+			return "";
+		}
+	}
+
 	/** a file in the folder SYSTEM of Windows that is there once the program is installed; null where DBGL knows none */
 	public static String installedFile(Kind kind) {
 		return switch (kind) {
 			case VFW -> "MSVIDEO.DLL";
 			case WING -> "WING.DLL";
 			case WIN32S -> "W32SYS.DLL";
+			case QUICKTIME -> "MCIQTW.DRV";
 			default -> null;
 		};
 	}
@@ -332,7 +358,7 @@ public final class Win3Extras {
 	}
 
 	/** the folder nearest to the top that has the file (any case), null if none down to three levels */
-	static File holding(File dir, String name, int depth) {
+	public static File holding(File dir, String name, int depth) {
 		File[] all = dir.listFiles();
 		if (all == null)
 			return null;

@@ -9183,6 +9183,22 @@ public class Dbgl0102Tests {
 		} finally {
 			org.apache.commons.io.FileUtils.deleteDirectory(tmp);
 		}
+		// what a Windows has: the programs by a file in SYSTEM, the two drivers by their lines in SYSTEM.INI
+		File win = Files.createTempDirectory("dbgl-w3i").toFile();
+		try {
+			new File(win, "SYSTEM").mkdirs();
+			Files.write(new File(win, "system.ini").toPath(), "[drivers]\r\ntimer=timer.drv\r\n[mci]\r\nCDAudio=mcicda.drv\r\n".getBytes());
+			Files.write(new File(win, "SYSTEM/msvideo.dll").toPath(), new byte[] {1});
+			Files.write(new File(win, "SYSTEM/MCIQTW.DRV").toPath(), new byte[] {1});
+			assertTrue(org.dbgl.util.Win3Extras.installed(org.dbgl.util.Win3Extras.Kind.VFW, win) && org.dbgl.util.Win3Extras.installed(org.dbgl.util.Win3Extras.Kind.QUICKTIME, win));
+			assertFalse(org.dbgl.util.Win3Extras.installed(org.dbgl.util.Win3Extras.Kind.WING, win) || org.dbgl.util.Win3Extras.installed(org.dbgl.util.Win3Extras.Kind.WIN32S, win)
+					|| org.dbgl.util.Win3Extras.installed(org.dbgl.util.Win3Extras.Kind.JOYSTICK, win));
+			assertTrue(org.dbgl.util.Win3Extras.cdAudioInstalled(win));
+			Files.write(new File(win, "system.ini").toPath(), org.dbgl.util.Win3Extras.joystickSystem("[drivers]\r\ntimer=timer.drv\r\n").getBytes());
+			assertTrue(org.dbgl.util.Win3Extras.installed(org.dbgl.util.Win3Extras.Kind.JOYSTICK, win) && !org.dbgl.util.Win3Extras.cdAudioInstalled(win));
+		} finally {
+			org.apache.commons.io.FileUtils.deleteDirectory(win);
+		}
 		// the joystick driver and the driver for audio CDs, entered as the Control Panel and Windows Setup do
 		String system = "[boot]\r\nshell=progman.exe\r\n\r\n[drivers]\r\ntimer=timer.drv\r\n\r\n[mci]\r\nWaveAudio=mciwave.drv\r\n";
 		String joy = org.dbgl.util.Win3Extras.joystickSystem(system);
