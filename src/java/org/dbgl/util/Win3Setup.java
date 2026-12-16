@@ -172,10 +172,34 @@ public final class Win3Setup {
 		if ((inf == null) || (Win3x.file(install, "SETUP.EXE") == null))
 			return null;
 		try {
-			return windows(Files.readAllBytes(inf.toPath()));
+			return windows(new Stamped(Files.readAllBytes(inf.toPath()), inf.lastModified()));
 		} catch (IOException e) {
 			return null;
 		}
+	}
+
+	/** a SETUP.INF with the year and the minute of its date: Microsoft set the time of the files of a version to its number */
+	private record Stamped(byte[] data, int year, int minute) {
+		Stamped(byte[] data, long millis) {
+			this(data, java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault()).getYear(),
+					java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault()).getMinute());
+		}
+	}
+
+	private static Windows windows(Stamped inf) {
+		return inf == null ? null: refine(windows(inf.data()), inf.year(), inf.minute());
+	}
+
+	/**
+	 * Windows 3.11 (without "for Workgroups") has the SETUP.INF of Windows 3.1 word for word; what tells them apart is the
+	 * time of its files, 3:11 (from the end of 1993) instead of 3:10. Files that kept their date are told by that; files
+	 * copied without it stay "3.1".
+	 */
+	public static Windows refine(Windows w, int year, int minute) {
+		if ((w == null) || (minute != 11) || (year < 1993) || (year > 1995) || w.name().toLowerCase(java.util.Locale.ROOT).contains("workgroup")
+				|| !(w.shortVersion().equals("3.1") || w.shortVersion().equals("3.10")))
+			return w;
+		return new Windows(w.name().replaceFirst("3\\.10?(?!\\d)", "3.11"), "3.11", w.language());
 	}
 
 	/**
@@ -191,12 +215,12 @@ public final class Win3Setup {
 					for (File d: source.parts()) {
 						File inf = Win3x.file(d, "SETUP.INF");
 						if ((inf != null) && (inf.length() <= MAX_FILE))
-							return windows(Files.readAllBytes(inf.toPath()));
+							return windows(new Stamped(Files.readAllBytes(inf.toPath()), inf.lastModified()));
 					}
 					return null;
 				case IMAGES:
 					for (File f: source.parts()) {
-						byte[] inf = null;
+						Stamped inf = null;
 						if (isZip(f))
 							try (InputStream in = Files.newInputStream(f.toPath())) {
 								inf = infInZip(in, 0);
@@ -215,15 +239,15 @@ public final class Win3Setup {
 		}
 	}
 
-	private static byte[] infOnImage(byte[] data) throws IOException {
+	private static Stamped infOnImage(byte[] data) throws IOException {
 		FloppyImage image = FloppyImage.of(data);
 		for (FloppyImage.Entry e: image.files())
 			if (e.path().equalsIgnoreCase("SETUP.INF") && (e.size() <= MAX_FILE))
-				return image.read(e);
+				return new Stamped(image.read(e), e.year(), e.minute());
 		return null;
 	}
 
-	private static byte[] infInZip(InputStream in, int depth) throws IOException {
+	private static Stamped infInZip(InputStream in, int depth) throws IOException {
 		ZipInputStream z = new ZipInputStream(in);
 		long sum = 0;
 		int n = 0;
@@ -235,13 +259,13 @@ public final class Win3Setup {
 			if ((data.length > MAX_FILE) || (++n > MAX_FILES) || (sum > MAX_TOTAL))
 				return null;
 			String name = e.getName().replace('\\', '/');
-			byte[] inf = null;
+			Stamped inf = null;
 			if (FloppyImage.plausible(data, data.length))
 				inf = infOnImage(data);
 			else if ((depth == 0) && (data.length > 4) && (data[0] == 'P') && (data[1] == 'K') && (data[2] == 3) && (data[3] == 4))
 				inf = infInZip(new java.io.ByteArrayInputStream(data), depth + 1);
 			else if (name.substring(name.lastIndexOf('/') + 1).equalsIgnoreCase("SETUP.INF"))
-				inf = data;
+				inf = e.getTime() < 0 ? new Stamped(data, 0, 0): new Stamped(data, e.getTime());
 			if (inf != null)
 				return inf;
 		}

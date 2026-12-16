@@ -48,6 +48,15 @@ Vogons-Forums:
   - qteasy16.exe (QuickTime)
     48d3c9c3526e2e5f4a52cd4e42fc78b92d75e1b8681758f774283fc7331c2dfd
 
+Für die anderen Grafikkarten von DOSBox erkennt DBGL zwei weitere Treiber.
+Der Assistent legt sie neben den S3-Treiber; im Treiberfenster sind sie dann
+wählbar, wenn das Profil auf die genannte Karte (machine) gestellt ist.
+
+  - paradise.zip (Paradise, für machine=svga_paradise)
+    67d392ec7a8ea1ef8ce5608377f30934f0829c239fb97c57b09a6858a1821bfe
+  - ET40001.zip (Tseng ET4000, für machine=svga_et4000)
+    7fef5a4faa9095cc97fcfe704aecdd8962d90eb80ee4de3cd33713dae8e023ba
+
 Andere Fassungen nimmt DBGL auch, wenn die richtigen Dateien darin liegen;
 es meldet dann "DBGL nicht bekannt". Die Klicks, die der Assistent nennt,
 gelten für die Fassungen oben.

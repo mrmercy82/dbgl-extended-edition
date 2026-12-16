@@ -46,6 +46,15 @@ them:
   - qteasy16.exe (QuickTime)
     48d3c9c3526e2e5f4a52cd4e42fc78b92d75e1b8681758f774283fc7331c2dfd
 
+For the other graphics cards of DOSBox, DBGL knows two more drivers. The
+assistant puts them next to the S3 driver; in the drivers window they are
+there to choose when the profile is set to the card named (machine).
+
+  - paradise.zip (Paradise, for machine=svga_paradise)
+    67d392ec7a8ea1ef8ce5608377f30934f0829c239fb97c57b09a6858a1821bfe
+  - ET40001.zip (Tseng ET4000, for machine=svga_et4000)
+    7fef5a4faa9095cc97fcfe704aecdd8962d90eb80ee4de3cd33713dae8e023ba
+
 DBGL takes other versions too if the right files are in them; it says "not
 known to DBGL" then. The clicks the assistant names are those of the
 versions above.

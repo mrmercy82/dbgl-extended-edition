@@ -93,17 +93,22 @@ Changed
   display, sound, extra programs, drivers from a setup file, Windows Setup,
   experimental.
 - A game with a shared Windows 3.x gets joystick timed=false if the joystick
-  driver is entered in that Windows.
+  driver is entered in that Windows. Where DOSBox writes the setting as
+  on/off (DOSBox Staging 0.83), DBGL sets off.
 - Drivers of Windows 3.x: the folders of drivers on drive C (C:\DRIVERS,
   where the assistant puts them) now always count, without being chosen each
   time. So all the resolutions of the driver in use are there to choose.
 - The assistant takes several display drivers from the folder with the
   downloads: it suggests the one for the S3 card of the new profile and puts
   the others next to it, to choose in the drivers window. For that DBGL knows
-  three more archives by their SHA-256: the drivers for Paradise
-  (svga_paradise) and Tseng ET4000 (svga_et4000, svga_et3000).
+  two more archives by their SHA-256: the drivers for Paradise
+  (svga_paradise) and Tseng ET4000 (svga_et4000).
 - Driver files that are packed without their name showing it (the ET4000
   driver) are now unpacked instead of being copied packed.
+- The assistant tells Windows 3.11 from Windows 3.1: both have the same
+  SETUP.INF, but the files of 3.11 carry the time 3:11. If the files kept
+  their date (images, or unpacked with their date), DBGL names the Windows
+  right; otherwise it stays "3.1".
 - The guide "Setting up Windows 3.x" in Help now describes the way with the
   assistant and names the recommended archives with their SHA-256.
 

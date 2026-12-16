@@ -98,17 +98,22 @@ Geändert
   jetzt in dieser Folge: Grafik, Sound, Zusatzprogramme, Treiber aus einer
   Setup-Datei, Windows-Setup, Experimentell.
 - Ein Spiel mit gemeinsamem Windows 3.x bekommt joystick timed=false, wenn in
-  diesem Windows der Joystick-Treiber eingetragen ist.
+  diesem Windows der Joystick-Treiber eingetragen ist. Wo DOSBox die
+  Einstellung als on/off schreibt (DOSBox Staging 0.83), setzt DBGL off.
 - Treiber von Windows 3.x: Die Treiberordner auf Laufwerk C (C:\DRIVERS,
   dorthin legt sie der Assistent) zählen jetzt immer mit, ohne dass man sie
   jedes Mal wählt. So stehen alle Auflösungen des genutzten Treibers zur Wahl.
 - Der Assistent nimmt mehrere Grafiktreiber aus dem Ordner mit den Downloads:
   Den für die S3-Karte des neuen Profils schlägt er vor, die anderen legt er
-  daneben, zur Wahl im Treiberfenster. DBGL erkennt dazu drei weitere Archive
+  daneben, zur Wahl im Treiberfenster. DBGL erkennt dazu zwei weitere Archive
   an ihrer SHA-256: die Treiber für Paradise (svga_paradise) und Tseng ET4000
-  (svga_et4000, svga_et3000).
+  (svga_et4000).
 - Treiberdateien, die gepackt sind, ohne dass ihr Name es zeigt (der
   ET4000-Treiber), entpackt DBGL jetzt, statt sie gepackt zu kopieren.
+- Der Assistent unterscheidet Windows 3.11 von Windows 3.1: Beide haben
+  dieselbe SETUP.INF, aber die Dateien von 3.11 tragen die Uhrzeit 3:11.
+  Haben die Dateien ihr Datum behalten (Abbilder, oder entpackt mit Datum),
+  nennt DBGL das Windows richtig; sonst bleibt es bei "3.1".
 - Die Anleitung "Windows 3.x einrichten" in der Hilfe beschreibt jetzt den
   Weg mit dem Assistenten und nennt die empfohlenen Archive mit ihrer
   SHA-256.

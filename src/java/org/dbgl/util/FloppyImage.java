@@ -37,7 +37,7 @@ public final class FloppyImage {
 	private static final int MAX_ENTRIES = 4096, MAX_DEPTH = 8;
 
 	/** a file in the image: its path with "/" between folders (as on the disk, in capitals), where it starts and its size */
-	public record Entry(String path, int cluster, int size) {
+	public record Entry(String path, int cluster, int size, int year, int minute) {
 	}
 
 	private final byte[] d_;
@@ -152,7 +152,7 @@ public final class FloppyImage {
 				if ((attr & 0x10) != 0)
 					directory(0, 0, start, prefix + name + "/", depth + 1, found);
 				else
-					found.add(new Entry(prefix + name, start, (int)Math.min(Integer.MAX_VALUE, u32(at + 28))));
+					found.add(new Entry(prefix + name, start, (int)Math.min(Integer.MAX_VALUE, u32(at + 28)), 1980 + ((u16(at + 24) >> 9) & 0x7F), (u16(at + 22) >> 5) & 0x3F));
 			}
 	}
 

@@ -60,9 +60,8 @@ public final class Win3Extras {
 
 	public static final List<Known> KNOWN = List.of(new Known("s3drivers.zip", "40c0172d9f727bcfe0e6388e59bd15786d26a3712672291ee2b85657ea317318", Kind.DISPLAY, "DRIVERS/VIDEO", "svga_s3"),
 		// display drivers for the other graphics cards of DOSBox: with the folder they get and the machine they are for
-		new Known("paradise", "67d392ec7a8ea1ef8ce5608377f30934f0829c239fb97c57b09a6858a1821bfe", Kind.DISPLAY, "DRIVERS/PARADISE", "svga_paradise"),
-		new Known("et4win31", "f119d69a89d16d9d835e38b1117cbc4b23232c3454db04b739df203b8ba35b00", Kind.DISPLAY, "DRIVERS/ET3000", "svga_et3000"),
-		new Known("et40001", "7fef5a4faa9095cc97fcfe704aecdd8962d90eb80ee4de3cd33713dae8e023ba", Kind.DISPLAY, "DRIVERS/ET4000", "svga_et4000"),
+		new Known("paradise.zip", "67d392ec7a8ea1ef8ce5608377f30934f0829c239fb97c57b09a6858a1821bfe", Kind.DISPLAY, "DRIVERS/PARADISE", "svga_paradise"),
+		new Known("ET40001.zip", "7fef5a4faa9095cc97fcfe704aecdd8962d90eb80ee4de3cd33713dae8e023ba", Kind.DISPLAY, "DRIVERS/ET4000", "svga_et4000"),
 		new Known("SB16W3x.zip", "fc860c8da651f3bfd54100fac2ac52b12ec19c6f3b28a82c3f389a1db7550473", Kind.SOUND),
 		new Known("IBMJOY.zip", "fd37bccce006e5ef9ca43eaa9f959e227cb0ae524ef857e15bb2e49868a20487", Kind.JOYSTICK),
 		new Known("VFW11E.zip", "0f850efa3735e6e8dc83e68b4b9f2e6dd16471bd831cd0add66eb2fda3faaf5b", Kind.VFW),

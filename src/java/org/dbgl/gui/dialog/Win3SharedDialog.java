@@ -288,7 +288,7 @@ public class Win3SharedDialog extends SizeControlledButtonDialog<Profile> {
 			Presets.BUILT_IN.stream().filter(x -> x.key().equals("dialog.preset.win31")).findFirst().ifPresent(x -> Presets.apply(p, x));
 			// alpha 57: the joystick driver of Windows 3.x needs joystick timed=false in DOSBox (where DOSBox has that setting)
 			if (org.dbgl.util.Win3Extras.installed(org.dbgl.util.Win3Extras.Kind.JOYSTICK, plan.windows()) && p.getCombinedConfigurationForReading().hasValue("joystick", "timed"))
-				p.getConfiguration().setValue("joystick", "timed", "false");
+				p.getConfiguration().setValue("joystick", "timed", Win3SetupDialog.timedOff(p));
 			Profile added = new ProfileRepository().add(p);
 			result_ = added;
 			settings_.setValue("gui", SETTING, windows_.getText());

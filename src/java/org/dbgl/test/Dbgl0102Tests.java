@@ -9162,8 +9162,8 @@ public class Dbgl0102Tests {
 			assertTrue(found.get(org.dbgl.util.Win3Extras.Kind.WIN32S).archive() && !found.get(org.dbgl.util.Win3Extras.Kind.WIN32S).recognized());
 			assertFalse(found.get(org.dbgl.util.Win3Extras.Kind.VFW).archive());
 			assertNull(org.dbgl.util.Win3Extras.known(new File(all, "Win32s.zip"))); // not the recommended archive: its SHA-256 differs
-			assertEquals(10, org.dbgl.util.Win3Extras.KNOWN.size());
-			assertEquals(10, org.dbgl.util.Win3Extras.KNOWN.stream().map(org.dbgl.util.Win3Extras.Known::sha256).distinct().count());
+			assertEquals(9, org.dbgl.util.Win3Extras.KNOWN.size());
+			assertEquals(9, org.dbgl.util.Win3Extras.KNOWN.stream().map(org.dbgl.util.Win3Extras.Known::sha256).distinct().count());
 			// display drivers: all of a folder are found (a Windows can have those of several graphics cards), each with a folder
 			File cards = new File(tmp, "cards");
 			files.accept(new File(cards, "s3"), new String[] {"OEMSETUP.INF", "S3TRIO.DRV"});
@@ -9313,6 +9313,22 @@ public class Dbgl0102Tests {
 			assertEquals("de", w.language());
 			assertEquals("1992", new org.dbgl.util.Win3Setup.Windows("Windows 3.1", "3.10", "").year());
 			assertEquals("", new org.dbgl.util.Win3Setup.Windows("Windows 3.x", "", "").year());
+			// Windows 3.11 has the SETUP.INF of 3.1: told by the time of its files (3:11, from the end of 1993)
+			org.dbgl.util.Win3Setup.Windows w31 = new org.dbgl.util.Win3Setup.Windows("Windows 3.1", "3.10", "de");
+			assertEquals("Windows 3.11", org.dbgl.util.Win3Setup.refine(w31, 1993, 11).name());
+			assertEquals("3.11", org.dbgl.util.Win3Setup.refine(w31, 1993, 11).shortVersion());
+			assertEquals("1993", org.dbgl.util.Win3Setup.refine(w31, 1993, 11).year());
+			assertSame(w31, org.dbgl.util.Win3Setup.refine(w31, 1992, 10));
+			assertSame(w31, org.dbgl.util.Win3Setup.refine(w31, 2026, 11)); // copied today at eleven past: no sign
+			assertSame(w, org.dbgl.util.Win3Setup.refine(w, 1993, 11)); // for Workgroups says 3.11 itself
+			File dated = new File(tmp, "dated");
+			dated.mkdirs();
+			Files.write(new File(dated, "SETUP.EXE").toPath(), new byte[] {'M', 'Z'});
+			Files.write(new File(dated, "SETUP.INF").toPath(), "[data]\r\n startup = WIN.COM\r\n welcome = \"Microsoft Windows 3.1\"\r\n Version = \"3.10\"\r\n".getBytes());
+			assertEquals("Windows 3.1", org.dbgl.util.Win3Setup.windows(dated).name());
+			new File(dated, "SETUP.INF").setLastModified(java.time.LocalDateTime.of(1993, 12, 31, 3, 11).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli());
+			assertEquals("Windows 3.11", org.dbgl.util.Win3Setup.windows(dated).name());
+			assertEquals("WIN311", org.dbgl.util.Win3Setup.windows(dated).folder());
 			File out1 = new File(tmp, "out1");
 			assertEquals(5, org.dbgl.util.Win3Setup.gather(s, out1, null));
 			assertTrue(new File(out1, "SETUP.INF").isFile() && new File(out1, "VGA.DR_").isFile()); // in capitals

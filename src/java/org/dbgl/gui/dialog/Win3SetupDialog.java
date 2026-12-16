@@ -453,7 +453,9 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			try (UiProgress progress = new UiProgress(shell_, text_.get("dialog.win3setup.copying"), 700)) {
 				Win3Setup.gather(source, install, progress::step);
 			}
-			Win3Setup.Windows windows = Win3Setup.windows(install);
+			Win3Setup.Windows copied = Win3Setup.windows(install);
+			// what was read before copying knows more: the date of the files tells Windows 3.11 from 3.1, and copies lose it
+			Win3Setup.Windows windows = (copied != null) && (peekedWindows_ != null) ? peekedWindows_: copied;
 			if (windows == null) {
 				org.apache.commons.io.FileUtils.deleteDirectory(drive); // made by DBGL just now, nothing else in it
 				Mess_.on(shell_).key("dialog.win3setup.notwindows", new Object[] {drive.getPath()}).warning();
@@ -646,10 +648,16 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		change(windows, "SYSTEM.INI", Win3Extras::joystickSystem);
 		change(windows, "CONTROL.INI", Win3Extras::joystickControl);
 		if (profile.getCombinedConfigurationForReading().hasValue("joystick", "timed")) {
-			profile.getConfiguration().setValue("joystick", "timed", "false");
+			profile.getConfiguration().setValue("joystick", "timed", timedOff(profile));
 			new ProfileRepository().update(profile);
 		}
 		return true;
+	}
+
+	/** "off" where the DOSBox of the profile writes the setting as on or off (DOSBox Staging 0.83), else "false" */
+	static String timedOff(Profile profile) {
+		String now = StringUtils.defaultString(profile.getCombinedConfigurationForReading().getValue("joystick", "timed")).strip();
+		return now.equalsIgnoreCase("on") || now.equalsIgnoreCase("off") ? "off": "false";
 	}
 
 	/** the key of the text with the clicks of the setup of a program */
