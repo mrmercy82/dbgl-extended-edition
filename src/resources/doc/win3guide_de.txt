@@ -81,7 +81,12 @@ gelten für die Fassungen oben.
 --------------------
   - DBGL kopiert alles in einen neuen Ordner in dosroot, legt das Profil an
     und startet das Setup von Windows. Es braucht keine Eingabe: nichts
-    anklicken und warten, bis DOSBox sich schließt.
+    anklicken und warten, bis DOSBox sich schließt. Manche Fassungen fragen
+    trotzdem (Windows 3.1 für Mittel- und Osteuropa nach Tastatur und
+    Codepage): dann mit der Eingabetaste bestätigen.
+  - Windows 3.0 kennt kein Setup, das von selbst läuft: DBGL startet es zum
+    Durchgehen von Hand. Die Treiber und Zusatzprogramme sind für Windows 3.1
+    und neuer; bei 3.0 richtet der Assistent nur Windows ein.
   - Sound: DBGL zeigt, was im Setup von Creative einzugeben ist, und startet
     es. Die Schritte bleiben im Fenster von DBGL lesbar. Danach startet
     Windows einmal, damit das Setup dort abschließt: Wenn es fertig ist, den

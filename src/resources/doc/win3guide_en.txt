@@ -79,7 +79,12 @@ versions above.
 --------------------
   - DBGL copies everything into a new folder in dosroot, creates the
     profile and starts the setup of Windows. It needs no input: click
-    nothing and wait until DOSBox closes.
+    nothing and wait until DOSBox closes. Some versions ask all the same
+    (Windows 3.1 for Central and Eastern Europe for keyboard and code page):
+    confirm with Enter then.
+  - Windows 3.0 has no setup that runs by itself: DBGL starts it for you to
+    go through by hand. The drivers and extra programs are for Windows 3.1
+    and later; for 3.0 the assistant sets up Windows only.
   - Sound: DBGL shows what to enter in the setup of Creative and starts it.
     The steps stay readable in the window of DBGL. Then Windows starts once
     so that the setup finishes there: when it is done, close the Program

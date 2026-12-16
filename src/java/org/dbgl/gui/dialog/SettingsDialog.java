@@ -384,6 +384,8 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 		// alpha 55: settings.conf is in the folder config now; a copy at the top for older versions and the official DBGL
 		Button settingsCopy = Chain.on(backupGroup).lbl(l -> l.key("dialog.settings.settingscopy")).but(b -> b.tooltip("dialog.settings.settingscopy.tooltip")
 				.select(settings_.getBooleanValue("gui", "settingscopyforolder"))).button();
+		// alpha 57: whether the drivers window of Windows 3.x offers a backup of the Windows folder before it enters a driver
+		Button backupWin3 = Chain.on(backupGroup).lbl(l -> l.key("dialog.settings.backupwin3")).but(b -> b.select(settings_.getBooleanValue("backup", "win3ask"))).button();
 		Thread sizes = indexOnly_ ? null: new Thread(() -> {
 			long[] size = org.dbgl.service.BackupService.capturesSizes();
 			if (!shell_.isDisposed())
@@ -1097,6 +1099,7 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 					settings_.setValue("gui", "searchengine", engines.get(defaultEngine.getSelectionIndex()).getSimpleName());
 				settings_.setValue("backup", "auto", backupModes[Math.max(0, autoBackup.getSelectionIndex())]);
 				settings_.setIntValue("backup", "keep", backupKeep.getSelection());
+				settings_.setBooleanValue("backup", "win3ask", backupWin3.getSelection());
 				setBackupDir(backupDirBefore, backupDir.getText().trim());
 				settings_.setBooleanValue("backup", "captures", backupCaptures.getSelection());
 				settings_.setBooleanValue("backup", "savegames", backupSavegames.getSelection());

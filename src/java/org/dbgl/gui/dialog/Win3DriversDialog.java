@@ -707,7 +707,7 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	 * @return false if called off
 	 */
 	private boolean backupFirst() {
-		if (over_ != null)
+		if ((over_ != null) || !settings_.getBooleanValue("backup", "win3ask")) // (turned off in the settings)
 			return true;
 		File windows = in_.dir();
 		File backups = org.dbgl.service.BackupService.backupDir();

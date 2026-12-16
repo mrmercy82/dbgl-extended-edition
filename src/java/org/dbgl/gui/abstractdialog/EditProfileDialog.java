@@ -248,10 +248,16 @@ public abstract class EditProfileDialog<T> extends EditConfigurableDialog<T> {
 		
 		// alpha 56: "Notes" at the top of its row (as in the editor of ScummVM games), below it the front cover of the game if it
 		// has one (setting "showcoverininfo")
-		org.dbgl.gui.controls.NotesCell.create(composite, text_.get("dialog.profile.notes"),
+		Composite notesCell = org.dbgl.gui.controls.NotesCell.create(composite, text_.get("dialog.profile.notes"),
 			(configurable instanceof Profile coverOf) && (coverOf.getId() >= 0) && settings_.getBooleanValue("gui", "showcoverininfo")
 				? org.dbgl.util.FrontCover.of(coverOf.getCanonicalCaptures()): null);
-		notes_ = Chain.on(composite).txt(t -> t.horSpan(5).multi().wrap()).profile(Profile::getNotes, Profile::setNotes).build(metaControls_).init(configurable).getText();
+		Chain notesChain = Chain.on(composite).txt(t -> t.horSpan(5).multi().wrap()).profile(Profile::getNotes, Profile::setNotes).build(metaControls_);
+		// alpha 57: the label of the notes is the one in their cell since alpha 56; the field has to know it, or the editor for
+		// several profiles (which colours the label of a field changed) failed here and its page "Info" stayed empty
+		for (org.eclipse.swt.widgets.Control c: notesCell.getChildren())
+			if ((c instanceof org.eclipse.swt.widgets.Label l) && notesChain.getLabels().isEmpty())
+				notesChain.getLabels().add(l);
+		notes_ = notesChain.init(configurable).getText();
 		notes_.setFont(stringToFont(display_, settings_.getValues("gui", "notesfont"), notes_.getFont()));
 		notes_.addDisposeListener(e -> notes_.getFont().dispose());
 		// below the notes: play time, sessions and the last one (of a profile that exists already)

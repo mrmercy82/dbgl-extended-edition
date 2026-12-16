@@ -645,6 +645,7 @@ public class SettingsService {
 		settings_.setValue("gui", "tvlastprofile", "");
 		settings_.setValue("backup", "auto", "never");
 		settings_.setValue("backup", "keep", 3);
+		settings_.setValue("backup", "win3ask", true); // alpha 57: the backup offered before a driver of Windows 3.x is entered
 		settings_.setValue("backup", "last", "");
 		settings_.setValue("backup", "dir", "");
 		settings_.setValue("backup", "captures", false); // alpha 52: the automatic backup with the screenshots, with the backups of saved games

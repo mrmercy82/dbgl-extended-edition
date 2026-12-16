@@ -125,6 +125,10 @@ Changed
   is recognized with its version; as its setup takes no answer file, it
   starts for the user to go through by hand. If a setup ends without a
   Windows, DOSBox waits for a key, so that its message stays readable.
+  For Windows 3.0 the assistant sets up Windows only: the drivers and extra
+  programs are for 3.1 and later.
+- Settings, backup: the backup the drivers window of Windows 3.x offers
+  before it enters a driver can be turned off.
 - The guide "Setting up Windows 3.x" in Help now describes the way with the
   assistant and names the recommended archives with their SHA-256.
 
@@ -133,6 +137,7 @@ Fixed
   was.
 - Linux: in questions with Yes and No the Enter key did not take the default
   button.
+- Editing several profiles: the page "Info" stayed empty (since alpha 56).
 
 0.101 alpha 56 (2026-12-13)
 ---------------------------

@@ -130,6 +130,10 @@ Geändert
   Windows 3.0 wird mit Version erkannt; da sein Setup keine Antwortdatei
   kennt, startet es zum Durchgehen von Hand. Endet ein Setup ohne Windows,
   wartet DOSBox auf eine Taste, damit die Meldung lesbar bleibt.
+  Bei Windows 3.0 richtet der Assistent nur Windows ein: Die Treiber und
+  Zusatzprogramme sind für 3.1 und neuer.
+- Einstellungen, Sicherung: Die Sicherung, die das Treiberfenster von
+  Windows 3.x vor dem Eintragen eines Treibers anbietet, lässt sich abschalten.
 - Die Anleitung "Windows 3.x einrichten" in der Hilfe beschreibt jetzt den
   Weg mit dem Assistenten und nennt die empfohlenen Archive mit ihrer
   SHA-256.
@@ -139,6 +143,7 @@ Behoben
   groß das Fenster war.
 - Linux: Bei Fragen mit Ja und Nein nahm die Eingabetaste nicht den
   Standardknopf.
+- Mehrere Profile bearbeiten: Die Seite "Info" blieb leer (seit alpha 56).
 
 0.101 alpha 56 (2026-12-13)
 ---------------------------

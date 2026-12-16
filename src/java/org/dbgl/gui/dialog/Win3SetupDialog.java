@@ -440,7 +440,8 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			// which Windows, its version and its language, for files in a folder as for disk images
 			state = peekedWindows_ != null ? found(peekedWindows_)
 					: source.kind() == Win3Setup.Kind.FILES ? text_.get("dialog.win3setup.found"): text_.get("dialog.win3setup.foundimages", new Object[] {source.parts().size()});
-			state += foundLines(); // the drivers and programs found, each with whether DBGL knows its archive
+			// the drivers and programs found, each with whether DBGL knows its archive; none of them is for Windows 3.0
+			state += (peekedWindows_ != null) && !peekedWindows_.unattended() ? "\n" + text_.get("dialog.win3setup.only30", new Object[] {peekedWindows_.name()}): foundLines();
 			ok = StringUtils.isNotBlank(title_.getText());
 		}
 		state_.setText(state);
@@ -482,6 +483,10 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			// C:\\TOOLS\\... in DOSBox
 			plan();
 			placed_.clear();
+			if (!windows.unattended()) { // Windows 3.0: the drivers and programs are for 3.1 and later, Windows would not start with them
+				plan_.clear();
+				moreDisplays_.clear();
+			}
 			for (Win3Extras.Found f: plan_.values()) {
 				if (!f.readable())
 					continue;
