@@ -25,7 +25,10 @@ and you download the drivers and programs yourself.
 ---------------------------
 DBGL knows these archives by their checksum (SHA-256) and says "recognized"
 then; the file name counts for nothing. With name and checksum you can
-search for them on the internet and check them after the download.
+search for them on the internet and check them after the download. This
+topic of the Vogons forum says where to find them:
+
+  https://www.vogons.org/viewtopic.php?t=9405
 
   - s3drivers.zip (display driver S3 Trio64V 1.70.04)
     40c0172d9f727bcfe0e6388e59bd15786d26a3712672291ee2b85657ea317318

@@ -27,7 +27,10 @@ davon und laden die Treiber und Programme selbst.
 --------------------------
 DBGL erkennt diese Archive an ihrer Prüfsumme (SHA-256) und meldet dann
 "erkannt"; der Dateiname spielt dafür keine Rolle. Mit Namen und Prüfsumme
-lassen sie sich im Internet suchen und nach dem Laden prüfen.
+lassen sie sich im Internet suchen und nach dem Laden prüfen. Hinweise, wo
+sie zu finden sind, stehen in diesem Thema des Vogons-Forums:
+
+  https://www.vogons.org/viewtopic.php?t=9405
 
   - s3drivers.zip (Grafiktreiber S3 Trio64V 1.70.04)
     40c0172d9f727bcfe0e6388e59bd15786d26a3712672291ee2b85657ea317318
