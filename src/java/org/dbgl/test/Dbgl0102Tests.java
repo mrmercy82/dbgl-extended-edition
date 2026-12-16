@@ -9215,7 +9215,13 @@ public class Dbgl0102Tests {
 			assertTrue(org.dbgl.util.Win3Extras.installed(org.dbgl.util.Win3Extras.Kind.VFW, win) && org.dbgl.util.Win3Extras.installed(org.dbgl.util.Win3Extras.Kind.QUICKTIME, win));
 			assertFalse(org.dbgl.util.Win3Extras.installed(org.dbgl.util.Win3Extras.Kind.WING, win) || org.dbgl.util.Win3Extras.installed(org.dbgl.util.Win3Extras.Kind.WIN32S, win)
 					|| org.dbgl.util.Win3Extras.installed(org.dbgl.util.Win3Extras.Kind.JOYSTICK, win));
+			assertFalse(org.dbgl.util.Win3Extras.cdAudioInstalled(win)); // the line without the file plays nothing
+			Files.write(new File(win, "SYSTEM/MCICDA.DRV").toPath(), new byte[] {1});
 			assertTrue(org.dbgl.util.Win3Extras.cdAudioInstalled(win));
+			assertEquals("svga_et4000", org.dbgl.util.Win3Extras.machineOf("ET4000 1024x768    256 col. (Small fonts)"));
+			assertEquals("svga_paradise", org.dbgl.util.Win3Extras.machineOf("Paradise VGA 640x480 256-color"));
+			assertEquals("svga_s3", org.dbgl.util.Win3Extras.machineOf("S3 Trio64V 1.70.04 1024x768 64K C SF"));
+			assertNull(org.dbgl.util.Win3Extras.machineOf("VGA"));
 			Files.write(new File(win, "system.ini").toPath(), org.dbgl.util.Win3Extras.joystickSystem("[drivers]\r\ntimer=timer.drv\r\n").getBytes());
 			assertTrue(org.dbgl.util.Win3Extras.installed(org.dbgl.util.Win3Extras.Kind.JOYSTICK, win) && !org.dbgl.util.Win3Extras.cdAudioInstalled(win));
 		} finally {
@@ -9269,13 +9275,39 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** alpha 57: MCI drivers of a setup file go into [mci]; files not next to the setup file are taken from the Windows disks */
+	@Test
+	public void testWin3InfMciAndMoreSources() throws Exception {
+		File tmp = Files.createTempDirectory("dbgl-w3m").toFile();
+		try {
+			File system = new File(tmp, "SYSTEM"), install = new File(tmp, "INSTALL");
+			system.mkdirs();
+			install.mkdirs();
+			File inf = new File(system, "SETUP.INF");
+			String text = "[Installable.Drivers]\r\nmpu401 = 7:mpu401.drv, \"MIDI\", \"Roland MPU-401\",,\r\ncdaudio = 7:mcicda.drv, \"CDAudio\", \"[MCI] CD Audio\",,\r\n";
+			List<org.dbgl.util.Win3Inf.Driver> list = org.dbgl.util.Win3Inf.installable(text, inf);
+			assertEquals("drivers", list.get(0).changes().get(0).section());
+			assertEquals("mci", list.get(1).changes().get(0).section());
+			assertEquals("CDAudio", list.get(1).changes().get(0).key());
+			assertFalse(org.dbgl.util.Win3Inf.files(list.get(1), List.of(system), List.of()).complete());
+			Files.write(new File(install, "MCICDA.DR_").toPath(), new byte[] {'S', 'Z', 'D', 'D', (byte)0x88, (byte)0xF0, 0x27, 0x33, 'A', 'V', 2, 0, 0, 0, (byte)0xFF, 'M', 'Z'});
+			org.dbgl.util.Win3Inf.Files_ f = org.dbgl.util.Win3Inf.files(list.get(1), List.of(system), List.of(), List.of(install));
+			assertTrue(f.complete());
+			assertEquals(new File(install, "MCICDA.DR_"), f.toExpand().get("MCICDA.DRV"));
+			Files.write(new File(install, "MPU401.DRV").toPath(), new byte[] {'M', 'Z'});
+			assertEquals(List.of(new File(install, "MPU401.DRV")), org.dbgl.util.Win3Inf.files(list.get(0), List.of(system), List.of(), List.of(install)).toCopy());
+		} finally {
+			org.apache.commons.io.FileUtils.deleteDirectory(tmp);
+		}
+	}
+
 	/** alpha 57: the display driver the assistant suggests of a driver folder: 1024 x 768, rather 64K colours, rather small fonts */
 	@Test
 	public void testWin3DisplaySuggestion() {
 		File folder = new File("DRIVERS/VIDEO"), other = new File("WINDOWS/SYSTEM");
 		java.util.function.BiFunction<String, File, org.dbgl.util.Win3Inf.Driver> d = (text, dir) -> new org.dbgl.util.Win3Inf.Driver("x", text, List.of(), List.of(),
 			new File(dir, "OEMSETUP.INF"));
-		List<org.dbgl.util.Win3Inf.Driver> all = List.of(d.apply("Card 1.0 640x480 256 C", folder), d.apply("Card 1.0 1024x768 256 C LF", folder),
+		List<org.dbgl.util.Win3Inf.Driver> all = List.of(d.apply("Card 1.0 640x480 256 C", folder), d.apply("Card 1.0 1024x768 32K C SF", folder),
 			d.apply("Card 1.0 1024x768 64K C LF", folder), d.apply("Card 1.0 1024x768 64K C SF", folder), d.apply("Card 1.0 1280x1024 64K C SF", folder),
 			d.apply("Other 1024x768 64K C SF", other));
 		assertEquals(3, org.dbgl.util.Win3Inf.suggest(all, folder));
@@ -9326,6 +9358,13 @@ public class Dbgl0102Tests {
 			assertEquals("de", w.language());
 			assertEquals("1992", new org.dbgl.util.Win3Setup.Windows("Windows 3.1", "3.10", "").year());
 			assertEquals("", new org.dbgl.util.Win3Setup.Windows("Windows 3.x", "", "").year());
+			// Windows 3.0: the number only in the name, and no setup that takes an answer file
+			org.dbgl.util.Win3Setup.Windows w30 = new org.dbgl.util.Win3Setup.Windows("Windows 3.0", "", "");
+			assertEquals("3.0", w30.shortVersion());
+			assertEquals("1990", w30.year());
+			assertEquals("WIN30", w30.folder());
+			assertFalse(w30.unattended());
+			assertTrue(w.unattended() && new org.dbgl.util.Win3Setup.Windows("Windows 3.1", "3.10", "").unattended());
 			// Windows 3.11 has the SETUP.INF of 3.1: told by the time of its files (3:11, from the end of 1993)
 			org.dbgl.util.Win3Setup.Windows w31 = new org.dbgl.util.Win3Setup.Windows("Windows 3.1", "3.10", "de");
 			assertEquals("Windows 3.11", org.dbgl.util.Win3Setup.refine(w31, 1993, 11).name());

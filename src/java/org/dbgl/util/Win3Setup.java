@@ -71,7 +71,15 @@ public final class Win3Setup {
 		/** "3.11" of "3.11.050": the version as it is known, "" if SETUP.INF names none */
 		public String shortVersion() {
 			Matcher m = Pattern.compile("(\\d)\\.(\\d{1,2})").matcher(version);
-			return m.find() ? m.group(): "";
+			if (m.find())
+				return m.group();
+			Matcher inName = Pattern.compile("\\b3\\.\\d{1,2}\\b").matcher(name); // Windows 3.0: its SETUP.INF has the number only in the name
+			return inName.find() ? inName.group(): "";
+		}
+
+		/** whether the setup takes an answer file (SETUP /H:, since Windows 3.1); the one of Windows 3.0 is done by hand */
+		public boolean unattended() {
+			return !shortVersion().matches("3\\.0+");
 		}
 
 		/** the year this version came out, "" if not known */
@@ -86,7 +94,7 @@ public final class Win3Setup {
 
 		/** WIN311, WIN31, ... for the folder */
 		public String folder() {
-			Matcher m = Pattern.compile("(\\d)\\.(\\d{1,2})").matcher(version);
+			Matcher m = Pattern.compile("(\\d)\\.(\\d{1,2})").matcher(shortVersion());
 			return m.find() ? "WIN" + m.group(1) + m.group(2): "WIN3X";
 		}
 	}

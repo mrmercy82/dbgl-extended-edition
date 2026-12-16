@@ -117,7 +117,19 @@ Geändert
 - Treiber von Windows 3.x: Passt der genutzte Grafiktreiber nicht zur
   Grafikkarte des Profils (machine: S3, ET4000, Paradise), ist ein passender
   vorgewählt: einer mit mindestens 256 Farben, dann möglichst 1024 x 768 und
-  kleine Schrift. Eingetragen wird er weiterhin erst auf Klick.
+  kleine Schrift. Eingetragen wird er weiterhin erst auf Klick. Nach dem
+  Eintragen eines Treibers für eine andere Karte bietet DBGL an, das Profil
+  auf diese Karte zu stellen. Die Zeile über den Grafiktreiber erkennt jetzt
+  auch die Treiber für ET4000 und Paradise.
+- Treiber von Windows 3.x: Den Sound-Treiber von Creative nennt die Liste mit
+  dem Namen aus der Systemsteuerung. Der Treiber für Audio-CDs gilt erst als
+  installiert, wenn auch seine Datei da ist; seine Zeile kommt in den
+  Abschnitt [mci] statt [drivers]. Dateien, die Windows selbst mitbringt,
+  nimmt DBGL beim Eintragen aus C:\INSTALL.
+- Assistent: Die Version steht nicht mehr doppelt in der Zeile "Gefunden".
+  Windows 3.0 wird mit Version erkannt; da sein Setup keine Antwortdatei
+  kennt, startet es zum Durchgehen von Hand. Endet ein Setup ohne Windows,
+  wartet DOSBox auf eine Taste, damit die Meldung lesbar bleibt.
 - Die Anleitung "Windows 3.x einrichten" in der Hilfe beschreibt jetzt den
   Weg mit dem Assistenten und nennt die empfohlenen Archive mit ihrer
   SHA-256.

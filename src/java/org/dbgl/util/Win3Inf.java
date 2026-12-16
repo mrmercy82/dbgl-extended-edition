@@ -227,9 +227,11 @@ public final class Win3Inf {
 			List<Change> changes = new ArrayList<>();
 			Set<String> files = new LinkedHashSet<>();
 			files.add(driver);
+			// alpha 57: the drivers of the Media Control Interface ("[MCI] CD Audio") have their lines in [mci], not in [drivers]
+			String section = field(f, 2).strip().toUpperCase(Locale.ROOT).startsWith("[MCI]") ? "mci": "drivers";
 			for (String type: field(f, 1).split(","))
 				if (!type.isBlank())
-					changes.add(new Change("drivers", type.strip(), driver, false));
+					changes.add(new Change(section, type.strip(), driver, false));
 			for (String vxd: field(f, 3).split(",")) {
 				String v = file(vxd);
 				if (v.isEmpty())
@@ -266,7 +268,7 @@ public final class Win3Inf {
 			if (!counts.test(d))
 				continue;
 			String s = d.description().toLowerCase(java.util.Locale.ROOT);
-			int colours = s.matches(".*(64k|65k|65535|65536|32768|32k|hi-?colou?r).*") ? 2: s.matches(".*\\b256\\b.*") ? 1: 0;
+			int colours = s.matches(".*(64k|65k|65535|65536|hi-?colou?r).*") ? 3: s.matches(".*(32768|32k).*") ? 2: s.matches(".*\\b256\\b.*") ? 1: 0;
 			int size = s.matches(".*1024\\s*x\\s*768.*") ? 3: s.matches(".*800\\s*x\\s*600.*") ? 2: s.matches(".*640\\s*x\\s*480.*") ? 1: 0;
 			int score = (colours > 0 ? 1000: 0) + size * 100 + colours * 10 + (s.matches(".*(\\bsf\\b|small|klein).*") ? 1: 0);
 			if (score > bestScore) {
@@ -387,6 +389,14 @@ public final class Win3Inf {
 	 * @return skipped: files not there that this Windows does without (see displays); their lines of SYSTEM.INI stay
 	 */
 	public static Files_ files(Driver driver, List<File> systemFolders, List<File> windowsFolders) {
+		return files(driver, systemFolders, windowsFolders, List.of());
+	}
+
+	/**
+	 * @param more further folders to take the files from if they are not next to the setup file: the files of the disks of
+	 *             Windows (C:\\INSTALL), for the drivers its own SETUP.INF lists
+	 */
+	public static Files_ files(Driver driver, List<File> systemFolders, List<File> windowsFolders, List<File> more) {
 		List<File> toCopy = new ArrayList<>();
 		List<String> missing = new ArrayList<>(), packed = new ArrayList<>(), skipped = new ArrayList<>();
 		java.util.Map<String, File> toExpand = new java.util.LinkedHashMap<>();
@@ -405,6 +415,18 @@ public final class Win3Inf {
 				continue;
 			}
 			File asPacked = (source == null) || name.isEmpty() ? null: Win3x.file(source, name.substring(0, name.length() - 1) + "_");
+			for (File m: more) {
+				if ((asPacked != null) || name.isEmpty())
+					break;
+				File plain = Win3x.file(m, name);
+				if ((plain != null) && !isPacked(plain)) {
+					toCopy.add(plain);
+					break;
+				}
+				asPacked = plain != null ? plain: Win3x.file(m, name.substring(0, name.length() - 1) + "_");
+			}
+			if (toCopy.stream().anyMatch(x -> x.getName().equalsIgnoreCase(name)))
+				continue;
 			if ((asPacked != null) && isPacked(asPacked))
 				toExpand.put(name.toUpperCase(Locale.ROOT), asPacked);
 			else if ((asPacked == null) && driver.optional().containsKey(name))

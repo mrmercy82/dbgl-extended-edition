@@ -112,7 +112,19 @@ Changed
 - Drivers of Windows 3.x: if the display driver in use does not fit the
   graphics card of the profile (machine: S3, ET4000, Paradise), a fitting one
   is chosen already: one with at least 256 colours, then if possible 1024 x
-  768 and small fonts. It is still entered only on a click.
+  768 and small fonts. It is still entered only on a click. After a driver
+  for another card was entered, DBGL offers to set the profile to that card.
+  The line about the display driver now knows the drivers for ET4000 and
+  Paradise too.
+- Drivers of Windows 3.x: the list names the sound driver of Creative by its
+  name in the Control Panel. The driver for audio CDs only counts as
+  installed when its file is there too; its line goes into [mci] instead of
+  [drivers]. Files Windows itself brings are taken from C:\INSTALL when a
+  driver is entered.
+- Assistant: the version is no longer twice in the line "Found". Windows 3.0
+  is recognized with its version; as its setup takes no answer file, it
+  starts for the user to go through by hand. If a setup ends without a
+  Windows, DOSBox waits for a key, so that its message stays readable.
 - The guide "Setting up Windows 3.x" in Help now describes the way with the
   assistant and names the recommended archives with their SHA-256.
 

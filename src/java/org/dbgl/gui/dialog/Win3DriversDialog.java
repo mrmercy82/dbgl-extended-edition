@@ -65,6 +65,7 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	private org.eclipse.swt.widgets.Combo infDisplay_, infSound_;
 	private Button infDisplayEnter_, infSoundEnter_;
 	private Label infState_, extras_;
+	private boolean displayChosen_, soundChosen_; // the user chose an entry of the list: DBGL no longer chooses for him
 	private Button extrasAdd_;
 	private final java.util.Deque<Win3Extras.Kind> pendingExtras_ = new java.util.ArrayDeque<>();
 	private final Map<Win3Extras.Kind, File> placedExtras_ = new java.util.EnumMap<>(Win3Extras.Kind.class);
@@ -185,8 +186,14 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 				refresh();
 			}
 		});
-		infDisplay_.addListener(SWT.Selection, e -> infButtons());
-		infSound_.addListener(SWT.Selection, e -> infButtons());
+		infDisplay_.addListener(SWT.Selection, e -> {
+			displayChosen_ = true;
+			infButtons();
+		});
+		infSound_.addListener(SWT.Selection, e -> {
+			soundChosen_ = true;
+			infButtons();
+		});
 
 		Group setup = group("dialog.win3drivers.setupgroup");
 		Label setupInfo = label(setup);
@@ -275,8 +282,12 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 			displayState_.setText(machine.startsWith("svga_s3") ? YES + text_.get("dialog.win3drivers.displaysame"): NO + text_.get("dialog.win3drivers.displayother", new Object[] {drv}));
 		else if ((d.equals("vga.drv") || d.equals("supervga.drv") || d.equals("vgamono.drv")) && vgaCard)
 			displayState_.setText(YES + text_.get("dialog.win3drivers.displaysame"));
-		else
-			displayState_.setText(text_.get("dialog.win3drivers.displayunknown", new Object[] {drv}));
+		else {
+			// alpha 57: the drivers for the other cards of DOSBox (ET4000, Paradise) are told by their description
+			String needs = Win3Extras.machineOf(StringUtils.defaultString(in_.system().get("boot.description", "display.drv")));
+			displayState_.setText(needs == null ? text_.get("dialog.win3drivers.displayunknown", new Object[] {drv})
+					: machine.equals(needs) ? YES + text_.get("dialog.win3drivers.displaysame"): NO + text_.get("dialog.win3drivers.displaycard", new Object[] {drv, needs}));
+		}
 		sync_.setEnabled(!sync.isEmpty());
 		setup_.setEnabled(Win3x.file(in_.dir(), "SETUP.EXE") != null);
 		s3_.setEnabled(Win3Drivers.s3(in_) != null);
@@ -473,19 +484,20 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		String drv = StringUtils.defaultString(in_.system().get("boot", "display.drv")), desc = StringUtils.defaultString(in_.system().get("boot.description", "display.drv")).strip();
 		java.util.Set<Integer> activeDisplays = new java.util.TreeSet<>(), activeSounds = new java.util.TreeSet<>();
 		for (int i = 0; (i < displays.size()) && activeDisplays.isEmpty(); i++)
-			if (!desc.isEmpty() && displays.get(i).description().strip().equalsIgnoreCase(desc))
+			if (!desc.isEmpty() && displays.get(i).description().strip().replaceAll("\\s+", " ").equalsIgnoreCase(desc.replaceAll("\\s+", " ")))
 				activeDisplays.add(i);
 		java.util.Set<String> used = new java.util.TreeSet<>();
-		for (String v: in_.system().section("drivers").values())
-			used.add(v.strip().toLowerCase(java.util.Locale.ROOT));
+		for (String section: new String[] {"drivers", "mci"})
+			for (String v: in_.system().section(section).values())
+				used.add(v.strip().toLowerCase(java.util.Locale.ROOT));
 		for (int i = 0; i < sounds.size(); i++) {
-			List<Change> own = sounds.get(i).changes().stream().filter(c -> c.section().equalsIgnoreCase("drivers")).toList();
+			List<Change> own = sounds.get(i).changes().stream().filter(c -> c.section().equalsIgnoreCase("drivers") || c.section().equalsIgnoreCase("mci")).toList();
 			if (!own.isEmpty() && own.stream().allMatch(c -> used.contains(c.value().strip().toLowerCase(java.util.Locale.ROOT))))
 				activeSounds.add(i);
 		}
 		String wave = StringUtils.defaultString(in_.system().get("drivers", "wave")).strip();
-		boolean first = infDisplay_.getSelectionIndex() < 0; // nothing chosen by the user yet
-		fill(infDisplay_, displays, activeDisplays, drv.isBlank() ? null: desc.isEmpty() ? drv: drv + " (" + desc + ")");
+		boolean first = !displayChosen_; // nothing chosen by the user yet (also after a folder was added)
+		fill(infDisplay_, displays, activeDisplays, drv.isBlank() ? null: desc.isEmpty() ? drv: drv + " (" + desc + ")", false);
 		// if the driver in use is not one for the graphics card of the profile, a fitting one is chosen for the user to enter
 		java.util.regex.Pattern card = org.dbgl.util.Win3Inf.card(applies().getValue("dosbox", "machine"));
 		if (first && (card != null) && !card.matcher(desc).find()) {
@@ -493,7 +505,22 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 			if (fitting >= 0)
 				infDisplay_.select(fitting);
 		}
-		fill(infSound_, sounds, activeSounds, wave.isEmpty() ? null: wave);
+		// the sound driver without a setup file (the one of Creative comes by its own setup): as a line of its own, by the
+		// name the Control Panel shows
+		String waveName = "";
+		try {
+			File control = Win3x.file(in_, "CONTROL.INI");
+			waveName = (control == null) || wave.isEmpty() ? "": StringUtils.defaultString(Win3x.Ini.read(control).get("drivers.desc", wave)).strip();
+		} catch (IOException | RuntimeException e) {
+			// by its file name then
+		}
+		int waveAt = -1;
+		for (int i = 0; (i < sounds.size()) && (waveAt < 0); i++)
+			if (activeSounds.contains(i) && sounds.get(i).files().stream().anyMatch(n -> n.equalsIgnoreCase(wave)))
+				waveAt = i;
+		fill(infSound_, sounds, activeSounds, wave.isEmpty() || (waveAt >= 0) ? null: waveName.isEmpty() ? wave: waveName + " (" + wave + ")", true);
+		if (!soundChosen_) // the sound card rather than a driver for MIDI or audio CDs that is active as well
+			infSound_.select(waveAt >= 0 ? waveAt: wave.isEmpty() ? infSound_.getSelectionIndex(): infSound_.getItemCount() - 1);
 		infState_.setText(displays.isEmpty() && sounds.isEmpty() ? text_.get("dialog.win3drivers.infempty")
 				: text_.get("dialog.win3drivers.inffound", new Object[] {texts.keySet().stream().map(File::getName).distinct().collect(Collectors.joining(", "))}));
 		infButtons();
@@ -544,7 +571,7 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	 * is, what Windows uses as a last line of its own (it cannot be entered: there is no setup file for it). What was chosen
 	 * stays chosen, else the active one is.
 	 */
-	private void fill(org.eclipse.swt.widgets.Combo combo, List<org.dbgl.util.Win3Inf.Driver> drivers, java.util.Set<Integer> active, String current) {
+	private void fill(org.eclipse.swt.widgets.Combo combo, List<org.dbgl.util.Win3Inf.Driver> drivers, java.util.Set<Integer> active, String current, boolean always) {
 		int was = combo.getSelectionIndex();
 		String wasText = (was >= 0) && (was < combo.getItemCount()) ? plain(combo.getItem(was)): null;
 		String mark = " - " + text_.get("dialog.win3drivers.active");
@@ -552,10 +579,10 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		List<String> items = new java.util.ArrayList<>();
 		for (int i = 0; i < drivers.size(); i++) {
 			org.dbgl.util.Win3Inf.Driver d = drivers.get(i);
-			String item = org.dbgl.util.Win3Inf.files(d, system, windows).complete() ? d.description(): text_.get("dialog.win3drivers.infincomplete", new Object[] {d.description()});
+			String item = org.dbgl.util.Win3Inf.files(d, system, windows, moreSources()).complete() ? d.description(): text_.get("dialog.win3drivers.infincomplete", new Object[] {d.description()});
 			items.add(active.contains(i) ? item + mark: item);
 		}
-		if (active.isEmpty() && (current != null))
+		if ((always || active.isEmpty()) && (current != null))
 			items.add(current + mark);
 		combo.setItems(items.toArray(String[]::new));
 		int select = -1;
@@ -563,7 +590,7 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 			if (plain(items.get(i)).equals(wasText))
 				select = i;
 		if (select < 0)
-			select = !active.isEmpty() ? active.iterator().next(): current != null ? items.size() - 1: -1;
+			select = !active.isEmpty() ? active.iterator().next(): items.size() > drivers.size() ? items.size() - 1: -1;
 		if (select >= 0)
 			combo.select(select);
 		combo.setEnabled(!items.isEmpty());
@@ -572,6 +599,12 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	/** an entry of a list without the mark of the active one */
 	private String plain(String item) {
 		return org.apache.commons.lang3.Strings.CS.removeEnd(item, " - " + text_.get("dialog.win3drivers.active"));
+	}
+
+	/** where the files of the disks of Windows are, if the assistant set this Windows up: C:\INSTALL */
+	private List<File> moreSources() {
+		File drive = driveC(), install = drive == null ? null: Win3x.folder(drive, "INSTALL");
+		return install == null ? List.of(): List.of(install);
 	}
 
 	private List<File> systemFolders() {
@@ -593,7 +626,7 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		if ((i < 0) || (i >= drivers.size()))
 			return;
 		org.dbgl.util.Win3Inf.Driver driver = drivers.get(i);
-		org.dbgl.util.Win3Inf.Files_ files = org.dbgl.util.Win3Inf.files(driver, systemFolders(), windowsFolders());
+		org.dbgl.util.Win3Inf.Files_ files = org.dbgl.util.Win3Inf.files(driver, systemFolders(), windowsFolders(), moreSources());
 		if (!files.complete()) {
 			Mess_.on(shell_).key("dialog.win3drivers.infmissing", new Object[] {driver.description(), String.join(", ", files.missing()), String.join(", ", files.packed())}).display();
 			return;
@@ -640,10 +673,30 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 			Mess_.on(shell_).txt(text_.get("dialog.win3drivers.done", new Object[] {backup.getName(), lines(changes)}) + "\n\n"
 					+ text_.get("dialog.win3drivers.orig", new Object[] {ini.getName() + Win3IniDialog.ORIGINAL})).display();
 			result_ = Boolean.TRUE;
+			if (!sound)
+				offerMachine(driver.description());
 		} catch (IOException e) {
 			Mess_.on(shell_).exception(e).warning();
 		}
 		refresh();
+	}
+
+	/**
+	 * alpha 57: a display driver for another graphics card of DOSBox than the profile has was entered: the profile can be set
+	 * to that card right away (Windows would not start with the other one).
+	 */
+	private void offerMachine(String description) {
+		String needs = Win3Extras.machineOf(description), has = StringUtils.defaultString(applies().getValue("dosbox", "machine")).strip();
+		if ((needs == null) || has.equalsIgnoreCase(needs) || (needs.equals("svga_s3") && has.toLowerCase(java.util.Locale.ROOT).startsWith("svga_s3")))
+			return;
+		if (!Mess_.on(shell_).key("dialog.win3drivers.machineask", new Object[] {needs, has}).confirm())
+			return;
+		try {
+			profile_.getConfiguration().setValue("dosbox", "machine", needs);
+			new org.dbgl.model.repository.ProfileRepository().update(profile_);
+		} catch (Exception e) {
+			Mess_.on(shell_).exception(e).warning();
+		}
 	}
 
 	/**

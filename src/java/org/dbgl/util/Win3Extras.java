@@ -166,8 +166,18 @@ public final class Win3Extras {
 		return (name == null) || (system == null) ? "": fileVersion(Win3x.file(system, name));
 	}
 
+	/** the driver for audio CDs: its line in SYSTEM.INI and its file MCICDA.DRV in the folder SYSTEM (a line alone plays nothing) */
 	public static boolean cdAudioInstalled(File windows) {
-		return hasCdAudio(systemIni(windows));
+		File system = Win3x.folder(windows, "SYSTEM");
+		return hasCdAudio(systemIni(windows)) && (system != null) && (Win3x.file(system, "MCICDA.DRV") != null);
+	}
+
+	/** the graphics card of DOSBox (machine=) a display driver is for by its description, null if DBGL cannot tell */
+	public static String machineOf(String description) {
+		for (String m: new String[] {"svga_s3", "svga_et4000", "svga_paradise"})
+			if (Win3Inf.card(m).matcher(description).find())
+				return m;
+		return null;
 	}
 
 	private static String systemIni(File windows) {

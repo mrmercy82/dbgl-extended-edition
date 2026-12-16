@@ -75,7 +75,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 	private final List<String> extrasDone_ = new java.util.ArrayList<>();
 	private File displayDir_, soundDir_; // the folders of the drivers in the new drive C, null if none was given
 	private Runnable after_; // what follows when DOSBox has closed
-	private boolean soundSet_, displaySet_;
+	private boolean soundSet_, displaySet_, manual_;
 	private Combo dosbox_;
 	private Label state_;
 	private Button start_, cancel_, browse_, noSounds_;
@@ -341,10 +341,19 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		return kind == Win3Extras.Kind.JOYSTICK ? text_.get("dialog.win3setup.joystick"): Win3Extras.title(kind);
 	}
 
-	/** the language by its name in the language of DBGL, "-" if SETUP.INF names none DBGL knows */
+	/** "Found: Windows 3.11, language: German." - the version only where the name does not say it, the language if known */
+	private String found(Win3Setup.Windows w) {
+		String version = w.shortVersion(), language = language(w.language());
+		boolean named = version.isEmpty() || w.name().contains(version);
+		if (language.isEmpty())
+			return named ? text_.get("dialog.win3setup.foundwindowsonly", new Object[] {w.name()}): text_.get("dialog.win3setup.foundwindows", new Object[] {w.name(), version, "-"});
+		return named ? text_.get("dialog.win3setup.foundwindowslang", new Object[] {w.name(), language}): text_.get("dialog.win3setup.foundwindows", new Object[] {w.name(), version, language});
+	}
+
+	/** the language by its name in the language of DBGL, "" if SETUP.INF names none DBGL knows */
 	private String language(String code) {
 		if (StringUtils.isBlank(code))
-			return "-";
+			return "";
 		java.util.Locale ui = java.util.Locale.of(StringUtils.defaultIfBlank(settings_.getValue("locale", "language"), "en"));
 		return java.util.Locale.of(code).getDisplayLanguage(ui);
 	}
@@ -429,8 +438,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			state = planError_;
 		else {
 			// which Windows, its version and its language, for files in a folder as for disk images
-			state = peekedWindows_ != null
-					? text_.get("dialog.win3setup.foundwindows", new Object[] {peekedWindows_.name(), StringUtils.defaultIfBlank(peekedWindows_.shortVersion(), "-"), language(peekedWindows_.language())})
+			state = peekedWindows_ != null ? found(peekedWindows_)
 					: source.kind() == Win3Setup.Kind.FILES ? text_.get("dialog.win3setup.found"): text_.get("dialog.win3setup.foundimages", new Object[] {source.parts().size()});
 			state += foundLines(); // the drivers and programs found, each with whether DBGL knows its archive
 			ok = StringUtils.isNotBlank(title_.getText());
@@ -499,7 +507,10 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			p.setGameVersionText(windows.shortVersion());
 			p.setLanguagesText(windows.language());
 			p.getConfiguration().getAutoexec().setMountingpoints(new java.util.ArrayList<>(List.of(MountFactory.createDirMount("C", drive.getPath(), null, null, null, null, null))));
-			p.setAutoexecSettings(Win3x.file(install, "SETUP.EXE").getPath(), Win3Setup.setupParameter());
+			p.setAutoexecSettings(Win3x.file(install, "SETUP.EXE").getPath(), windows.unattended() ? Win3Setup.setupParameter(): "");
+			// if the setup ends without a Windows (it refused something), DOSBox waits for a key: its message stays readable
+			p.getConfiguration().getAutoexec().setCustomSection(2, "IF NOT EXIST C:\\WINDOWS\\WIN.COM PAUSE");
+			manual_ = !windows.unattended();
 			p.setAutoexecSettings(Boolean.FALSE, Boolean.TRUE);
 			Presets.BUILT_IN.stream().filter(x -> x.key().equals("dialog.preset.win31")).findFirst().ifPresent(x -> Presets.apply(p, x));
 			profile_ = new ProfileRepository().add(p);
@@ -518,7 +529,12 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 
 	/** the setup of Windows in DOSBox; DBGL goes on when DOSBox has closed */
 	private void runSetup() {
-		run(ExecuteUtils.ProfileRunMode.NORMAL, text_.get("dialog.win3setup.running"), this::finish);
+		String state = text_.get("dialog.win3setup.running");
+		if (manual_) { // Windows 3.0: no answer file, the user goes through its setup
+			state = text_.get("dialog.win3setup.manualsetup", new Object[] {windowsName_});
+			Mess_.on(shell_).txt(state).display();
+		}
+		run(ExecuteUtils.ProfileRunMode.NORMAL, state, this::finish);
 	}
 
 	private boolean run(ExecuteUtils.ProfileRunMode mode, String state, Runnable after) {
@@ -579,6 +595,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 				profile_.setSetupParams(StringUtils.EMPTY);
 			}
 			profile_.getConfiguration().getAutoexec().setCustomSection(1, String.join(SystemUtils.EOLN, Win3Setup.prelaunch()));
+			profile_.getConfiguration().getAutoexec().setCustomSection(2, StringUtils.EMPTY); // the wait of the setup run
 			change(windows, "PROGMAN.INI", Win3Setup::maximizeProgman); // the Program Manager fills the screen
 			if (noSounds_.getSelection())
 				change(windows, "WIN.INI", Win3Setup::silence);
@@ -618,6 +635,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 	static boolean enterCdAudio(File windows, List<File> sources) throws java.io.IOException {
 		if (Win3Extras.cdAudioInstalled(windows))
 			return true;
+		// (the setup of Windows may have entered the line without copying the file: both are seen to)
 		File system = Win3x.folder(windows, "SYSTEM") != null ? Win3x.folder(windows, "SYSTEM"): new File(windows, "SYSTEM");
 		for (File source: sources) {
 			if (Win3x.file(system, "MCICDA.DRV") != null)
