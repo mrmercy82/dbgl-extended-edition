@@ -172,7 +172,10 @@ public final class Win3Setup {
 		java.util.Map.entry("enu", "en"), java.util.Map.entry("eng", "en"), java.util.Map.entry("fin", "fi"), java.util.Map.entry("fra", "fr"), java.util.Map.entry("frc", "fr"),
 		java.util.Map.entry("nld", "nl"), java.util.Map.entry("isl", "is"), java.util.Map.entry("ita", "it"), java.util.Map.entry("nor", "no"), java.util.Map.entry("ptg", "pt"),
 		java.util.Map.entry("ptb", "pt"), java.util.Map.entry("esp", "es"), java.util.Map.entry("esn", "es"), java.util.Map.entry("sve", "sv"), java.util.Map.entry("plk", "pl"),
-		java.util.Map.entry("csy", "cs"), java.util.Map.entry("hun", "hu"), java.util.Map.entry("rus", "ru"), java.util.Map.entry("trk", "tr"), java.util.Map.entry("ell", "el"));
+		java.util.Map.entry("csy", "cs"), java.util.Map.entry("hun", "hu"), java.util.Map.entry("rus", "ru"), java.util.Map.entry("trk", "tr"), java.util.Map.entry("ell", "el"),
+		// Windows 3.0 names them differently
+		java.util.Map.entry("ger", "de"), java.util.Map.entry("usa", "en"), java.util.Map.entry("frn", "fr"), java.util.Map.entry("fcf", "fr"), java.util.Map.entry("dut", "nl"),
+		java.util.Map.entry("ice", "is"), java.util.Map.entry("itn", "it"), java.util.Map.entry("por", "pt"), java.util.Map.entry("spa", "es"), java.util.Map.entry("swe", "sv"));
 
 	/** the Windows whose setup is in the folder, null if there is none (no SETUP.EXE and SETUP.INF with a start program) */
 	public static Windows windows(File install) {

@@ -9280,6 +9280,68 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** alpha 57: files packed the "KWAJ" way (the disks of Windows 3.11): not packed, inverted, LZSS, and LZSS with Huffman codes */
+	@Test
+	public void testWin3Kwaj() throws Exception {
+		java.util.function.BiFunction<Integer, byte[], byte[]> file = (method, data) -> {
+			byte[] head = {'K', 'W', 'A', 'J', (byte)0x88, (byte)0xF0, 0x27, (byte)0xD1, (byte)(int)method, 0, 18, 0, 1, 0, 7, 0, 0, 0};
+			byte[] all = java.util.Arrays.copyOf(head, head.length + data.length);
+			System.arraycopy(data, 0, all, head.length, data.length);
+			return all;
+		};
+		byte[] plain = "MZABABA".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		org.junit.Assert.assertArrayEquals(plain, org.dbgl.util.Win3Kwaj.expand(file.apply(0, plain), "x"));
+		byte[] inverted = plain.clone();
+		for (int i = 0; i < inverted.length; i++)
+			inverted[i] = (byte)~inverted[i];
+		org.junit.Assert.assertArrayEquals(plain, org.dbgl.util.Win3Kwaj.expand(file.apply(1, inverted), "x"));
+		// LZSS as in SZDD: four bytes as they are, then three from the window (it starts 16 before its end)
+		org.junit.Assert.assertArrayEquals(plain, org.dbgl.util.Win3Kwaj.expand(file.apply(2, new byte[] {0x0F, 'M', 'Z', 'A', 'B', (byte)0xF2, (byte)0xF0}), "x"));
+		// with Huffman codes, all five tables of the plain kind: a run of 4 literals, then a match of 3 two bytes back
+		String bits = "0000" + "0000" + "0000" + "0000" + "0000" + "0000" // how the tables are written
+				+ "0000" + "00011" + "01001101" + "01011010" + "01000001" + "01000010" // no match; 4 literals: M Z A B
+				+ "0001" + "000000" + "000010"; // after literals: a match of 1 + 2, offset 0 * 64 + 2
+		byte[] packed = new byte[(bits.length() + 7) / 8];
+		for (int i = 0; i < bits.length(); i++)
+			if (bits.charAt(i) == '1')
+				packed[i / 8] |= (byte)(0x80 >> (i % 8));
+		org.junit.Assert.assertArrayEquals(plain, org.dbgl.util.Win3Kwaj.expand(file.apply(3, packed), "x"));
+		// cut short: not the size the header names
+		try {
+			org.dbgl.util.Win3Kwaj.expand(file.apply(3, java.util.Arrays.copyOf(packed, 5)), "x");
+			fail();
+		} catch (java.io.IOException e) {
+			assertTrue(e.getMessage().contains("damaged"));
+		}
+		// as a file: known as packed, unpacked by the same call as the SZDD kind; a driver that does not start with MZ is refused
+		File tmp = Files.createTempDirectory("dbgl-kwaj").toFile();
+		try {
+			File f = new File(tmp, "MCICDA.DR_");
+			Files.write(f.toPath(), file.apply(3, packed));
+			assertTrue(org.dbgl.util.Win3Inf.isPacked(f));
+			org.junit.Assert.assertArrayEquals(plain, org.dbgl.util.Win3Inf.expand(f));
+			byte[] other = "XZABABA".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+			Files.write(f.toPath(), file.apply(0, other));
+			try {
+				org.dbgl.util.Win3Inf.expand(f);
+				fail();
+			} catch (java.io.IOException e) {
+				assertTrue(e.getMessage().contains("wrongly"));
+			}
+		} finally {
+			org.apache.commons.io.FileUtils.deleteDirectory(tmp);
+		}
+		// the header of a real file of the disks of Windows 3.11: method 3, the size and the name read
+		byte[] real = {'K', 'W', 'A', 'J', (byte)0x88, (byte)0xF0, 0x27, (byte)0xD1, 3, 0, 0x1D, 0, 0x19, 0, 0, 0x38, 0, 0, 'M', 'C', 'I', 'C', 'D', 'A', 0, 'D', 'R', 'V', 0, 0x22, 0x12, 0x20};
+		assertTrue(org.dbgl.util.Win3Kwaj.is(real));
+		try {
+			org.dbgl.util.Win3Kwaj.expand(real, "MCICDA.DR_");
+			fail();
+		} catch (java.io.IOException e) {
+			assertTrue(e.getMessage(), e.getMessage().contains("damaged")); // (only its start is here)
+		}
+	}
+
 	/** alpha 57: MCI drivers of a setup file go into [mci]; files not next to the setup file are taken from the Windows disks */
 	@Test
 	public void testWin3InfMciAndMoreSources() throws Exception {
@@ -9368,6 +9430,20 @@ public class Dbgl0102Tests {
 			assertEquals("3.0", w30.shortVersion());
 			assertEquals("1990", w30.year());
 			assertEquals("WIN30", w30.folder());
+			// as its SETUP.INF has it: "Windows Version 3.00", the language by the names of 3.0
+			byte[] inf30 = "[data]\r\n    startup = WIN.COM\r\n    welcome = \"Microsoft Windows Version 3.00\"\r\n    deflang = ger\r\n".getBytes();
+			File dir30 = new File(tmp, "w30");
+			dir30.mkdirs();
+			Files.write(new File(dir30, "SETUP.EXE").toPath(), new byte[] {'M', 'Z'});
+			Files.write(new File(dir30, "SETUP.INF").toPath(), inf30);
+			org.dbgl.util.Win3Setup.Windows real30 = org.dbgl.util.Win3Setup.windows(dir30);
+			assertEquals("Windows Version 3.00", real30.name());
+			assertEquals("de", real30.language());
+			assertEquals("3.00", real30.shortVersion());
+			assertEquals("1990", real30.year());
+			assertFalse(real30.unattended());
+			Files.write(new File(dir30, "SETUP.INF").toPath(), new String(inf30).replace("ger", "usa").getBytes());
+			assertEquals("en", org.dbgl.util.Win3Setup.windows(dir30).language());
 			assertFalse(w30.unattended());
 			assertTrue(w.unattended() && new org.dbgl.util.Win3Setup.Windows("Windows 3.1", "3.10", "").unattended());
 			// Windows 3.11 has the SETUP.INF of 3.1: told by the time of its files (3:11, from the end of 1993)

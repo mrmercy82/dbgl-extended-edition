@@ -328,7 +328,8 @@ public final class Win3Inf {
 	public static boolean isPacked(File f) {
 		byte[] head = new byte[SZDD.length];
 		try (java.io.InputStream in = java.nio.file.Files.newInputStream(f.toPath())) {
-			return (in.readNBytes(head, 0, head.length) == head.length) && java.util.Arrays.equals(head, SZDD);
+			// alpha 57: also the later way of COMPRESS.EXE ("KWAJ"), as on the disks of Windows 3.11
+			return (in.readNBytes(head, 0, head.length) == head.length) && (java.util.Arrays.equals(head, SZDD) || Win3Kwaj.is(head));
 		} catch (IOException e) {
 			return false;
 		}
@@ -345,6 +346,14 @@ public final class Win3Inf {
 	 */
 	public static byte[] expand(File f) throws IOException {
 		byte[] in = java.nio.file.Files.readAllBytes(f.toPath());
+		if (Win3Kwaj.is(in)) {
+			byte[] unpacked = Win3Kwaj.expand(in, f.getName());
+			// a program or driver file starts with "MZ": anything else is not what Windows could load
+			String n = f.getName().toUpperCase(Locale.ROOT);
+			if ((n.matches(".*\\.(DR_|DL_|EX_|38_|DRV|DLL|EXE|386)")) && ((unpacked.length < 2) || (unpacked[0] != 'M') || (unpacked[1] != 'Z')))
+				throw new IOException("unpacked wrongly (KWAJ): " + f.getName());
+			return unpacked;
+		}
 		if ((in.length < 14) || !java.util.Arrays.equals(java.util.Arrays.copyOf(in, SZDD.length), SZDD) || (in[8] != 'A'))
 			throw new IOException("not packed with COMPRESS.EXE (SZDD): " + f.getName());
 		long size = (in[10] & 0xFFL) | ((in[11] & 0xFFL) << 8) | ((in[12] & 0xFFL) << 16) | ((in[13] & 0xFFL) << 24);
