@@ -520,7 +520,9 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			p.getConfiguration().getAutoexec().setMountingpoints(new java.util.ArrayList<>(List.of(MountFactory.createDirMount("C", drive.getPath(), null, null, null, null, null))));
 			p.setAutoexecSettings(Win3x.file(install, "SETUP.EXE").getPath(), windows.unattended() ? Win3Setup.setupParameter(): "");
 			// if the setup ends without a Windows (it refused something), DOSBox waits for a key: its message stays readable
-			p.getConfiguration().getAutoexec().setCustomSection(2, "IF NOT EXIST C:\\WINDOWS\\WIN.COM PAUSE");
+			// (a setup by hand may put Windows into another folder: no such check then)
+			if (windows.unattended())
+				p.getConfiguration().getAutoexec().setCustomSection(2, "IF NOT EXIST C:\\WINDOWS\\WIN.COM PAUSE");
 			manual_ = !windows.unattended();
 			p.setAutoexecSettings(Boolean.FALSE, Boolean.TRUE);
 			Presets.BUILT_IN.stream().filter(x -> x.key().equals("dialog.preset.win31")).findFirst().ifPresent(x -> Presets.apply(p, x));
@@ -615,7 +617,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 				profile_.setSetupFileLocation(setup.getPath());
 				profile_.setSetupParams(StringUtils.EMPTY);
 			}
-			profile_.getConfiguration().getAutoexec().setCustomSection(1, String.join(SystemUtils.EOLN, Win3Setup.prelaunch()));
+			profile_.getConfiguration().getAutoexec().setCustomSection(1, String.join(SystemUtils.EOLN, Win3Setup.prelaunch(Win3Setup.dosPath(drive_, windows))));
 			profile_.getConfiguration().getAutoexec().setCustomSection(2, StringUtils.EMPTY); // the wait of the setup run
 			change(windows, "PROGMAN.INI", Win3Setup::maximizeProgman); // the Program Manager fills the screen
 			if (noSounds_.getSelection())
@@ -715,7 +717,8 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 	}
 
 	private String soundSteps() {
-		return text_.get("dialog.win3setup.soundsteps", new Object[] {StringUtils.defaultIfBlank(dosboxSound().get("irq"), "7"), "C:\\WINDOWS"});
+		return text_.get("dialog.win3setup.soundsteps", new Object[] {StringUtils.defaultIfBlank(dosboxSound().get("irq"), "7"),
+			winCom_ != null ? Win3Setup.dosPath(drive_, winCom_.getParentFile()): "C:\\WINDOWS"});
 	}
 
 	/**

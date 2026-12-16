@@ -61,7 +61,7 @@ public final class BackupManager {
 	 * alpha 55: a lasting backup of a shared Windows 3.x put back into the folder it is from (the present folder is renamed,
 	 * not deleted); not while a game is being installed under that Windows
 	 */
-	private static void restoreWindows3x(Shell dlg, File zip) {
+	public static void restoreWindows3x(Shell dlg, File zip) {
 		File target = org.dbgl.util.Win3Shared.restoreTarget(zip);
 		if (target == null) {
 			Mess_.on(dlg).key("dialog.backups.windows3x.notarget", new Object[] {zip.getPath()}).warning();

@@ -137,6 +137,16 @@ Geändert
   Schlägt das Einrichten fehl, bleibt kein halb angelegter Ordner zurück, und
   das Fenster lässt sich nicht schließen, solange DOSBox für es läuft. Ein
   Ordner mit vielen großen Downloads wird schneller durchsucht.
+  Windows wird auch gefunden, wenn ein Setup von Hand (Windows 3.0) es in
+  einen anderen Ordner als C:\WINDOWS gelegt hat; PATH und TEMP des Profils
+  nennen dann diesen Ordner.
+- Treiber von Windows 3.x: „Letzte Sicherung zurückspielen...“ holt den
+  Windows-Ordner aus der letzten Sicherung zurück (der jetzige Ordner wird
+  umbenannt, nicht gelöscht). Bei einem Windows 3.0 bietet DBGL die Sicherung
+  vor dem Eintragen immer an, auch wenn die Frage in den Einstellungen
+  abgeschaltet ist: Dort hilft das Zurückbenennen von SYSTEM.INI nicht.
+  Der Hinweis aus alpha 56, das Eintragen von Treibern sei noch nicht ganz
+  ausgereift, gilt nicht mehr.
 - Treiber von Windows 3.x: DBGL entpackt jetzt auch Dateien, die auf die
   spätere Art von COMPRESS.EXE gepackt sind ("KWAJ", so auf den Disketten von
   Windows 3.11). Damit lässt sich dort der Treiber für Audio-CDs nachholen.

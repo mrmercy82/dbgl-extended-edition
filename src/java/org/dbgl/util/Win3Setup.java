@@ -321,7 +321,18 @@ public final class Win3Setup {
 
 	/** what the setup of Windows would put into AUTOEXEC.BAT: before Windows starts, in the profile */
 	public static List<String> prelaunch() {
-		return List.of("SET PATH=%PATH%;C:\\WINDOWS", "SET TEMP=C:\\WINDOWS\\TEMP");
+		return prelaunch("C:\\WINDOWS");
+	}
+
+	/** the same for a Windows in another folder of drive C (a setup by hand lets the user choose it) */
+	public static List<String> prelaunch(String windows) {
+		return List.of("SET PATH=%PATH%;" + windows, "SET TEMP=" + windows + "\\TEMP");
+	}
+
+	/** the folder of Windows as DOSBox names it (C:\WINDOWS, also where the name is none of DOS) */
+	public static String dosPath(File drive, File windows) {
+		String path = Win3Extras.dosPath(drive, windows);
+		return path != null ? path: "C:\\WINDOWS";
 	}
 
 	/**
@@ -349,7 +360,30 @@ public final class Win3Setup {
 
 	/** WIN.COM of the Windows the setup installed on this drive C, null while there is none (with its SYSTEM.INI) */
 	public static File installed(File drive) {
-		File windows = Win3x.folder(drive, "WINDOWS");
+		File winCom = winCom(Win3x.folder(drive, "WINDOWS"));
+		if (winCom != null)
+			return winCom;
+		// a setup by hand (Windows 3.0) lets the user choose the folder: any folder of the drive, or one in a folder of it
+		File[] folders = drive.listFiles(File::isDirectory);
+		if (folders == null)
+			return null;
+		java.util.Arrays.sort(folders);
+		for (File f: folders)
+			if (!f.getName().equalsIgnoreCase(INSTALL) && ((winCom = winCom(f)) != null))
+				return winCom;
+		for (File f: folders) {
+			File[] inner = f.getName().equalsIgnoreCase(INSTALL) ? null: f.listFiles(File::isDirectory);
+			if (inner == null)
+				continue;
+			java.util.Arrays.sort(inner);
+			for (File g: inner)
+				if ((winCom = winCom(g)) != null)
+					return winCom;
+		}
+		return null;
+	}
+
+	private static File winCom(File windows) {
 		if (windows == null)
 			return null;
 		File winCom = Win3x.file(windows, "WIN.COM");

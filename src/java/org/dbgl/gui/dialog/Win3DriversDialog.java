@@ -60,7 +60,7 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	/** the folder over the Windows folder in the overlay of the profile, or null */
 	private File over_;
 	private Label display_, displayDosbox_, displayState_, sound_, soundDosbox_, soundState_;
-	private Button sync_, setup_, s3_, sb16_;
+	private Button sync_, setup_, restore_, s3_, sb16_;
 	// alpha 55: the drivers the setup files offer (SETUP.INF of Windows, OEMSETUP.INF of a driver disk)
 	private org.eclipse.swt.widgets.Combo infDisplay_, infSound_;
 	private Button infDisplayEnter_, infSoundEnter_;
@@ -199,6 +199,14 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		Label setupInfo = label(setup);
 		setupInfo.setText(text_.get("dialog.win3drivers.setupinfo"));
 		setup_ = button(setup, "dialog.win3drivers.setup", this::startSetup);
+		// alpha 57: the last backup of this Windows folder put back from here, where a driver made Windows fail
+		restore_ = button(setup, "dialog.win3drivers.restore", () -> {
+			File last = over_ != null ? null: org.dbgl.util.Win3Shared.lastWindowsBackup(in_.dir(), org.dbgl.service.BackupService.backupDir());
+			if (last != null) {
+				org.dbgl.gui.controls.BackupManager.restoreWindows3x(shell_, last);
+				refresh();
+			}
+		});
 
 		Group experimental = group("dialog.win3drivers.experimentalgroup");
 		Label expInfo = label(experimental);
@@ -264,6 +272,8 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	/** what Windows and DOSBox are set to now, and which buttons there is something to do for */
 	private void refresh() {
 		in_ = Win3x.over(Win3x.of(winCom_), over_);
+		if (restore_ != null)
+			restore_.setEnabled((over_ == null) && (org.dbgl.util.Win3Shared.lastWindowsBackup(in_.dir(), org.dbgl.service.BackupService.backupDir()) != null));
 		String drv = StringUtils.defaultIfBlank(in_.system().get("boot", "display.drv"), "-");
 		String desc = in_.system().get("boot.description", "display.drv");
 		display_.setText(text_.get("dialog.win3drivers.display", new Object[] {StringUtils.isBlank(desc) ? drv: drv + " (" + desc.strip() + ")"}));
@@ -710,9 +720,11 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	 */
 	private boolean backupFirst() {
 		// alpha 57: a Windows 3.0 mostly does not start any more with drivers and programs for 3.1: said before anything changes
-		if (Win3Extras.windows30(in_.dir()) && !Mess_.on(shell_).key("dialog.win3drivers.win30").confirm())
+		boolean windows30 = Win3Extras.windows30(in_.dir());
+		if (windows30 && !Mess_.on(shell_).key("dialog.win3drivers.win30").confirm())
 			return false;
-		if ((over_ != null) || !settings_.getBooleanValue("backup", "win3ask")) // (turned off in the settings)
+		// (turned off in the settings - but asked all the same for Windows 3.0: only the whole folder brings that one back)
+		if ((over_ != null) || (!windows30 && !settings_.getBooleanValue("backup", "win3ask")))
 			return true;
 		File windows = in_.dir();
 		File backups = org.dbgl.service.BackupService.backupDir();

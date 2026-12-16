@@ -132,6 +132,16 @@ Changed
   If setting up fails, no half-made folder stays behind, and the window
   cannot be closed while DOSBox runs for it. A folder with many large
   downloads is searched faster.
+  Windows is also found when a setup by hand (Windows 3.0) has put it into a
+  folder other than C:\WINDOWS; PATH and TEMP of the profile name that folder
+  then.
+- Drivers of Windows 3.x: "Put back the last backup..." brings the Windows
+  folder back from the last backup (the present folder is renamed, not
+  deleted). For a Windows 3.0 DBGL always offers the backup before entering
+  a driver, also when the question is turned off in the settings: renaming
+  SYSTEM.INI back does not help there.
+  The note of alpha 56 that entering drivers is not quite mature yet no
+  longer holds.
 - Drivers of Windows 3.x: DBGL now also unpacks files packed the later way of
   COMPRESS.EXE ("KWAJ", as on the disks of Windows 3.11). With that the driver
   for audio CDs can be added there.

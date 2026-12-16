@@ -9520,6 +9520,19 @@ public class Dbgl0102Tests {
 			assertNull(org.dbgl.util.Win3Setup.installed(out3));
 			Files.write(new File(out3, "WINDOWS/SYSTEM.INI").toPath(), new byte[] {1});
 			assertEquals("win.com", org.dbgl.util.Win3Setup.installed(out3).getName());
+			// a setup by hand may put Windows elsewhere: found in another folder of the drive, never in the installation files
+			File hand = new File(tmp, "hand");
+			new File(hand, "INSTALL").mkdirs();
+			Files.write(new File(hand, "INSTALL/WIN.COM").toPath(), new byte[] {1});
+			Files.write(new File(hand, "INSTALL/SYSTEM.INI").toPath(), new byte[] {1});
+			assertNull(org.dbgl.util.Win3Setup.installed(hand));
+			new File(hand, "WIN30").mkdirs();
+			Files.write(new File(hand, "WIN30/WIN.COM").toPath(), new byte[] {1});
+			Files.write(new File(hand, "WIN30/SYSTEM.INI").toPath(), new byte[] {1});
+			assertEquals("WIN30", org.dbgl.util.Win3Setup.installed(hand).getParentFile().getName());
+			assertEquals("C:\\WIN30", org.dbgl.util.Win3Setup.dosPath(hand, new File(hand, "WIN30")));
+			assertEquals(List.of("SET PATH=%PATH%;C:\\WIN30", "SET TEMP=C:\\WIN30\\TEMP"), org.dbgl.util.Win3Setup.prelaunch("C:\\WIN30"));
+			assertEquals(org.dbgl.util.Win3Setup.prelaunch("C:\\WINDOWS"), org.dbgl.util.Win3Setup.prelaunch());
 		} finally {
 			org.apache.commons.io.FileUtils.deleteDirectory(tmp);
 		}

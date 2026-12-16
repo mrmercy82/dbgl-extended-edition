@@ -85,6 +85,9 @@ versions above.
   - Windows 3.0 has no setup that runs by itself: DBGL starts it for you to
     go through by hand. The drivers and extra programs are for Windows 3.1
     and later; for 3.0 the assistant sets up Windows only.
+    If you enter a driver later all the same: DBGL offers a backup of the
+    Windows folder first; "Put back the last backup..." in the drivers
+    window brings it back if Windows does not start any more.
   - Sound: DBGL shows what to enter in the setup of Creative and starts it.
     The steps stay readable in the window of DBGL. Then Windows starts once
     so that the setup finishes there: when it is done, close the Program
