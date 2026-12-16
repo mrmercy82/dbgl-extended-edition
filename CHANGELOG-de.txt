@@ -91,6 +91,14 @@ Geändert
   Häkchen, was dieses Windows hat (Video for Windows, Joystick-Treiber, WinG,
   Win32s, QuickTime, Treiber für Audio-CDs). "Fehlendes nachinstallieren..."
   holt den Rest aus einem Ordner mit den Downloads nach, so wie der Assistent.
+  Hinter jedem installierten Eintrag steht die Version, die seine Datei nennt.
+- Treiber von Windows 3.x: Die Listen für Grafik und Sound nennen den Treiber,
+  den dieses Windows gerade nutzt ("aktiv"), und haben ihn vorgewählt. Kennt
+  ihn keine Setup-Datei, steht er als eigene Zeile am Ende. Die Gruppen stehen
+  jetzt in dieser Folge: Grafik, Sound, Zusatzprogramme, Treiber aus einer
+  Setup-Datei, Windows-Setup, Experimentell.
+- Ein Spiel mit gemeinsamem Windows 3.x bekommt joystick timed=false, wenn in
+  diesem Windows der Joystick-Treiber eingetragen ist.
 - Die Anleitung "Windows 3.x einrichten" in der Hilfe beschreibt jetzt den
   Weg mit dem Assistenten und nennt die empfohlenen Archive mit ihrer
   SHA-256.

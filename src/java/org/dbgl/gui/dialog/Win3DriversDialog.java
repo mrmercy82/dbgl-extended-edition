@@ -143,10 +143,12 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		soundState_ = label(sound);
 		sync_ = button(sound, "dialog.win3drivers.syncsound", () -> write(Win3Drivers.soundToDosbox(in_, dosboxSound()), false));
 
-		Group setup = group("dialog.win3drivers.setupgroup");
-		Label setupInfo = label(setup);
-		setupInfo.setText(text_.get("dialog.win3drivers.setupinfo"));
-		setup_ = button(setup, "dialog.win3drivers.setup", this::startSetup);
+		// alpha 57: the runtime programs and small drivers many games need - what this Windows has, and the rest on request
+		Group extras = group("dialog.win3drivers.extrasgroup");
+		Label extrasInfo = label(extras);
+		extrasInfo.setText(text_.get(over_ == null ? "dialog.win3drivers.extrasinfo": "dialog.win3drivers.extrasshared"));
+		extras_ = label(extras);
+		extrasAdd_ = button(extras, "dialog.win3drivers.extrasadd", this::addExtras);
 
 		Group inf = group("dialog.win3drivers.infgroup");
 		Label infInfo = label(inf);
@@ -186,12 +188,10 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		infDisplay_.addListener(SWT.Selection, e -> infButtons());
 		infSound_.addListener(SWT.Selection, e -> infButtons());
 
-		// alpha 57: the runtime programs and small drivers many games need - what this Windows has, and the rest on request
-		Group extras = group("dialog.win3drivers.extrasgroup");
-		Label extrasInfo = label(extras);
-		extrasInfo.setText(text_.get(over_ == null ? "dialog.win3drivers.extrasinfo": "dialog.win3drivers.extrasshared"));
-		extras_ = label(extras);
-		extrasAdd_ = button(extras, "dialog.win3drivers.extrasadd", this::addExtras);
+		Group setup = group("dialog.win3drivers.setupgroup");
+		Label setupInfo = label(setup);
+		setupInfo.setText(text_.get("dialog.win3drivers.setupinfo"));
+		setup_ = button(setup, "dialog.win3drivers.setup", this::startSetup);
 
 		Group experimental = group("dialog.win3drivers.experimentalgroup");
 		Label expInfo = label(experimental);
@@ -287,11 +287,14 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		for (Win3Extras.Kind kind: Win3Extras.PROGRAMS) {
 			boolean has = Win3Extras.installed(kind, in_.dir());
 			missing |= !has;
-			lines.append(has ? YES: NO).append(extraTitle(kind)).append('\n');
+			String version = has ? Win3Extras.installedVersion(kind, in_.dir()): "";
+			lines.append(has ? YES: NO).append(extraTitle(kind)).append(version.isEmpty() ? "": " " + version).append('\n');
 		}
 		boolean cd = Win3Extras.cdAudioInstalled(in_.dir());
 		String cdTitle = text_.get("dialog.win3drivers.cdaudio");
-		lines.append(cd ? YES: NO).append(cdTitle.substring(0, 1).toUpperCase()).append(cdTitle.substring(1));
+		File cdSystem = Win3x.folder(in_.dir(), "SYSTEM");
+		String cdVersion = cd && (cdSystem != null) ? Win3Extras.fileVersion(Win3x.file(cdSystem, "MCICDA.DRV")): "";
+		lines.append(cd ? YES: NO).append(cdTitle.substring(0, 1).toUpperCase()).append(cdTitle.substring(1)).append(cdVersion.isEmpty() ? "": " " + cdVersion);
 		extras_.setText(lines.toString());
 		extrasAdd_.setEnabled((over_ == null) && (missing || !cd) && (driveC() != null));
 		contents_.layout(true, true);
@@ -457,8 +460,23 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		}
 		infDisplays_ = displays;
 		infSounds_ = sounds;
-		fill(infDisplay_, displays);
-		fill(infSound_, sounds);
+		// alpha 57: each list names what this Windows uses now, and has it chosen; if no setup file has it, as a line of its own
+		String drv = StringUtils.defaultString(in_.system().get("boot", "display.drv")), desc = StringUtils.defaultString(in_.system().get("boot.description", "display.drv")).strip();
+		java.util.Set<Integer> activeDisplays = new java.util.TreeSet<>(), activeSounds = new java.util.TreeSet<>();
+		for (int i = 0; (i < displays.size()) && activeDisplays.isEmpty(); i++)
+			if (!desc.isEmpty() && displays.get(i).description().strip().equalsIgnoreCase(desc))
+				activeDisplays.add(i);
+		java.util.Set<String> used = new java.util.TreeSet<>();
+		for (String v: in_.system().section("drivers").values())
+			used.add(v.strip().toLowerCase(java.util.Locale.ROOT));
+		for (int i = 0; i < sounds.size(); i++) {
+			List<Change> own = sounds.get(i).changes().stream().filter(c -> c.section().equalsIgnoreCase("drivers")).toList();
+			if (!own.isEmpty() && own.stream().allMatch(c -> used.contains(c.value().strip().toLowerCase(java.util.Locale.ROOT))))
+				activeSounds.add(i);
+		}
+		String wave = StringUtils.defaultString(in_.system().get("drivers", "wave")).strip();
+		fill(infDisplay_, displays, activeDisplays, drv.isBlank() ? null: desc.isEmpty() ? drv: drv + " (" + desc + ")");
+		fill(infSound_, sounds, activeSounds, wave.isEmpty() ? null: wave);
 		infState_.setText(displays.isEmpty() && sounds.isEmpty() ? text_.get("dialog.win3drivers.infempty")
 				: text_.get("dialog.win3drivers.inffound", new Object[] {texts.keySet().stream().map(File::getName).distinct().collect(Collectors.joining(", "))}));
 		infButtons();
@@ -504,16 +522,39 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	}
 
 	/** the drivers by their description, those whose files are not all there marked; the one chosen before stays chosen */
-	private void fill(org.eclipse.swt.widgets.Combo combo, List<org.dbgl.util.Win3Inf.Driver> drivers) {
-		String was = combo.getText();
+	/**
+	 * The list of a kind of driver: those of the setup files, the ones this Windows uses now marked as active; if none of them
+	 * is, what Windows uses as a last line of its own (it cannot be entered: there is no setup file for it). What was chosen
+	 * stays chosen, else the active one is.
+	 */
+	private void fill(org.eclipse.swt.widgets.Combo combo, List<org.dbgl.util.Win3Inf.Driver> drivers, java.util.Set<Integer> active, String current) {
+		int was = combo.getSelectionIndex();
+		String wasText = (was >= 0) && (was < combo.getItemCount()) ? plain(combo.getItem(was)): null;
+		String mark = " - " + text_.get("dialog.win3drivers.active");
 		List<File> system = systemFolders(), windows = windowsFolders();
-		String[] items = drivers.stream().map(d -> org.dbgl.util.Win3Inf.files(d, system, windows).complete() ? d.description()
-				: text_.get("dialog.win3drivers.infincomplete", new Object[] {d.description()})).toArray(String[]::new);
-		combo.setItems(items);
-		int i = java.util.Arrays.asList(items).indexOf(was);
-		if (i >= 0)
-			combo.select(i);
-		combo.setEnabled(items.length > 0);
+		List<String> items = new java.util.ArrayList<>();
+		for (int i = 0; i < drivers.size(); i++) {
+			org.dbgl.util.Win3Inf.Driver d = drivers.get(i);
+			String item = org.dbgl.util.Win3Inf.files(d, system, windows).complete() ? d.description(): text_.get("dialog.win3drivers.infincomplete", new Object[] {d.description()});
+			items.add(active.contains(i) ? item + mark: item);
+		}
+		if (active.isEmpty() && (current != null))
+			items.add(current + mark);
+		combo.setItems(items.toArray(String[]::new));
+		int select = -1;
+		for (int i = 0; (i < items.size()) && (select < 0); i++)
+			if (plain(items.get(i)).equals(wasText))
+				select = i;
+		if (select < 0)
+			select = !active.isEmpty() ? active.iterator().next(): current != null ? items.size() - 1: -1;
+		if (select >= 0)
+			combo.select(select);
+		combo.setEnabled(!items.isEmpty());
+	}
+
+	/** an entry of a list without the mark of the active one */
+	private String plain(String item) {
+		return org.apache.commons.lang3.Strings.CS.removeEnd(item, " - " + text_.get("dialog.win3drivers.active"));
 	}
 
 	private List<File> systemFolders() {
@@ -521,8 +562,9 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	}
 
 	private void infButtons() {
-		infDisplayEnter_.setEnabled(infDisplay_.getSelectionIndex() >= 0);
-		infSoundEnter_.setEnabled(infSound_.getSelectionIndex() >= 0);
+		// the line of what Windows uses now without a setup file (the last one) is to see, not to enter
+		infDisplayEnter_.setEnabled((infDisplay_.getSelectionIndex() >= 0) && (infDisplay_.getSelectionIndex() < infDisplays_.size()));
+		infSoundEnter_.setEnabled((infSound_.getSelectionIndex() >= 0) && (infSound_.getSelectionIndex() < infSounds_.size()));
 	}
 
 	/**

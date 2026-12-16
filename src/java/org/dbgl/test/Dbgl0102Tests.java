@@ -9183,6 +9183,12 @@ public class Dbgl0102Tests {
 		} finally {
 			org.apache.commons.io.FileUtils.deleteDirectory(tmp);
 		}
+		// the version a file of Windows names for itself: text of one byte a character (16 bit) or of two (32 bit)
+		byte[] narrow = "MZ....VS_VERSION_INFO\0\0FileDescription\0Video\0\0\0FileVersion\0\0\0\0001.10.00.0026\0\0ProductVersion\0001.1\0".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+		assertEquals("1.10.00.0026", org.dbgl.util.Win3Extras.fileVersion(narrow));
+		assertEquals("1, 30, 172, 0".replace(", ", "."), org.dbgl.util.Win3Extras.fileVersion("xxFileVersion\0001, 30, 172, 0\0".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1)));
+		assertEquals("4.0.1381", org.dbgl.util.Win3Extras.fileVersion("..FileVersion\0\0004.0.1381\0".getBytes(java.nio.charset.StandardCharsets.UTF_16LE)));
+		assertEquals("", org.dbgl.util.Win3Extras.fileVersion("no version here, FileVersion\0\0\0\0\0\0\0\0\0\0\0\0".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1)));
 		// what a Windows has: the programs by a file in SYSTEM, the two drivers by their lines in SYSTEM.INI
 		File win = Files.createTempDirectory("dbgl-w3i").toFile();
 		try {

@@ -120,6 +120,46 @@ public final class Win3Extras {
 		return (name != null) && (system != null) && (Win3x.file(system, name) != null);
 	}
 
+	/**
+	 * The version a program or driver file of Windows names for itself ("FileVersion" of its version resource, as text of one
+	 * byte or of two bytes a character); "" if it names none.
+	 */
+	public static String fileVersion(File file) {
+		try {
+			if ((file == null) || !file.isFile() || (file.length() > 16L * 1024 * 1024))
+				return "";
+			return fileVersion(Files.readAllBytes(file.toPath()));
+		} catch (IOException e) {
+			return "";
+		}
+	}
+
+	public static String fileVersion(byte[] data) {
+		String text = new String(data, java.nio.charset.StandardCharsets.ISO_8859_1);
+		for (String key: new String[] {"FileVersion\0", "F\0i\0l\0e\0V\0e\0r\0s\0i\0o\0n\0\0\0"}) {
+			boolean wide = key.length() > 12;
+			for (int at = text.indexOf(key); at >= 0; at = text.indexOf(key, at + 1)) {
+				int i = at + key.length();
+				while ((i < text.length()) && (text.charAt(i) == 0) && (i < at + key.length() + 8))
+					i++;
+				StringBuilder sb = new StringBuilder();
+				for (; (i < text.length()) && (text.charAt(i) != 0) && (sb.length() < 24); i += wide ? 2: 1)
+					sb.append(text.charAt(i));
+				String v = sb.toString().strip();
+				if (v.matches("[0-9][0-9A-Za-z .,()-]{0,22}"))
+					return v.replaceAll("\\s*,\\s*", ".");
+			}
+		}
+		return "";
+	}
+
+	/** the version of what is installed: of its file in the folder SYSTEM; "" if not installed or the file names none */
+	public static String installedVersion(Kind kind, File windows) {
+		String name = kind == Kind.JOYSTICK ? "IBMJOY.DRV": installedFile(kind);
+		File system = Win3x.folder(windows, "SYSTEM");
+		return (name == null) || (system == null) ? "": fileVersion(Win3x.file(system, name));
+	}
+
 	public static boolean cdAudioInstalled(File windows) {
 		return hasCdAudio(systemIni(windows));
 	}

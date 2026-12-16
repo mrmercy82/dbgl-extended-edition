@@ -85,7 +85,15 @@ Changed
 - Drivers of Windows 3.x: a new group "Extra programs" shows with ticks what
   this Windows has (Video for Windows, joystick driver, WinG, Win32s,
   QuickTime, driver for audio CDs). "Install what is missing..." adds the
-  rest from a folder with the downloads, as the assistant does.
+  rest from a folder with the downloads, as the assistant does. Each entry
+  that is installed is followed by the version its file names.
+- Drivers of Windows 3.x: the lists for display and sound name the driver this
+  Windows uses now ("active") and have it chosen. If no setup file knows it,
+  it is a line of its own at the end. The groups are now in this order:
+  display, sound, extra programs, drivers from a setup file, Windows Setup,
+  experimental.
+- A game with a shared Windows 3.x gets joystick timed=false if the joystick
+  driver is entered in that Windows.
 - The guide "Setting up Windows 3.x" in Help now describes the way with the
   assistant and names the recommended archives with their SHA-256.
 
