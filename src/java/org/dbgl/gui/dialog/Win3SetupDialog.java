@@ -64,10 +64,12 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 	private static final String SETTING = "win3setup";
 
 	private final List<DosboxVersion> versions_;
+	private static final String MACHINE = "svga_s3"; // the graphics card the preset for Windows 3.x gives the profile
 	private Text source_, title_, target_, display_, sound_, extras_;
 	private String planned_; // the fields the plan was made for (archives are read and hashed once, not at every key)
 	private java.util.Map<Win3Extras.Kind, Win3Extras.Found> plan_ = new java.util.EnumMap<>(Win3Extras.Kind.class);
 	private String planError_;
+	private final List<Win3Extras.Found> moreDisplays_ = new java.util.ArrayList<>(); // display drivers besides the one suggested: placed, to choose later
 	private final java.util.Map<Win3Extras.Kind, File> placed_ = new java.util.EnumMap<>(Win3Extras.Kind.class);
 	private final java.util.Deque<Win3Extras.Kind> pending_ = new java.util.ArrayDeque<>();
 	private final List<String> extrasDone_ = new java.util.ArrayList<>();
@@ -273,15 +275,30 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		planned_ = key;
 		plan_.clear();
 		planError_ = null;
+		moreDisplays_.clear();
+		List<Win3Extras.Found> displays = new java.util.ArrayList<>();
 		File extras = chosen(extras_);
 		if (extras != null) {
 			for (Win3Extras.Found f: Win3Extras.scan(extras))
-				plan_.put(f.kind(), f);
-			if (plan_.isEmpty())
+				if (f.kind() == Win3Extras.Kind.DISPLAY)
+					displays.add(f);
+				else
+					plan_.put(f.kind(), f);
+			if (plan_.isEmpty() && displays.isEmpty())
 				planError_ = text_.get("dialog.win3setup.noextras", new Object[] {extras.getPath()});
 		}
 		driver(chosen(display_), Win3Extras.Kind.DISPLAY, "dialog.win3setup.nodisplay");
 		driver(chosen(sound_), Win3Extras.Kind.SOUND, "dialog.win3setup.nosound");
+		// of several display drivers the one for the graphics card of the new profile (S3) is suggested and entered; the
+		// others (for the other cards of DOSBox) are placed next to it, to choose in the drivers window later
+		// (a single driver DBGL cannot tell the card of is taken as the user's choice)
+		for (Win3Extras.Found f: displays) {
+			String machine = Win3Extras.machine(f);
+			if (!plan_.containsKey(Win3Extras.Kind.DISPLAY) && (MACHINE.equals(machine) || ((machine == null) && (displays.size() == 1))))
+				plan_.put(Win3Extras.Kind.DISPLAY, f);
+			else if (!f.source().equals(chosen(display_)))
+				moreDisplays_.add(f);
+		}
 	}
 
 	private void driver(File chosen, Win3Extras.Kind kind, String missing) {
@@ -307,6 +324,8 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		Win3Extras.Found display = plan_.get(Win3Extras.Kind.DISPLAY), sound = plan_.get(Win3Extras.Kind.SOUND);
 		if (display != null)
 			sb.append('\n').append(text_.get("dialog.win3setup.founddisplay", new Object[] {display.source().getName(), named(display)}));
+		for (Win3Extras.Found f: moreDisplays_)
+			sb.append('\n').append(text_.get("dialog.win3setup.founddisplay", new Object[] {f.source().getName(), named(f)}));
 		if (sound != null)
 			sb.append('\n').append(text_.get("dialog.win3setup.foundsound", new Object[] {sound.source().getName(), named(sound)}));
 		List<String> extras = new java.util.ArrayList<>();
@@ -461,6 +480,9 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 				if ((holds != null) || driver)
 					placed_.put(f.kind(), holds != null ? holds: target);
 			}
+			int nth = 1;
+			for (Win3Extras.Found f: moreDisplays_)
+				Win3Extras.place(f, new File(drive, Win3Extras.displayFolder(f, nth++)));
 			displayDir_ = placed_.get(Win3Extras.Kind.DISPLAY);
 			soundDir_ = placed_.get(Win3Extras.Kind.SOUND);
 			DosboxVersion dv = versions_.get(Math.max(0, dosbox_.getSelectionIndex()));

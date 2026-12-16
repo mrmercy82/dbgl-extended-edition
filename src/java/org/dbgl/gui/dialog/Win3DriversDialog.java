@@ -434,6 +434,15 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 			folders.add(over_);
 		folders.add(in_.dir());
 		folders.addAll(infFolders_);
+		// alpha 57: the folders of drivers on drive C (C:\\DRIVERS, where the assistant puts them) count without being chosen
+		// each time, so all the resolutions of the driver in use and the drivers for other graphics cards are there to choose
+		File drive = driveC(), drivers = drive == null ? null: Win3x.folder(drive, "DRIVERS");
+		if (drivers != null)
+			try (java.util.stream.Stream<java.nio.file.Path> walk = java.nio.file.Files.walk(drivers.toPath(), 2)) {
+				walk.map(java.nio.file.Path::toFile).filter(File::isDirectory).sorted().filter(f -> !folders.contains(f) && !org.dbgl.util.Win3Inf.infs(f).isEmpty()).forEach(folders::add);
+			} catch (IOException | RuntimeException e) {
+				// without them then
+			}
 		String fonts = null; // SETUP.INF of Windows has the fonts for each resolution; a driver disk often has none
 		List<org.dbgl.util.Win3Inf.Driver> displays = new java.util.ArrayList<>(), sounds = new java.util.ArrayList<>();
 		java.util.Map<File, String> texts = new java.util.LinkedHashMap<>();

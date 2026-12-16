@@ -52,10 +52,17 @@ public final class Win3Extras {
 	}
 
 	/** an archive the guide recommends: its name as downloaded, its SHA-256, what it is */
-	public record Known(String file, String sha256, Kind kind) {
+	public record Known(String file, String sha256, Kind kind, String folder, String machine) {
+		Known(String file, String sha256, Kind kind) {
+			this(file, sha256, kind, null, null);
+		}
 	}
 
-	public static final List<Known> KNOWN = List.of(new Known("s3drivers.zip", "40c0172d9f727bcfe0e6388e59bd15786d26a3712672291ee2b85657ea317318", Kind.DISPLAY),
+	public static final List<Known> KNOWN = List.of(new Known("s3drivers.zip", "40c0172d9f727bcfe0e6388e59bd15786d26a3712672291ee2b85657ea317318", Kind.DISPLAY, "DRIVERS/VIDEO", "svga_s3"),
+		// display drivers for the other graphics cards of DOSBox: with the folder they get and the machine they are for
+		new Known("paradise", "67d392ec7a8ea1ef8ce5608377f30934f0829c239fb97c57b09a6858a1821bfe", Kind.DISPLAY, "DRIVERS/PARADISE", "svga_paradise"),
+		new Known("et4win31", "f119d69a89d16d9d835e38b1117cbc4b23232c3454db04b739df203b8ba35b00", Kind.DISPLAY, "DRIVERS/ET3000", "svga_et3000"),
+		new Known("et40001", "7fef5a4faa9095cc97fcfe704aecdd8962d90eb80ee4de3cd33713dae8e023ba", Kind.DISPLAY, "DRIVERS/ET4000", "svga_et4000"),
 		new Known("SB16W3x.zip", "fc860c8da651f3bfd54100fac2ac52b12ec19c6f3b28a82c3f389a1db7550473", Kind.SOUND),
 		new Known("IBMJOY.zip", "fd37bccce006e5ef9ca43eaa9f959e227cb0ae524ef857e15bb2e49868a20487", Kind.JOYSTICK),
 		new Known("VFW11E.zip", "0f850efa3735e6e8dc83e68b4b9f2e6dd16471bd831cd0add66eb2fda3faaf5b", Kind.VFW),
@@ -306,6 +313,7 @@ public final class Win3Extras {
 	 */
 	public static List<Found> scan(File folder) {
 		Map<Kind, Found> result = new java.util.EnumMap<>(Kind.class);
+		List<Found> displays = new ArrayList<>(); // all of them: a Windows can have the drivers of several graphics cards to choose from
 		if ((folder == null) || !folder.isDirectory())
 			return List.of();
 		File[] all = folder.listFiles();
@@ -316,18 +324,71 @@ public final class Win3Extras {
 			if (f.isFile())
 				own.add(f.getName());
 		Kind self = kindOf(own);
-		if (self != null)
+		if (self == Kind.DISPLAY)
+			displays.add(new Found(self, folder, false, false, true));
+		else if (self != null)
 			result.put(self, new Found(self, folder, false, false, true));
 		java.util.Arrays.sort(all, Comparator.comparing(f -> f.getName().toLowerCase(Locale.ROOT)));
 		for (File f: all) {
 			Found found = f.isDirectory() || archiveName(f) ? inspect(f): null;
 			if (found == null)
 				continue;
+			if (found.kind() == Kind.DISPLAY) {
+				if (found.readable())
+					displays.add(found);
+				continue;
+			}
 			Found was = result.get(found.kind());
 			if ((was == null) || (rank(found) > rank(was)))
 				result.put(found.kind(), found);
 		}
-		return new ArrayList<>(result.values());
+		displays.sort(Comparator.comparing((Found f) -> -rank(f)));
+		List<Found> list = new ArrayList<>(displays);
+		list.addAll(result.values());
+		return list;
+	}
+
+	/**
+	 * The folder on the new drive C for a display driver: the one of the archive DBGL knows, else DRIVERS/VIDEO for the first
+	 * and DRIVERS/VIDEO2, ... for further ones.
+	 */
+	public static String displayFolder(Found found, int nth) {
+		Known known = found.archive() ? known(found.source()): null;
+		return (known != null) && (known.folder() != null) ? known.folder(): nth == 0 ? "DRIVERS/VIDEO": "DRIVERS/VIDEO" + (nth + 1);
+	}
+
+	/**
+	 * The graphics card of DOSBox (machine=) a display driver is for: the one of the archive DBGL knows, else svga_s3 if its
+	 * setup file names S3 cards; null if DBGL cannot tell.
+	 */
+	public static String machine(Found found) {
+		Known known = found.archive() ? known(found.source()): null;
+		if (known != null)
+			return known.machine();
+		return java.util.regex.Pattern.compile("(?i)\\bS3\\b|\\bTrio|\\bViRGE").matcher(setupFile(found)).find() ? "svga_s3": null;
+	}
+
+	/** OEMSETUP.INF of a display driver, from its folder or its archive; "" if it cannot be read */
+	private static String setupFile(Found found) {
+		try {
+			if (!found.archive()) {
+				File dir = holding(found.source(), "OEMSETUP.INF", 0), inf = dir == null ? null: Win3x.file(dir, "OEMSETUP.INF");
+				return (inf == null) || (inf.length() > 1024 * 1024) ? "": new String(Files.readAllBytes(inf.toPath()), java.nio.charset.StandardCharsets.ISO_8859_1);
+			}
+			try (ZipFile zip = new ZipFile(found.source())) {
+				for (Enumeration<? extends ZipEntry> e = zip.entries(); e.hasMoreElements();) {
+					ZipEntry entry = e.nextElement();
+					String name = entry.getName().replace('\\', '/');
+					if (!entry.isDirectory() && name.substring(name.lastIndexOf('/') + 1).equalsIgnoreCase("OEMSETUP.INF"))
+						try (InputStream in = zip.getInputStream(entry)) {
+							return new String(in.readNBytes(1024 * 1024), java.nio.charset.StandardCharsets.ISO_8859_1);
+						}
+				}
+			}
+		} catch (IOException | RuntimeException e) {
+			// as not readable
+		}
+		return "";
 	}
 
 	private static int rank(Found f) {

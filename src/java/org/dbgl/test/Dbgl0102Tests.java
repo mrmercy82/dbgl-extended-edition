@@ -9162,7 +9162,23 @@ public class Dbgl0102Tests {
 			assertTrue(found.get(org.dbgl.util.Win3Extras.Kind.WIN32S).archive() && !found.get(org.dbgl.util.Win3Extras.Kind.WIN32S).recognized());
 			assertFalse(found.get(org.dbgl.util.Win3Extras.Kind.VFW).archive());
 			assertNull(org.dbgl.util.Win3Extras.known(new File(all, "Win32s.zip"))); // not the recommended archive: its SHA-256 differs
-			assertEquals(7, org.dbgl.util.Win3Extras.KNOWN.size());
+			assertEquals(10, org.dbgl.util.Win3Extras.KNOWN.size());
+			assertEquals(10, org.dbgl.util.Win3Extras.KNOWN.stream().map(org.dbgl.util.Win3Extras.Known::sha256).distinct().count());
+			// display drivers: all of a folder are found (a Windows can have those of several graphics cards), each with a folder
+			File cards = new File(tmp, "cards");
+			files.accept(new File(cards, "s3"), new String[] {"OEMSETUP.INF", "S3TRIO.DRV"});
+			files.accept(new File(cards, "tseng"), new String[] {"OEMSETUP.INF", "VGA448.DRV"});
+			List<org.dbgl.util.Win3Extras.Found> two = org.dbgl.util.Win3Extras.scan(cards);
+			assertEquals(2, two.size());
+			assertTrue(two.stream().allMatch(f -> f.kind() == org.dbgl.util.Win3Extras.Kind.DISPLAY));
+			assertEquals("DRIVERS/VIDEO", org.dbgl.util.Win3Extras.displayFolder(two.get(0), 0));
+			assertEquals("DRIVERS/VIDEO2", org.dbgl.util.Win3Extras.displayFolder(two.get(1), 1));
+			assertNull(org.dbgl.util.Win3Extras.machine(two.get(0))); // their setup files name no card
+			Files.write(new File(cards, "s3/OEMSETUP.INF").toPath(), "[display]\r\ns3a = 1:s3trio.drv, \"S3 Trio64V 1.70.04 1024x768 64K C SF\"\r\n".getBytes());
+			Files.write(new File(cards, "tseng/OEMSETUP.INF").toPath(), "[display]\r\nsvga448 = t:vga448.drv, \"ET4000 640x480 256 col.\", vgas3x\r\n".getBytes());
+			two = org.dbgl.util.Win3Extras.scan(cards);
+			assertEquals("svga_s3", org.dbgl.util.Win3Extras.machine(two.get(0)));
+			assertNull(org.dbgl.util.Win3Extras.machine(two.get(1)));
 			assertTrue(org.dbgl.util.Win3Extras.KNOWN.stream().allMatch(k -> k.sha256().matches("[0-9a-f]{64}")));
 			// placed on the new drive C: the folder with the setup program, nothing outside
 			File drive = new File(tmp, "drive");
@@ -9230,6 +9246,27 @@ public class Dbgl0102Tests {
 		assertTrue(silent.contains("SystemStart=,Windows Start\r\n") && silent.contains("SystemExit=,Windows-Ende\r\n")); // the description stays
 		assertTrue(silent.contains("SystemDefault=ding.wav, Default Beep\r\n") && silent.endsWith("[ports]\r\n"));
 		assertEquals(silent, org.dbgl.util.Win3Setup.silence(silent));
+	}
+
+	/** alpha 57: a driver file packed without a changed name (the ET4000 driver disk) is unpacked, not copied as it is */
+	@Test
+	public void testWin3InfPackedWithFullName() throws Exception {
+		File tmp = Files.createTempDirectory("dbgl-w3p").toFile();
+		try {
+			File disk = new File(tmp, "disk"), system = new File(tmp, "SYSTEM");
+			disk.mkdirs();
+			system.mkdirs();
+			Files.write(new File(disk, "VGA448.DRV").toPath(), new byte[] {'S', 'Z', 'D', 'D', (byte)0x88, (byte)0xF0, 0x27, 0x33, 'A', 0, 2, 0, 0, 0, (byte)0xFF, 'M', 'Z'});
+			Files.write(new File(disk, "PLAIN.386").toPath(), new byte[] {'M', 'Z'});
+			org.dbgl.util.Win3Inf.Driver d = new org.dbgl.util.Win3Inf.Driver("x", "Card", List.of(), List.of("vga448.drv", "plain.386"), new File(disk, "OEMSETUP.INF"));
+			org.dbgl.util.Win3Inf.Files_ f = org.dbgl.util.Win3Inf.files(d, List.of(system));
+			assertTrue(f.complete());
+			assertEquals(List.of(new File(disk, "PLAIN.386")), f.toCopy());
+			assertEquals(new File(disk, "VGA448.DRV"), f.toExpand().get("VGA448.DRV"));
+			org.junit.Assert.assertArrayEquals(new byte[] {'M', 'Z'}, org.dbgl.util.Win3Inf.expand(f.toExpand().get("VGA448.DRV")));
+		} finally {
+			org.apache.commons.io.FileUtils.deleteDirectory(tmp);
+		}
 	}
 
 	/** alpha 57: the display driver the assistant suggests of a driver folder: 1024 x 768, rather 64K colours, rather small fonts */

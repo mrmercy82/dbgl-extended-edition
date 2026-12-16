@@ -382,7 +382,12 @@ public final class Win3Inf {
 				continue;
 			File there = source == null ? null: Win3x.file(source, name);
 			if (there != null) {
-				toCopy.add(there);
+				// alpha 57: some driver disks pack their files without changing the name (the ET4000 driver): copied as they
+				// are, Windows would not start
+				if (isPacked(there))
+					toExpand.put(name.toUpperCase(Locale.ROOT), there);
+				else
+					toCopy.add(there);
 				continue;
 			}
 			File asPacked = (source == null) || name.isEmpty() ? null: Win3x.file(source, name.substring(0, name.length() - 1) + "_");
