@@ -248,12 +248,28 @@ public final class Win3Extras {
 		if ((file == null) || !file.isFile() || (file.length() > MAX_ARCHIVE))
 			return null;
 		try {
-			String sha = sha256(file);
-			return KNOWN.stream().filter(k -> k.sha256().equals(sha)).findFirst().orElse(null);
+			// each file is read once: asked again (which card, which folder), the answer is kept while the file is unchanged
+			String key = file.getAbsolutePath() + "|" + file.length() + "|" + file.lastModified();
+			String sha;
+			synchronized (HASHES) {
+				sha = HASHES.get(key);
+			}
+			if (sha == null) {
+				sha = sha256(file);
+				synchronized (HASHES) {
+					if (HASHES.size() > 200)
+						HASHES.clear();
+					HASHES.put(key, sha);
+				}
+			}
+			String found = sha;
+			return KNOWN.stream().filter(k -> k.sha256().equals(found)).findFirst().orElse(null);
 		} catch (IOException e) {
 			return null;
 		}
 	}
+
+	private static final Map<String, String> HASHES = new java.util.HashMap<>();
 
 	/** the files of an archive by folder ("" the top one): their names without the path; null if it is no ZIP file DBGL can read */
 	static Map<String, Set<String>> names(File archive) {
@@ -294,8 +310,10 @@ public final class Win3Extras {
 		}
 		if (!archiveName(chosen))
 			return null;
-		Known known = known(chosen);
+		// read as an archive first: that is quick, and a folder of downloads may hold many large programs that are none
 		Map<String, Set<String>> names = names(chosen);
+		Known known = (names != null) || chosen.getName().toLowerCase(Locale.ROOT).endsWith(".zip") || KNOWN.stream().anyMatch(k -> k.file().equalsIgnoreCase(chosen.getName()))
+				? known(chosen): null;
 		if (names == null)
 			return known == null ? null: new Found(known.kind(), chosen, true, true, false);
 		Kind kind = null;

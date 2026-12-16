@@ -129,6 +129,9 @@ Changed
   programs are for 3.1 and later.
   The drivers window warns for a Windows 3.0 before it enters anything.
   The language of Windows 3.0 is recognized.
+  If setting up fails, no half-made folder stays behind, and the window
+  cannot be closed while DOSBox runs for it. A folder with many large
+  downloads is searched faster.
 - Drivers of Windows 3.x: DBGL now also unpacks files packed the later way of
   COMPRESS.EXE ("KWAJ", as on the disks of Windows 3.11). With that the driver
   for audio CDs can be added there.

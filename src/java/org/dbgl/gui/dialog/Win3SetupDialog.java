@@ -199,6 +199,12 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			}
 		}).ctrl();
 		setLayoutDataButtons(start_, cancel_);
+		// while DOSBox runs for the assistant the window stays: closed, it could not go on when DOSBox ends, and the profile
+		// would be left starting the setup instead of Windows
+		shell_.addListener(SWT.Close, e -> {
+			if ((running_ != null) && running_.isAlive())
+				e.doit = false;
+		});
 		source_.addModifyListener(e -> update());
 		title_.addModifyListener(e -> update());
 		target_.addModifyListener(e -> update());
@@ -529,6 +535,15 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			runSetup();
 		} catch (Exception e) {
 			Mess_.on(shell_).exception(e).warning();
+			// nothing half-made stays behind: without a profile the folder (made by DBGL just now) would only block the next try
+			if ((profile_ == null) && drive.isDirectory())
+				try {
+					org.apache.commons.io.FileUtils.deleteDirectory(drive);
+				} catch (java.io.IOException e2) {
+					// it stays then; the window says so when the folder is chosen again
+				}
+			planned_ = null;
+			update();
 		}
 	}
 
@@ -539,7 +554,8 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			state = text_.get("dialog.win3setup.manualsetup", new Object[] {windowsName_});
 			Mess_.on(shell_).txt(state).display();
 		}
-		run(ExecuteUtils.ProfileRunMode.NORMAL, state, this::finish);
+		if (!run(ExecuteUtils.ProfileRunMode.NORMAL, state, this::finish))
+			finish(); // DOSBox did not start: said in the window, with the button to try once more
 	}
 
 	private boolean run(ExecuteUtils.ProfileRunMode mode, String state, Runnable after) {

@@ -134,6 +134,9 @@ Geändert
   Zusatzprogramme sind für 3.1 und neuer.
   Das Treiberfenster warnt bei einem Windows 3.0, bevor es etwas einträgt.
   Die Sprache von Windows 3.0 wird erkannt.
+  Schlägt das Einrichten fehl, bleibt kein halb angelegter Ordner zurück, und
+  das Fenster lässt sich nicht schließen, solange DOSBox für es läuft. Ein
+  Ordner mit vielen großen Downloads wird schneller durchsucht.
 - Treiber von Windows 3.x: DBGL entpackt jetzt auch Dateien, die auf die
   spätere Art von COMPRESS.EXE gepackt sind ("KWAJ", so auf den Disketten von
   Windows 3.11). Damit lässt sich dort der Treiber für Audio-CDs nachholen.

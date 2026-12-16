@@ -420,7 +420,8 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 			profile_.setSetupFileLocation(wasSetup);
 			profile_.setSetupParams(wasParams);
 		}
-		extrasAdd_.setEnabled(false);
+		// while Windows runs with the setup nothing else is changed in it from here
+		contents_.setEnabled(false);
 		waitFor(started, drive);
 	}
 
@@ -432,6 +433,7 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 			if ((running != null) && running.isAlive())
 				waitFor(running, drive);
 			else {
+				contents_.setEnabled(true);
 				refresh();
 				nextExtra(drive);
 			}
