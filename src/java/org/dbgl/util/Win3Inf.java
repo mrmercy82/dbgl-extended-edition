@@ -247,31 +247,45 @@ public final class Win3Inf {
 
 	/** the text of a setup file (the code page of Windows; these files are plain ASCII but for names) */
 	/**
-	 * alpha 57: the display driver to suggest of those a folder brings, for the assistant that sets up a new Windows: 1024 x 768,
-	 * rather with 64K colours than with 256, rather with small fonts; -1 if the folder has none in 1024 x 768.
+	 * alpha 57: the display driver to suggest of those a folder brings, for the assistant that sets up a new Windows; -1 if
+	 * the folder has none.
 	 */
 	public static int suggest(List<Driver> displays, File folder) {
-		int best = -1, bestScore = 0;
+		return suggest(displays, d -> (d.inf() != null) && (folder != null) && folder.equals(d.inf().getParentFile()));
+	}
+
+	/**
+	 * The display driver to suggest of those that count: one with 256 colours or more if there is any (most games for
+	 * Windows 3.x need them), then the resolution nearest to 1024 x 768 from below, then rather 64K colours than 256, then
+	 * rather small fonts; -1 if none counts.
+	 */
+	public static int suggest(List<Driver> displays, java.util.function.Predicate<Driver> counts) {
+		int best = -1, bestScore = -1;
 		for (int i = 0; i < displays.size(); i++) {
 			Driver d = displays.get(i);
-			if ((d.inf() == null) || (folder == null) || !folder.equals(d.inf().getParentFile()))
+			if (!counts.test(d))
 				continue;
 			String s = d.description().toLowerCase(java.util.Locale.ROOT);
-			if (!s.matches(".*1024\\s*x\\s*768.*"))
-				continue;
-			int score = 1;
-			if (s.matches(".*(64k|65k|65536|hi-?colou?r).*"))
-				score += 4;
-			else if (s.matches(".*\\b256\\b.*"))
-				score += 2;
-			if (s.matches(".*(\\bsf\\b|small|klein).*"))
-				score += 1;
+			int colours = s.matches(".*(64k|65k|65535|65536|32768|32k|hi-?colou?r).*") ? 2: s.matches(".*\\b256\\b.*") ? 1: 0;
+			int size = s.matches(".*1024\\s*x\\s*768.*") ? 3: s.matches(".*800\\s*x\\s*600.*") ? 2: s.matches(".*640\\s*x\\s*480.*") ? 1: 0;
+			int score = (colours > 0 ? 1000: 0) + size * 100 + colours * 10 + (s.matches(".*(\\bsf\\b|small|klein).*") ? 1: 0);
 			if (score > bestScore) {
 				bestScore = score;
 				best = i;
 			}
 		}
 		return best;
+	}
+
+	/**
+	 * What the descriptions of display drivers for a graphics card of DOSBox (machine=) have in common; null for a machine
+	 * the plain VGA driver of Windows is right for, or one DBGL knows no driver of.
+	 */
+	public static java.util.regex.Pattern card(String machine) {
+		String m = machine == null ? "": machine.strip().toLowerCase(java.util.Locale.ROOT);
+		String regex = m.startsWith("svga_s3") ? "\\bS3\\b|\\bTrio|\\bViRGE"
+				: m.equals("svga_et4000") ? "ET4000|ET4TURBO|Tseng" : m.equals("svga_et3000") ? "ET3000" : m.equals("svga_paradise") ? "Paradise|PVGA": null;
+		return regex == null ? null: java.util.regex.Pattern.compile(regex, java.util.regex.Pattern.CASE_INSENSITIVE);
 	}
 
 	public static String read(File inf) throws IOException {

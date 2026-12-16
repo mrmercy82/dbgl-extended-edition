@@ -484,7 +484,15 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 				activeSounds.add(i);
 		}
 		String wave = StringUtils.defaultString(in_.system().get("drivers", "wave")).strip();
+		boolean first = infDisplay_.getSelectionIndex() < 0; // nothing chosen by the user yet
 		fill(infDisplay_, displays, activeDisplays, drv.isBlank() ? null: desc.isEmpty() ? drv: drv + " (" + desc + ")");
+		// if the driver in use is not one for the graphics card of the profile, a fitting one is chosen for the user to enter
+		java.util.regex.Pattern card = org.dbgl.util.Win3Inf.card(applies().getValue("dosbox", "machine"));
+		if (first && (card != null) && !card.matcher(desc).find()) {
+			int fitting = org.dbgl.util.Win3Inf.suggest(displays, x -> card.matcher(x.description()).find());
+			if (fitting >= 0)
+				infDisplay_.select(fitting);
+		}
 		fill(infSound_, sounds, activeSounds, wave.isEmpty() ? null: wave);
 		infState_.setText(displays.isEmpty() && sounds.isEmpty() ? text_.get("dialog.win3drivers.infempty")
 				: text_.get("dialog.win3drivers.inffound", new Object[] {texts.keySet().stream().map(File::getName).distinct().collect(Collectors.joining(", "))}));

@@ -109,6 +109,10 @@ Changed
   SETUP.INF, but the files of 3.11 carry the time 3:11. If the files kept
   their date (images, or unpacked with their date), DBGL names the Windows
   right; otherwise it stays "3.1".
+- Drivers of Windows 3.x: if the display driver in use does not fit the
+  graphics card of the profile (machine: S3, ET4000, Paradise), a fitting one
+  is chosen already: one with at least 256 colours, then if possible 1024 x
+  768 and small fonts. It is still entered only on a click.
 - The guide "Setting up Windows 3.x" in Help now describes the way with the
   assistant and names the recommended archives with their SHA-256.
 

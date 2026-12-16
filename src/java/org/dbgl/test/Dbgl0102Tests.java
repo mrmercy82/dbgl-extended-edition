@@ -9280,7 +9280,20 @@ public class Dbgl0102Tests {
 			d.apply("Other 1024x768 64K C SF", other));
 		assertEquals(3, org.dbgl.util.Win3Inf.suggest(all, folder));
 		assertEquals(1, org.dbgl.util.Win3Inf.suggest(all.subList(0, 2), folder));
-		assertEquals(-1, org.dbgl.util.Win3Inf.suggest(all.subList(0, 1), folder)); // none in 1024 x 768: the user chooses
+		assertEquals(0, org.dbgl.util.Win3Inf.suggest(all.subList(0, 1), folder)); // the only one
+		// a card whose driver has 256 colours only in 640 x 480 (Paradise): colours count more than the resolution
+		List<org.dbgl.util.Win3Inf.Driver> paradise = List.of(d.apply("Paradise VGA 640x480 256-color", folder), d.apply("Paradise VGA 800x600 16-color", folder),
+			d.apply("Paradise VGA 1024x768 16-color", folder));
+		assertEquals(0, org.dbgl.util.Win3Inf.suggest(paradise, folder));
+		List<org.dbgl.util.Win3Inf.Driver> tseng = List.of(d.apply("ET4000  640x480  65535 col.", folder), d.apply("ET4000 1024x768    256 col. (Large fonts)", folder),
+			d.apply("ET4000 1024x768    256 col. (Small fonts)", folder), d.apply("ET4000 1280x1024    16 col. (Small fonts)", folder));
+		assertEquals(2, org.dbgl.util.Win3Inf.suggest(tseng, folder));
+		// by the graphics card of the profile
+		assertTrue(org.dbgl.util.Win3Inf.card("svga_s3").matcher("S3 Trio64V 1.70.04 1024x768 64K C SF").find());
+		assertTrue(org.dbgl.util.Win3Inf.card("svga_et4000").matcher("ET4TURBO 1024x768  256 col.").find() && !org.dbgl.util.Win3Inf.card("svga_et4000").matcher("S3 Trio64V").find());
+		assertTrue(org.dbgl.util.Win3Inf.card("svga_paradise").matcher("Paradise VGA 640x480 256-color").find());
+		assertNull(org.dbgl.util.Win3Inf.card("vgaonly"));
+		assertEquals(1, org.dbgl.util.Win3Inf.suggest(List.of(tseng.get(0), paradise.get(0)), x -> org.dbgl.util.Win3Inf.card("svga_paradise").matcher(x.description()).find()));
 		assertEquals(-1, org.dbgl.util.Win3Inf.suggest(all.subList(5, 6), folder)); // not of this folder
 	}
 
