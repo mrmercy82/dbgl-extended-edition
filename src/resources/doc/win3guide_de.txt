@@ -28,7 +28,8 @@ davon und laden die Treiber und Programme selbst.
 DBGL erkennt diese Archive an ihrer Prüfsumme (SHA-256) und meldet dann
 "erkannt"; der Dateiname spielt dafür keine Rolle. Mit Namen und Prüfsumme
 lassen sie sich im Internet suchen und nach dem Laden prüfen. Hinweise, wo
-sie zu finden sind, stehen in diesem Thema des Vogons-Forums:
+sie zu finden sind, stehen im Thema "Windows 3.1x DOSBox Guide" des
+Vogons-Forums:
 
   https://www.vogons.org/viewtopic.php?t=9405
 
