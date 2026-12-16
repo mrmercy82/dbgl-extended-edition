@@ -166,6 +166,15 @@ public final class Win3Extras {
 		return (name == null) || (system == null) ? "": fileVersion(Win3x.file(system, name));
 	}
 
+	/**
+	 * Whether this Windows is version 3.0: its folder SYSTEM has USER.EXE but not VER.DLL, which every Windows since 3.1 has
+	 * there. Drivers and programs for 3.1 mostly keep a Windows 3.0 from starting.
+	 */
+	public static boolean windows30(File windows) {
+		File system = Win3x.folder(windows, "SYSTEM");
+		return (system != null) && (Win3x.file(system, "USER.EXE") != null) && (Win3x.file(system, "VER.DLL") == null);
+	}
+
 	/** the driver for audio CDs: its line in SYSTEM.INI and its file MCICDA.DRV in the folder SYSTEM (a line alone plays nothing) */
 	public static boolean cdAudioInstalled(File windows) {
 		File system = Win3x.folder(windows, "SYSTEM");

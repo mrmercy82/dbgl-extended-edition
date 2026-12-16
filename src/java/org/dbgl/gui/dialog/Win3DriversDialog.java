@@ -707,6 +707,9 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	 * @return false if called off
 	 */
 	private boolean backupFirst() {
+		// alpha 57: a Windows 3.0 mostly does not start any more with drivers and programs for 3.1: said before anything changes
+		if (Win3Extras.windows30(in_.dir()) && !Mess_.on(shell_).key("dialog.win3drivers.win30").confirm())
+			return false;
 		if ((over_ != null) || !settings_.getBooleanValue("backup", "win3ask")) // (turned off in the settings)
 			return true;
 		File windows = in_.dir();

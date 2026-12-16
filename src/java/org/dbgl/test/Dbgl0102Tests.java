@@ -9216,6 +9216,11 @@ public class Dbgl0102Tests {
 			assertFalse(org.dbgl.util.Win3Extras.installed(org.dbgl.util.Win3Extras.Kind.WING, win) || org.dbgl.util.Win3Extras.installed(org.dbgl.util.Win3Extras.Kind.WIN32S, win)
 					|| org.dbgl.util.Win3Extras.installed(org.dbgl.util.Win3Extras.Kind.JOYSTICK, win));
 			assertFalse(org.dbgl.util.Win3Extras.cdAudioInstalled(win)); // the line without the file plays nothing
+			assertFalse(org.dbgl.util.Win3Extras.windows30(win)); // not a Windows at all
+			Files.write(new File(win, "SYSTEM/USER.EXE").toPath(), new byte[] {1});
+			assertTrue(org.dbgl.util.Win3Extras.windows30(win));
+			Files.write(new File(win, "SYSTEM/ver.dll").toPath(), new byte[] {1});
+			assertFalse(org.dbgl.util.Win3Extras.windows30(win));
 			Files.write(new File(win, "SYSTEM/MCICDA.DRV").toPath(), new byte[] {1});
 			assertTrue(org.dbgl.util.Win3Extras.cdAudioInstalled(win));
 			assertEquals("svga_et4000", org.dbgl.util.Win3Extras.machineOf("ET4000 1024x768    256 col. (Small fonts)"));

@@ -127,6 +127,7 @@ Changed
   Windows, DOSBox waits for a key, so that its message stays readable.
   For Windows 3.0 the assistant sets up Windows only: the drivers and extra
   programs are for 3.1 and later.
+  The drivers window warns for a Windows 3.0 before it enters anything.
 - Settings, backup: the backup the drivers window of Windows 3.x offers
   before it enters a driver can be turned off.
 - The guide "Setting up Windows 3.x" in Help now describes the way with the

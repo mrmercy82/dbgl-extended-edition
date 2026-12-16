@@ -132,6 +132,7 @@ Geändert
   wartet DOSBox auf eine Taste, damit die Meldung lesbar bleibt.
   Bei Windows 3.0 richtet der Assistent nur Windows ein: Die Treiber und
   Zusatzprogramme sind für 3.1 und neuer.
+  Das Treiberfenster warnt bei einem Windows 3.0, bevor es etwas einträgt.
 - Einstellungen, Sicherung: Die Sicherung, die das Treiberfenster von
   Windows 3.x vor dem Eintragen eines Treibers anbietet, lässt sich abschalten.
 - Die Anleitung "Windows 3.x einrichten" in der Hilfe beschreibt jetzt den
