@@ -157,7 +157,12 @@ Changed
 - Assistant and drivers window say when files of an archive are left out
   for their names. If the assistant recognizes a Windows 3.0, the fields
   for drivers, extra programs and sounds are locked; at the end it points
-  to the Paradise display driver, which is written for Windows 3.0.
+  to the Paradise display driver, which is written for Windows 3.0, and to
+  WinG. For a Windows 3.0 the drivers window offers only WinG of the extra
+  programs (the others and the driver for audio CDs do not run there).
+- Preset "Windows 3.1": sets autolock=true again (DOSBox-X has it off
+  otherwise). With it the mouse of Windows 3.x runs well in a window and
+  in full screen, without it only in full screen.
 - Drivers of Windows 3.x: DBGL now also unpacks files packed the later way of
   COMPRESS.EXE ("KWAJ", as on the disks of Windows 3.11). With that the driver
   for audio CDs can be added there.

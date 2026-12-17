@@ -377,7 +377,11 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		loadInfs();
 		StringBuilder lines = new StringBuilder();
 		boolean missing = false;
+		// Windows 3.0: of the programs only WinG runs with it (tried); the others and the driver for audio CDs are not offered
+		boolean windows30 = Win3Extras.windows30(in_.dir());
 		for (Win3Extras.Kind kind: Win3Extras.PROGRAMS) {
+			if (windows30 && (kind != Win3Extras.Kind.WING))
+				continue;
 			boolean has = Win3Extras.installed(kind, in_.dir());
 			missing |= !has;
 			String version = has ? Win3Extras.installedVersion(kind, in_.dir()): "";
@@ -387,9 +391,12 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		String cdTitle = text_.get("dialog.win3drivers.cdaudio");
 		File cdSystem = Win3x.folder(in_.dir(), "SYSTEM");
 		String cdVersion = cd && (cdSystem != null) ? Win3Extras.fileVersion(Win3x.file(cdSystem, "MCICDA.DRV")): "";
-		lines.append(cd ? YES: NO).append(cdTitle.substring(0, 1).toUpperCase()).append(cdTitle.substring(1)).append(cdVersion.isEmpty() ? "": " " + cdVersion);
+		if (windows30)
+			lines.append(text_.get("dialog.win3drivers.extras30"));
+		else
+			lines.append(cd ? YES: NO).append(cdTitle.substring(0, 1).toUpperCase()).append(cdTitle.substring(1)).append(cdVersion.isEmpty() ? "": " " + cdVersion);
 		extras_.setText(lines.toString());
-		extrasAdd_.setEnabled((over_ == null) && (missing || !cd) && (driveC() != null));
+		extrasAdd_.setEnabled((over_ == null) && (missing || (!cd && !windows30)) && (driveC() != null));
 		contents_.layout(true, true);
 		shell_.layout(true, true);
 	}
@@ -429,19 +436,20 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		if (drive == null)
 			return;
 		File windows = in_.dir();
+		boolean windows30 = Win3Extras.windows30(windows); // only WinG then, which runs with it: no warning, the backup is offered
 		List<Win3Extras.Found> found = new java.util.ArrayList<>();
 		// a folder with the downloads (archives or unpacked), or one archive
 		Win3Extras.Found one = folder.isFile() ? Win3Extras.inspect(folder): null;
 		for (Win3Extras.Found f: folder.isFile() ? (one == null ? List.<Win3Extras.Found>of(): List.of(one)): Win3Extras.scan(folder))
-			if (Win3Extras.PROGRAMS.contains(f.kind()) && f.readable() && !Win3Extras.installed(f.kind(), windows))
+			if (Win3Extras.PROGRAMS.contains(f.kind()) && f.readable() && !Win3Extras.installed(f.kind(), windows) && (!windows30 || (f.kind() == Win3Extras.Kind.WING)))
 				found.add(f);
-		boolean cd = !Win3Extras.cdAudioInstalled(windows) && ((Win3x.file(folder, "MCICDA.DR_") != null) || (Win3x.file(folder, "MCICDA.DRV") != null)
+		boolean cd = !windows30 && !Win3Extras.cdAudioInstalled(windows) && ((Win3x.file(folder, "MCICDA.DR_") != null) || (Win3x.file(folder, "MCICDA.DRV") != null)
 				|| (Win3x.file(new File(drive, "INSTALL"), "MCICDA.DR_") != null) || (Win3x.file(new File(drive, "INSTALL"), "MCICDA.DRV") != null));
 		if (found.isEmpty() && !cd) {
 			Mess_.on(shell_).key("dialog.win3drivers.extrasnothing", new Object[] {folder.getPath()}).display();
 			return;
 		}
-		if (!backupFirst())
+		if (!backupFirst(!windows30))
 			return;
 		try {
 			if (cd)
@@ -792,9 +800,13 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	 * @return false if called off
 	 */
 	private boolean backupFirst() {
+		return backupFirst(true);
+	}
+
+	private boolean backupFirst(boolean warn30) {
 		// alpha 57: a Windows 3.0 mostly does not start any more with drivers and programs for 3.1: said before anything changes
 		boolean windows30 = Win3Extras.windows30(in_.dir());
-		if (windows30 && !Mess_.on(shell_).key("dialog.win3drivers.win30").confirm())
+		if (windows30 && warn30 && !Mess_.on(shell_).key("dialog.win3drivers.win30").confirm())
 			return false;
 		// (turned off in the settings - but asked all the same for Windows 3.0: only the whole folder brings that one back)
 		if ((over_ != null) || (!windows30 && !settings_.getBooleanValue("backup", "win3ask")))

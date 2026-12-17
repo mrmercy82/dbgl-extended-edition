@@ -165,7 +165,12 @@ Geändert
   ihres Namens ausgelassen werden. Erkennt der Assistent ein Windows 3.0,
   sind die Felder für Treiber, Zusatzprogramme und Klänge gesperrt; am Ende
   weist er auf den Paradise-Grafiktreiber hin, der für Windows 3.0
-  geschrieben ist.
+  geschrieben ist, und auf WinG. Das Treiberfenster bietet für ein
+  Windows 3.0 von den Zusatzprogrammen nur WinG an (die anderen und der
+  Treiber für Audio-CDs laufen dort nicht).
+- Voreinstellung „Windows 3.1“: setzt wieder autolock=true (DOSBox-X hat es
+  sonst aus). Damit läuft die Maus von Windows 3.x im Fenster und im
+  Vollbild gut, ohne es nur im Vollbild.
 - Treiber von Windows 3.x: DBGL entpackt jetzt auch Dateien, die auf die
   spätere Art von COMPRESS.EXE gepackt sind ("KWAJ", so auf den Disketten von
   Windows 3.11). Damit lässt sich dort der Treiber für Audio-CDs nachholen.

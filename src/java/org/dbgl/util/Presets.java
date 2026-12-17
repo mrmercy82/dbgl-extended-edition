@@ -60,9 +60,10 @@ public final class Presets {
 		new Preset("dialog.preset.win31", true, List.of(e("dosbox", "machine", "svga_s3", "svga_s3trio64", "vesa_nolfb"), e("dosbox", "memsize", "16"),
 			e("cpu", "cputype", "486", "486_slow", "486_prefetch", "auto"), e("cpu", "core", "normal"), e("dos", "ems", "off", "false"),
 			// DOSBox Staging 0.83: Alt+Tab and the like go to Windows in DOSBox, not to the host (alpha 48)
-			// (test 31 to 37 also set [sdl] autolock = true for DOSBox-X; taken out again: with it the pointer jumped in Windows
-			// 3.11 in a test over remote control, the cause not found yet)
-			e("sdl", "keyboard_capture", "on"))),
+			// [sdl] autolock = true (DOSBox-X has it off): with it the mouse of Windows 3.x runs well in a window and in full
+			// screen, without it only in full screen (tried without remote control; in test 31 to 37 the pointer jumped over
+			// remote control and the line was taken out - back in alpha 57)
+			e("sdl", "keyboard_capture", "on"), e("sdl", "autolock", "true"))),
 		new Preset("dialog.preset.slow", true, List.of(e("cpu", "core", "normal"), e("cpu", "cputype", "286", "386", "auto"), e("cpu", "cycles", "fixed 3000"),
 			e("cpu", "cpu_cycles", "3000"), e("cpu", "cpu_cycles_protected", "3000"))),
 		new Preset("dialog.preset.fast", true, List.of(e("cpu", "core", "dynamic", "auto"), e("cpu", "cputype", "auto"), e("cpu", "cycles", "max"),
