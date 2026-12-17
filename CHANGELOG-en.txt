@@ -142,6 +142,9 @@ Changed
   SYSTEM.INI back does not help there.
   The note of alpha 56 that entering drivers is not quite mature yet no
   longer holds.
+  The group "Experimental" (entering the S3 or Sound Blaster 16 driver from
+  the folder SYSTEM without a setup file) is gone: "Drivers from a setup
+  file" enters them the way the maker meant it.
 - Drivers of Windows 3.x: DBGL now also unpacks files packed the later way of
   COMPRESS.EXE ("KWAJ", as on the disks of Windows 3.11). With that the driver
   for audio CDs can be added there.

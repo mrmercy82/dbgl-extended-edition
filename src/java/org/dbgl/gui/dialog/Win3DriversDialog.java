@@ -46,7 +46,7 @@ import org.eclipse.swt.widgets.Shell;
 /**
  * alpha 55 (W3-3): the drivers of the Windows 3.x a profile starts (display, sound) next to what DOSBox is set to, and SYSTEM.INI
  * fitted to DOSBox: the values of the sound (safe), Windows Setup started (SETUP.EXE under DOS, for display, keyboard, mouse),
- * and - experimental - the S3 display driver or the SB16 sound driver entered from the folder SYSTEM. Before each change
+ * (alpha 57: the experimental entering of the S3 or SB16 driver from the folder SYSTEM is gone). Before each change
  * SYSTEM.INI as it was goes next to it (SYSTEM.INI.dbgl-bak, see Win3IniDialog.write).
  */
 public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
@@ -60,7 +60,7 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	/** the folder over the Windows folder in the overlay of the profile, or null */
 	private File over_;
 	private Label display_, displayDosbox_, displayState_, sound_, soundDosbox_, soundState_;
-	private Button sync_, setup_, restore_, s3_, sb16_;
+	private Button sync_, setup_, restore_;
 	// alpha 55: the drivers the setup files offer (SETUP.INF of Windows, OEMSETUP.INF of a driver disk)
 	private org.eclipse.swt.widgets.Combo infDisplay_, infSound_;
 	private Button infDisplayEnter_, infSoundEnter_;
@@ -142,7 +142,7 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		sound_ = label(sound);
 		soundDosbox_ = label(sound);
 		soundState_ = label(sound);
-		sync_ = button(sound, "dialog.win3drivers.syncsound", () -> write(Win3Drivers.soundToDosbox(in_, dosboxSound()), false));
+		sync_ = button(sound, "dialog.win3drivers.syncsound", () -> write(Win3Drivers.soundToDosbox(in_, dosboxSound())));
 
 		// alpha 57: the runtime programs and small drivers many games need - what this Windows has, and the rest on request
 		Group extras = group("dialog.win3drivers.extrasgroup");
@@ -207,12 +207,6 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 				refresh();
 			}
 		});
-
-		Group experimental = group("dialog.win3drivers.experimentalgroup");
-		Label expInfo = label(experimental);
-		expInfo.setText(text_.get("dialog.win3drivers.experimental"));
-		s3_ = button(experimental, "dialog.win3drivers.s3", () -> write(Win3Drivers.s3(in_), true));
-		sb16_ = button(experimental, "dialog.win3drivers.sb16", () -> write(Win3Drivers.sb16(in_, Win3Drivers.dosboxSbtype(applies()), dosboxSound()), true));
 
 		Button close = Button_.on(okCancelButtons_).text().key("button.close").listen(new org.eclipse.swt.events.SelectionAdapter() {
 			@Override
@@ -300,8 +294,6 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		}
 		sync_.setEnabled(!sync.isEmpty());
 		setup_.setEnabled(Win3x.file(in_.dir(), "SETUP.EXE") != null);
-		s3_.setEnabled(Win3Drivers.s3(in_) != null);
-		sb16_.setEnabled(Win3Drivers.sb16(in_, Win3Drivers.dosboxSbtype(applies()), dosbox) != null);
 		loadInfs();
 		StringBuilder lines = new StringBuilder();
 		boolean missing = false;
@@ -712,7 +704,7 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	}
 
 	/**
-	 * alpha 57: before a driver is entered (from a setup file, or experimentally): offers a backup of the Windows folder, kept
+	 * alpha 57: before a driver is entered (from a setup file): offers a backup of the Windows folder, kept
 	 * with the backups of DBGL as before an installation into a shared Windows. Not with a shared Windows whose changes go into
 	 * the overlay of the profile: Windows itself stays as it is then.
 	 *
@@ -755,17 +747,15 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		return changes.stream().map(Change::toString).collect(Collectors.joining("\n"));
 	}
 
-	/** the changes into SYSTEM.INI after asking (experimental: said so), the file as it was next to it */
-	private void write(List<Change> changes, boolean experimental) {
+	/** the changes into SYSTEM.INI after asking, the file as it was next to it */
+	private void write(List<Change> changes) {
 		if ((changes == null) || changes.isEmpty())
 			return;
 		File seen = Win3x.file(in_, "SYSTEM.INI");
 		if (seen == null)
 			return;
-		String key = experimental ? "dialog.win3drivers.confirmexperimental": "dialog.win3drivers.confirm";
+		String key = "dialog.win3drivers.confirm";
 		if (!Mess_.on(shell_).txt(sentences(text_.get(key, new Object[] {seen.getName() + Win3IniDialog.BACKUP, lines(changes)}))).confirmUnwrapped())
-			return;
-		if (experimental && !backupFirst())
 			return;
 		try {
 			File ini = Win3IniDialog.forWriting(seen, over_); // with a shared Windows: its copy in the overlay of the profile
