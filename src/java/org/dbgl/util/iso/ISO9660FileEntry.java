@@ -30,6 +30,7 @@ public class ISO9660FileEntry {
 	private final int dataLength_;
 	private final int flags_;
 	private final String identifier_;
+	private final int year_, minute_; // EE alpha 57: of the recording date
 
 	private final ISO9660FileSystem fileSystem_;
 	private final String parentPath_;
@@ -55,6 +56,8 @@ public class ISO9660FileEntry {
 		startSector_ = Util.getUInt32(block, offset + 2);
 		dataLength_ = (int)Util.getUInt32(block, offset + 10);
 		flags_ = Util.getUInt8(block, offset + 25);
+		year_ = 1900 + Util.getUInt8(block, offset + 18);
+		minute_ = Util.getUInt8(block, offset + 22);
 		identifier_ = getFileIdentifier(block, offset, isDirectory());
 	}
 
@@ -92,6 +95,16 @@ public class ISO9660FileEntry {
 			buf.append("/");
 		}
 		return buf.toString();
+	}
+
+	/** EE alpha 57: the year of the recording date of this entry */
+	public int getYear() {
+		return year_;
+	}
+
+	/** EE alpha 57: the minute of the recording date of this entry */
+	public int getMinute() {
+		return minute_;
 	}
 
 	public boolean isDirectory() {

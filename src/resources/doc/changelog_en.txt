@@ -36,15 +36,17 @@ New
   On macOS the search finds the apps of DOSBox Staging and DOSBox-X in
   "Applications" (also in the one of the user) and the programs installed
   by Homebrew or MacPorts, also apps in other places that Spotlight knows
-  (mdfind; the idea of a tester). The DOSBox SVN that comes with DBGL was
+  (mdfind; the idea of IIGS_User). The DOSBox SVN that comes with DBGL was
   offered and entered again at every call there; fixed.
 - ScummVM on macOS: the app is also found outside "Applications"
   (Spotlight); the window to choose it opens in "Applications" instead of
   inside the app of DOSBox.
 - Set up Windows 3.x: if a folder is chosen in which one folder with the
   files of all disks lies next to others (a mounted CD), the assistant
-  takes that one folder. The guide names the way for CD images and
-  describes audio CDs in Media Player.
+  takes that one folder. A CD image (ISO, CUE/BIN) can be chosen as the
+  source too ("Browse", "Image or ZIP file..."); DBGL copies the folder
+  with SETUP.EXE from it. The guide describes audio CDs in Media Player.
+  (Tested on macOS by IIGS_User.)
 
 Changed
 - A new installation starts maximized only on screens that are not very wide

@@ -96,6 +96,15 @@ public class ISO9660FileSystem implements AutoCloseable, Iterable<ISO9660FileEnt
 	}
 
 	/**
+	 * EE alpha 57: the content of an entry met while going through the image; null for a folder or a file larger than maxBytes
+	 */
+	public byte[] read(ISO9660FileEntry entry, long maxBytes) throws IOException {
+		if (entry.isDirectory() || (entry.getSize() < 0) || (entry.getSize() > maxBytes))
+			return null;
+		return java.util.Arrays.copyOf(getBytes(entry), entry.getSize());
+	}
+
+	/**
 	 * EE alpha 55: the content of a file in the image, found by its path ("CONGO.EXE", "GAME/SETUP.EXE", also with "\\", any
 	 * case); null if it is not there or larger than maxBytes
 	 */

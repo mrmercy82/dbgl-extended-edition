@@ -120,12 +120,34 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		source_.setLayoutData(sourceData);
 		browse_ = new Button(contents_, SWT.PUSH);
 		browse_.setText(text_.get("button.browse"));
-		browse_.addListener(SWT.Selection, e -> {
+		// a folder, or one file: a CD image, a disk image (the others next to it count too) or a ZIP file
+		org.eclipse.swt.widgets.Menu sourceMenu = new org.eclipse.swt.widgets.Menu(browse_);
+		org.eclipse.swt.widgets.MenuItem sourceFolder = new org.eclipse.swt.widgets.MenuItem(sourceMenu, SWT.PUSH);
+		sourceFolder.setText(text_.get("dialog.win3setup.browsefolder"));
+		sourceFolder.addListener(SWT.Selection, e -> {
 			DirectoryDialog d = new DirectoryDialog(shell_);
-			d.setFilterPath(source_.getText());
+			File was = chosen(source_);
+			d.setFilterPath(was == null ? "": was.isFile() ? was.getParent(): was.getPath());
 			String dir = d.open();
 			if (dir != null)
 				source_.setText(dir);
+		});
+		org.eclipse.swt.widgets.MenuItem sourceImage = new org.eclipse.swt.widgets.MenuItem(sourceMenu, SWT.PUSH);
+		sourceImage.setText(text_.get("dialog.win3setup.browseimage"));
+		sourceImage.addListener(SWT.Selection, e -> {
+			org.eclipse.swt.widgets.FileDialog d = new org.eclipse.swt.widgets.FileDialog(shell_, SWT.OPEN);
+			d.setFilterExtensions(new String[] {"*.iso;*.cue;*.bin;*.ima;*.img;*.imz;*.zip;*.ISO;*.CUE;*.BIN;*.IMA;*.IMG;*.IMZ;*.ZIP", "*"});
+			File was = chosen(source_);
+			if (was != null)
+				d.setFilterPath(was.isFile() ? was.getParent(): was.getPath());
+			String file = d.open();
+			if (file != null)
+				source_.setText(file);
+		});
+		browse_.addListener(SWT.Selection, e -> {
+			org.eclipse.swt.graphics.Rectangle r = browse_.getBounds();
+			sourceMenu.setLocation(browse_.getParent().toDisplay(r.x, r.y + r.height));
+			sourceMenu.setVisible(true);
 		});
 		source_.setText(StringUtils.defaultString(settings_.getValue("gui", SETTING)));
 
@@ -460,7 +482,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		else {
 			// which Windows, its version and its language, for files in a folder as for disk images
 			state = peekedWindows_ != null ? found(peekedWindows_)
-					: source.kind() == Win3Setup.Kind.FILES ? text_.get("dialog.win3setup.found"): text_.get("dialog.win3setup.foundimages", new Object[] {source.parts().size()});
+					: (source.kind() == Win3Setup.Kind.FILES) || (source.kind() == Win3Setup.Kind.CD) ? text_.get("dialog.win3setup.found"): text_.get("dialog.win3setup.foundimages", new Object[] {source.parts().size()});
 			// the drivers and programs found, each with whether DBGL knows its archive; none of them is for Windows 3.0
 			state += (peekedWindows_ != null) && !peekedWindows_.unattended() ? "\n" + text_.get("dialog.win3setup.only30", new Object[] {peekedWindows_.name()}): foundLines();
 			ok = StringUtils.isNotBlank(title_.getText());

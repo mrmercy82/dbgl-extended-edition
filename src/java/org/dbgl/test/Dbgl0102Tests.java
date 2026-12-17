@@ -9041,6 +9041,92 @@ public class Dbgl0102Tests {
 	}
 
 	@Test
+	public void testWin3SetupFromCdImage() throws Exception {
+		// alpha 57: a CD image as the source - the folder with SETUP.EXE and SETUP.INF is found in it, its files are copied,
+		// and the time of SETUP.INF (3:11) tells Windows 3.11 from 3.1 as on disks
+		File dir = Files.createTempDirectory("dbglw3cd").toFile();
+		try {
+			final int S = 2048;
+			byte[] img = new byte[24 * S];
+			java.util.function.BiConsumer<Integer, Integer> both32 = (at, v) -> {
+				for (int i = 0; i < 4; i++) {
+					img[at + i] = (byte)(v >> (8 * i));
+					img[at + 7 - i] = (byte)(v >> (8 * i));
+				}
+			};
+			// a directory record: where, extent, size, flags, name; recorded 1993-11-08 3:11
+			java.util.function.Function<Object[], Integer> record = r -> {
+				int at = (Integer)r[0];
+				byte[] id = (byte[])r[4];
+				int len = 33 + id.length + ((id.length % 2 == 0) ? 1: 0);
+				img[at] = (byte)len;
+				both32.accept(at + 2, (Integer)r[1]);
+				both32.accept(at + 10, (Integer)r[2]);
+				img[at + 18] = 93;
+				img[at + 19] = 11;
+				img[at + 20] = 8;
+				img[at + 21] = 3;
+				img[at + 22] = 11;
+				img[at + 25] = (byte)(int)(Integer)r[3];
+				img[at + 28] = 1;
+				img[at + 31] = 1;
+				img[at + 32] = (byte)id.length;
+				System.arraycopy(id, 0, img, at + 33, id.length);
+				return len;
+			};
+			byte[] inf = "[setup]\r\n    help = setup.hlp\r\n[data]\r\n    Version = \"3.10\"\r\n    startup = WIN.COM\r\n    welcome = \"Microsoft Windows 3.1\"\r\n    deflang = deu\r\n".getBytes(StandardCharsets.US_ASCII);
+			int pvd = 16 * S;
+			img[pvd] = 1;
+			System.arraycopy("CD001".getBytes(StandardCharsets.US_ASCII), 0, img, pvd + 1, 5);
+			img[pvd + 6] = 1;
+			both32.accept(pvd + 80, 24);
+			img[pvd + 129] = 8;
+			img[pvd + 130] = 8;
+			record.apply(new Object[] {pvd + 156, 18, S, 2, new byte[] {0}});
+			img[17 * S] = (byte)255;
+			System.arraycopy("CD001".getBytes(StandardCharsets.US_ASCII), 0, img, 17 * S + 1, 5);
+			img[17 * S + 6] = 1;
+			int at = 18 * S; // the root: itself, its parent, the folder WIN311, a file
+			at += record.apply(new Object[] {at, 18, S, 2, new byte[] {0}});
+			at += record.apply(new Object[] {at, 18, S, 2, new byte[] {1}});
+			at += record.apply(new Object[] {at, 22, 4, 0, "README.TXT;1".getBytes(StandardCharsets.US_ASCII)});
+			record.apply(new Object[] {at, 19, S, 2, "WIN311".getBytes(StandardCharsets.US_ASCII)});
+			at = 19 * S; // WIN311: itself, its parent, three files
+			at += record.apply(new Object[] {at, 19, S, 2, new byte[] {0}});
+			at += record.apply(new Object[] {at, 18, S, 2, new byte[] {1}});
+			at += record.apply(new Object[] {at, 20, 2, 0, "SETUP.EXE;1".getBytes(StandardCharsets.US_ASCII)});
+			at += record.apply(new Object[] {at, 21, inf.length, 0, "SETUP.INF;1".getBytes(StandardCharsets.US_ASCII)});
+			record.apply(new Object[] {at, 22, 4, 0, "WIN.CNF;1".getBytes(StandardCharsets.US_ASCII)});
+			img[20 * S] = 'M';
+			img[20 * S + 1] = 'Z';
+			System.arraycopy(inf, 0, img, 21 * S, inf.length);
+			System.arraycopy(new byte[] {1, 2, 3, 4}, 0, img, 22 * S, 4);
+			File iso = new File(dir, "windows.iso");
+			Files.write(iso.toPath(), img);
+
+			org.dbgl.util.Win3Setup.Source source = org.dbgl.util.Win3Setup.inspect(iso);
+			assertEquals(org.dbgl.util.Win3Setup.Kind.CD, source.kind());
+			assertEquals(org.dbgl.util.Win3Setup.Kind.CD, org.dbgl.util.Win3Setup.inspect(dir).kind()); // the folder it lies in
+			org.dbgl.util.Win3Setup.Windows w = org.dbgl.util.Win3Setup.peek(source);
+			assertNotNull(w);
+			assertEquals("3.11", w.shortVersion());
+			File out = new File(dir, "out");
+			assertEquals(3, org.dbgl.util.Win3Setup.gather(source, out, null));
+			assertTrue(new File(out, "SETUP.EXE").isFile() && new File(out, "WIN.CNF").isFile() && !new File(out, "README.TXT").exists());
+			org.junit.Assert.assertArrayEquals(inf, Files.readAllBytes(new File(out, "SETUP.INF").toPath()));
+			assertNotNull(org.dbgl.util.Win3Setup.windows(out));
+			// a CD image without the setup of Windows is none
+			File other = new File(dir, "other.iso");
+			byte[] none = img.clone();
+			none[19 * S + 34 + 34 + 33] = 'X'; // SETUP.EXE -> XETUP.EXE
+			Files.write(other.toPath(), none);
+			assertEquals(org.dbgl.util.Win3Setup.Kind.NONE, org.dbgl.util.Win3Setup.inspect(other).kind());
+		} finally {
+			org.apache.commons.io.FileUtils.deleteDirectory(dir);
+		}
+	}
+
+	@Test
 	public void testFindMacFork() throws Exception {
 		// alpha 57: the apps of DOSBox Staging and DOSBox-X on macOS (the program in Contents/MacOS), else those of a package manager
 		File apps = Files.createTempDirectory("dbglmac").toFile(), own = Files.createTempDirectory("dbglmac").toFile(), bin = Files.createTempDirectory("dbglmac").toFile();

@@ -57,6 +57,8 @@ public final class Win3Setup {
 		DISK_FOLDERS,
 		/** disk images and/or ZIP files */
 		IMAGES,
+		/** alpha 57: a CD image (ISO, CUE/BIN) with a folder that holds the files of all disks */
+		CD,
 		/** nothing DBGL can read as disks of Windows */
 		NONE
 	}
@@ -106,7 +108,7 @@ public final class Win3Setup {
 		if (chosen.isFile()) {
 			if (isZip(chosen) || isImage(chosen))
 				return isZip(chosen) ? new Source(Kind.IMAGES, List.of(chosen)): inspect(chosen.getAbsoluteFile().getParentFile());
-			return new Source(Kind.NONE, List.of());
+			return isCd(chosen) ? new Source(Kind.CD, List.of(chosen)): new Source(Kind.NONE, List.of());
 		}
 		File[] all = chosen.listFiles();
 		if (all == null)
@@ -144,7 +146,49 @@ public final class Win3Setup {
 		for (File f: files)
 			if (isZip(f) || isImage(f))
 				images.add(f);
-		return images.isEmpty() ? new Source(Kind.NONE, List.of()): new Source(Kind.IMAGES, images);
+		if (!images.isEmpty())
+			return new Source(Kind.IMAGES, images);
+		for (File f: files) // a folder with a CD image of Windows in it
+			if (isCd(f))
+				return new Source(Kind.CD, List.of(f));
+		return new Source(Kind.NONE, List.of());
+	}
+
+	/** whether the file is a CD image DBGL reads that has the setup of Windows (SETUP.EXE and SETUP.INF in one folder) */
+	static boolean isCd(File f) {
+		if (!f.isFile() || !FilesUtils.isCdImageFile(f.getName()))
+			return false;
+		try (org.dbgl.util.iso.ISO9660FileSystem iso = new org.dbgl.util.iso.ISO9660FileSystem(f)) {
+			return cdFolder(iso) != null;
+		} catch (IOException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	private static final int MAX_CD_ENTRIES = 20000;
+
+	/**
+	 * The folder of a CD that holds the setup of Windows, as the start of the paths of its files ("" the CD itself, "WIN311/"):
+	 * the one nearest to the top, of several the first by name; null if there is none
+	 */
+	private static String cdFolder(org.dbgl.util.iso.ISO9660FileSystem iso) {
+		java.util.Set<String> inf = new java.util.TreeSet<>(), exe = new java.util.TreeSet<>();
+		int n = 0;
+		for (org.dbgl.util.iso.ISO9660FileEntry e: iso) {
+			if (++n > MAX_CD_ENTRIES)
+				break;
+			String path = e.getPath();
+			if (e.isDirectory() || (path == null))
+				continue;
+			int slash = path.lastIndexOf('/');
+			String name = path.substring(slash + 1), folder = path.substring(0, slash + 1);
+			if (name.equalsIgnoreCase("SETUP.INF"))
+				inf.add(folder);
+			else if (name.equalsIgnoreCase("SETUP.EXE"))
+				exe.add(folder);
+		}
+		inf.retainAll(exe);
+		return inf.stream().min(Comparator.comparingInt((String p) -> (int)p.chars().filter(c -> c == '/').count()).thenComparing(Comparator.naturalOrder())).orElse(null);
 	}
 
 	/**
@@ -170,6 +214,27 @@ public final class Win3Setup {
 						}
 					else
 						image(Files.readAllBytes(f.toPath()), sink);
+			}
+			case CD -> {
+				try (org.dbgl.util.iso.ISO9660FileSystem iso = new org.dbgl.util.iso.ISO9660FileSystem(source.parts().get(0))) {
+					String folder = cdFolder(iso);
+					if (folder == null)
+						break;
+					// first which files, then their content: reading moves in the image the listing goes through
+					List<org.dbgl.util.iso.ISO9660FileEntry> entries = new ArrayList<>();
+					int n = 0;
+					for (org.dbgl.util.iso.ISO9660FileEntry e: iso) {
+						if (++n > MAX_CD_ENTRIES)
+							break;
+						if (!e.isDirectory() && (e.getPath() != null) && e.getPath().regionMatches(true, 0, folder, 0, folder.length()))
+							entries.add(e);
+					}
+					for (org.dbgl.util.iso.ISO9660FileEntry e: entries) {
+						byte[] data = iso.read(e, MAX_FILE);
+						if (data != null)
+							sink.put(e.getPath().substring(folder.length()), data);
+					}
+				}
 			}
 			default -> {
 			}
@@ -252,6 +317,21 @@ public final class Win3Setup {
 							return windows(inf);
 					}
 					return null;
+				case CD:
+					try (org.dbgl.util.iso.ISO9660FileSystem iso = new org.dbgl.util.iso.ISO9660FileSystem(source.parts().get(0))) {
+						String folder = cdFolder(iso);
+						org.dbgl.util.iso.ISO9660FileEntry inf = null;
+						int n = 0;
+						if (folder != null)
+							for (org.dbgl.util.iso.ISO9660FileEntry e: iso) {
+								if (++n > MAX_CD_ENTRIES)
+									break;
+								if (!e.isDirectory() && (folder + "SETUP.INF").equalsIgnoreCase(e.getPath()))
+									inf = e;
+							}
+						byte[] data = inf == null ? null: iso.read(inf, MAX_FILE);
+						return data == null ? null: windows(new Stamped(data, inf.getYear(), inf.getMinute()));
+					}
 				default:
 					return null;
 			}
