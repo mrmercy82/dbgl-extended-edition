@@ -4,8 +4,8 @@ DBGL Extended Edition - Changes since 0.100 beta 17
 Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source code.
 
 
-0.101 alpha 57 (in progress)
-----------------------------
+0.101 alpha 57 (2026-12-17)
+---------------------------
 
 New
 - Set up Windows 3.x (Profiles > Import > "Set up Windows 3.x..."): an
