@@ -60,7 +60,7 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	/** the folder over the Windows folder in the overlay of the profile, or null */
 	private File over_;
 	private Label display_, displayDosbox_, displayState_, sound_, soundDosbox_, soundState_;
-	private Button sync_, setup_, restore_;
+	private Button sync_, setup_, restore_, creative_;
 	// alpha 55: the drivers the setup files offer (SETUP.INF of Windows, OEMSETUP.INF of a driver disk)
 	private org.eclipse.swt.widgets.Combo infDisplay_, infSound_;
 	private Button infDisplayEnter_, infSoundEnter_;
@@ -149,6 +149,22 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		soundDosbox_ = label(sound);
 		soundState_ = label(sound);
 		sync_ = button(sound, "dialog.win3drivers.syncsound", () -> write(Win3Drivers.soundToDosbox(in_, dosboxSound())));
+		// alpha 57: the setup of Creative for the Sound Blaster 16, for a Windows the assistant set up without it. Its files
+		// are in C:\\DRIVERS\\SOUND already (the assistant put them there), or a folder or ZIP file is asked for
+		creative_ = new Button(sound, SWT.PUSH);
+		creative_.setText(text_.get("dialog.win3drivers.creative"));
+		org.eclipse.swt.widgets.Menu creativeMenu = folderOrZipMenu(creative_, this::driveC, this::creativeSetup);
+		creative_.addListener(SWT.Selection, e -> {
+			File drive = driveC(), drivers = drive == null ? null: Win3x.folder(drive, "DRIVERS"), there = drivers == null ? null: Win3x.folder(drivers, "SOUND");
+			File install = there == null ? null: Win3Extras.holding(there, "INSTALL.EXE", 0);
+			if (install != null)
+				creativeRun(Win3x.file(install, "INSTALL.EXE"));
+			else {
+				org.eclipse.swt.graphics.Rectangle r = creative_.getBounds();
+				creativeMenu.setLocation(creative_.getParent().toDisplay(r.x, r.y + r.height));
+				creativeMenu.setVisible(true);
+			}
+		});
 
 		// alpha 57: the runtime programs and small drivers many games need - what this Windows has, and the rest on request
 		Group extras = group("dialog.win3drivers.extrasgroup");
@@ -248,6 +264,15 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 
 	/** the button asks whether a folder or a ZIP file is chosen (as the fields of the assistant do), then hands on the choice */
 	private void folderOrZip(Button button, java.util.function.Supplier<File> from, java.util.function.Consumer<File> chosen) {
+		org.eclipse.swt.widgets.Menu menu = folderOrZipMenu(button, from, chosen);
+		button.addListener(SWT.Selection, e -> {
+			org.eclipse.swt.graphics.Rectangle r = button.getBounds();
+			menu.setLocation(button.getParent().toDisplay(r.x, r.y + r.height));
+			menu.setVisible(true);
+		});
+	}
+
+	private org.eclipse.swt.widgets.Menu folderOrZipMenu(Button button, java.util.function.Supplier<File> from, java.util.function.Consumer<File> chosen) {
 		org.eclipse.swt.widgets.Menu menu = new org.eclipse.swt.widgets.Menu(button);
 		org.eclipse.swt.widgets.MenuItem asFolder = new org.eclipse.swt.widgets.MenuItem(menu, SWT.PUSH);
 		asFolder.setText(text_.get("dialog.win3setup.browsefolder"));
@@ -272,10 +297,127 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 			if (file != null)
 				chosen.accept(new File(file));
 		});
-		button.addListener(SWT.Selection, e -> {
-			org.eclipse.swt.graphics.Rectangle r = button.getBounds();
-			menu.setLocation(button.getParent().toDisplay(r.x, r.y + r.height));
-			menu.setVisible(true);
+		return menu;
+	}
+
+	/** the folder or ZIP file with the disks of the Sound Blaster 16: onto drive C if it is not there, then its setup */
+	private void creativeSetup(File chosen) {
+		File drive = driveC();
+		if (drive == null)
+			return;
+		try {
+			File install = null;
+			if (chosen.isDirectory() && (Win3Extras.dosPath(drive, chosen) != null)) { // on drive C already
+				File holds = Win3Extras.holding(chosen, "INSTALL.EXE", 0);
+				install = holds == null ? null: Win3x.file(holds, "INSTALL.EXE");
+			} else {
+				Win3Extras.Found found = Win3Extras.inspect(chosen);
+				if ((found != null) && found.readable() && (found.kind() == Win3Extras.Kind.SOUND)) {
+					File holds = Win3Extras.place(found, new File(drive, Win3Extras.folder(Win3Extras.Kind.SOUND)));
+					if (found.archive())
+						said(chosen);
+					install = holds == null ? null: Win3x.file(holds, "INSTALL.EXE");
+				}
+			}
+			if (install == null) {
+				Mess_.on(shell_).key("dialog.win3drivers.creativenone", new Object[] {chosen.getPath()}).display();
+				return;
+			}
+			creativeRun(install);
+		} catch (IOException | RuntimeException e) {
+			Mess_.on(shell_).exception(e).warning();
+		}
+	}
+
+	/**
+	 * The setup of Creative as the assistant runs it: its answers shown before, DOSBox with INSTALL.EXE, then the values of
+	 * the driver set to those of DOSBox, Windows once (the setup finishes its work there) and the values once more.
+	 */
+	private void creativeRun(File install) {
+		File drive = driveC();
+		if ((install == null) || (drive == null) || !backupFirst())
+			return;
+		String steps = text_.get("dialog.win3setup.soundsteps",
+			new Object[] {StringUtils.defaultIfBlank(dosboxSound().get("irq"), "7"), StringUtils.defaultIfBlank(Win3Extras.dosPath(drive, in_.dir()), "C:\\WINDOWS")});
+		if (Mess_.on(shell_).txt(steps).choose(getDialogTitle(), text_.get("dialog.win3setup.soundstart"), text_.get("dialog.win3setup.skip"), null) != SWT.YES)
+			return;
+		Thread setup = startWith(install.getPath(), StringUtils.EMPTY);
+		if (setup == null)
+			return;
+		result_ = Boolean.TRUE;
+		waitThen(setup, () -> {
+			try {
+				Win3x.Install after = Win3x.of(winCom_);
+				if ((after == null) || Win3x.sound(after).isEmpty()) {
+					refresh();
+					if (Mess_.on(shell_).key("dialog.win3setup.soundmissing").confirm())
+						creativeRun(install);
+					return;
+				}
+				alignSound(after);
+				Mess_.on(shell_).key("dialog.win3setup.soundwindows").display();
+				Thread windows = startWith(winCom_.getPath(), StringUtils.EMPTY);
+				waitThen(windows, () -> {
+					try {
+						Win3x.Install then = Win3x.of(winCom_);
+						if (then != null)
+							alignSound(then); // again, should the part in Windows have set its own values
+					} catch (IOException | RuntimeException e) {
+						Mess_.on(shell_).exception(e).warning();
+					}
+					refresh();
+				});
+			} catch (IOException | RuntimeException e) {
+				Mess_.on(shell_).exception(e).warning();
+				refresh();
+			}
+		});
+	}
+
+	/** port, IRQ and DMA of the Sound Blaster driver of Windows set to those of DOSBox, where they differ */
+	private void alignSound(Win3x.Install in) throws IOException {
+		List<Change> changes = Win3Drivers.soundToDosbox(in, dosboxSound());
+		File ini = Win3x.file(in, "SYSTEM.INI");
+		if (!changes.isEmpty() && (ini != null))
+			Win3IniDialog.write(ini, Win3Drivers.apply(Win3IniDialog.read(ini), changes));
+	}
+
+	/** DOSBox with this program as the setup program of the profile, for this start only; null if it did not start */
+	private Thread startWith(String program, String params) {
+		String wasSetup = profile_.hasSetup() ? profile_.getSetupString(): null, wasParams = profile_.getSetupParams();
+		try { // (the start works on a copy made right away)
+			Thread before = org.dbgl.util.ExecuteUtils.lastStarted();
+			profile_.setSetupFileLocation(program);
+			profile_.setSetupParams(params);
+			org.dbgl.util.ExecuteUtils.doRunProfile(org.dbgl.util.ExecuteUtils.ProfileRunMode.SETUP, profile_, false, shell_.getDisplay());
+			Thread now = org.dbgl.util.ExecuteUtils.lastStarted();
+			return now != before ? now: null;
+		} catch (IOException | RuntimeException e) {
+			Mess_.on(shell_).exception(e).warning();
+			return null;
+		} finally {
+			profile_.setSetupFileLocation(wasSetup);
+			profile_.setSetupParams(wasParams);
+		}
+	}
+
+	/** the window locked while DOSBox runs (it stays open, nothing else is changed in Windows from here), then what follows */
+	private void waitThen(Thread running, Runnable then) {
+		contents_.setEnabled(false);
+		extraRunning_ = running;
+		waitStep(running, then);
+	}
+
+	private void waitStep(Thread running, Runnable then) {
+		shell_.getDisplay().timerExec(500, () -> {
+			if (shell_.isDisposed())
+				return;
+			if ((running != null) && running.isAlive())
+				waitStep(running, then);
+			else {
+				contents_.setEnabled(true);
+				then.run();
+			}
 		});
 	}
 
@@ -373,6 +515,8 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 					: machine.equals(needs) ? YES + text_.get("dialog.win3drivers.displaysame"): NO + text_.get("dialog.win3drivers.displaycard", new Object[] {drv, needs}));
 		}
 		sync_.setEnabled(!sync.isEmpty());
+		// (not for a Windows shared by a game, and not for Windows 3.0, which has no sound drivers of this kind)
+		creative_.setEnabled((over_ == null) && (driveC() != null) && !Win3Extras.windows30(in_.dir()));
 		setup_.setEnabled(Win3x.file(in_.dir(), "SETUP.EXE") != null);
 		loadInfs();
 		StringBuilder lines = new StringBuilder();

@@ -8,196 +8,100 @@ Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellco
 --------------------------
 
 Neu
-- Scoop: DBGL Extended Edition lässt sich mit Scoop installieren und
-  aktualisieren (scoop bucket add dbgl https://github.com/mrmercy82/scoop-dbgl,
-  dann scoop install dbgl/dbgl-ee). Profile, Einstellungen und Spiele liegen
-  dabei in %LOCALAPPDATA%\DBGL, nicht im Ordner von Scoop. Ein so
-  installiertes DBGL bietet kein Update mit einem Klick an, sondern nennt den
-  Befehl von Scoop.
-- Windows-Installer: neu gibt es DBGL Extended Edition auch als Setup
+- Windows 3.x einrichten (Profile > Importieren > "Windows 3.x
+  einrichten..."): Ein Assistent richtet ein neues Windows 3.x aus den
+  eigenen Disketten ein. Als Quelle dienen die Dateien in einem Ordner, ein
+  Ordner je Diskette, Diskettenabbilder (.ima, .img und ähnliche, auch in
+  ZIP- oder .imz-Dateien) oder ein CD-Abbild (ISO, CUE/BIN). DBGL nennt
+  sofort Version und Sprache des Windows, kopiert die Dateien in einen neuen
+  Ordner in dosroot, legt das Profil an und lässt das Setup von Windows 3.1,
+  3.11 und Windows für Workgroups 3.11 ohne Rückfrage laufen. Erprobt mit
+  deutschen und englischen Ausgaben.
+- Der Assistent richtet auf Wunsch auch Treiber und Zusatzprogramme ein, die
+  man selbst heruntergeladen hat (Ordner oder ZIP-Dateien; DBGL lädt nichts
+  davon selbst): Grafik für die S3 Trio64 (daneben ET4000 und Paradise),
+  Sound Blaster 16 über das Setup von Creative mit angezeigten Antworten,
+  Video for Windows, WinG, Win32s, QuickTime, den Joystick-Treiber von IBM
+  und den Treiber für Audio-CDs. Die empfohlenen Archive erkennt DBGL an
+  ihrer SHA-256. Der Programm-Manager öffnet sich als Vollbild; die Klänge
+  beim Start und Beenden lassen sich abschalten.
+- Windows 3.0: Der Assistent richtet Windows selbst ein (sein Setup geht man
+  von Hand durch) und sperrt, was erst ab Windows 3.1 läuft. Erprobt sind
+  dort der Paradise-Grafiktreiber und WinG; darauf weist er am Ende hin.
+- Hilfe > "Windows 3.x einrichten (Anleitung)...": der Weg mit dem
+  Assistenten in einfachen Schritten, mit den empfohlenen Archiven und ihrer
+  SHA-256, dazu Hinweise zu Audio-CDs in der Medienwiedergabe.
+- Treiber von Windows 3.x, neue Gruppe "Zusatzprogramme": zeigt mit Häkchen
+  und Version, was dieses Windows hat. "Fehlendes nachinstallieren..." holt
+  den Rest aus einem Ordner oder einer ZIP-Datei nach.
+- Treiber von Windows 3.x: "Sound Blaster 16 einrichten (Creative-Setup)..."
+  startet das Setup von Creative auch nachträglich. "Letzte Sicherung
+  zurückspielen..." holt den Windows-Ordner aus der letzten Sicherung zurück
+  (der jetzige Ordner wird umbenannt, nicht gelöscht).
+- Windows-Installer: DBGL Extended Edition gibt es auch als Setup
   (...-windows-setup.exe, mit Java). Es installiert ohne Administratorrechte
-  für den angemeldeten Benutzer, legt einen Eintrag im Startmenü an (auf
-  Wunsch auch auf dem Desktop) und lässt sich über die Windows-Einstellungen
-  wieder deinstallieren. Profile, Einstellungen und Spiele liegen in
-  %LOCALAPPDATA%\DBGL und bleiben beim Deinstallieren erhalten. Über eine
-  installierte Version aktualisiert es; soll eine ältere Version über eine
-  neuere, fragt es vorher. Das Setup ist auch die Grundlage für winget.
-- AppImage für Linux: DBGL Extended Edition gibt es neu auch als eine einzige
-  Datei (...-x86_64.AppImage) mit eigenem Java: herunterladen, ausführbar
-  machen (chmod +x), starten. Die Daten liegen wie beim anderen Linux-Paket
-  in ~/.local/share/dbgl; DOSBox kommt weiter vom System. Ein AppImage kann
-  sich nicht selbst aktualisieren: DBGL meldet eine neue Version und öffnet
-  auf Wunsch die Seite mit dem neuen AppImage.
-- „DOSBox-Version hinzufügen...“ (Menü DOSBox und Willkommens-Assistent)
-  sucht ein installiertes DOSBox und findet unter Linux und
-  Windows jetzt auch ein installiertes DOSBox Staging und DOSBox-X. Unter
-  Linux sucht DBGL dafür auch in /usr/games, /usr/local und im PATH. Bei
-  mehreren Funden wählt man eine Version oder alle; das Fenster "DOSBox-Version
-  hinzufügen" ist dann schon ausgefüllt. Ist nichts zu finden, öffnet sich das
-  Fenster zum Eintragen von Hand. Kennt DBGL schon alles, sagt es das.
-  Unter macOS findet die Suche die Apps von DOSBox Staging und DOSBox-X in
-  „Programme“ (auch im eigenen Benutzerordner) und die von Homebrew oder
-  MacPorts installierten Programme, außerdem Apps an anderen Orten, die
-  Spotlight kennt (mdfind; Idee von IIGS_User). Das mitgelieferte DOSBox SVN
-  wurde dort bei jedem Aufruf erneut angeboten und eingetragen; behoben.
-- ScummVM unter macOS: Die App wird auch außerhalb von „Programme“
-  gefunden (Spotlight); das Fenster zum Auswählen öffnet sich in
-  „Programme“ statt im Inneren der DOSBox-App.
-- Windows 3.x einrichten: Wird ein Ordner gewählt, in dem ein Ordner mit
-  den Dateien aller Disketten neben anderen liegt (eine eingebundene CD),
-  nimmt der Assistent diesen einen Ordner. Auch ein CD-Abbild (ISO,
-  CUE/BIN) lässt sich als Quelle wählen ("Durchsuchen", "Abbild oder
-  ZIP-Datei..."); DBGL kopiert daraus den Ordner mit SETUP.EXE. Die
-  Anleitung beschreibt Audio-CDs in der Medienwiedergabe.
-  (macOS getestet von IIGS_User.)
+  für den angemeldeten Benutzer, legt einen Eintrag im Startmenü an und
+  aktualisiert eine installierte Version. Profile, Einstellungen und Spiele
+  liegen in %LOCALAPPDATA%\DBGL und bleiben beim Deinstallieren erhalten.
+- Scoop: scoop bucket add dbgl https://github.com/mrmercy82/scoop-dbgl, dann
+  scoop install dbgl/dbgl-ee. Die Daten liegen in %LOCALAPPDATA%\DBGL; für
+  ein Update nennt DBGL den Befehl von Scoop.
+- AppImage für Linux: eine einzige Datei (...-x86_64.AppImage) mit eigenem
+  Java: herunterladen, ausführbar machen, starten. Die Daten liegen in
+  ~/.local/share/dbgl; DOSBox kommt weiter vom System. DBGL meldet eine neue
+  Version und öffnet auf Wunsch die Seite mit dem neuen AppImage.
+- "DOSBox-Version hinzufügen..." (Menü DOSBox und Willkommens-Assistent)
+  findet jetzt auch ein installiertes DOSBox Staging und DOSBox-X: unter
+  Windows, unter Linux (auch in /usr/games, /usr/local und im PATH) und
+  unter macOS (Apps in "Programme", Homebrew, MacPorts, Spotlight). Bei
+  mehreren Funden wählt man eine Version oder alle. Ist nichts zu finden,
+  öffnet sich das Fenster zum Eintragen von Hand; kennt DBGL schon alles,
+  sagt es das.
 
 Geändert
+- Treiber von Windows 3.x: Die Listen für Grafik und Sound nennen den
+  Treiber, den dieses Windows nutzt ("aktiv"). Passt er nicht zur
+  Grafikkarte des Profils (S3, ET4000, Paradise), ist ein passender
+  vorgewählt; nach dem Eintragen eines Treibers für eine andere Karte bietet
+  DBGL an, das Profil auf diese Karte zu stellen. Die Treiberordner unter
+  C:\DRIVERS zählen immer mit. "Treiber wählen..." nimmt einen Ordner oder
+  eine ZIP-Datei.
+- Treiber von Windows 3.x: Vor dem Eintragen bietet DBGL eine Sicherung des
+  Windows-Ordners an (abschaltbar in den Einstellungen; bei Windows 3.0
+  immer). Die Gruppe "Experimentell" ist entfallen, ebenso der Hinweis aus
+  alpha 56, das Eintragen sei noch nicht ganz ausgereift. Für ein Windows
+  3.0 bietet das Fenster von den Zusatzprogrammen nur WinG an.
+- Treiber von Windows 3.x: DBGL entpackt auch Dateien, die auf die spätere
+  Art von COMPRESS.EXE gepackt sind ("KWAJ", so auf den Disketten von Windows
+  3.11), und gepackte Dateien, deren Name es nicht zeigt. Der Treiber für
+  Audio-CDs kommt in den Abschnitt [mci] und gilt erst mit seiner Datei als
+  installiert.
+- Ein Spiel mit gemeinsamem Windows 3.x bekommt joystick timed=false (off,
+  wo DOSBox es so schreibt), wenn dieses Windows den Joystick-Treiber hat.
+- Voreinstellung "Windows 3.1": setzt autolock=true. Damit läuft die Maus
+  von Windows 3.x unter DOSBox-X auch im Fenster gut.
 - Eine neue Installation startet nur noch auf Bildschirmen maximiert, die
-  nicht sehr breit sind (nicht bei 21:9 oder 32:9). Verkleinert hat das
-  Hauptfenster eine zum Bildschirm passende Größe statt einer winzigen.
-- Das Fenster der Einstellungen öffnet sich größer (960 x 700).
-- Willkommens-Assistent: Die erste Seite sagt, dass Sprache und Aussehen erst
-  gelten, wenn der Assistent beendet ist.
+  nicht sehr breit sind (nicht bei 21:9 oder 32:9); verkleinert hat das
+  Hauptfenster eine zum Bildschirm passende Größe. Das Fenster der
+  Einstellungen öffnet sich größer (960 x 700).
+- Willkommens-Assistent: Die erste Seite sagt, dass Sprache und Aussehen
+  erst gelten, wenn der Assistent beendet ist.
 - DOSBox-Version hinzufügen: Das leere Feld der ausführbaren Datei zeigt den
   Namen, den DBGL dann nimmt.
-- Treiber von Windows 3.x: Bevor ein Treiber aus einer Setup-Datei oder
-  experimentell eingetragen wird, bietet DBGL eine Sicherung des
-  Windows-Ordners an (als ZIP-Datei bei den Sicherungen von DBGL).
-- Hilfe > "Windows 3.x einrichten (Anleitung)...": eine Anleitung in
-  einfachen Schritten, von den Disketten bis zum laufenden Windows mit Grafik
-  in 1024 x 768 und Sound.
-- Profile > Importieren > "Windows 3.x einrichten...": richtet ein neues
-  Windows 3.x aus den eigenen Disketten ein. Man zeigt DBGL die Disketten: ihre
-  Dateien in einem Ordner, ein Ordner je Diskette oder Diskettenabbilder (.ima,
-  .img und ähnliche, auch in ZIP- oder .imz-Dateien). Welches Windows es ist,
-  steht sofort als Titel da. DBGL kopiert die Dateien in
-  einen neuen Ordner in dosroot, legt das Profil an und lässt das Setup von
-  Windows ohne eine einzige Rückfrage laufen. Danach startet das Profil
-  Windows, hat SETUP.EXE von Windows als Setup und die beiden Zeilen, die das
-  Setup in die AUTOEXEC.BAT schreiben wollte; Entwickler, Herausgeber, Genre,
-  Jahr, Version und Sprache sind eingetragen. Erprobt mit Windows für
-  Workgroups 3.11 (deutsch und englisch) und Windows 3.1 (deutsch).
-- Der Assistent nimmt auch die Ordner mit dem Grafik- und dem Soundtreiber
-  (beide freiwillig) und kopiert sie nach DRIVERS im neuen Laufwerk C. Für
-  den Sound startet er das Setup von Creative (INSTALL.EXE), zeigt davor und
-  währenddessen, was dort einzugeben ist, und gleicht danach Port, IRQ und DMA
-  des Treibers an DOSBox an. Für die Grafik öffnet er das Treiberfenster mit
-  dem Ordner und einem vorgewählten Eintrag (1024 x 768, möglichst 64K Farben
-  und kleine Schrift); das Eintragen bleibt ein Klick mit Rückfrage und
-  angebotener Sicherung. Am Ende steht, was eingerichtet ist.
-- Der Assistent nennt das gefundene Windows mit Version und Sprache, auch bei
-  entpackten Dateien, und sagt, welche Treiber zu DOSBox passen (S3 Trio64,
-  Sound Blaster 16). Nach dem DOS-Teil des Setups von Creative startet er
-  Windows einmal, damit es dort abgeschlossen wird. Im neuen Windows öffnet
-  sich der Programm-Manager als Vollbild, und die Klänge beim Start und beim
-  Beenden lassen sich gleich abschalten (empfohlen: bei Spielen, die über
-  dieses Windows starten, kämen sie vor und nach jedem Spiel).
-- Der Assistent richtet auch die Zusatzprogramme ein, die viele Spiele
-  brauchen: Ein Feld nimmt den Ordner mit dem Heruntergeladenen (Archive oder
-  entpackt), und das Fenster listet, was es findet: Video for Windows, WinG,
-  Win32s, QuickTime und den Joystick-Treiber von IBM, dazu die Treiber für
-  Grafik und Sound, wenn sie dort liegen. Die Felder der Treiber nehmen auch
-  eine ZIP-Datei. Die empfohlenen Archive erkennt DBGL an ihrer SHA-256 und
-  sagt das dazu; DBGL lädt nichts davon selbst herunter. Die Setups der
-  Programme startet der Assistent nacheinander in Windows und zeigt jeweils,
-  was zu klicken ist. Den Joystick-Treiber trägt DBGL selbst ein (das Profil
-  bekommt dazu joystick timed=false), ebenso den Treiber für Audio-CDs, wo
-  das Setup von Windows ihn nicht eingetragen hat.
-- Treiber von Windows 3.x: Eine neue Gruppe "Zusatzprogramme" zeigt mit
-  Häkchen, was dieses Windows hat (Video for Windows, Joystick-Treiber, WinG,
-  Win32s, QuickTime, Treiber für Audio-CDs). "Fehlendes nachinstallieren..."
-  holt den Rest aus einem Ordner mit den Downloads nach, so wie der Assistent.
-  Hinter jedem installierten Eintrag steht die Version, die seine Datei nennt.
-- Treiber von Windows 3.x: Die Listen für Grafik und Sound nennen den Treiber,
-  den dieses Windows gerade nutzt ("aktiv"), und haben ihn vorgewählt. Kennt
-  ihn keine Setup-Datei, steht er als eigene Zeile am Ende. Die Gruppen stehen
-  jetzt in dieser Folge: Grafik, Sound, Zusatzprogramme, Treiber aus einer
-  Setup-Datei, Windows-Setup, Experimentell.
-- Ein Spiel mit gemeinsamem Windows 3.x bekommt joystick timed=false, wenn in
-  diesem Windows der Joystick-Treiber eingetragen ist. Wo DOSBox die
-  Einstellung als on/off schreibt (DOSBox Staging 0.83), setzt DBGL off.
-- Treiber von Windows 3.x: Die Treiberordner auf Laufwerk C (C:\DRIVERS,
-  dorthin legt sie der Assistent) zählen jetzt immer mit, ohne dass man sie
-  jedes Mal wählt. So stehen alle Auflösungen des genutzten Treibers zur Wahl.
-- Der Assistent nimmt mehrere Grafiktreiber aus dem Ordner mit den Downloads:
-  Den für die S3-Karte des neuen Profils schlägt er vor, die anderen legt er
-  daneben, zur Wahl im Treiberfenster. DBGL erkennt dazu zwei weitere Archive
-  an ihrer SHA-256: die Treiber für Paradise (svga_paradise) und Tseng ET4000
-  (svga_et4000).
-- Treiberdateien, die gepackt sind, ohne dass ihr Name es zeigt (der
-  ET4000-Treiber), entpackt DBGL jetzt, statt sie gepackt zu kopieren.
-- Der Assistent unterscheidet Windows 3.11 von Windows 3.1: Beide haben
-  dieselbe SETUP.INF, aber die Dateien von 3.11 tragen die Uhrzeit 3:11.
-  Haben die Dateien ihr Datum behalten (Abbilder, oder entpackt mit Datum),
-  nennt DBGL das Windows richtig; sonst bleibt es bei "3.1".
-- Treiber von Windows 3.x: Passt der genutzte Grafiktreiber nicht zur
-  Grafikkarte des Profils (machine: S3, ET4000, Paradise), ist ein passender
-  vorgewählt: einer mit mindestens 256 Farben, dann möglichst 1024 x 768 und
-  kleine Schrift. Eingetragen wird er weiterhin erst auf Klick. Nach dem
-  Eintragen eines Treibers für eine andere Karte bietet DBGL an, das Profil
-  auf diese Karte zu stellen. Die Zeile über den Grafiktreiber erkennt jetzt
-  auch die Treiber für ET4000 und Paradise.
-- Treiber von Windows 3.x: Den Sound-Treiber von Creative nennt die Liste mit
-  dem Namen aus der Systemsteuerung. Der Treiber für Audio-CDs gilt erst als
-  installiert, wenn auch seine Datei da ist; seine Zeile kommt in den
-  Abschnitt [mci] statt [drivers]. Dateien, die Windows selbst mitbringt,
-  nimmt DBGL beim Eintragen aus C:\INSTALL.
-- Assistent: Die Version steht nicht mehr doppelt in der Zeile "Gefunden".
-  Windows 3.0 wird mit Version erkannt; da sein Setup keine Antwortdatei
-  kennt, startet es zum Durchgehen von Hand. Endet ein Setup ohne Windows,
-  wartet DOSBox auf eine Taste, damit die Meldung lesbar bleibt.
-  Bei Windows 3.0 richtet der Assistent nur Windows ein: Die Treiber und
-  Zusatzprogramme sind für 3.1 und neuer.
-  Das Treiberfenster warnt bei einem Windows 3.0, bevor es etwas einträgt.
-  Die Sprache von Windows 3.0 wird erkannt.
-  Schlägt das Einrichten fehl, bleibt kein halb angelegter Ordner zurück, und
-  das Fenster lässt sich nicht schließen, solange DOSBox für es läuft. Ein
-  Ordner mit vielen großen Downloads wird schneller durchsucht.
-  Windows wird auch gefunden, wenn ein Setup von Hand (Windows 3.0) es in
-  einen anderen Ordner als C:\WINDOWS gelegt hat; PATH und TEMP des Profils
-  nennen dann diesen Ordner.
-- Treiber von Windows 3.x: „Letzte Sicherung zurückspielen...“ holt den
-  Windows-Ordner aus der letzten Sicherung zurück (der jetzige Ordner wird
-  umbenannt, nicht gelöscht). Bei einem Windows 3.0 bietet DBGL die Sicherung
-  vor dem Eintragen immer an, auch wenn die Frage in den Einstellungen
-  abgeschaltet ist: Dort hilft das Zurückbenennen von SYSTEM.INI nicht.
-  Der Hinweis aus alpha 56, das Eintragen von Treibern sei noch nicht ganz
-  ausgereift, gilt nicht mehr.
-  Die Gruppe „Experimentell“ (S3- oder Sound-Blaster-16-Treiber ohne
-  Setup-Datei aus dem Ordner SYSTEM eintragen) ist entfallen: „Treiber aus
-  einer Setup-Datei“ trägt sie so ein, wie der Hersteller es vorsieht.
-  Das Fenster bleibt offen, solange Windows mit dem Setup eines
-  Zusatzprogramms läuft. Große Dateien von den Disketten von Windows 3.11
-  werden schneller entpackt.
-  „Fehlendes nachinstallieren...“ und „Treiber wählen...“ (bisher „Ordner
-  mit Treibern wählen...“) nehmen wie der Assistent einen Ordner oder eine
-  ZIP-Datei; ein Grafiktreiber aus einer ZIP-Datei wird nach C:\DRIVERS
-  entpackt.
-- Assistent und Treiberfenster sagen, wenn Dateien eines Archivs wegen
-  ihres Namens ausgelassen werden. Erkennt der Assistent ein Windows 3.0,
-  sind die Felder für Treiber, Zusatzprogramme und Klänge gesperrt; am Ende
-  weist er auf den Paradise-Grafiktreiber hin, der für Windows 3.0
-  geschrieben ist, und auf WinG. Das Treiberfenster bietet für ein
-  Windows 3.0 von den Zusatzprogrammen nur WinG an (die anderen und der
-  Treiber für Audio-CDs laufen dort nicht).
-- Voreinstellung „Windows 3.1“: setzt wieder autolock=true (DOSBox-X hat es
-  sonst aus). Damit läuft die Maus von Windows 3.x im Fenster und im
-  Vollbild gut, ohne es nur im Vollbild.
-- Treiber von Windows 3.x: DBGL entpackt jetzt auch Dateien, die auf die
-  spätere Art von COMPRESS.EXE gepackt sind ("KWAJ", so auf den Disketten von
-  Windows 3.11). Damit lässt sich dort der Treiber für Audio-CDs nachholen.
-- Einstellungen, Sicherung: Die Sicherung, die das Treiberfenster von
-  Windows 3.x vor dem Eintragen eines Treibers anbietet, lässt sich abschalten.
-- Die Anleitung "Windows 3.x einrichten" in der Hilfe beschreibt jetzt den
-  Weg mit dem Assistenten und nennt die empfohlenen Archive mit ihrer
-  SHA-256.
+- ScummVM unter macOS: Die App wird auch außerhalb von "Programme" gefunden;
+  das Fenster zum Auswählen öffnet sich in "Programme".
 
 Behoben
 - Linux: In den Einstellungen erschien ein waagerechter Rollbalken, egal wie
   groß das Fenster war.
 - Linux: Bei Fragen mit Ja und Nein nahm die Eingabetaste nicht den
   Standardknopf.
+- macOS: "DOSBox-Version hinzufügen..." bot das mitgelieferte DOSBox SVN bei
+  jedem Aufruf erneut an.
 - Mehrere Profile bearbeiten: Die Seite "Info" blieb leer (seit alpha 56).
+
+Getestet unter Linux von klepu, unter macOS von IIGS_User. Danke!
+
 
 0.101 alpha 56 (2026-12-13)
 ---------------------------

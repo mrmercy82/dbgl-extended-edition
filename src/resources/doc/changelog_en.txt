@@ -8,186 +8,95 @@ Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source cod
 ----------------------------
 
 New
-- Scoop: DBGL Extended Edition can be installed and updated with Scoop (scoop
-  bucket add dbgl https://github.com/mrmercy82/scoop-dbgl, then scoop install
-  dbgl/dbgl-ee). Profiles, settings and games are kept in %LOCALAPPDATA%\DBGL,
-  not in the folder of Scoop. A DBGL installed this way offers no update with
-  one click but names the command of Scoop.
-- Windows installer: DBGL Extended Edition now also comes as a setup
-  (...-windows-setup.exe, with Java). It installs for the signed-in user
-  without administrator rights, adds an entry to the Start menu (and on request
-  to the desktop) and can be uninstalled in the Windows settings. Profiles,
-  settings and games are kept in %LOCALAPPDATA%\DBGL and stay there when DBGL
-  is uninstalled. Over an installed version it updates; installing an older
-  version over a newer one asks first. The setup is also the basis for winget.
-- AppImage for Linux: DBGL Extended Edition now also comes as a single file
-  (...-x86_64.AppImage) with a Java of its own: download it, make it
-  executable (chmod +x), start it. The data is kept in ~/.local/share/dbgl as
-  with the other Linux package; DOSBox still comes from the system. An
-  AppImage cannot update itself: DBGL tells about a new version and on
-  request opens the page with the new AppImage.
+- Set up Windows 3.x (Profiles > Import > "Set up Windows 3.x..."): an
+  assistant sets up a new Windows 3.x from your own disks. The source is the
+  files in one folder, a folder for each disk, disk images (.ima, .img and
+  the like, also in ZIP or .imz files) or a CD image (ISO, CUE/BIN). DBGL
+  names version and language of the Windows at once, copies the files to a
+  new folder in dosroot, creates the profile and lets the setup of Windows
+  3.1, 3.11 and Windows for Workgroups 3.11 run without a single question.
+  Tried with German and English editions.
+- If you like the assistant also sets up drivers and extra programs you
+  downloaded yourself (folders or ZIP files; DBGL downloads none of them):
+  display for the S3 Trio64 (also ET4000 and Paradise), Sound Blaster 16
+  through the setup of Creative with its answers shown, Video for Windows,
+  WinG, Win32s, QuickTime, the joystick driver of IBM and the driver for
+  audio CDs. DBGL recognizes the recommended archives by their SHA-256. The
+  Program Manager opens full screen; the sounds at start and exit can be
+  turned off.
+- Windows 3.0: the assistant sets up Windows itself (you go through its
+  setup by hand) and locks what needs Windows 3.1. Tried there: the Paradise
+  display driver and WinG; it points to both at the end.
+- Help > "Setting up Windows 3.x (guide)...": the way with the assistant in
+  simple steps, with the recommended archives and their SHA-256, and notes
+  on audio CDs in Media Player.
+- Drivers of Windows 3.x, new group "Extra programs": shows with a check
+  mark and version what this Windows has. "Install what is missing..." adds
+  the rest from a folder or a ZIP file.
+- Drivers of Windows 3.x: "Set up Sound Blaster 16 (setup of Creative)..."
+  starts the setup of Creative later as well. "Put back the last backup..."
+  brings the Windows folder back from the last backup (the present folder
+  is renamed, not deleted).
+- Windows installer: DBGL Extended Edition also comes as a setup
+  (...-windows-setup.exe, with Java). It installs without administrator
+  rights for the signed-in user, adds a Start menu entry and updates an
+  installed version. Profiles, settings and games are in %LOCALAPPDATA%\DBGL
+  and stay when you uninstall.
+- Scoop: scoop bucket add dbgl https://github.com/mrmercy82/scoop-dbgl, then
+  scoop install dbgl/dbgl-ee. The data is in %LOCALAPPDATA%\DBGL; for an
+  update DBGL names the command of Scoop.
+- AppImage for Linux: a single file (...-x86_64.AppImage) with its own Java:
+  download, make executable, start. The data is in ~/.local/share/dbgl;
+  DOSBox still comes from the system. DBGL reports a new version and opens
+  the page with the new AppImage if you like.
 - "Locate DOSBox installation" (menu DOSBox and welcome wizard) now also
-  finds an installed DOSBox
-  Staging and DOSBox-X on Linux and Windows. On Linux DBGL also looks in
-  /usr/games, /usr/local and the PATH. Of several found you choose one or all;
-  the window "Add DOSBox version" is then filled in already. With nothing
-  found the window to enter one by hand opens. If DBGL has them all already,
-  it says so.
-  On macOS the search finds the apps of DOSBox Staging and DOSBox-X in
-  "Applications" (also in the one of the user) and the programs installed
-  by Homebrew or MacPorts, also apps in other places that Spotlight knows
-  (mdfind; the idea of IIGS_User). The DOSBox SVN that comes with DBGL was
-  offered and entered again at every call there; fixed.
-- ScummVM on macOS: the app is also found outside "Applications"
-  (Spotlight); the window to choose it opens in "Applications" instead of
-  inside the app of DOSBox.
-- Set up Windows 3.x: if a folder is chosen in which one folder with the
-  files of all disks lies next to others (a mounted CD), the assistant
-  takes that one folder. A CD image (ISO, CUE/BIN) can be chosen as the
-  source too ("Browse", "Image or ZIP file..."); DBGL copies the folder
-  with SETUP.EXE from it. The guide describes audio CDs in Media Player.
-  (Tested on macOS by IIGS_User.)
+  finds an installed DOSBox Staging and DOSBox-X: on Windows, on Linux (also
+  in /usr/games, /usr/local and the PATH) and on macOS (apps in
+  "Applications", Homebrew, MacPorts, Spotlight). Of several found you
+  choose one or all. With nothing found the window to enter one by hand
+  opens; if DBGL has them all already, it says so.
 
 Changed
-- A new installation starts maximized only on screens that are not very wide
-  (not on 21:9 or 32:9). When no longer maximized the main window has a size
-  that fits the screen instead of a tiny one.
-- The settings window opens larger (960 x 700).
-- Welcome wizard: the first page says that language and appearance take effect
-  only when the wizard ends.
+- Drivers of Windows 3.x: the lists for display and sound name the driver
+  this Windows uses ("active"). If it does not fit the graphics card of the
+  profile (S3, ET4000, Paradise), a fitting one is preselected; after
+  entering a driver for another card DBGL offers to set the profile to that
+  card. The driver folders under C:\DRIVERS always count. "Choose
+  drivers..." takes a folder or a ZIP file.
+- Drivers of Windows 3.x: before entering a driver DBGL offers a backup of
+  the Windows folder (can be turned off in the settings; always for Windows
+  3.0). The group "Experimental" is gone, and so is the note of alpha 56
+  that entering drivers is not quite mature yet. For a Windows 3.0 the
+  window offers only WinG of the extra programs.
+- Drivers of Windows 3.x: DBGL also unpacks files packed the later way of
+  COMPRESS.EXE ("KWAJ", as on the disks of Windows 3.11) and packed files
+  whose name does not show it. The driver for audio CDs goes into the
+  section [mci] and counts as installed only with its file.
+- A game with a shared Windows 3.x gets joystick timed=false (off where
+  DOSBox writes it so) if that Windows has the joystick driver.
+- Preset "Windows 3.1": sets autolock=true. With it the mouse of Windows 3.x
+  under DOSBox-X also runs well in a window.
+- A new installation starts maximized only on screens that are not very
+  wide (not on 21:9 or 32:9); when not maximized the main window has a size
+  that fits the screen. The settings window opens larger (960 x 700).
+- Welcome wizard: the first page says that language and appearance apply
+  only when the wizard is finished.
 - Add DOSBox version: the empty field of the executable shows the name DBGL
-  uses then.
-- Drivers of Windows 3.x: before a driver is entered from a setup file or
-  experimentally, DBGL offers a backup of the Windows folder (a ZIP file with
-  the backups of DBGL).
-- Help > "Setting up Windows 3.x (guide)...": a guide in simple steps, from
-  the disks to a running Windows with a display of 1024 x 768 and sound.
-- Profiles > Import > "Set up Windows 3.x...": sets up a new Windows 3.x from
-  your own disks. You point DBGL at the disks: their files in one folder, a
-  folder for each disk, or disk images (.ima, .img and the like, also in ZIP
-  or .imz files). Which Windows it is shows as the title at once. DBGL
-  copies the files into a new folder in dosroot, creates the
-  profile and lets the setup of Windows run without a single question. After
-  that the profile starts Windows, has SETUP.EXE of Windows as its setup and
-  the two lines the setup wanted to write into AUTOEXEC.BAT; developer,
-  publisher, genre, year, version and language are filled in. Tried with
-  Windows for Workgroups 3.11 (German and English) and Windows 3.1 (German).
-- The assistant also takes the folders with the display driver and the sound
-  driver (both optional) and copies them to DRIVERS on the new drive C. For
-  the sound it starts the setup of Creative (INSTALL.EXE), shows before and
-  while it runs what to enter there, and afterwards sets port, IRQ and DMA of
-  the driver to those of DOSBox. For the display it opens the drivers window
-  with the folder and an entry chosen already (1024 x 768, if possible 64K
-  colours and small fonts); entering it stays one click with a question and
-  the backup offered. At the end it says what is set up.
-- The assistant names the Windows it found with version and language, also
-  for unpacked files, and says which drivers fit DOSBox (S3 Trio64, Sound
-  Blaster 16). After the DOS part of the setup of Creative it starts Windows
-  once, so that it is finished there. In the new Windows the Program Manager
-  opens maximized, and the sounds at start and exit can be turned off right
-  away (recommended: with games that start through this Windows they would
-  play before and after every game).
-- The assistant also sets up the extra programs many games need: one field
-  takes the folder with what was downloaded (archives or unpacked), and the
-  window lists what it finds: Video for Windows, WinG, Win32s, QuickTime and
-  the joystick driver of IBM, and the drivers for display and sound if they
-  are there too. The fields of the drivers take a ZIP file as well. DBGL
-  knows the recommended archives by their SHA-256 and says so; it downloads
-  none of them itself. The assistant starts the setups of the programs in
-  Windows one after the other and shows what to click for each. DBGL enters
-  the joystick driver itself (the profile gets joystick timed=false with
-  it), and the driver for audio CDs where the setup of Windows did not.
-- Drivers of Windows 3.x: a new group "Extra programs" shows with ticks what
-  this Windows has (Video for Windows, joystick driver, WinG, Win32s,
-  QuickTime, driver for audio CDs). "Install what is missing..." adds the
-  rest from a folder with the downloads, as the assistant does. Each entry
-  that is installed is followed by the version its file names.
-- Drivers of Windows 3.x: the lists for display and sound name the driver this
-  Windows uses now ("active") and have it chosen. If no setup file knows it,
-  it is a line of its own at the end. The groups are now in this order:
-  display, sound, extra programs, drivers from a setup file, Windows Setup,
-  experimental.
-- A game with a shared Windows 3.x gets joystick timed=false if the joystick
-  driver is entered in that Windows. Where DOSBox writes the setting as
-  on/off (DOSBox Staging 0.83), DBGL sets off.
-- Drivers of Windows 3.x: the folders of drivers on drive C (C:\DRIVERS,
-  where the assistant puts them) now always count, without being chosen each
-  time. So all the resolutions of the driver in use are there to choose.
-- The assistant takes several display drivers from the folder with the
-  downloads: it suggests the one for the S3 card of the new profile and puts
-  the others next to it, to choose in the drivers window. For that DBGL knows
-  two more archives by their SHA-256: the drivers for Paradise
-  (svga_paradise) and Tseng ET4000 (svga_et4000).
-- Driver files that are packed without their name showing it (the ET4000
-  driver) are now unpacked instead of being copied packed.
-- The assistant tells Windows 3.11 from Windows 3.1: both have the same
-  SETUP.INF, but the files of 3.11 carry the time 3:11. If the files kept
-  their date (images, or unpacked with their date), DBGL names the Windows
-  right; otherwise it stays "3.1".
-- Drivers of Windows 3.x: if the display driver in use does not fit the
-  graphics card of the profile (machine: S3, ET4000, Paradise), a fitting one
-  is chosen already: one with at least 256 colours, then if possible 1024 x
-  768 and small fonts. It is still entered only on a click. After a driver
-  for another card was entered, DBGL offers to set the profile to that card.
-  The line about the display driver now knows the drivers for ET4000 and
-  Paradise too.
-- Drivers of Windows 3.x: the list names the sound driver of Creative by its
-  name in the Control Panel. The driver for audio CDs only counts as
-  installed when its file is there too; its line goes into [mci] instead of
-  [drivers]. Files Windows itself brings are taken from C:\INSTALL when a
-  driver is entered.
-- Assistant: the version is no longer twice in the line "Found". Windows 3.0
-  is recognized with its version; as its setup takes no answer file, it
-  starts for the user to go through by hand. If a setup ends without a
-  Windows, DOSBox waits for a key, so that its message stays readable.
-  For Windows 3.0 the assistant sets up Windows only: the drivers and extra
-  programs are for 3.1 and later.
-  The drivers window warns for a Windows 3.0 before it enters anything.
-  The language of Windows 3.0 is recognized.
-  If setting up fails, no half-made folder stays behind, and the window
-  cannot be closed while DOSBox runs for it. A folder with many large
-  downloads is searched faster.
-  Windows is also found when a setup by hand (Windows 3.0) has put it into a
-  folder other than C:\WINDOWS; PATH and TEMP of the profile name that folder
-  then.
-- Drivers of Windows 3.x: "Put back the last backup..." brings the Windows
-  folder back from the last backup (the present folder is renamed, not
-  deleted). For a Windows 3.0 DBGL always offers the backup before entering
-  a driver, also when the question is turned off in the settings: renaming
-  SYSTEM.INI back does not help there.
-  The note of alpha 56 that entering drivers is not quite mature yet no
-  longer holds.
-  The group "Experimental" (entering the S3 or Sound Blaster 16 driver from
-  the folder SYSTEM without a setup file) is gone: "Drivers from a setup
-  file" enters them the way the maker meant it.
-  The window stays open while Windows runs with the setup of an extra
-  program. Large files from the disks of Windows 3.11 are unpacked faster.
-  "Install what is missing..." and "Choose drivers..." (so far "Choose a
-  folder with drivers...") take a folder or a ZIP file, as the assistant
-  does; a display driver from a ZIP file is unpacked to C:\DRIVERS.
-- Assistant and drivers window say when files of an archive are left out
-  for their names. If the assistant recognizes a Windows 3.0, the fields
-  for drivers, extra programs and sounds are locked; at the end it points
-  to the Paradise display driver, which is written for Windows 3.0, and to
-  WinG. For a Windows 3.0 the drivers window offers only WinG of the extra
-  programs (the others and the driver for audio CDs do not run there).
-- Preset "Windows 3.1": sets autolock=true again (DOSBox-X has it off
-  otherwise). With it the mouse of Windows 3.x runs well in a window and
-  in full screen, without it only in full screen.
-- Drivers of Windows 3.x: DBGL now also unpacks files packed the later way of
-  COMPRESS.EXE ("KWAJ", as on the disks of Windows 3.11). With that the driver
-  for audio CDs can be added there.
-- Settings, backup: the backup the drivers window of Windows 3.x offers
-  before it enters a driver can be turned off.
-- The guide "Setting up Windows 3.x" in Help now describes the way with the
-  assistant and names the recommended archives with their SHA-256.
+  will take.
+- ScummVM on macOS: the app is also found outside "Applications"; the
+  window to choose it opens in "Applications".
 
 Fixed
-- Linux: the settings showed a horizontal scroll bar however large the window
-  was.
-- Linux: in questions with Yes and No the Enter key did not take the default
-  button.
-- Editing several profiles: the page "Info" stayed empty (since alpha 56).
+- Linux: the settings showed a horizontal scrollbar whatever the size of
+  the window.
+- Linux: in questions with Yes and No the Enter key did not take the
+  default button.
+- macOS: "Locate DOSBox installation" offered the DOSBox SVN that comes with
+  DBGL again at every call.
+- Edit several profiles: the page "Info" stayed empty (since alpha 56).
+
+Tested on Linux by klepu, on macOS by IIGS_User. Thank you!
+
 
 0.101 alpha 56 (2026-12-13)
 ---------------------------
