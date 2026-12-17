@@ -18,6 +18,34 @@ Thema der Extended Edition im VOGONS-Forum (Neuigkeiten, Fragen, Probleme):
 https://www.vogons.org/viewtopic.php?t=113077
 
 
+DAS NEUESTE IN 0.101 ALPHA 57
+-----------------------------
+  - Profile > Importieren > "Windows 3.x einrichten...": ein Assistent von
+    den eigenen Disketten bis zum laufenden Windows. Quelle sind Dateien in
+    einem Ordner, Diskettenabbilder, ZIP-Dateien oder ein CD-Abbild; das
+    Setup von Windows 3.1, 3.11 und Windows für Workgroups 3.11 läuft ohne
+    Rückfrage. Windows 3.0 wird ebenfalls eingerichtet (Setup von Hand).
+  - Der Assistent richtet auch selbst heruntergeladene Treiber und
+    Zusatzprogramme ein: Grafik (S3 Trio64, ET4000, Paradise), Sound Blaster
+    16, Video for Windows, WinG, Win32s, QuickTime, Joystick und Audio-CDs.
+    DBGL lädt nichts davon selbst und erkennt die empfohlenen Archive an
+    ihrer SHA-256.
+  - Hilfe > "Windows 3.x einrichten (Anleitung)...": der Weg in einfachen
+    Schritten.
+  - Profil > Treiber von Windows 3.x: Gruppe "Zusatzprogramme" mit
+    "Fehlendes nachinstallieren...", das Setup von Creative, "Letzte
+    Sicherung zurückspielen..."; der genutzte Treiber ist benannt, ein zur
+    Grafikkarte des Profils passender vorgewählt. Vor jeder Änderung bietet
+    DBGL eine Sicherung des Windows-Ordners an.
+  - Neu als Windows-Setup (ohne Administratorrechte), über Scoop und als
+    AppImage für Linux.
+  - "DOSBox-Version hinzufügen..." findet auch ein installiertes DOSBox
+    Staging und DOSBox-X (Windows, Linux, macOS).
+  - Linux: waagerechter Rollbalken in den Einstellungen und Eingabetaste bei
+    Ja/Nein-Fragen behoben. Mehrere Profile bearbeiten: Seite "Info" wieder
+    da.
+
+
 DAS NEUESTE IN 0.101 ALPHA 56
 -----------------------------
   - WICHTIG: Die Savestates von DOSBox-X ziehen beim ersten Start aus dem

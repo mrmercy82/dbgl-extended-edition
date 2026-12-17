@@ -17,6 +17,32 @@ Thread of the Extended Edition on VOGONS (news, questions, problems):
 https://www.vogons.org/viewtopic.php?t=113077
 
 
+THE LATEST IN 0.101 ALPHA 57
+----------------------------
+  - Profiles > Import > "Set up Windows 3.x...": an assistant from your own
+    disks to a running Windows. The source is files in a folder, disk
+    images, ZIP files or a CD image; the setup of Windows 3.1, 3.11 and
+    Windows for Workgroups 3.11 runs without a question. Windows 3.0 is set
+    up as well (its setup by hand).
+  - The assistant also sets up drivers and extra programs you downloaded
+    yourself: display (S3 Trio64, ET4000, Paradise), Sound Blaster 16, Video
+    for Windows, WinG, Win32s, QuickTime, joystick and audio CDs. DBGL
+    downloads none of them and recognizes the recommended archives by their
+    SHA-256.
+  - Help > "Setting up Windows 3.x (guide)...": the way in simple steps.
+  - Profile > Drivers of Windows 3.x: group "Extra programs" with "Install
+    what is missing...", the setup of Creative, "Put back the last
+    backup..."; the driver in use is named, one that fits the graphics card
+    of the profile is preselected. Before every change DBGL offers a backup
+    of the Windows folder.
+  - New as a Windows setup (without administrator rights), through Scoop
+    and as an AppImage for Linux.
+  - "Locate DOSBox installation" also finds an installed DOSBox Staging and
+    DOSBox-X (Windows, Linux, macOS).
+  - Linux: horizontal scrollbar in the settings and Enter key in Yes/No
+    questions fixed. Edit several profiles: the page "Info" is back.
+
+
 NEWEST IN 0.101 ALPHA 56
 ------------------------
   - IMPORTANT: at the first start the save states of DOSBox-X move from the

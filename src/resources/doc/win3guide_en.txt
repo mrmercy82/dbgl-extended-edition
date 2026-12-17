@@ -19,7 +19,8 @@ and you download the drivers and programs yourself.
     .toast and .cdr) works too: "Browse",
     "Image or ZIP file..." and choose the image; DBGL takes the folder with
     SETUP.EXE from it.
-  - DOSBox Staging or DOSBox-X, entered in DBGL.
+  - A DOSBox, entered in DBGL: tried with DOSBox Staging and DOSBox-X;
+    with DOSBox SVN the setup ran in a test as well.
   - Recommended: the drivers and extra programs of step 2, all in one
     folder. They can stay archives as they were downloaded.
 

@@ -20,7 +20,8 @@ davon und laden die Treiber und Programme selbst.
     CUE/BIN, vom Mac auch .toast und .cdr) geht: "Durchsuchen", "Abbild oder
     ZIP-Datei..." und das Abbild wählen; DBGL nimmt daraus den Ordner mit
     SETUP.EXE.
-  - DOSBox Staging oder DOSBox-X, in DBGL eingetragen.
+  - Ein DOSBox, in DBGL eingetragen: erprobt mit DOSBox Staging und
+    DOSBox-X; mit DOSBox SVN lief die Einrichtung im Test ebenfalls.
   - Empfohlen: die Treiber und Zusatzprogramme aus Schritt 2, alle zusammen
     in einem Ordner. Sie können als Archive bleiben, wie sie heruntergeladen
     wurden.

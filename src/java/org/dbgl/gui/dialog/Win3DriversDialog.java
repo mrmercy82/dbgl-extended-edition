@@ -334,8 +334,12 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	 * the driver set to those of DOSBox, Windows once (the setup finishes its work there) and the values once more.
 	 */
 	private void creativeRun(File install) {
+		creativeRun(install, true);
+	}
+
+	private void creativeRun(File install, boolean first) {
 		File drive = driveC();
-		if ((install == null) || (drive == null) || !backupFirst())
+		if ((install == null) || (drive == null) || (first && !backupFirst())) // (a second try does not ask for the backup again)
 			return;
 		String steps = text_.get("dialog.win3setup.soundsteps",
 			new Object[] {StringUtils.defaultIfBlank(dosboxSound().get("irq"), "7"), StringUtils.defaultIfBlank(Win3Extras.dosPath(drive, in_.dir()), "C:\\WINDOWS")});
@@ -351,7 +355,7 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 				if ((after == null) || Win3x.sound(after).isEmpty()) {
 					refresh();
 					if (Mess_.on(shell_).key("dialog.win3setup.soundmissing").confirm())
-						creativeRun(install);
+						creativeRun(install, false);
 					return;
 				}
 				alignSound(after);
