@@ -474,7 +474,8 @@ public final class Win3Extras {
 				for (String part: entry.getName().replace('\\', '/').split("/")) {
 					if (part.isEmpty() || part.equals("."))
 						continue;
-					if (!part.matches("[A-Za-z0-9!#$%&'()@^_`{}~+,;=\\[\\] .\\-]{1,64}") || part.matches("\\.+") || part.endsWith(".") || part.endsWith(" "))
+					if (!part.matches("[A-Za-z0-9!#$%&'()@^_`{}~+,;=\\[\\] .\\-]{1,64}") || part.matches("\\.+") || part.endsWith(".") || part.endsWith(" ")
+							|| part.toUpperCase(Locale.ROOT).matches("(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\\..*)?")) // (a device on Windows, not a file)
 						safe = false;
 					out = new File(out, part);
 				}

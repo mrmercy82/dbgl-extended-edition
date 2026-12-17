@@ -68,6 +68,8 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	private boolean displayChosen_, soundChosen_; // the user chose an entry of the list: DBGL no longer chooses for him
 	private Button extrasAdd_;
 	private final java.util.Deque<Win3Extras.Kind> pendingExtras_ = new java.util.ArrayDeque<>();
+	/** the DOSBox that runs with the setup of an extra program: the window stays until it has closed (the programs left would be dropped) */
+	private Thread extraRunning_;
 	private final Map<Win3Extras.Kind, File> placedExtras_ = new java.util.EnumMap<>(Win3Extras.Kind.class);
 	private final List<File> infFolders_ = new java.util.ArrayList<>();
 	private List<org.dbgl.util.Win3Inf.Driver> infDisplays_ = List.of(), infSounds_ = List.of();
@@ -125,6 +127,10 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 
 	@Override
 	protected void onShellCreated() {
+		shell_.addListener(SWT.Close, e -> {
+			if ((extraRunning_ != null) && extraRunning_.isAlive())
+				e.doit = false;
+		});
 		contents_.setLayout(new GridLayout(1, false));
 		Label info = new Label(contents_, SWT.WRAP);
 		info.setText(text_.get("dialog.win3drivers.info", new Object[] {profile_.getTitle(), in_.dir().getPath()})
@@ -424,6 +430,7 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		}
 		// while Windows runs with the setup nothing else is changed in it from here
 		contents_.setEnabled(false);
+		extraRunning_ = started;
 		waitFor(started, drive);
 	}
 

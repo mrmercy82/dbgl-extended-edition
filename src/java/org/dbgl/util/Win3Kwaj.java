@@ -169,6 +169,8 @@ public final class Win3Kwaj {
 	/** a Huffman code given by the length of the code of each symbol (0: not used): shorter codes first, then by symbol */
 	private static final class Code {
 		final int[] lens, codes;
+		/** the symbol of each code, looked up by its length and its bits (a search through all symbols for every bit is slow) */
+		final java.util.Map<Integer, Integer> symbols = new java.util.HashMap<>();
 		int max;
 
 		Code(int[] lens) throws IOException {
@@ -179,8 +181,10 @@ public final class Win3Kwaj {
 			int code = 0;
 			for (int len = 1; len <= max; len++) {
 				for (int s = 0; s < lens.length; s++)
-					if (lens[s] == len)
+					if (lens[s] == len) {
+						symbols.put((len << 20) | code, s);
 						codes[s] = code++;
+					}
 				if (code > (1 << len))
 					throw new IOException("damaged (Huffman code)");
 				code <<= 1;
@@ -194,9 +198,9 @@ public final class Win3Kwaj {
 				if (b < 0)
 					return -1;
 				code = (code << 1) | b;
-				for (int s = 0; s < lens.length; s++)
-					if ((lens[s] == len) && (codes[s] == code))
-						return s;
+				Integer s = symbols.get((len << 20) | code);
+				if (s != null)
+					return s;
 			}
 			return -1;
 		}

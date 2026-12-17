@@ -153,6 +153,9 @@ Geändert
   Die Gruppe „Experimentell“ (S3- oder Sound-Blaster-16-Treiber ohne
   Setup-Datei aus dem Ordner SYSTEM eintragen) ist entfallen: „Treiber aus
   einer Setup-Datei“ trägt sie so ein, wie der Hersteller es vorsieht.
+  Das Fenster bleibt offen, solange Windows mit dem Setup eines
+  Zusatzprogramms läuft. Große Dateien von den Disketten von Windows 3.11
+  werden schneller entpackt.
 - Treiber von Windows 3.x: DBGL entpackt jetzt auch Dateien, die auf die
   spätere Art von COMPRESS.EXE gepackt sind ("KWAJ", so auf den Disketten von
   Windows 3.11). Damit lässt sich dort der Treiber für Audio-CDs nachholen.
