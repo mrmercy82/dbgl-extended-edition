@@ -17,8 +17,9 @@ davon und laden die Treiber und Programme selbst.
   - Die Installationsdisketten von Windows 3.1 oder 3.11: ihre Dateien in
     einem Ordner, ein Ordner je Diskette oder Abbilder (.ima, .img und
     ähnliche, auch in ZIP- oder .imz-Dateien). Auch ein CD-Abbild (ISO,
-    CUE/BIN) geht: "Durchsuchen", "Abbild oder ZIP-Datei..." und das Abbild
-    wählen; DBGL nimmt daraus den Ordner mit SETUP.EXE.
+    CUE/BIN, vom Mac auch .toast und .cdr) geht: "Durchsuchen", "Abbild oder
+    ZIP-Datei..." und das Abbild wählen; DBGL nimmt daraus den Ordner mit
+    SETUP.EXE.
   - DOSBox Staging oder DOSBox-X, in DBGL eingetragen.
   - Empfohlen: die Treiber und Zusatzprogramme aus Schritt 2, alle zusammen
     in einem Ordner. Sie können als Archive bleiben, wie sie heruntergeladen

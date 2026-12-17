@@ -136,7 +136,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		sourceImage.setText(text_.get("dialog.win3setup.browseimage"));
 		sourceImage.addListener(SWT.Selection, e -> {
 			org.eclipse.swt.widgets.FileDialog d = new org.eclipse.swt.widgets.FileDialog(shell_, SWT.OPEN);
-			d.setFilterExtensions(new String[] {"*.iso;*.cue;*.bin;*.ima;*.img;*.imz;*.zip;*.ISO;*.CUE;*.BIN;*.IMA;*.IMG;*.IMZ;*.ZIP", "*"});
+			d.setFilterExtensions(new String[] {"*.iso;*.cue;*.bin;*.toast;*.cdr;*.ima;*.img;*.imz;*.zip;*.ISO;*.CUE;*.BIN;*.TOAST;*.CDR;*.IMA;*.IMG;*.IMZ;*.ZIP", "*"});
 			File was = chosen(source_);
 			if (was != null)
 				d.setFilterPath(was.isFile() ? was.getParent(): was.getPath());

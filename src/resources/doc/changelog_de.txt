@@ -12,7 +12,8 @@ Neu
   einrichten..."): Ein Assistent richtet ein neues Windows 3.x aus den
   eigenen Disketten ein. Als Quelle dienen die Dateien in einem Ordner, ein
   Ordner je Diskette, Diskettenabbilder (.ima, .img und ähnliche, auch in
-  ZIP- oder .imz-Dateien) oder ein CD-Abbild (ISO, CUE/BIN). DBGL nennt
+  ZIP- oder .imz-Dateien) oder ein CD-Abbild (ISO, CUE/BIN, vom Mac auch
+  .toast und .cdr). DBGL nennt
   sofort Version und Sprache des Windows, kopiert die Dateien in einen neuen
   Ordner in dosroot, legt das Profil an und lässt das Setup von Windows 3.1,
   3.11 und Windows für Workgroups 3.11 ohne Rückfrage laufen. Erprobt mit

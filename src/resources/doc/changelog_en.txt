@@ -11,7 +11,8 @@ New
 - Set up Windows 3.x (Profiles > Import > "Set up Windows 3.x..."): an
   assistant sets up a new Windows 3.x from your own disks. The source is the
   files in one folder, a folder for each disk, disk images (.ima, .img and
-  the like, also in ZIP or .imz files) or a CD image (ISO, CUE/BIN). DBGL
+  the like, also in ZIP or .imz files) or a CD image (ISO, CUE/BIN, from
+  the Mac also .toast and .cdr). DBGL
   names version and language of the Windows at once, copies the files to a
   new folder in dosroot, creates the profile and lets the setup of Windows
   3.1, 3.11 and Windows for Workgroups 3.11 run without a single question.

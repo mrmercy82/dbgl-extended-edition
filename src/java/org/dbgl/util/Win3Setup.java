@@ -156,7 +156,9 @@ public final class Win3Setup {
 
 	/** whether the file is a CD image DBGL reads that has the setup of Windows (SETUP.EXE and SETUP.INF in one folder) */
 	static boolean isCd(File f) {
-		if (!f.isFile() || !FilesUtils.isCdImageFile(f.getName()))
+		// (.toast: the images of the CD program Toast on the Mac, .cdr: those of Disk Utility - both are ISO images; IIGS_User)
+		String name = f.getName().toLowerCase(java.util.Locale.ROOT);
+		if (!f.isFile() || !(FilesUtils.isCdImageFile(f.getName()) || name.endsWith(".toast") || name.endsWith(".cdr")))
 			return false;
 		try (org.dbgl.util.iso.ISO9660FileSystem iso = new org.dbgl.util.iso.ISO9660FileSystem(f)) {
 			return cdFolder(iso) != null;

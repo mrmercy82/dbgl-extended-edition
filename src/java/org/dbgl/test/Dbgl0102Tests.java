@@ -9115,6 +9115,15 @@ public class Dbgl0102Tests {
 			assertTrue(new File(out, "SETUP.EXE").isFile() && new File(out, "WIN.CNF").isFile() && !new File(out, "README.TXT").exists());
 			org.junit.Assert.assertArrayEquals(inf, Files.readAllBytes(new File(out, "SETUP.INF").toPath()));
 			assertNotNull(org.dbgl.util.Win3Setup.windows(out));
+			// the images of Toast and of Disk Utility on the Mac are ISO images under another name
+			for (String ending: List.of("windows.toast", "WINDOWS.CDR")) {
+				File mac = new File(new File(dir, "mac"), ending);
+				mac.getParentFile().mkdirs();
+				Files.write(mac.toPath(), img);
+				assertEquals(org.dbgl.util.Win3Setup.Kind.CD, org.dbgl.util.Win3Setup.inspect(mac).kind());
+				assertEquals("3.11", org.dbgl.util.Win3Setup.peek(org.dbgl.util.Win3Setup.inspect(mac)).shortVersion());
+				Files.delete(mac.toPath());
+			}
 			// a CD image without the setup of Windows is none
 			File other = new File(dir, "other.iso");
 			byte[] none = img.clone();
