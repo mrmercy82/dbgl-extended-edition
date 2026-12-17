@@ -9015,6 +9015,32 @@ public class Dbgl0102Tests {
 	}
 
 	@Test
+	public void testWin3SetupFolderOfCd() throws Exception {
+		// alpha 57: a folder like a CD - one folder with the files of all disks next to others - is that one folder, not
+		// each folder a disk; folders of single disks stay disks
+		File cd = Files.createTempDirectory("dbglcd").toFile();
+		try {
+			for (String d: List.of("WIN311", "DOS622")) {
+				new File(cd, d).mkdirs();
+				Files.write(new File(cd, d + "/README.TXT").toPath(), new byte[] {1});
+			}
+			Files.write(new File(cd, "WIN311/SETUP.EXE").toPath(), new byte[] {'M', 'Z'});
+			Files.write(new File(cd, "WIN311/SETUP.INF").toPath(), new byte[] {1});
+			assertEquals(org.dbgl.util.Win3Setup.Kind.DISK_FOLDERS, org.dbgl.util.Win3Setup.inspect(cd).kind());
+			Files.write(new File(cd, "WIN311/KRNL386.EX_").toPath(), new byte[4 * 1024 * 1024]);
+			org.dbgl.util.Win3Setup.Source source = org.dbgl.util.Win3Setup.inspect(cd);
+			assertEquals(org.dbgl.util.Win3Setup.Kind.FILES, source.kind());
+			assertEquals(List.of(new File(cd, "WIN311")), source.parts());
+			assertTrue(org.dbgl.service.FileLocationService.sameFile(cd, new File(cd, "WIN311/..")));
+			assertFalse(org.dbgl.service.FileLocationService.sameFile(cd, new File(cd, "none")));
+			if (!org.dbgl.util.SystemUtils.IS_OSX)
+				assertTrue(org.dbgl.service.FileLocationService.spotlightApps("dosbox").isEmpty());
+		} finally {
+			org.apache.commons.io.FileUtils.deleteDirectory(cd);
+		}
+	}
+
+	@Test
 	public void testFindMacFork() throws Exception {
 		// alpha 57: the apps of DOSBox Staging and DOSBox-X on macOS (the program in Contents/MacOS), else those of a package manager
 		File apps = Files.createTempDirectory("dbglmac").toFile(), own = Files.createTempDirectory("dbglmac").toFile(), bin = Files.createTempDirectory("dbglmac").toFile();

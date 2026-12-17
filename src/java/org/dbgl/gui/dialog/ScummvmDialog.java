@@ -75,6 +75,8 @@ public final class ScummvmDialog {
 				if (exe == null) {
 					FileDialog dialog = new FileDialog(shell, SWT.OPEN);
 					dialog.setText(text.get("dialog.scummvmimport.chooseexe"));
+					if (org.dbgl.util.SystemUtils.IS_OSX) // (it opened in the folder used last, inside the app of DOSBox - a tester)
+						dialog.setFilterPath("/Applications");
 					String chosen = dialog.open();
 					if (chosen == null)
 						return null;

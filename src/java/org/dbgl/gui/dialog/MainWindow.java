@@ -7698,7 +7698,9 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			wanted = executable.getAbsoluteFile();
 		}
 		File exe = wanted;
-		return dbversionsList_.stream().anyMatch(v -> exe.equals(v.getCanonicalExecutable()));
+		// (macOS: the DOSBox SVN of DBGL.app is reached through a link - both sides by the file they end at, or it was offered
+		// and entered again each time, a tester)
+		return dbversionsList_.stream().anyMatch(v -> exe.equals(v.getCanonicalExecutable()) || FileLocationService.sameFile(exe, v.getCanonicalExecutable()));
 	}
 
 	/**

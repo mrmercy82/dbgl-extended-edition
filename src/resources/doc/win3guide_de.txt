@@ -16,7 +16,9 @@ davon und laden die Treiber und Programme selbst.
 -------------------
   - Die Installationsdisketten von Windows 3.1 oder 3.11: ihre Dateien in
     einem Ordner, ein Ordner je Diskette oder Abbilder (.ima, .img und
-    ähnliche, auch in ZIP- oder .imz-Dateien).
+    ähnliche, auch in ZIP- oder .imz-Dateien). Ein CD-Abbild (ISO) vorher
+    im Betriebssystem einbinden und die CD oder ihren Ordner mit SETUP.EXE
+    wählen.
   - DOSBox Staging oder DOSBox-X, in DBGL eingetragen.
   - Empfohlen: die Treiber und Zusatzprogramme aus Schritt 2, alle zusammen
     in einem Ordner. Sie können als Archive bleiben, wie sie heruntergeladen
@@ -119,6 +121,12 @@ gelten für die Fassungen oben.
     von Windows unter DOS) lässt sich die Grafik auf VGA zurückstellen.
   - Die Dateien der Disketten bleiben in C:\INSTALL: Windows findet sie
     dort, wenn es später nach einer Diskette fragt.
+  - Audio-CDs: Die Medienwiedergabe zeigt eine CD zuerst als einen einzigen
+    langen Titel. Im Menü "Skala" auf "Titel" stellen, dann lassen sich die
+    Titel einzeln anwählen. Bei einer CD mit Daten und Musik ist Titel 1 der
+    Datenteil und lässt sich nicht abspielen. Unter DOSBox-X ließ sich
+    dieser erste Titel im Test nicht überspringen; dort eine andere
+    DOSBox-Variante nehmen.
 
 
 WIE ES WEITERGEHT

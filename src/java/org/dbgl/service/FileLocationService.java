@@ -438,9 +438,14 @@ public class FileLocationService {
 	public static List<File> findSystemForks() {
 		if (SystemUtils.IS_LINUX)
 			return findLinuxForks();
-		if (SystemUtils.IS_OSX)
-			return findMacForksIn(List.of(new File("/Applications"), new File(SystemUtils.USER_HOME, "Applications")),
-				List.of("/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin"));
+		if (SystemUtils.IS_OSX) {
+			// the folders of applications, then wherever else Spotlight knows an app with DOSBox in its name
+			List<File> folders = new ArrayList<>(List.of(new File("/Applications"), new File(SystemUtils.USER_HOME, "Applications")));
+			for (File app: spotlightApps("dosbox"))
+				if ((app.getParentFile() != null) && !folders.contains(app.getParentFile()))
+					folders.add(app.getParentFile());
+			return findMacForksIn(folders, List.of("/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin"));
+		}
 		if (!SystemUtils.IS_WINDOWS)
 			return List.of();
 		List<String> roots = new ArrayList<>();
@@ -492,6 +497,50 @@ public class FileLocationService {
 				found.add(program);
 		}
 		return found;
+	}
+
+	/** whether both name the same file, also where one is reached through a link; false if either is not there */
+	public static boolean sameFile(File a, File b) {
+		try {
+			return (a != null) && (b != null) && a.exists() && b.exists() && a.toPath().toRealPath().equals(b.toPath().toRealPath());
+		} catch (IOException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/**
+	 * alpha 57, macOS: the apps whose file name has the word, as Spotlight knows them (mdfind, a program of macOS; the idea of a
+	 * tester) - for apps kept outside the folders of applications. Empty on other systems, if Spotlight is off or takes longer
+	 * than five seconds.
+	 */
+	public static List<File> spotlightApps(String word) {
+		if (!SystemUtils.IS_OSX || !word.matches("[a-z]{3,20}") || !new File("/usr/bin/mdfind").canExecute())
+			return List.of();
+		Process process = null;
+		try {
+			process = new ProcessBuilder("/usr/bin/mdfind", "kMDItemContentType == \"com.apple.application-bundle\" && kMDItemFSName == \"*" + word + "*\"c")
+					.redirectErrorStream(true).start();
+			Process running = process;
+			byte[] out = java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+				try {
+					return running.getInputStream().readNBytes(64 * 1024);
+				} catch (IOException e) {
+					return new byte[0];
+				}
+			}).get(5, java.util.concurrent.TimeUnit.SECONDS);
+			List<File> apps = new ArrayList<>();
+			for (String line: new String(out, java.nio.charset.StandardCharsets.UTF_8).split("\\R")) {
+				File app = new File(line.strip());
+				if (line.strip().startsWith("/") && line.strip().toLowerCase(java.util.Locale.ROOT).endsWith(".app") && app.isDirectory() && (apps.size() < 20))
+					apps.add(app);
+			}
+			return apps;
+		} catch (Exception e) {
+			return List.of();
+		} finally {
+			if (process != null)
+				process.destroyForcibly();
+		}
 	}
 
 	/** DOSBox-X by the name of its program or app ("dosbox-x", "DOSBox-X.app", "DosBox X") */

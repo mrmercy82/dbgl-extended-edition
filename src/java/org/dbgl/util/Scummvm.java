@@ -92,6 +92,9 @@ public final class Scummvm {
 		} else if (SystemUtils.IS_OSX) {
 			result.add(new File("/Applications/ScummVM.app/Contents/MacOS/scummvm"));
 			result.add(new File(System.getProperty("user.home"), "Applications/ScummVM.app/Contents/MacOS/scummvm"));
+			// alpha 57: kept elsewhere (a folder in Applications, another disk): wherever Spotlight knows the app (a tester)
+			for (File app: org.dbgl.service.FileLocationService.spotlightApps("scummvm"))
+				result.add(new File(app, "Contents/MacOS/scummvm"));
 		} else {
 			for (String dir: new String[] {"/usr/bin", "/usr/games", "/usr/local/bin", "/usr/local/games", "/snap/bin"})
 				result.add(new File(dir, "scummvm"));

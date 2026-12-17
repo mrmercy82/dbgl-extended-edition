@@ -15,7 +15,8 @@ and you download the drivers and programs yourself.
 ----------------
   - The installation disks of Windows 3.1 or 3.11: their files in one
     folder, a folder for each disk, or images (.ima, .img and the like, also
-    in ZIP or .imz files).
+    in ZIP or .imz files). Mount a CD image (ISO) in the operating system
+    first and choose the CD or its folder with SETUP.EXE.
   - DOSBox Staging or DOSBox-X, entered in DBGL.
   - Recommended: the drivers and extra programs of step 2, all in one
     folder. They can stay archives as they were downloaded.
@@ -115,6 +116,11 @@ versions above.
     under DOS) you can set the display back to VGA.
   - The files of the disks stay in C:\INSTALL: Windows finds them there
     when it asks for a disk later.
+  - Audio CDs: Media Player shows a CD as one long track at first. Choose
+    "Tracks" in the menu "Scale", then the tracks can be picked one by one.
+    On a CD with data and music track 1 is the data part and cannot be
+    played. Under DOSBox-X this first track could not be skipped in a test;
+    use another DOSBox variant there.
 
 
 WHAT NEXT

@@ -128,6 +128,16 @@ public final class Win3Setup {
 				setup |= has(List.of(inside), "SETUP.INF");
 			}
 		}
+		// one of the folders holds the files of all disks (a CD: WIN311 next to other folders): that one, not all of them as
+		// disks. A folder of one disk also has SETUP.EXE and SETUP.INF, but no more than a disk holds
+		for (File d: disks) {
+			File[] inside = d.listFiles(File::isFile);
+			long size = 0;
+			for (File f: inside)
+				size += f.length();
+			if (has(List.of(inside), "SETUP.INF") && has(List.of(inside), "SETUP.EXE") && (size > 3L * 1024 * 1024))
+				return new Source(Kind.FILES, List.of(d));
+		}
 		if (setup)
 			return new Source(Kind.DISK_FOLDERS, disks);
 		List<File> images = new ArrayList<>();

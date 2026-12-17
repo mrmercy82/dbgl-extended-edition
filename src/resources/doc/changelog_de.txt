@@ -37,7 +37,16 @@ Neu
   Fenster zum Eintragen von Hand. Kennt DBGL schon alles, sagt es das.
   Unter macOS findet die Suche die Apps von DOSBox Staging und DOSBox-X in
   „Programme“ (auch im eigenen Benutzerordner) und die von Homebrew oder
-  MacPorts installierten Programme (auf einem Mac noch nicht erprobt).
+  MacPorts installierten Programme, außerdem Apps an anderen Orten, die
+  Spotlight kennt (mdfind; Idee eines Testers). Das mitgelieferte DOSBox SVN
+  wurde dort bei jedem Aufruf erneut angeboten und eingetragen; behoben.
+- ScummVM unter macOS: Die App wird auch außerhalb von „Programme“
+  gefunden (Spotlight); das Fenster zum Auswählen öffnet sich in
+  „Programme“ statt im Inneren der DOSBox-App.
+- Windows 3.x einrichten: Wird ein Ordner gewählt, in dem ein Ordner mit
+  den Dateien aller Disketten neben anderen liegt (eine eingebundene CD),
+  nimmt der Assistent diesen einen Ordner. Die Anleitung nennt den Weg für
+  CD-Abbilder und beschreibt Audio-CDs in der Medienwiedergabe.
 
 Geändert
 - Eine neue Installation startet nur noch auf Bildschirmen maximiert, die
