@@ -433,11 +433,14 @@ public class FileLocationService {
 
 	/**
 	 * alpha 57: the same on Windows: where the setups of DOSBox Staging and DOSBox-X install them (the program folders, for
-	 * DOSBox-X also C:\\DOSBox-X), one of each at most, Staging first. macOS: none (DBGL brings a DOSBox along there)
+	 * DOSBox-X also C:\\DOSBox-X), one of each at most, Staging first. macOS: see findMacForksIn
 	 */
 	public static List<File> findSystemForks() {
 		if (SystemUtils.IS_LINUX)
 			return findLinuxForks();
+		if (SystemUtils.IS_OSX)
+			return findMacForksIn(List.of(new File("/Applications"), new File(SystemUtils.USER_HOME, "Applications")),
+				List.of("/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin"));
 		if (!SystemUtils.IS_WINDOWS)
 			return List.of();
 		List<String> roots = new ArrayList<>();
@@ -456,6 +459,44 @@ public class FileLocationService {
 		for (List<String> candidates: List.of(staging, x))
 			candidates.stream().map(File::new).filter(File::isFile).findFirst().ifPresent(found::add);
 		return found;
+	}
+
+	/**
+	 * alpha 57: the same on macOS: the app of DOSBox Staging and of DOSBox-X in the folders of applications (the program in
+	 * Contents/MacOS of the app, whatever its exact name), else the programs a package manager installed (Homebrew, MacPorts);
+	 * one of each at most, Staging first
+	 */
+	public static List<File> findMacForksIn(List<File> appFolders, List<String> binDirs) {
+		List<File> found = new ArrayList<>(), bin = findForksIn(binDirs);
+		for (boolean x: new boolean[] {false, true}) {
+			File program = null;
+			for (File folder: appFolders) {
+				File[] apps = folder.listFiles(a -> a.isDirectory() && a.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".app") && (isDosboxX(a.getName()) == x)
+						&& (x || a.getName().toLowerCase(java.util.Locale.ROOT).contains("staging")));
+				if (apps == null)
+					continue;
+				java.util.Arrays.sort(apps);
+				for (File app: apps) {
+					File[] programs = new File(app, "Contents/MacOS").listFiles(p -> p.isFile() && p.canExecute() && p.getName().toLowerCase(java.util.Locale.ROOT).startsWith("dosbox"));
+					if ((programs == null) || (programs.length == 0) || (program != null))
+						continue;
+					java.util.Arrays.sort(programs);
+					program = programs[0];
+				}
+				if (program != null)
+					break;
+			}
+			if (program == null)
+				program = bin.stream().filter(b -> isDosboxX(b.getName()) == x).findFirst().orElse(null);
+			if (program != null)
+				found.add(program);
+		}
+		return found;
+	}
+
+	/** DOSBox-X by the name of its program or app ("dosbox-x", "DOSBox-X.app", "DosBox X") */
+	public static boolean isDosboxX(String name) {
+		return name.toLowerCase(java.util.Locale.ROOT).matches(".*dosbox[-_ ]?x(\\b.*|$)");
 	}
 
 	/** the same for the folders given (for tests on any system) */

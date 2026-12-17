@@ -32,6 +32,9 @@ New
   the window "Add DOSBox version" is then filled in already. With nothing
   found the window to enter one by hand opens. If DBGL has them all already,
   it says so.
+  On macOS the search finds the apps of DOSBox Staging and DOSBox-X in
+  "Applications" (also in the one of the user) and the programs installed
+  by Homebrew or MacPorts (not tried on a Mac yet).
 
 Changed
 - A new installation starts maximized only on screens that are not very wide

@@ -8995,6 +8995,44 @@ public class Dbgl0102Tests {
 		assertNull(org.dbgl.util.WindowsSetupEntry.value(out, "InstallLocation"));
 	}
 	@Test
+	public void testFindMacFork() throws Exception {
+		// alpha 57: the apps of DOSBox Staging and DOSBox-X on macOS (the program in Contents/MacOS), else those of a package manager
+		File apps = Files.createTempDirectory("dbglmac").toFile(), own = Files.createTempDirectory("dbglmac").toFile(), bin = Files.createTempDirectory("dbglmac").toFile();
+		try {
+			List<File> folders = List.of(apps, own);
+			List<String> bins = List.of(bin.getPath());
+			assertTrue(org.dbgl.service.FileLocationService.findMacForksIn(folders, bins).isEmpty());
+			File official = new File(apps, "DOSBox.app/Contents/MacOS/DOSBox"); // the official DOSBox is no fork
+			official.getParentFile().mkdirs();
+			Files.write(official.toPath(), new byte[] {1});
+			official.setExecutable(true);
+			assertTrue(org.dbgl.service.FileLocationService.findMacForksIn(folders, bins).isEmpty());
+			File x = new File(own, "dosbox-x.app/Contents/MacOS/DosBox-X");
+			x.getParentFile().mkdirs();
+			Files.write(x.toPath(), new byte[] {1});
+			x.setExecutable(true);
+			Files.write(new File(x.getParentFile(), "readme.txt").toPath(), new byte[] {1});
+			assertEquals(List.of(x), org.dbgl.service.FileLocationService.findMacForksIn(folders, bins));
+			File brew = new File(bin, "dosbox-staging"), brewX = new File(bin, "dosbox-x");
+			for (File b: List.of(brew, brewX)) {
+				Files.write(b.toPath(), new byte[] {1});
+				b.setExecutable(true);
+			}
+			assertEquals(List.of(brew, x), org.dbgl.service.FileLocationService.findMacForksIn(folders, bins)); // the app before the package manager
+			File s = new File(apps, "DOSBox Staging.app/Contents/MacOS/dosbox");
+			s.getParentFile().mkdirs();
+			Files.write(s.toPath(), new byte[] {1});
+			s.setExecutable(true);
+			assertEquals(List.of(s, x), org.dbgl.service.FileLocationService.findMacForksIn(folders, bins));
+			assertTrue(org.dbgl.service.FileLocationService.isDosboxX("DOSBox-X.app") && org.dbgl.service.FileLocationService.isDosboxX("dosbox-x")
+					&& !org.dbgl.service.FileLocationService.isDosboxX("DOSBox Staging.app") && !org.dbgl.service.FileLocationService.isDosboxX("dosbox"));
+		} finally {
+			for (File d: List.of(apps, own, bin))
+				org.apache.commons.io.FileUtils.deleteDirectory(d);
+		}
+	}
+
+	@Test
 	public void testFindLinuxFork() throws Exception {
 		// alpha 57: a DOSBox Staging or DOSBox-X of the system, by the names of their programs; Staging first; not a file that cannot be run
 		File a = Files.createTempDirectory("dbglfork").toFile(), b = Files.createTempDirectory("dbglfork").toFile();

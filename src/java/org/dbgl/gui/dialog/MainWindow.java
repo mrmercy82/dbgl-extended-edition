@@ -7601,9 +7601,9 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 
 	private void doLocateDosbox(boolean interactive) {
 		SearchResult result = FileLocationService.getInstance().findDosbox();
-		// alpha 57, Linux and Windows, asked for by hand (menu, welcome wizard): also a DOSBox Staging and a DOSBox-X of the system; of several
+		// alpha 57, on every system, asked for by hand (menu, welcome wizard): also a DOSBox Staging and a DOSBox-X of the system; of several
 		// not entered yet the user chooses one, or all (each then in the window "Add DOSBox version")
-		if (interactive && !SystemUtils.IS_OSX) {
+		if (interactive) {
 			List<String> labels = new ArrayList<>();
 			List<Runnable> adds = new ArrayList<>();
 			List<String> entered = new ArrayList<>(); // found, but DBGL has them already
@@ -7707,7 +7707,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	 */
 	private DosboxVersion linuxFork(File fork) {
 		org.dbgl.util.DosboxVersionDetector.Result d = org.dbgl.util.DosboxVersionDetector.detect(fork, fork.getParentFile(), false);
-		boolean x = fork.getName().toLowerCase(java.util.Locale.ROOT).contains("dosbox-x");
+		// (macOS: the program in the app of DOSBox Staging is named dosbox - the app tells them apart)
+		boolean x = FileLocationService.isDosboxX(fork.getName()) || fork.getPath().toLowerCase(java.util.Locale.ROOT).matches(".*dosbox[-_ ]?x\\.app/.*");
 		org.dbgl.model.DosboxFamily fam = x ? SettingsService.DOSBOX_X_DOSBOX_FAM: SettingsService.STAGING_DOSBOX_FAM;
 		String family = d != null ? d.family_: fam.title_;
 		String version = d != null ? d.version_: fam.versions_.get(fam.versions_.size() - 1);

@@ -34,6 +34,9 @@ Neu
   mehreren Funden wählt man eine Version oder alle; das Fenster "DOSBox-Version
   hinzufügen" ist dann schon ausgefüllt. Ist nichts zu finden, öffnet sich das
   Fenster zum Eintragen von Hand. Kennt DBGL schon alles, sagt es das.
+  Unter macOS findet die Suche die Apps von DOSBox Staging und DOSBox-X in
+  „Programme“ (auch im eigenen Benutzerordner) und die von Homebrew oder
+  MacPorts installierten Programme (auf einem Mac noch nicht erprobt).
 
 Geändert
 - Eine neue Installation startet nur noch auf Bildschirmen maximiert, die
