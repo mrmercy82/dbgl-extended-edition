@@ -171,6 +171,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		GridData noSoundsData = new GridData(SWT.FILL, SWT.CENTER, true, false, 3, 1);
 		noSoundsData.verticalIndent = 8;
 		noSounds_.setLayoutData(noSoundsData);
+		for31_.add(noSounds_);
 		Label noSoundsInfo = new Label(contents_, SWT.WRAP);
 		noSoundsInfo.setText(text_.get("dialog.win3setup.nosoundsinfo"));
 		GridData noSoundsInfoData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 3, 1);
@@ -235,6 +236,8 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		text.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
 		Button browse = new Button(contents_, SWT.PUSH);
 		browse.setText(text_.get("button.browse"));
+		for31_.add(text);
+		for31_.add(browse);
 		Runnable folder = () -> {
 			DirectoryDialog d = new DirectoryDialog(shell_);
 			File was = chosen(text);
@@ -322,8 +325,15 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 
 	/** "s3drivers.zip - recognized" for the lines that say what was found */
 	private String named(Win3Extras.Found f) {
-		return text_.get(!f.readable() ? "dialog.win3setup.unpack": f.recognized() ? "dialog.win3setup.recognized": "dialog.win3setup.unknown");
+		String named = text_.get(!f.readable() ? "dialog.win3setup.unpack": f.recognized() ? "dialog.win3setup.recognized": "dialog.win3setup.unknown");
+		// files of an archive DBGL does not write for their names (not those of DOS) are said, not left out silently
+		int skipped = f.archive() && f.readable() ? skipped_.computeIfAbsent(f.source(), Win3Extras::skipped): 0;
+		return skipped == 0 ? named: named + ", " + text_.get("dialog.win3setup.skipped", new Object[] {skipped});
 	}
+
+	private final java.util.Map<File, Integer> skipped_ = new java.util.HashMap<>();
+	/** the fields that are for Windows 3.1 and later only: drivers, extra programs, the sounds */
+	private final List<org.eclipse.swt.widgets.Control> for31_ = new java.util.ArrayList<>();
 
 	private String foundLines() {
 		StringBuilder sb = new StringBuilder();
@@ -433,6 +443,11 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 				suggesting_ = false;
 			}
 		}
+		// Windows 3.0: what is for 3.1 and later only cannot be chosen
+		boolean only30 = (source.kind() != Win3Setup.Kind.NONE) && (peekedWindows_ != null) && !peekedWindows_.unattended();
+		for (org.eclipse.swt.widgets.Control c: for31_)
+			if (c.getEnabled() == only30)
+				c.setEnabled(!only30);
 		File target = target();
 		String state;
 		boolean ok = false;
@@ -627,7 +642,10 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			winCom_ = winCom;
 			auto(windows);
 			if (placed_.isEmpty()) {
-				Mess_.on(shell_).key("dialog.win3setup.done", new Object[] {windowsName_, profile_.getTitle(), drive_.getPath()}).display();
+				String done = text_.get("dialog.win3setup.done", new Object[] {windowsName_, profile_.getTitle(), drive_.getPath()});
+				if (manual_) // Windows 3.0: the one display driver of the guide that is written for it
+					done += "\n\n" + text_.get("dialog.win3setup.paradise30", new Object[] {windowsName_});
+				Mess_.on(shell_).txt(done).display();
 				shell_.close();
 				return;
 			}

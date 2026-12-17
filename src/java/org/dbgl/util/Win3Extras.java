@@ -461,6 +461,38 @@ public final class Win3Extras {
 		org.apache.commons.io.FileUtils.copyDirectory(from, to);
 	}
 
+	/** where a file of an archive goes below the target, null if its name is none DBGL writes (it is left out) */
+	private static File safeTarget(File target, String name) {
+		File out = target;
+		for (String part: name.replace('\\', '/').split("/")) {
+			if (part.isEmpty() || part.equals("."))
+				continue;
+			if (!part.matches("[A-Za-z0-9!#$%&'()@^_`{}~+,;=\\[\\] .\\-]{1,64}") || part.matches("\\.+") || part.endsWith(".") || part.endsWith(" ")
+					|| part.toUpperCase(Locale.ROOT).matches("(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\\..*)?")) // (a device on Windows, not a file)
+				return null;
+			out = new File(out, part);
+		}
+		return out.equals(target) ? null: out;
+	}
+
+	/** how many files of the archive are left out when it is unpacked, for their names (0 also for what is no archive) */
+	public static int skipped(File archive) {
+		if ((archive == null) || !archive.isFile() || (archive.length() > MAX_ARCHIVE))
+			return 0;
+		File root = new File("x");
+		int n = 0;
+		try (ZipFile zip = new ZipFile(archive)) {
+			for (Enumeration<? extends ZipEntry> e = zip.entries(); e.hasMoreElements();) {
+				ZipEntry entry = e.nextElement();
+				if (!entry.isDirectory() && (safeTarget(root, entry.getName()) == null))
+					n++;
+			}
+		} catch (IOException | RuntimeException e) {
+			return 0;
+		}
+		return n;
+	}
+
 	private static void unpack(File archive, File target) throws IOException {
 		try (ZipFile zip = new ZipFile(archive)) {
 			int n = 0;
@@ -469,17 +501,8 @@ public final class Win3Extras {
 				ZipEntry entry = e.nextElement();
 				if (entry.isDirectory())
 					continue;
-				File out = target;
-				boolean safe = true;
-				for (String part: entry.getName().replace('\\', '/').split("/")) {
-					if (part.isEmpty() || part.equals("."))
-						continue;
-					if (!part.matches("[A-Za-z0-9!#$%&'()@^_`{}~+,;=\\[\\] .\\-]{1,64}") || part.matches("\\.+") || part.endsWith(".") || part.endsWith(" ")
-							|| part.toUpperCase(Locale.ROOT).matches("(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\\..*)?")) // (a device on Windows, not a file)
-						safe = false;
-					out = new File(out, part);
-				}
-				if (!safe || out.equals(target))
+				File out = safeTarget(target, entry.getName());
+				if (out == null)
 					continue;
 				if (++n > MAX_FILES)
 					throw new IOException("too many files in " + archive.getName());

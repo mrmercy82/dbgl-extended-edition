@@ -8995,6 +8995,26 @@ public class Dbgl0102Tests {
 		assertNull(org.dbgl.util.WindowsSetupEntry.value(out, "InstallLocation"));
 	}
 	@Test
+	public void testWin3ExtrasSkipped() throws Exception {
+		// alpha 57: files of an archive left out for their names are counted, so the windows can say it
+		File dir = Files.createTempDirectory("dbglskip").toFile();
+		try {
+			File zip = new File(dir, "d.zip");
+			try (java.util.zip.ZipOutputStream out = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(zip))) {
+				for (String name: List.of("DRV/OEMSETUP.INF", "DRV/NUL", "DRV/com1.txt", "DRV/\u00e4.drv", "../out.txt", "DRV/")) {
+					out.putNextEntry(new java.util.zip.ZipEntry(name));
+					out.closeEntry();
+				}
+			}
+			assertEquals(4, org.dbgl.util.Win3Extras.skipped(zip));
+			assertEquals(0, org.dbgl.util.Win3Extras.skipped(dir));
+			assertEquals(0, org.dbgl.util.Win3Extras.skipped(new File(dir, "none.zip")));
+		} finally {
+			org.apache.commons.io.FileUtils.deleteDirectory(dir);
+		}
+	}
+
+	@Test
 	public void testFindMacFork() throws Exception {
 		// alpha 57: the apps of DOSBox Staging and DOSBox-X on macOS (the program in Contents/MacOS), else those of a package manager
 		File apps = Files.createTempDirectory("dbglmac").toFile(), own = Files.createTempDirectory("dbglmac").toFile(), bin = Files.createTempDirectory("dbglmac").toFile();

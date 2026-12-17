@@ -26,7 +26,8 @@ New
   with the other Linux package; DOSBox still comes from the system. An
   AppImage cannot update itself: DBGL tells about a new version and on
   request opens the page with the new AppImage.
-- Locate DOSBox (menu and welcome wizard) now also finds an installed DOSBox
+- "Locate DOSBox installation" (menu DOSBox and welcome wizard) now also
+  finds an installed DOSBox
   Staging and DOSBox-X on Linux and Windows. On Linux DBGL also looks in
   /usr/games, /usr/local and the PATH. Of several found you choose one or all;
   the window "Add DOSBox version" is then filled in already. With nothing
@@ -150,6 +151,13 @@ Changed
   file" enters them the way the maker meant it.
   The window stays open while Windows runs with the setup of an extra
   program. Large files from the disks of Windows 3.11 are unpacked faster.
+  "Install what is missing..." and "Choose drivers..." (so far "Choose a
+  folder with drivers...") take a folder or a ZIP file, as the assistant
+  does; a display driver from a ZIP file is unpacked to C:\DRIVERS.
+- Assistant and drivers window say when files of an archive are left out
+  for their names. If the assistant recognizes a Windows 3.0, the fields
+  for drivers, extra programs and sounds are locked; at the end it points
+  to the Paradise display driver, which is written for Windows 3.0.
 - Drivers of Windows 3.x: DBGL now also unpacks files packed the later way of
   COMPRESS.EXE ("KWAJ", as on the disks of Windows 3.11). With that the driver
   for audio CDs can be added there.

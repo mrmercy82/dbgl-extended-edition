@@ -155,7 +155,9 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		Label extrasInfo = label(extras);
 		extrasInfo.setText(text_.get(over_ == null ? "dialog.win3drivers.extrasinfo": "dialog.win3drivers.extrasshared"));
 		extras_ = label(extras);
-		extrasAdd_ = button(extras, "dialog.win3drivers.extrasadd", this::addExtras);
+		extrasAdd_ = button(extras, "dialog.win3drivers.extrasadd", () -> {
+		});
+		folderOrZip(extrasAdd_, () -> driveC(), this::addExtras);
 
 		Group inf = group("dialog.win3drivers.infgroup");
 		Label infInfo = label(inf);
@@ -179,19 +181,9 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		infSoundEnter_.setText(text_.get("dialog.win3drivers.infenter"));
 		infSoundEnter_.addListener(SWT.Selection, e -> enterFromInf(infSounds_, infSound_, true));
 		infState_ = label(inf);
-		button(inf, "dialog.win3drivers.inffolder", () -> {
-			org.eclipse.swt.widgets.DirectoryDialog d = new org.eclipse.swt.widgets.DirectoryDialog(shell_);
-			d.setFilterPath(in_.dir().getPath());
-			String dir = d.open();
-			if (dir != null) {
-				File folder = new File(dir);
-				if (org.dbgl.util.Win3Inf.infs(folder).isEmpty())
-					Mess_.on(shell_).key("dialog.win3drivers.infnone", new Object[] {dir}).display();
-				else if (!infFolders_.contains(folder))
-					infFolders_.add(folder);
-				refresh();
-			}
+		Button infChoose = button(inf, "dialog.win3drivers.inffolder", () -> {
 		});
+		folderOrZip(infChoose, () -> in_.dir(), this::addDrivers);
 		infDisplay_.addListener(SWT.Selection, e -> {
 			displayChosen_ = true;
 			infButtons();
@@ -252,6 +244,88 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		d.widthHint = 600;
 		l.setLayoutData(d);
 		return l;
+	}
+
+	/** the button asks whether a folder or a ZIP file is chosen (as the fields of the assistant do), then hands on the choice */
+	private void folderOrZip(Button button, java.util.function.Supplier<File> from, java.util.function.Consumer<File> chosen) {
+		org.eclipse.swt.widgets.Menu menu = new org.eclipse.swt.widgets.Menu(button);
+		org.eclipse.swt.widgets.MenuItem asFolder = new org.eclipse.swt.widgets.MenuItem(menu, SWT.PUSH);
+		asFolder.setText(text_.get("dialog.win3setup.browsefolder"));
+		asFolder.addListener(SWT.Selection, e -> {
+			org.eclipse.swt.widgets.DirectoryDialog d = new org.eclipse.swt.widgets.DirectoryDialog(shell_);
+			File start = from.get();
+			if (start != null)
+				d.setFilterPath(start.getPath());
+			String dir = d.open();
+			if (dir != null)
+				chosen.accept(new File(dir));
+		});
+		org.eclipse.swt.widgets.MenuItem asFile = new org.eclipse.swt.widgets.MenuItem(menu, SWT.PUSH);
+		asFile.setText(text_.get("dialog.win3setup.browsefile"));
+		asFile.addListener(SWT.Selection, e -> {
+			org.eclipse.swt.widgets.FileDialog d = new org.eclipse.swt.widgets.FileDialog(shell_, SWT.OPEN);
+			d.setFilterExtensions(new String[] {"*.zip;*.ZIP", "*"});
+			File start = from.get();
+			if (start != null)
+				d.setFilterPath(start.getPath());
+			String file = d.open();
+			if (file != null)
+				chosen.accept(new File(file));
+		});
+		button.addListener(SWT.Selection, e -> {
+			org.eclipse.swt.graphics.Rectangle r = button.getBounds();
+			menu.setLocation(button.getParent().toDisplay(r.x, r.y + r.height));
+			menu.setVisible(true);
+		});
+	}
+
+	/**
+	 * A folder with setup files of drivers joins the lists; a ZIP file with a driver is unpacked into the folder of drivers on
+	 * drive C first (C:\\DRIVERS\\..., where the assistant puts them; not again if it is there).
+	 */
+	private void addDrivers(File chosen) {
+		File folder = chosen;
+		try {
+			if (chosen.isFile()) {
+				Win3Extras.Found found = Win3Extras.inspect(chosen);
+				File drive = driveC();
+				// (the sound driver of Creative comes with its own setup program, not with a setup file: nothing to list here)
+				boolean driver = (found != null) && found.readable() && (found.kind() == Win3Extras.Kind.DISPLAY);
+				if (!driver || (drive == null)) {
+					Mess_.on(shell_).key("dialog.win3drivers.infnone", new Object[] {chosen.getPath()}).display();
+					return;
+				}
+				File target = null;
+				if (Win3Extras.known(chosen) != null)
+					target = new File(drive, Win3Extras.displayFolder(found, 0));
+				for (int nth = 0; (target == null) && (nth < 20); nth++) // an archive DBGL has no name for: the first folder free
+					if (!new File(drive, Win3Extras.displayFolder(found, nth)).exists())
+						target = new File(drive, Win3Extras.displayFolder(found, nth));
+				if (target == null)
+					return;
+				folder = target.isDirectory() ? Win3Extras.holding(target, Win3Extras.marker(found.kind()), 0): null;
+				if (folder == null) {
+					folder = Win3Extras.place(found, target);
+					said(chosen);
+				}
+				if (folder == null)
+					folder = target;
+			}
+			if (org.dbgl.util.Win3Inf.infs(folder).isEmpty())
+				Mess_.on(shell_).key("dialog.win3drivers.infnone", new Object[] {chosen.getPath()}).display();
+			else if (!infFolders_.contains(folder))
+				infFolders_.add(folder);
+		} catch (IOException | RuntimeException e) {
+			Mess_.on(shell_).exception(e).warning();
+		}
+		refresh();
+	}
+
+	/** says how many files of an archive were left out for their names, if any */
+	private void said(File archive) {
+		int skipped = Win3Extras.skipped(archive);
+		if (skipped > 0)
+			Mess_.on(shell_).txt(archive.getName() + ": " + text_.get("dialog.win3setup.skipped", new Object[] {skipped})).display();
 	}
 
 	private Button button(Group g, String key, Runnable action) {
@@ -350,18 +424,15 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	 * joystick driver entered by DBGL, the programs by their own setups under Windows, one after the other, each with what to
 	 * click shown before (as the assistant for a new Windows does it).
 	 */
-	private void addExtras() {
+	private void addExtras(File folder) {
 		File drive = driveC();
 		if (drive == null)
 			return;
-		org.eclipse.swt.widgets.DirectoryDialog d = new org.eclipse.swt.widgets.DirectoryDialog(shell_);
-		d.setFilterPath(drive.getPath());
-		String chosen = d.open();
-		if (chosen == null)
-			return;
-		File folder = new File(chosen), windows = in_.dir();
+		File windows = in_.dir();
 		List<Win3Extras.Found> found = new java.util.ArrayList<>();
-		for (Win3Extras.Found f: Win3Extras.scan(folder))
+		// a folder with the downloads (archives or unpacked), or one archive
+		Win3Extras.Found one = folder.isFile() ? Win3Extras.inspect(folder): null;
+		for (Win3Extras.Found f: folder.isFile() ? (one == null ? List.<Win3Extras.Found>of(): List.of(one)): Win3Extras.scan(folder))
 			if (Win3Extras.PROGRAMS.contains(f.kind()) && f.readable() && !Win3Extras.installed(f.kind(), windows))
 				found.add(f);
 		boolean cd = !Win3Extras.cdAudioInstalled(windows) && ((Win3x.file(folder, "MCICDA.DR_") != null) || (Win3x.file(folder, "MCICDA.DRV") != null)
@@ -380,8 +451,11 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 			for (Win3Extras.Found f: found) {
 				File target = new File(drive, Win3Extras.folder(f.kind()));
 				File holds = target.isDirectory() ? Win3Extras.holding(target, Win3Extras.marker(f.kind()), 0): null; // there from the assistant
-				if (holds == null)
+				if (holds == null) {
 					holds = Win3Extras.place(f, target);
+					if (f.archive())
+						said(f.source());
+				}
 				if (holds == null)
 					continue;
 				if (f.kind() == Win3Extras.Kind.JOYSTICK)

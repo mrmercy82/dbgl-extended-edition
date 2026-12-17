@@ -28,7 +28,8 @@ Neu
   in ~/.local/share/dbgl; DOSBox kommt weiter vom System. Ein AppImage kann
   sich nicht selbst aktualisieren: DBGL meldet eine neue Version und öffnet
   auf Wunsch die Seite mit dem neuen AppImage.
-- DOSBox suchen (Menü und Willkommens-Assistent) findet unter Linux und
+- „DOSBox-Version hinzufügen...“ (Menü DOSBox und Willkommens-Assistent)
+  sucht ein installiertes DOSBox und findet unter Linux und
   Windows jetzt auch ein installiertes DOSBox Staging und DOSBox-X. Unter
   Linux sucht DBGL dafür auch in /usr/games, /usr/local und im PATH. Bei
   mehreren Funden wählt man eine Version oder alle; das Fenster "DOSBox-Version
@@ -156,6 +157,15 @@ Geändert
   Das Fenster bleibt offen, solange Windows mit dem Setup eines
   Zusatzprogramms läuft. Große Dateien von den Disketten von Windows 3.11
   werden schneller entpackt.
+  „Fehlendes nachinstallieren...“ und „Treiber wählen...“ (bisher „Ordner
+  mit Treibern wählen...“) nehmen wie der Assistent einen Ordner oder eine
+  ZIP-Datei; ein Grafiktreiber aus einer ZIP-Datei wird nach C:\DRIVERS
+  entpackt.
+- Assistent und Treiberfenster sagen, wenn Dateien eines Archivs wegen
+  ihres Namens ausgelassen werden. Erkennt der Assistent ein Windows 3.0,
+  sind die Felder für Treiber, Zusatzprogramme und Klänge gesperrt; am Ende
+  weist er auf den Paradise-Grafiktreiber hin, der für Windows 3.0
+  geschrieben ist.
 - Treiber von Windows 3.x: DBGL entpackt jetzt auch Dateien, die auf die
   spätere Art von COMPRESS.EXE gepackt sind ("KWAJ", so auf den Disketten von
   Windows 3.11). Damit lässt sich dort der Treiber für Audio-CDs nachholen.
