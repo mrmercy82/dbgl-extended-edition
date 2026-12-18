@@ -3634,6 +3634,7 @@ public class Dbgl0102Tests {
 			assertEquals(shared, org.dbgl.util.DaumStates.sharedDir(b));
 			org.apache.commons.io.FileUtils.deleteQuietly(shared);
 			org.apache.commons.io.FileUtils.deleteQuietly(before);
+			assertEquals(new File(org.dbgl.util.Savestates.dir(a), "daum"), org.dbgl.util.DaumStates.dir(a));
 			assertTrue(org.dbgl.util.ExecuteUtils.shortcutNeedsDbgl(a));
 			File owner = new File(shared, "dbgl-owner.txt");
 
@@ -3653,8 +3654,8 @@ public class Dbgl0102Tests {
 			Files.writeString(new File(shared, "1.sav").toPath(), "A1");
 			Files.writeString(new File(shared, "10.sav").toPath(), "A10");
 			org.dbgl.util.DaumStates.takeOut(ha);
-			assertEquals("A1", Files.readString(new File(org.dbgl.util.Savestates.dir(a), "1.sav").toPath()));
-			assertEquals("A10", Files.readString(new File(org.dbgl.util.Savestates.dir(a), "10.sav").toPath()));
+			assertEquals("A1", Files.readString(new File(org.dbgl.util.DaumStates.dir(a), "1.sav").toPath()));
+			assertEquals("A10", Files.readString(new File(org.dbgl.util.DaumStates.dir(a), "10.sav").toPath()));
 			assertFalse(new File(shared, "1.sav").exists());
 			assertFalse(owner.exists());
 			assertEquals(2, org.dbgl.util.Savestates.files(a).size()); // counted, backed up and deleted with the profile
@@ -3665,22 +3666,22 @@ public class Dbgl0102Tests {
 			assertFalse(new File(shared, "1.sav").exists());
 			Files.writeString(new File(shared, "1.sav").toPath(), "B1");
 			org.dbgl.util.DaumStates.takeOut(hb);
-			assertEquals("B1", Files.readString(new File(org.dbgl.util.Savestates.dir(b), "1.sav").toPath()));
-			assertEquals("A1", Files.readString(new File(org.dbgl.util.Savestates.dir(a), "1.sav").toPath()));
+			assertEquals("B1", Files.readString(new File(org.dbgl.util.DaumStates.dir(b), "1.sav").toPath()));
+			assertEquals("A1", Files.readString(new File(org.dbgl.util.DaumStates.dir(a), "1.sav").toPath()));
 
 			// a run of B that did not end properly left a state and its number: it goes to B when A starts
 			Files.writeString(owner.toPath(), "9413");
 			Files.writeString(new File(shared, "2.sav").toPath(), "B2");
 			ha = org.dbgl.util.DaumStates.bringIn(a);
 			assertNotNull(ha);
-			assertEquals("B2", Files.readString(new File(org.dbgl.util.Savestates.dir(b), "2.sav").toPath()));
+			assertEquals("B2", Files.readString(new File(org.dbgl.util.DaumStates.dir(b), "2.sav").toPath()));
 			assertFalse(new File(shared, "2.sav").exists());
 			assertEquals("A1", Files.readString(new File(shared, "1.sav").toPath()));
 			assertEquals("A10", Files.readString(new File(shared, "10.sav").toPath()));
 			// A overwrites slot 1
 			Files.writeString(new File(shared, "1.sav").toPath(), "A1 newer");
 			org.dbgl.util.DaumStates.takeOut(ha);
-			assertEquals("A1 newer", Files.readString(new File(org.dbgl.util.Savestates.dir(a), "1.sav").toPath()));
+			assertEquals("A1 newer", Files.readString(new File(org.dbgl.util.DaumStates.dir(a), "1.sav").toPath()));
 			assertEquals("of nobody", Files.readString(new File(before, "1.sav").toPath()));
 			org.dbgl.util.DaumStates.takeOut(null);
 		} finally {

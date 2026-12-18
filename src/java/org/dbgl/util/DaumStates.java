@@ -49,7 +49,7 @@ import org.dbgl.service.SettingsService;
  * DOSBox.
  *
  * With "own save states" in the settings DBGL therefore keeps them per profile where those of DOSBox-X are
- * (savestates\<number>, see {@link Savestates}): before the start the states of the profile are copied into the folder
+ * (in "daum" in savestates\<number>, see {@link Savestates}): before the start the states of the profile are copied into the folder
  * of Daum, after the end they are moved back. A file in that folder names the profile they belong to and is locked while
  * the game runs: a second game of Daum started meanwhile leaves everything as it is (it shares the states of the first
  * one), and what a run left behind that did not end properly goes to its profile at the next start. States found there that
@@ -63,6 +63,11 @@ public final class DaumStates {
 	static final String OWNER = "dbgl-owner.txt";
 	/** in savestates: states that were in the folder of Daum and belong to no profile */
 	public static final String BEFORE = "daum-before";
+	/**
+	 * in the folder of the save states of a profile: those of Daum. A folder of their own, as a profile may have been played
+	 * with DOSBox-X as well, whose files may have the same names
+	 */
+	public static final String OWN = "daum";
 	private static final Pattern SLOT = Pattern.compile("(?i)\\d{1,2}\\.sav");
 
 	/** the states of a profile brought into the folder of Daum, until {@link #takeOut} */
@@ -101,6 +106,15 @@ public final class DaumStates {
 		if ((captures == null) || FileLocationService.getInstance().isCapturesDir(captures) || (captures.getParentFile() == null))
 			return null;
 		return new File(captures.getParentFile(), SHARED);
+	}
+
+	/** where DBGL keeps the states of Daum of the profile of this number between its starts: savestates\<number>\daum */
+	public static File dir(String id) {
+		return new File(new File(Savestates.root(), id), OWN);
+	}
+
+	public static File dir(Profile p) {
+		return dir(String.valueOf(p.getId()));
 	}
 
 	static List<File> slots(File dir) {
@@ -148,7 +162,7 @@ public final class DaumStates {
 			}
 			String id = String.valueOf(p.getId());
 			write(channel, id);
-			for (File f: slots(Savestates.dir(p)))
+			for (File f: slots(dir(p)))
 				Files.copy(f.toPath(), new File(shared, f.getName()).toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
 			return new Handle(shared, channel, lock, id);
 		} catch (IOException | RuntimeException e) {
@@ -184,7 +198,7 @@ public final class DaumStates {
 		List<File> found = slots(shared);
 		if (found.isEmpty())
 			return true;
-		File target = new File(Savestates.root(), id);
+		File target = dir(id);
 		Files.createDirectories(target.toPath());
 		boolean all = true;
 		for (File f: found) {

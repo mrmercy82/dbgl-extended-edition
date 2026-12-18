@@ -13,8 +13,9 @@ New
   in one folder "save" next to the folders of the screenshots; loading the
   save state of another game can crash DOSBox. With the setting "saved states
   of each game in its own folder" DBGL now keeps them per profile in
-  "savestates" (as for DOSBox-X): before the start those of the profile are
-  put into the folder of Daum, after the end they are taken back. So they
+  "savestates\<number>\daum" (apart from those of DOSBox-X): before the
+  start those of the profile are put into the folder of Daum, after the end
+  they are taken back. So they
   count in the statistics, the backup, the USB stick and when a profile is
   deleted. Save states already in that folder that belong to no profile are
   moved once to "savestates\daum-before". While a game runs with Daum, a

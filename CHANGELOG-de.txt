@@ -13,8 +13,9 @@ Neu
   alle Spiele in denselben Ordner "save" neben den Ordnern der Screenshots;
   ein Savestate eines anderen Spiels zu laden kann DOSBox abstürzen lassen. Mit
   der Einstellung "Savestates jedes Spiels in einem eigenen Ordner" hält
-  DBGL sie nun je Profil unter "savestates" (wie bei DOSBox-X): vor dem
-  Start kommen die des Profils in den Ordner von Daum, nach dem Ende zurück.
+  DBGL sie nun je Profil unter "savestates\<Nummer>\daum" (getrennt von
+  denen von DOSBox-X): vor dem Start kommen die des Profils in den Ordner
+  von Daum, nach dem Ende zurück.
   Damit zählen sie in Statistik, Sicherung, USB-Stick und beim Löschen eines
   Profils mit. Savestates, die schon in dem Ordner liegen und zu keinem
   Profil gehören, kommen einmalig nach "savestates\daum-before". Läuft
