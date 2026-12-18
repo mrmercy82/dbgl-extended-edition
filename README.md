@@ -24,7 +24,7 @@ Ronald Blankendaal developed DBGL up to version 0.100 beta 17 and is **not invol
 - "Complete profiles": title, details and covers in this order, with a traffic light from the MobyGames database that comes with DBGL
 - Windows 3.x and Windows 95/98 in DOSBox profiles: "Check" looks into their settings, program groups and start menu; programs of Windows 3.x as profiles of their own; one shared Windows 3.x for many games, with a guided installation of games under it; an assistant that sets up a new Windows 3.x from your own disks, with drivers and the runtime programs games need (from 0.101 alpha 57 on)
 - ScummVM games next to the DOSBox profiles
-- Saved games backed up before each start and restored with a click, with a manager for the backups
+- Savegames backed up before each start and restored with a click, with a manager for the backups
 - Check and repair profiles, warning signs, presets, backups, undo for bulk changes
 - Switching profiles to another DOSBox version with a preview; lines added by hand to the [autoexec] are never lost
 - Game information and covers from IGDB, TheGamesDB, MobyGames, RAWG, ScreenScraper and SteamGridDB
@@ -65,7 +65,7 @@ Click a picture to see it in full size.
 <td width="50%" valign="top"><b>ScummVM finding its games in a folder</b><br><a href="docs/screenshots/scummvm-detect.png"><img src="docs/screenshots/scummvm-detect.png" alt="Import ScummVM games"></a></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>Bringing saved games and play time back from a USB stick</b><br><a href="docs/screenshots/stick-return.png"><img src="docs/screenshots/stick-return.png" alt="Bring back from the USB stick"></a></td>
+<td width="50%" valign="top"><b>Bringing savegames and play time back from a USB stick</b><br><a href="docs/screenshots/stick-return.png"><img src="docs/screenshots/stick-return.png" alt="Bring back from the USB stick"></a></td>
 <td width="50%" valign="top"><b>Statistics as a web page, also in dark mode</b><br><a href="docs/screenshots/statistics-dark.png"><img src="docs/screenshots/statistics-dark.png" alt="Statistics in dark mode"></a></td>
 </tr>
 </table>

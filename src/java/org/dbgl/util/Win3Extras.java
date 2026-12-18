@@ -276,6 +276,7 @@ public final class Win3Extras {
 		if ((archive == null) || !archive.isFile() || (archive.length() > MAX_ARCHIVE))
 			return null;
 		Map<String, Set<String>> result = new LinkedHashMap<>();
+		Map<String, String> spelled = new java.util.HashMap<>(); // (alpha 58: "Disk1" and "DISK1" are one folder, as when unpacked)
 		try (ZipFile zip = new ZipFile(archive)) {
 			int n = 0;
 			for (Enumeration<? extends ZipEntry> e = zip.entries(); e.hasMoreElements();) {
@@ -284,7 +285,9 @@ public final class Win3Extras {
 					continue;
 				String name = entry.getName().replace('\\', '/');
 				int slash = name.lastIndexOf('/');
-				result.computeIfAbsent(slash < 0 ? "": name.substring(0, slash), k -> new TreeSet<>()).add(name.substring(slash + 1));
+				String folder = slash < 0 ? "": name.substring(0, slash);
+				folder = spelled.computeIfAbsent(folder.toUpperCase(Locale.ROOT), k -> name.substring(0, Math.max(slash, 0)));
+				result.computeIfAbsent(folder, k -> new TreeSet<>()).add(name.substring(slash + 1));
 			}
 			return result;
 		} catch (IOException | RuntimeException e) {
@@ -470,9 +473,26 @@ public final class Win3Extras {
 			if (!part.matches("[A-Za-z0-9!#$%&'()@^_`{}~+,;=\\[\\] .\\-]{1,64}") || part.matches("\\.+") || part.endsWith(".") || part.endsWith(" ")
 					|| part.toUpperCase(Locale.ROOT).matches("(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\\..*)?")) // (a device on Windows, not a file)
 				return null;
-			out = new File(out, part);
+			out = child(out, part);
 		}
 		return out.equals(target) ? null: out;
+	}
+
+	/**
+	 * alpha 58: the file or folder of that name in the folder, also if it is there in other capitals - an archive may name
+	 * one folder "Disk1" and "DISK1". Windows and macOS put both into one; Linux made two of them, and a setup then missed
+	 * a part of its files.
+	 */
+	private static File child(File folder, String name) {
+		File plain = new File(folder, name);
+		if (plain.exists())
+			return plain;
+		String[] there = folder.list();
+		if (there != null)
+			for (String t: there)
+				if (t.equalsIgnoreCase(name))
+					return new File(folder, t);
+		return plain;
 	}
 
 	/** how many files of the archive are left out when it is unpacked, for their names (0 also for what is no archive) */

@@ -4,6 +4,31 @@ DBGL Extended Edition - Changes since 0.100 beta 17
 Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source code.
 
 
+0.101 alpha 58 (in progress)
+----------------------------
+
+Changed
+- The same words for the same things in all languages. English: "savegames"
+  instead of "saved games". German: "Savegames" and "Screenshots" throughout;
+  the save states of DOSBox-X are called so everywhere. In ten more
+  languages the second word for the same thing is brought into line with the
+  usual one.
+- Set up Windows 3.x: Windows 3.0 is called "Windows 3.0" in profile title,
+  folder and version (so far "Windows Version 3.00", as its setup file has
+  it). The note before the setup by hand no longer asks to keep the folder
+  C:\WINDOWS.
+
+Fixed
+- Windows setup: with a window open in DBGL (the profile editor, say) a
+  silent setup, as winget starts it, gave up after 40 seconds. Now it closes
+  DBGL by force if need be. While a game runs in the DOSBox that comes with
+  DBGL the setup does not go on and changes nothing, so the game loses
+  nothing unsaved.
+- Set up Windows 3.x: if an archive names one folder in two ways of capitals
+  ("Disk1" and "DISK1"), Linux made two folders of it and the driver was not
+  recognized. Both count as one folder now.
+
+
 0.101 alpha 57 (2026-12-17)
 ---------------------------
 

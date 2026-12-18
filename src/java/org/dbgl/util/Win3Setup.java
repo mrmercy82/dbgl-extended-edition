@@ -384,6 +384,8 @@ public final class Win3Setup {
 			Matcher name = Pattern.compile("(?im)^\\s*welcome\\s*=\\s*\"([^\"]{1,80})\"").matcher(text);
 			Matcher version = Pattern.compile("(?im)^\\s*Version\\s*=\\s*\"?(\\d\\.\\d{1,2}(?:\\.\\d{1,4})?)").matcher(text);
 			String n = name.find() ? name.group(1).replaceFirst("^Microsoft\\s+", "").strip(): "Windows 3.x";
+			// alpha 58: the SETUP.INF of Windows 3.0 says "Windows Version 3.00" - everywhere else it is Windows 3.0
+			n = n.replaceFirst("(?i)^Windows\\s+Version\\s+3\\.00?$", "Windows 3.0");
 			Matcher language = Pattern.compile("(?im)^\\s*deflang\\s*=\\s*([a-z]{3})\\b").matcher(text);
 			String l = language.find() ? LANGUAGES.getOrDefault(language.group(1).toLowerCase(java.util.Locale.ROOT), ""): "";
 			return new Windows(n, version.find() ? version.group(1): "", l);

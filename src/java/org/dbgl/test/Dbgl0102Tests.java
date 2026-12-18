@@ -9007,6 +9007,24 @@ public class Dbgl0102Tests {
 				}
 			}
 			assertEquals(4, org.dbgl.util.Win3Extras.skipped(zip));
+			// alpha 58: one folder named in two ways of capitals becomes one folder, on every system
+			File two = new File(dir, "two.zip");
+			try (java.util.zip.ZipOutputStream out = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(two))) {
+				for (String name: List.of("Disk1/OEMSETUP.INF", "DISK1/S3.DRV", "disk1/Sub/A.TXT", "DISK1/SUB/B.TXT")) {
+					out.putNextEntry(new java.util.zip.ZipEntry(name));
+					out.write("[display]\r\n".getBytes(StandardCharsets.US_ASCII));
+					out.closeEntry();
+				}
+			}
+			org.dbgl.util.Win3Extras.Found twice = org.dbgl.util.Win3Extras.inspect(two);
+			assertNotNull(twice);
+			File placed = new File(dir, "placed");
+			org.dbgl.util.Win3Extras.place(twice, placed);
+			assertEquals(1, placed.list().length);
+			File disk = placed.listFiles()[0];
+			assertEquals(3, disk.list().length); // OEMSETUP.INF, S3.DRV and the one folder Sub
+			assertTrue(new File(disk, "OEMSETUP.INF").isFile() && new File(disk, "S3.DRV").isFile());
+			assertEquals(2, new File(disk, "Sub").list().length);
 			assertEquals(0, org.dbgl.util.Win3Extras.skipped(dir));
 			assertEquals(0, org.dbgl.util.Win3Extras.skipped(new File(dir, "none.zip")));
 		} finally {
@@ -9616,9 +9634,10 @@ public class Dbgl0102Tests {
 			Files.write(new File(dir30, "SETUP.EXE").toPath(), new byte[] {'M', 'Z'});
 			Files.write(new File(dir30, "SETUP.INF").toPath(), inf30);
 			org.dbgl.util.Win3Setup.Windows real30 = org.dbgl.util.Win3Setup.windows(dir30);
-			assertEquals("Windows Version 3.00", real30.name());
+			assertEquals("Windows 3.0", real30.name()); // (shown as everywhere else, not as the file has it)
+			assertEquals("WIN30", real30.folder());
 			assertEquals("de", real30.language());
-			assertEquals("3.00", real30.shortVersion());
+			assertEquals("3.0", real30.shortVersion());
 			assertEquals("1990", real30.year());
 			assertFalse(real30.unattended());
 			Files.write(new File(dir30, "SETUP.INF").toPath(), new String(inf30).replace("ger", "usa").getBytes());
