@@ -76,9 +76,16 @@ public final class PageTreeCache {
 		}
 	}
 
-	/** @return the key with the DBGL version, the layout of the dialog may change with it */
+	/**
+	 * alpha 58: raised whenever a page gets content it had not before for some DOSBox version (here: "Save states" for Daum).
+	 * The version of DBGL alone is not enough: it changes only at a release, so a build in between kept showing the pages
+	 * found out before
+	 */
+	private static final int LAYOUT = 2;
+
+	/** @return the key with the DBGL version and the state of the pages, the layout of the dialog may change with them */
 	static String fullKey(String key) {
-		return Constants.PROGRAM_VERSION + '|' + key;
+		return Constants.PROGRAM_VERSION + "|L" + LAYOUT + '|' + key;
 	}
 
 	public static Info get(String key) {
