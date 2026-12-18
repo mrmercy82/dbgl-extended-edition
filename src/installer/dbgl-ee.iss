@@ -224,7 +224,7 @@ end;
 function RunningFromApp(): String;
 var
   Locator, Services, Processes, Process: Variant;
-  I: Integer;
+  I, Count: Integer;
   Dir, Path, Name: String;
 begin
   Result := '';
@@ -233,16 +233,21 @@ begin
     Locator := CreateOleObject('WbemScripting.SWbemLocator');
     Services := Locator.ConnectServer('.', 'root\CIMV2');
     Processes := Services.ExecQuery('SELECT Name, ExecutablePath FROM Win32_Process');
-    for I := 0 to Processes.Count - 1 do
+    Count := Processes.Count;
+    for I := 0 to Count - 1 do
     begin
       Process := Processes.ItemIndex(I);
       if not VarIsNull(Process.ExecutablePath) then
       begin
-        Path := Lowercase(Process.ExecutablePath);
-        Name := Lowercase(Process.Name);
+        { (into strings first: a function does not take what Windows hands back as it is) }
+        Path := Process.ExecutablePath;
+        Name := Process.Name;
+        Path := Lowercase(Path);
+        Name := Lowercase(Name);
         if (Copy(Path, 1, Length(Dir)) = Dir) and (Name <> 'javaw.exe') and (Name <> 'java.exe') and (Name <> 'launch.exe') then
         begin
-          Result := Process.Name;
+          Path := Process.Name;
+          Result := Path;
           Exit;
         end;
       end;
