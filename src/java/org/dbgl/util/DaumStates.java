@@ -70,6 +70,39 @@ public final class DaumStates {
 	public static final String OWN = "daum";
 	private static final Pattern SLOT = Pattern.compile("(?i)\\d{1,2}\\.sav");
 
+	/** the byte of the file that is locked while the game runs: far behind the number, which so stays readable for others */
+	private static final long LOCK_AT = 1L << 20;
+
+	/**
+	 * the number of the profile whose game is running with Daum right now and has its states in this folder, null: none.
+	 * Also seen from another DBGL (e.g. one started by a shortcut)
+	 */
+	public static String running(File shared) {
+		File owner = (shared == null) ? null: new File(shared, OWNER);
+		if ((owner == null) || !owner.isFile())
+			return null;
+		try (FileChannel channel = FileChannel.open(owner.toPath(), StandardOpenOption.READ, StandardOpenOption.WRITE)) {
+			try {
+				FileLock lock = channel.tryLock(LOCK_AT, 1, false);
+				if (lock != null) {
+					lock.release();
+					return null; // left behind by a run that did not end properly
+				}
+			} catch (OverlappingFileLockException e) {
+				// held by this DBGL: running
+			}
+			String id = read(channel);
+			return id.matches("\\d+") ? id: null;
+		} catch (IOException | RuntimeException e) {
+			return null;
+		}
+	}
+
+	/** true while this profile runs with Daum: its states are in the folder of Daum until DOSBox ends */
+	public static boolean isRunning(Profile p) {
+		return String.valueOf(p.getId()).equals(running(sharedDir(p)));
+	}
+
 	/** the states of a profile brought into the folder of Daum, until {@link #takeOut} */
 	public static final class Handle {
 		private final File shared_;
@@ -145,7 +178,7 @@ public final class DaumStates {
 			channel = FileChannel.open(new File(shared, OWNER).toPath(), StandardOpenOption.CREATE, StandardOpenOption.READ, StandardOpenOption.WRITE);
 			FileLock lock;
 			try {
-				lock = channel.tryLock();
+				lock = channel.tryLock(LOCK_AT, 1, false);
 			} catch (OverlappingFileLockException e) {
 				lock = null;
 			}

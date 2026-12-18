@@ -39,15 +39,39 @@ import org.eclipse.swt.widgets.TableItem;
 
 /**
  * Alpha 48: the saved states of a game (DOSBox-X keeps them per game in "savestates" in the folder of its screenshots): file, date
- * and size, to delete the ones not needed any more. Saving and loading happen in DOSBox-X itself (menu or keys).
+ * and size, to delete the ones not needed any more. Saving and loading happen in DOSBox-X itself (menu or keys). Alpha 58: also
+ * those of DOSBox SVN-Daum (see DaumStates), which cannot be deleted here while their game runs.
  */
 public final class SavestatesList {
 
 	private SavestatesList() {
 	}
 
+	/**
+	 * alpha 58: what the list shows at the moment.
+	 *
+	 * @param dir     the folder of the states
+	 * @param tooltip of the word "Save states", null: the one of DOSBox-X
+	 * @param notice  shown below the list while nothing can be deleted (the game is running), null: none
+	 */
+	public record View(File dir, String tooltip, String notice) {
+	}
+
+	private static final String REFRESH = "dbgl.savestates.refresh";
+
+	/** alpha 58: reads the folder again (another DOSBox version chosen, a game ended) */
+	public static void refresh(Composite list) {
+		if ((list != null) && !list.isDisposed() && (list.getData(REFRESH) instanceof Runnable r))
+			r.run();
+	}
+
 	/** @return the composite spanning the columns of the parent, with GridData */
 	public static Composite create(Composite parent, int columns, File dir) {
+		return create(parent, columns, () -> new View(dir, null, null));
+	}
+
+	/** alpha 58: the folder asked for each time the list is filled (DOSBox-X or Daum, as chosen in the editor) */
+	public static Composite create(Composite parent, int columns, java.util.function.Supplier<View> view) {
 		ITextService text = TextService.getInstance();
 		Composite composite = new Composite(parent, SWT.NONE);
 		composite.setBackground(parent.getBackground());
@@ -80,7 +104,27 @@ public final class SavestatesList {
 		open.setText(text.get("dialog.template.savestates.open"));
 		open.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, false, false));
 
+		Label notice = new Label(composite, SWT.WRAP);
+		notice.setBackground(parent.getBackground());
+		GridData noticeData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 2, 1);
+		noticeData.widthHint = 380;
+		noticeData.exclude = true;
+		notice.setLayoutData(noticeData);
+		notice.setVisible(false);
+		new Label(composite, SWT.NONE).setLayoutData(new GridData(0, 0)); // below the buttons
+
+		boolean[] locked = {false};
 		Runnable fill = () -> {
+			if (table.isDisposed())
+				return;
+			View now = view.get();
+			File dir = now.dir();
+			title.setToolTipText(now.tooltip() != null ? now.tooltip(): text.get("dialog.template.savestates.tooltip"));
+			boolean changed = (locked[0] != (now.notice() != null)) || !notice.getText().equals(now.notice() != null ? now.notice(): "");
+			locked[0] = now.notice() != null;
+			notice.setText(now.notice() != null ? now.notice(): "");
+			notice.setVisible(locked[0]);
+			noticeData.exclude = !locked[0];
 			table.removeAll();
 			File[] files = dir.listFiles(File::isFile);
 			if (files != null) {
@@ -99,17 +143,28 @@ public final class SavestatesList {
 			for (TableColumn c: table.getColumns())
 				c.pack();
 			delete.setEnabled(false);
+			if (changed)
+				composite.getParent().layout(true, true);
 		};
-		table.addListener(SWT.Selection, e -> delete.setEnabled(Arrays.stream(table.getSelection()).anyMatch(i -> i.getData() != null)));
+		composite.setData(REFRESH, fill);
+		// a game that ended meanwhile: seen when the window is used again
+		org.eclipse.swt.widgets.Listener activated = e -> fill.run();
+		composite.getShell().addListener(SWT.Activate, activated);
+		composite.addDisposeListener(e -> {
+			if (!composite.getShell().isDisposed())
+				composite.getShell().removeListener(SWT.Activate, activated);
+		});
+		table.addListener(SWT.Selection, e -> delete.setEnabled(!locked[0] && Arrays.stream(table.getSelection()).anyMatch(i -> i.getData() != null)));
 		delete.addListener(SWT.Selection, e -> {
 			File[] chosen = Arrays.stream(table.getSelection()).map(i -> (File)i.getData()).filter(f -> f != null).toArray(File[]::new);
-			if (chosen.length == 0 || !Mess_.on(composite.getShell()).key("dialog.template.savestates.confirmdelete", new Object[] {chosen.length}).confirm())
+			if (locked[0] || chosen.length == 0 || !Mess_.on(composite.getShell()).key("dialog.template.savestates.confirmdelete", new Object[] {chosen.length}).confirm())
 				return;
 			for (File f: chosen)
 				FileUtils.deleteQuietly(f);
 			fill.run();
 		});
 		open.addListener(SWT.Selection, e -> {
+			File dir = view.get().dir();
 			dir.mkdirs();
 			SystemUtils.openDirForViewing(dir, composite.getShell());
 		});

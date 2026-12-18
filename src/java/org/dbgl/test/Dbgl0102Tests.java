@@ -3650,6 +3650,10 @@ public class Dbgl0102Tests {
 			assertTrue(owner.isFile());
 			// while it runs, a second game leaves the folder alone
 			assertNull(org.dbgl.util.DaumStates.bringIn(b));
+			// the profile editor can tell whose game is running
+			assertEquals("9412", org.dbgl.util.DaumStates.running(shared));
+			assertTrue(org.dbgl.util.DaumStates.isRunning(a));
+			assertFalse(org.dbgl.util.DaumStates.isRunning(b));
 			// Daum saves two states; after the end they are those of A
 			Files.writeString(new File(shared, "1.sav").toPath(), "A1");
 			Files.writeString(new File(shared, "10.sav").toPath(), "A10");
@@ -3658,6 +3662,8 @@ public class Dbgl0102Tests {
 			assertEquals("A10", Files.readString(new File(org.dbgl.util.DaumStates.dir(a), "10.sav").toPath()));
 			assertFalse(new File(shared, "1.sav").exists());
 			assertFalse(owner.exists());
+			assertNull(org.dbgl.util.DaumStates.running(shared));
+			assertFalse(org.dbgl.util.DaumStates.isRunning(a));
 			assertEquals(2, org.dbgl.util.Savestates.files(a).size()); // counted, backed up and deleted with the profile
 
 			// B starts with none of A
@@ -3672,6 +3678,7 @@ public class Dbgl0102Tests {
 			// a run of B that did not end properly left a state and its number: it goes to B when A starts
 			Files.writeString(owner.toPath(), "9413");
 			Files.writeString(new File(shared, "2.sav").toPath(), "B2");
+			assertNull(org.dbgl.util.DaumStates.running(shared)); // named, but not running
 			ha = org.dbgl.util.DaumStates.bringIn(a);
 			assertNotNull(ha);
 			assertEquals("B2", Files.readString(new File(org.dbgl.util.DaumStates.dir(b), "2.sav").toPath()));

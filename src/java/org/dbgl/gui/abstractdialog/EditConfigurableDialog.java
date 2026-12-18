@@ -289,6 +289,9 @@ public abstract class EditConfigurableDialog<T> extends SizeControlledPagedDialo
 
 	@Override
 	protected void updatePageTree(TemplateProfileBase configurable, boolean hideEmptyPages) {
+		// alpha 58: what is shown by the DOSBox version alone (the keys of Daum) is brought in line first: it counts as content
+		followedVersion_ = configurable.getDosboxVersion();
+		visibilityFollowers_.forEach(Runnable::run);
 		String cacheKey = hideEmptyPages ? pageTreeCacheKey(configurable): null;
 		PageTreeCache.Info known = cacheKey != null ? PageTreeCache.get(cacheKey): null;
 		if (known != null) {
@@ -662,6 +665,8 @@ public abstract class EditConfigurableDialog<T> extends SizeControlledPagedDialo
 
 	/** alpha 48: controls shown only together with a setting (e.g. headings above it), brought in line before compacting */
 	private final List<Runnable> visibilityFollowers_ = new ArrayList<>();
+	/** alpha 58: the DOSBox version the followers go by (the one chosen in the dialog) */
+	private DosboxVersion followedVersion_;
 
 	/** alpha 48: the profile whose saved games the page "Savegames" backs up (editing one profile), else null */
 	protected org.dbgl.model.aggregate.Profile savegamesProfile() {
@@ -1552,19 +1557,38 @@ public abstract class EditConfigurableDialog<T> extends SizeControlledPagedDialo
 			}
 		}
 		// alpha 48: the saved states of this game (DOSBox-X: its own folder per game, see ExecuteUtils), like the settings on them
+		// alpha 58: DOSBox SVN-Daum has none of these settings but save states by keys it shows nowhere: the keys, and for a
+		// profile its states (kept per profile by DBGL, see DaumStates)
+		followedVersion_ = configurable.getDosboxVersion();
+		org.eclipse.swt.widgets.Label daumKeys = new org.eclipse.swt.widgets.Label(expSave, SWT.WRAP);
+		daumKeys.setText(TextService.getInstance().get("dialog.template.savestates.daumkeys"));
+		GridData daumData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 4, 1);
+		daumData.widthHint = 560;
+		daumKeys.setLayoutData(daumData);
 		java.io.File stateDir = savestatesDir();
-		if (stateDir != null) {
-			Composite states = org.dbgl.gui.controls.SavestatesList.create(expSave, 4, stateDir);
-			Runnable follow = () -> {
-				if (!states.isDisposed() && !autosave.getText().isDisposed()) {
-					boolean visible = autosave.getText().getVisible();
-					states.setVisible(visible);
-					((GridData)states.getLayoutData()).exclude = !visible;
-				}
-			};
-			visibilityFollowers_.add(follow);
-			follow.run();
-		}
+		org.dbgl.model.aggregate.Profile stateProfile = savegamesProfile();
+		Composite states = (stateDir == null) ? null: org.dbgl.gui.controls.SavestatesList.create(expSave, 4, () -> {
+			if ((stateProfile != null) && org.dbgl.util.DaumStates.is(followedVersion_))
+				return new org.dbgl.gui.controls.SavestatesList.View(org.dbgl.util.DaumStates.dir(stateProfile), TextService.getInstance().get("dialog.template.savestates.daumkeys"),
+						org.dbgl.util.DaumStates.isRunning(stateProfile) ? TextService.getInstance().get("dialog.template.savestates.daumrunning"): null);
+			return new org.dbgl.gui.controls.SavestatesList.View(stateDir, null, null);
+		});
+		Runnable follow = () -> {
+			if (daumKeys.isDisposed() || autosave.getText().isDisposed())
+				return;
+			boolean daum = org.dbgl.util.DaumStates.is(followedVersion_);
+			daumKeys.setVisible(daum);
+			daumData.exclude = !daum;
+			if ((states != null) && !states.isDisposed()) {
+				boolean visible = autosave.getText().getVisible() || (daum && (stateProfile != null) && org.dbgl.util.DaumStates.usesOwn(followedVersion_));
+				states.setVisible(visible);
+				((GridData)states.getLayoutData()).exclude = !visible;
+				if (visible)
+					org.dbgl.gui.controls.SavestatesList.refresh(states);
+			}
+		};
+		visibilityFollowers_.add(follow);
+		follow.run();
 		
 		Chain.on(expSave).lbl(l -> l.key("dialog.template.forceloadstate")).but(b -> b.tooltip("dialog.template.forceloadstate.tooltip")).section("dosbox").item("forceloadstate").build(metaControls_).init(configurable);
 		Label_.on(expSave).build();

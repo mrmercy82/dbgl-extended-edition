@@ -22,6 +22,11 @@ Neu
   bereits ein Spiel mit Daum, teilt sich ein zweites dessen Savestates.
   Verknüpfungen und Steam-Einträge solcher Profile starten über DBGL. Der
   Tooltip der Einstellung nennt den heutigen Ordner und die Tasten von Daum.
+  Im Profil-Editor zeigt die Seite "Savestates" bei einem Profil mit Daum
+  die Tasten und die Liste seiner Savestates (löschen, Ordner öffnen).
+  Solange das Spiel läuft, steht dort, dass die Liste den Stand vor dem
+  Start zeigt und nach dem Spielende aktualisiert wird; gelöscht werden kann
+  in dieser Zeit nicht.
 
 Geändert
 - Einheitliche Begriffe in allen Sprachen. Deutsch: durchgehend "Savegames"
