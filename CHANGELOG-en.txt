@@ -25,7 +25,9 @@ New
   shows the keys and the list of the save states of a profile with Daum
   (delete, open folder). While the game runs it says that the list shows
   the states as they were before the start and is brought up to date when
-  the game has ended; nothing can be deleted during that time.
+  the game has ended; nothing can be deleted during that time. When a
+  profile is deleted they are part of the choice; not deleted they are kept
+  in "savestates\deleted\<profile>\daum".
 
 Changed
 - The same words for the same things in all languages. English: "savegames"

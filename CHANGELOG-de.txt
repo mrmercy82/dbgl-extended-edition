@@ -26,7 +26,8 @@ Neu
   die Tasten und die Liste seiner Savestates (löschen, Ordner öffnen).
   Solange das Spiel läuft, steht dort, dass die Liste den Stand vor dem
   Start zeigt und nach dem Spielende aktualisiert wird; gelöscht werden kann
-  in dieser Zeit nicht.
+  in dieser Zeit nicht. Beim Löschen eines Profils stehen sie mit zur Wahl;
+  nicht gelöscht kommen sie nach "savestates\deleted\<Profil>\daum".
 
 Geändert
 - Einheitliche Begriffe in allen Sprachen. Deutsch: durchgehend "Savegames"

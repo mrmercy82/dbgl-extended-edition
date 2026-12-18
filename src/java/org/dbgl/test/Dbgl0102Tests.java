@@ -3691,6 +3691,18 @@ public class Dbgl0102Tests {
 			assertEquals("A1 newer", Files.readString(new File(org.dbgl.util.DaumStates.dir(a), "1.sav").toPath()));
 			assertEquals("of nobody", Files.readString(new File(before, "1.sav").toPath()));
 			org.dbgl.util.DaumStates.takeOut(null);
+			// the profile is deleted: its states of Daum are among those to choose, and kept ones keep their folder
+			File kept = org.dbgl.util.Savestates.keepOfDeleted(a);
+			try {
+				assertEquals(org.dbgl.util.Savestates.deletedRoot(), kept.getParentFile());
+				assertEquals("A1 newer", Files.readString(new File(kept, "daum/1.sav").toPath()));
+				assertEquals("A10", Files.readString(new File(kept, "daum/10.sav").toPath()));
+				org.dbgl.util.Savestates.deleteAll(a);
+				assertFalse(org.dbgl.util.DaumStates.dir(a).exists());
+				assertTrue(org.dbgl.util.Savestates.files(a).isEmpty());
+			} finally {
+				org.apache.commons.io.FileUtils.deleteQuietly(kept);
+			}
 		} finally {
 			for (org.dbgl.model.aggregate.Profile p: profiles)
 				org.apache.commons.io.FileUtils.deleteQuietly(org.dbgl.util.Savestates.dir(p));
