@@ -45,11 +45,11 @@ def sha256(path):
 
 
 def winget_manifests(shown, num, tag, setup):
-    """the three files of a winget manifest (version, installer, defaultLocale), schema 1.10.0"""
+    """the three files of a winget manifest (version, installer, defaultLocale), schema 1.28.0"""
     head = 'PackageIdentifier: %s\nPackageVersion: %s\n' % (PACKAGE_ID, num)
-    tail = 'ManifestVersion: 1.10.0\n'
+    tail = 'ManifestVersion: 1.28.0\n'
     # (winget validate warns without the line that names the schema of each file - first seen at the alpha 57 release)
-    schema = lambda kind: '# yaml-language-server: $schema=https://aka.ms/winget-manifest.%s.1.10.0.schema.json\n\n' % kind
+    schema = lambda kind: '# yaml-language-server: $schema=https://aka.ms/winget-manifest.%s.1.28.0.schema.json\n\n' % kind
     url = '%s/releases/download/%s/%s' % (REPO_URL, tag, os.path.basename(setup))
     return {
         PACKAGE_ID + '.yaml': schema('version') + head + 'DefaultLocale: en-US\nManifestType: version\n' + tail,
