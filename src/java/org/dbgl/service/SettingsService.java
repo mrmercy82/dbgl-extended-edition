@@ -590,7 +590,6 @@ public class SettingsService {
 		settings_.setValue("profile", "charsetkeepalways", false); // files in Windows-1252 (umlauts) kept so without asking (CharsetQuestion)
 		settings_.setValue("gui", "profilewarnings", true);
 		settings_.setValue("gui", "whatsnewversion", ""); // alpha 56: the version whose window "What is new" was shown
-		settings_.setValue("gui", "jumptolastprofile", false); // alpha 56: at the start to the profile chosen last (by its ID), scrolled into view
 		settings_.setValue("gui", "selectedprofileid", -1);
 		settings_.setValue("gui", "profilehints", true); // a note in the list for profiles with hints only (on since alpha 48)
 		settings_.setValue("gui", "longtooltips", true);

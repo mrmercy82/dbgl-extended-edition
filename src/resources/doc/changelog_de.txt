@@ -38,6 +38,9 @@ Neu
   failed", sagt DBGL das nach dem Spielende und nennt den freien Platz.
 
 Geändert
+- Beim Start markiert DBGL das zuletzt markierte Profil und blättert die
+  Liste immer dorthin, auch wenn sie inzwischen anders sortiert ist. Die
+  Einstellung "Beim Start zum zuletzt markierten Profil springen" entfällt.
 - Einheitliche Begriffe in allen Sprachen. Deutsch: durchgehend "Savegames"
   (bisher auch "Spielstände") und "Screenshots" (bisher auch
   "Bildschirmfotos"); die Savestates von DOSBox-X heißen überall so. Englisch:

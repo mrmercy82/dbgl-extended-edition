@@ -342,14 +342,16 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 
 		profileTable_.setFocus();
 		int selected = settings_.getIntValue("gui", "selectedprofile");
-		// alpha 56: on wish the profile chosen last, found by its ID (its row may be another one now), and scrolled into view
+		// alpha 56: the profile chosen last, found by its ID (its row may be another one now), and scrolled into view. Alpha 58:
+		// always, no longer a setting: a profile marked out of sight is of no use. Not known by its ID (settings of an earlier
+		// version): its row as before, scrolled into view as well
 		int jumpTo = -1;
-		if (settings_.getBooleanValue("gui", "jumptolastprofile")) {
-			int id = settings_.getIntValue("gui", "selectedprofileid");
-			for (int i = 0; (i < profilesList_.size()) && (jumpTo < 0); i++)
-				if (profilesList_.get(i).getId() == id)
-					jumpTo = i;
-		}
+		int lastId = settings_.getIntValue("gui", "selectedprofileid");
+		for (int i = 0; (i < profilesList_.size()) && (jumpTo < 0); i++)
+			if (profilesList_.get(i).getId() == lastId)
+				jumpTo = i;
+		if ((jumpTo < 0) && (selected >= 0) && (selected < profilesList_.size()))
+			jumpTo = selected;
 		if (jumpTo >= 0) {
 			profileTable_.setSelection(jumpTo);
 			profileTable_.showSelection();

@@ -37,6 +37,9 @@ New
   says so after the game has ended and names the free room.
 
 Changed
+- At its start DBGL marks the profile marked last and always scrolls the
+  list to it, also when the list is sorted differently by now. The setting
+  to jump to the profile marked last at the start is gone.
 - The same words for the same things in all languages. English: "savegames"
   instead of "saved games". German: "Savegames" and "Screenshots" throughout;
   the save states of DOSBox-X are called so everywhere. In ten more

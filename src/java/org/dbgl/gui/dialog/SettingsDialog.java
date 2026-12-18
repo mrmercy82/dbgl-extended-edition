@@ -595,7 +595,6 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 
 		// alpha 48: what the list of profiles and the area below it show
 		Group overviewGroup = Group_.on(guiComposite).layout(new GridLayout(2, false)).layoutData(new GridData(SWT.FILL, SWT.FILL, true, false, 4, 1)).key("dialog.settings.profileoverview").build();
-		Button jumpToLastProfile = Chain.on(overviewGroup).lbl(l -> l.key("dialog.settings.jumptolastprofile")).but(b -> b.select(settings_.getBooleanValue("gui", "jumptolastprofile"))).button(); // alpha 56
 		Button showDiskSpaceInNotes = Chain.on(overviewGroup).lbl(l -> l.key("dialog.settings.showdiskspaceinnotes")).but(b -> b.select(settings_.getBooleanValue("gui", "showdiskspaceinnotes"))).button();
 		Button showPlayTimeInNotes = Chain.on(overviewGroup).lbl(l -> l.key("dialog.settings.showplaytimeinnotes")).but(b -> b.select(settings_.getBooleanValue("gui", "showplaytimeinnotes"))).button();
 		Button profileHints = Chain.on(overviewGroup).lbl(l -> l.key("dialog.settings.profilehints")).but(b -> b.tooltip("dialog.settings.profilehints.tooltip").select(settings_.getBooleanValue("gui", "profilehints"))).button();
@@ -1069,7 +1068,6 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 					org.dbgl.util.ProfileWarnings.forgetAll(); // the signs in the list without (or with) these notes
 				settings_.setBooleanValue(org.dbgl.gui.controls.CharsetQuestion.SECTION, org.dbgl.gui.controls.CharsetQuestion.ITEM, !askCharset.getSelection());
 				settings_.setBooleanValue("gui", "profilewarnings", profileWarnings.getSelection());
-				settings_.setBooleanValue("gui", "jumptolastprofile", jumpToLastProfile.getSelection());
 				settings_.setBooleanValue("gui", "profilehints", profileHints.getSelection());
 				settings_.setBooleanValue("gui", "longtooltips", longToolTips.getSelection());
 				settings_.setBooleanValue(org.dbgl.util.EditionUpdateChecker.SECTION, org.dbgl.util.EditionUpdateChecker.CHECK, editionCheck.getSelection());
@@ -1343,7 +1341,7 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 			{"showplaytimeininfo", "playtimeininfo"}, {"hideunsupportedsettings", "hideunsupported"}, {"extrasexpand", "extrasexpand"}, {"extrascountchanges", "extrascount"},
 			{"autobackup.when", "autobackupwhen"}, {"autobackup.keep", "autobackupkeep"}, {"autobackup.captures", "autobackupcaptures"}, {"autobackup.savegames", "autobackupsavegames"}, {"autobackup.savestates", "autobackupsavestates"}, {"secondplace.savegames", "secondplacesavegames"}, {"secondplace.auto", "secondplaceauto"}, {"enableport", "enableport"}, {"port", "port"}, {"configfile", "configfile"},
 			{"captures", "captures"}, {"allsettings.new", "allsettings"}, {"autosort", "autosort"}, {"showplaytimeinnotes", "playtimeinnotes"}, {"height", "height"},
-			{"screenshotsfilename", "screenshotsfilename"}, {"screenshotsposition", "screenshotsposition"}, {"offernextpart", "offernextpart"}, {"jumptolastprofile", "jumptolastprofile"}, {"screenshotscolumnstretch", "columnstretch"}, {"screenshotscolumnkeepaspectratio", "columnkeepaspect"},
+			{"screenshotsfilename", "screenshotsfilename"}, {"screenshotsposition", "screenshotsposition"}, {"offernextpart", "offernextpart"}, {"screenshotscolumnstretch", "columnstretch"}, {"screenshotscolumnkeepaspectratio", "columnkeepaspect"},
 			{"display", "display"}, {"linking.tofile", "linking"}, {"font", "font"}, {"theme", "theme"}, {"apikey", "apikey"}, {"screenscraper.user", "screenscraper"},
 			{"screenscraper.password", "screenscraper"}, {"igdb.clientid", "igdb"}, {"igdb.clientsecret", "igdb"}, {"settitle", "setfield"}, {"setdeveloper", "setfield"},
 			{"setpublisher", "setfield"}, {"setyear", "setfield"}, {"setgenre", "setfield"}, {"setlink", "setlink"}, {"setrank", "setrank"}, {"setdescription", "setdescription"},
