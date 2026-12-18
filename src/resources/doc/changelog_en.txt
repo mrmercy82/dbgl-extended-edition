@@ -29,6 +29,12 @@ New
   profile is deleted they are part of the choice; not deleted they are kept
   in "savestates\deleted\<profile>\daum". With a full disk a save state
   that cannot be copied stays intact with the profile.
+- "Last DOSBox log" (menu DOSBox) now shows the output of DOSBox versions
+  without the status window too (official DOSBox, SVN, SVN-Daum, ECE);
+  before, it said that DOSBox had not been started yet.
+- With less than 100 MB free on the drive of the data folder, DBGL asks once
+  before a game starts. When DOSBox SVN-Daum reports "Save failed", DBGL
+  says so after the game has ended and names the free room.
 
 Changed
 - The same words for the same things in all languages. English: "savegames"

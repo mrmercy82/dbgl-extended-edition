@@ -397,6 +397,17 @@ public class ExecuteUtils {
 		}
 		Profile preparedProfile = prof;
 
+		// alpha 58: hardly any room left on the drive of DBGL: DOSBox then cannot write save states, screenshots or saved games
+		// and mostly says nothing (seen: save states of Daum). Asked once per run of DBGL
+		if (!prepareOnly && !lowSpaceAccepted_ && (display != null) && !display.isDisposed()) {
+			File data = FileLocationService.getInstance().getDataDir();
+			if ((data != null) && (data.getTotalSpace() > 0L) && (data.getUsableSpace() < LOW_SPACE_BYTES)) {
+				if (!Mess_.on(display.getActiveShell()).key("general.confirm.lowdiskspace", new Object[] {data.getPath(), DiskUsage.format(data.getUsableSpace(), DiskUsage.uiLocale())}).confirm())
+					return;
+				lowSpaceAccepted_ = true;
+			}
+		}
+
 		if (!prepareOnly && (mode != ProfileRunMode.INSTALLER) && (display != null) && !display.isDisposed()) {
 			// say which folder or image is missing, instead of DOSBox failing with a message that is hard to relate to it
 			List<String> missing = prof.listMissingPaths();
@@ -782,6 +793,9 @@ public class ExecuteUtils {
 	}
 
 	private static final int MAX_COLLECTED_LINES = 5000;
+	/** alpha 58: below this much free room on the drive of the data folder, a start asks first */
+	static final long LOW_SPACE_BYTES = 100L * 1024 * 1024;
+	private static volatile boolean lowSpaceAccepted_;
 
 	private static void execute(List<String> execCommands, File cwd, boolean waitFor) throws IOException {
 		execute(execCommands, cwd, waitFor, false, false, false);
@@ -815,7 +829,8 @@ public class ExecuteUtils {
 			statusWindow.setProfileId(linkProfile);
 		boolean quickExitCheck = (statusWindow == null) && detectFailedStart && SettingsService.getInstance().getBooleanValue("dosbox", "detectfailedstart");
 		boolean runIssues = dosbox && (linkProfile >= 0); // alpha 53: what the output tells, for "Check profiles"
-		List<String> collected = quickExitCheck || runIssues ? new ArrayList<>(): null;
+		boolean keepLast = dosbox && (statusWindow == null); // alpha 58: for "Last DOSBox log"
+		List<String> collected = quickExitCheck || runIssues || keepLast ? new ArrayList<>(): null;
 		if (statusWindow != null)
 			proc.onExit().thenAccept(p -> statusWindow.processEnded(p.exitValue()));
 		try {
@@ -834,6 +849,32 @@ public class ExecuteUtils {
 						Thread.currentThread().interrupt();
 					}
 					log.close(p.exitValue());
+				});
+			if (keepLast)
+				proc.onExit().thenAccept(p -> {
+					try {
+						outputGobbler.join(3000);
+						errorGobbler.join(3000);
+					} catch (InterruptedException e) {
+						Thread.currentThread().interrupt();
+					}
+					List<String> lines;
+					synchronized (collected) {
+						lines = new ArrayList<>(collected);
+					}
+					DosboxStatusWindow.rememberLast(StringUtils.join(execCommands, ' '), lines, p.exitValue());
+					// alpha 58: DOSBox SVN-Daum says "Save failed! - <path>" when it cannot write a save state (seen with a full
+					// disk) and shows nothing in its window: told once it has ended
+					if (lines.stream().anyMatch(l -> StringUtils.defaultString(l).contains("Save failed!"))) {
+						Display display = Display.getDefault();
+						if (!display.isDisposed())
+							display.asyncExec(() -> {
+								if (display.isDisposed())
+									return;
+								File data = FileLocationService.getInstance().getDataDir();
+								Mess_.on(display.getActiveShell()).key("general.notice.savestatefailed", new Object[] {data.getPath(), DiskUsage.format(data.getUsableSpace(), DiskUsage.uiLocale())}).display();
+							});
+					}
 				});
 			if (runIssues)
 				proc.onExit().thenAccept(p -> {

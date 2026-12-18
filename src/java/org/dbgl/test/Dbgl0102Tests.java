@@ -3608,6 +3608,17 @@ public class Dbgl0102Tests {
 
 	/** alpha 56: the automatic backup takes the save states in their own folder if wanted (as the screenshots, unless set) */
 	@Test
+	public void testLastLogWithoutStatusWindow() {
+		// alpha 58: a DOSBox without the status window of DBGL (official, SVN, Daum, ECE): its output is kept for "Last DOSBox log"
+		org.dbgl.gui.DosboxStatusWindow.rememberLast("dosbox -conf a.conf", java.util.List.of("DOSBox version SVN-Daum", "Save failed! - x"), 3);
+		String kept = org.dbgl.gui.DosboxStatusWindow.lastPlain();
+		assertNotNull(kept);
+		assertTrue(kept, kept.contains("dosbox -conf a.conf"));
+		assertTrue(kept, kept.contains("DOSBox version SVN-Daum" + System.lineSeparator() + "Save failed! - x"));
+		assertTrue(kept, kept.contains("(exit code 3)"));
+	}
+
+	@Test
 	public void testDaumStates() throws Exception {
 		File dir = Files.createTempDirectory("dbgl-daum").toFile();
 		java.util.List<org.dbgl.model.aggregate.Profile> profiles = new java.util.ArrayList<>();

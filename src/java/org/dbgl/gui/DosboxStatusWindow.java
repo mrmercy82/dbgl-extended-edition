@@ -175,6 +175,26 @@ public class DosboxStatusWindow {
 	}
 
 	private static volatile DosboxStatusWindow last_;
+	/** alpha 58: what a DOSBox without this window said at the last start (newer than last_ when set) */
+	private static volatile String lastPlain_;
+
+	/** for the tests */
+	public static String lastPlain() {
+		return lastPlain_;
+	}
+
+	/**
+	 * alpha 58: the window is there for DOSBox Staging and DOSBox-X only; of the other ones (official, SVN, Daum, ECE) the
+	 * last output is kept here, so that "Last DOSBox log" shows it too instead of saying no DOSBox was started
+	 */
+	public static void rememberLast(String commandLine, List<String> output, int exitCode) {
+		StringBuilder sb = new StringBuilder(text("dialog.statuswindow.started")).append(": ")
+			.append(new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new java.util.Date())).append(System.lineSeparator());
+		sb.append(commandLine).append(System.lineSeparator()).append(System.lineSeparator());
+		output.forEach(l -> sb.append(l).append(System.lineSeparator()));
+		sb.append(System.lineSeparator()).append(text("dialog.statuswindow.ended")).append(exitCode != 0 ? " (exit code " + exitCode + ")": "").append(System.lineSeparator());
+		lastPlain_ = sb.toString();
+	}
 
 	/**
 	 * Test 15: the status window is gone at once when DOSBox ends without a problem, and with it what DOSBox said. The
@@ -184,7 +204,8 @@ public class DosboxStatusWindow {
 	 */
 	public static boolean showLast(Shell parent) {
 		DosboxStatusWindow last = last_;
-		if (last == null)
+		String plain = lastPlain_;
+		if ((last == null) && (plain == null))
 			return false;
 		Shell dlg = new Shell(parent, SWT.SHELL_TRIM | SWT.APPLICATION_MODAL);
 		dlg.setText(text("dialog.statuswindow.last"));
@@ -199,7 +220,7 @@ public class DosboxStatusWindow {
 		Font font = new Font(parent.getDisplay(), SystemUtils.IS_WINDOWS ? "Consolas": (SystemUtils.IS_OSX ? "Menlo": "Monospace"), 9, SWT.NORMAL);
 		log.setFont(font);
 		dlg.addDisposeListener(e -> font.dispose());
-		String content = last.rawLog_.toString();
+		String content = (plain != null) ? plain: last.rawLog_.toString();
 		log.setText(content);
 		Label space = new Label(dlg, SWT.NONE);
 		space.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
@@ -237,6 +258,7 @@ public class DosboxStatusWindow {
 
 	private void create() {
 		last_ = this;
+		lastPlain_ = null;
 		shell_ = new Shell(display_, SWT.SHELL_TRIM);
 		shell_.setText(TITLE);
 		// a window of its own in the taskbar: the DBGL symbol
