@@ -3690,6 +3690,10 @@ public class Dbgl0102Tests {
 			org.dbgl.util.DaumStates.takeOut(ha);
 			assertEquals("A1 newer", Files.readString(new File(org.dbgl.util.DaumStates.dir(a), "1.sav").toPath()));
 			assertEquals("of nobody", Files.readString(new File(before, "1.sav").toPath()));
+			// nothing half done is left anywhere
+			for (File d: new File[] {shared, org.dbgl.util.DaumStates.dir(a), org.dbgl.util.DaumStates.dir(b)})
+				for (String n: d.list())
+					assertFalse(n, n.endsWith(".dbgl-part"));
 			org.dbgl.util.DaumStates.takeOut(null);
 			// the profile is deleted: its states of Daum are among those to choose, and kept ones keep their folder
 			File kept = org.dbgl.util.Savestates.keepOfDeleted(a);

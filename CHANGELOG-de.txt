@@ -27,7 +27,9 @@ Neu
   Solange das Spiel läuft, steht dort, dass die Liste den Stand vor dem
   Start zeigt und nach dem Spielende aktualisiert wird; gelöscht werden kann
   in dieser Zeit nicht. Beim Löschen eines Profils stehen sie mit zur Wahl;
-  nicht gelöscht kommen sie nach "savestates\deleted\<Profil>\daum".
+  nicht gelöscht kommen sie nach "savestates\deleted\<Profil>\daum". Ist
+  der Datenträger voll, bleibt ein Savestate, der sich nicht kopieren
+  lässt, unversehrt beim Profil.
 
 Geändert
 - Einheitliche Begriffe in allen Sprachen. Deutsch: durchgehend "Savegames"

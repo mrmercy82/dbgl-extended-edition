@@ -68,6 +68,8 @@ public final class DaumStates {
 	 * with DOSBox-X as well, whose files may have the same names
 	 */
 	public static final String OWN = "daum";
+	/** a state on its way in or out, not yet whole */
+	private static final String PART = ".dbgl-part";
 	private static final Pattern SLOT = Pattern.compile("(?i)\\d{1,2}\\.sav");
 
 	/** the byte of the file that is locked while the game runs: far behind the number, which so stays readable for others */
@@ -195,8 +197,18 @@ public final class DaumStates {
 			}
 			String id = String.valueOf(p.getId());
 			write(channel, id);
-			for (File f: slots(dir(p)))
-				Files.copy(f.toPath(), new File(shared, f.getName()).toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
+			// each one whole or not at all (a full disk): a state cut short would otherwise replace the good one of the profile
+			// when the game has ended. One that could not be brought in stays with the profile and is just not there to load
+			for (File f: slots(dir(p))) {
+				File part = new File(shared, f.getName() + PART);
+				try {
+					Files.copy(f.toPath(), part.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
+					place(part, new File(shared, f.getName()));
+				} catch (IOException e) {
+					part.delete();
+					System.err.println("Save state of DOSBox Daum not brought in (" + f.getName() + "): " + e);
+				}
+			}
 			return new Handle(shared, channel, lock, id);
 		} catch (IOException | RuntimeException e) {
 			// what was copied is still in the folder of the profile too; the file names it, so the next start tidies up
@@ -235,13 +247,33 @@ public final class DaumStates {
 		Files.createDirectories(target.toPath());
 		boolean all = true;
 		for (File f: found) {
+			File part = new File(target, f.getName() + PART);
 			try {
-				Files.move(f.toPath(), new File(target, f.getName()).toPath(), StandardCopyOption.REPLACE_EXISTING);
+				// on another drive this is a copy: whole first, then in place of the one before
+				Files.move(f.toPath(), part.toPath(), StandardCopyOption.REPLACE_EXISTING);
+				place(part, new File(target, f.getName()));
 			} catch (IOException e) {
+				if (part.isFile() && !f.exists()) {
+					try {
+						Files.move(part.toPath(), f.toPath()); // back where the next start finds it
+					} catch (IOException e2) {
+						// kept under its name of the moment
+					}
+				} else {
+					part.delete();
+				}
 				all = false;
 			}
 		}
 		return all;
+	}
+
+	private static void place(File part, File dest) throws IOException {
+		try {
+			Files.move(part.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+		} catch (java.nio.file.AtomicMoveNotSupportedException e) {
+			Files.move(part.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING);
+		}
 	}
 
 	/** states of no profile: into savestates\daum-before (a folder of its own with the time if that one has some already) */
