@@ -7,6 +7,20 @@ Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellco
 0.101 alpha 58 (in Arbeit)
 --------------------------
 
+Neu
+- Savestates von DOSBox SVN-Daum je Spiel. Daum legt seine zehn Savestates
+  (linke Alt-Taste + F5 speichert, + F9 lädt, + F6/F7 wechselt den Slot) für
+  alle Spiele in denselben Ordner "save" neben den Ordnern der Screenshots;
+  ein Savestate eines anderen Spiels zu laden kann DOSBox abstürzen lassen. Mit
+  der Einstellung "Savestates jedes Spiels in einem eigenen Ordner" hält
+  DBGL sie nun je Profil unter "savestates" (wie bei DOSBox-X): vor dem
+  Start kommen die des Profils in den Ordner von Daum, nach dem Ende zurück.
+  Damit zählen sie in Statistik, Sicherung, USB-Stick und beim Löschen eines
+  Profils mit. Savestates, die schon in dem Ordner liegen und zu keinem
+  Profil gehören, kommen einmalig nach "savestates\daum-before". Läuft
+  bereits ein Spiel mit Daum, teilt sich ein zweites dessen Savestates.
+  Verknüpfungen und Steam-Einträge solcher Profile starten über DBGL.
+
 Geändert
 - Einheitliche Begriffe in allen Sprachen. Deutsch: durchgehend "Savegames"
   (bisher auch "Spielstände") und "Screenshots" (bisher auch

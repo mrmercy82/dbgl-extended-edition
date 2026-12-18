@@ -7,6 +7,20 @@ Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source cod
 0.101 alpha 58 (in progress)
 ----------------------------
 
+New
+- Save states of DOSBox SVN-Daum per game. Daum keeps its ten save states
+  (left Alt + F5 saves, + F9 loads, + F6/F7 changes the slot) of all games
+  in one folder "save" next to the folders of the screenshots; loading the
+  save state of another game can crash DOSBox. With the setting "saved states
+  of each game in its own folder" DBGL now keeps them per profile in
+  "savestates" (as for DOSBox-X): before the start those of the profile are
+  put into the folder of Daum, after the end they are taken back. So they
+  count in the statistics, the backup, the USB stick and when a profile is
+  deleted. Save states already in that folder that belong to no profile are
+  moved once to "savestates\daum-before". While a game runs with Daum, a
+  second one shares its save states. Shortcuts and Steam entries of such
+  profiles start by DBGL.
+
 Changed
 - The same words for the same things in all languages. English: "savegames"
   instead of "saved games". German: "Savegames" and "Screenshots" throughout;

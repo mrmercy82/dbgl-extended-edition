@@ -151,6 +151,8 @@ public final class SteamDialog {
 	/** DOSBox with the configuration(s) of the profile, started in the DOSroot, as for a shortcut on the desktop */
 	static SteamShortcuts.Game gameOf(Profile profile) {
 		DosboxVersion db = profile.getDosboxVersion();
+		if (org.dbgl.util.DaumStates.usesOwn(db))
+			return gameViaDbgl(profile); // alpha 58: DBGL brings the save states of the profile in and takes them out
 		if (org.dbgl.util.Scummvm.is(db)) { // alpha 52: ScummVM with the game
 			StringBuilder args = new StringBuilder();
 			for (String arg: org.dbgl.util.Scummvm.arguments(profile, db))

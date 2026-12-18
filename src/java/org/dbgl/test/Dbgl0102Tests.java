@@ -3608,6 +3608,92 @@ public class Dbgl0102Tests {
 
 	/** alpha 56: the automatic backup takes the save states in their own folder if wanted (as the screenshots, unless set) */
 	@Test
+	public void testDaumStates() throws Exception {
+		File dir = Files.createTempDirectory("dbgl-daum").toFile();
+		java.util.List<org.dbgl.model.aggregate.Profile> profiles = new java.util.ArrayList<>();
+		File before = new File(org.dbgl.util.Savestates.root(), org.dbgl.util.DaumStates.BEFORE);
+		File shared = null;
+		try {
+			File conf = new File(DATA_DIR, "dosbox-staging-0.83.0.conf");
+			org.dbgl.model.aggregate.DosboxVersion dbv = DosboxVersionFactory.create(9412, "Daum", SettingsService.DAUM_DOSBOX_FAM.title_, "2015.01.25", false, true, false, null, dir.getPath(), "",
+				"", conf.getPath(), null, null, null, 0);
+			assertTrue(org.dbgl.util.DaumStates.usesOwn(dbv));
+			assertFalse(org.dbgl.util.ExecuteUtils.usesOwnSavestates(dbv)); // no -savedir for Daum
+			for (int id: new int[] {9412, 9413}) {
+				org.dbgl.model.aggregate.Profile p = org.dbgl.model.factory.ProfileFactory.create(dbv, null);
+				p.setId(id);
+				p.setTitle("Game " + id);
+				p.setConfigurationFileLocation(new File(dir, id + ".conf").getPath());
+				p.setCapturesById();
+				org.apache.commons.io.FileUtils.deleteQuietly(org.dbgl.util.Savestates.dir(p));
+				profiles.add(p);
+			}
+			org.dbgl.model.aggregate.Profile a = profiles.get(0), b = profiles.get(1);
+			shared = org.dbgl.util.DaumStates.sharedDir(a);
+			assertEquals(new File(a.getCanonicalCaptures().getParentFile(), "save"), shared);
+			assertEquals(shared, org.dbgl.util.DaumStates.sharedDir(b));
+			org.apache.commons.io.FileUtils.deleteQuietly(shared);
+			org.apache.commons.io.FileUtils.deleteQuietly(before);
+			assertTrue(org.dbgl.util.ExecuteUtils.shortcutNeedsDbgl(a));
+			File owner = new File(shared, "dbgl-owner.txt");
+
+			// a state of no profile is set aside, not given to the first game started
+			shared.mkdirs();
+			Files.writeString(new File(shared, "1.sav").toPath(), "of nobody");
+			Files.writeString(new File(shared, "notes.txt").toPath(), "not a state");
+			org.dbgl.util.DaumStates.Handle ha = org.dbgl.util.DaumStates.bringIn(a);
+			assertNotNull(ha);
+			assertFalse(new File(shared, "1.sav").exists());
+			assertEquals("of nobody", Files.readString(new File(before, "1.sav").toPath()));
+			assertTrue(new File(shared, "notes.txt").isFile());
+			assertTrue(owner.isFile());
+			// while it runs, a second game leaves the folder alone
+			assertNull(org.dbgl.util.DaumStates.bringIn(b));
+			// Daum saves two states; after the end they are those of A
+			Files.writeString(new File(shared, "1.sav").toPath(), "A1");
+			Files.writeString(new File(shared, "10.sav").toPath(), "A10");
+			org.dbgl.util.DaumStates.takeOut(ha);
+			assertEquals("A1", Files.readString(new File(org.dbgl.util.Savestates.dir(a), "1.sav").toPath()));
+			assertEquals("A10", Files.readString(new File(org.dbgl.util.Savestates.dir(a), "10.sav").toPath()));
+			assertFalse(new File(shared, "1.sav").exists());
+			assertFalse(owner.exists());
+			assertEquals(2, org.dbgl.util.Savestates.files(a).size()); // counted, backed up and deleted with the profile
+
+			// B starts with none of A
+			org.dbgl.util.DaumStates.Handle hb = org.dbgl.util.DaumStates.bringIn(b);
+			assertNotNull(hb);
+			assertFalse(new File(shared, "1.sav").exists());
+			Files.writeString(new File(shared, "1.sav").toPath(), "B1");
+			org.dbgl.util.DaumStates.takeOut(hb);
+			assertEquals("B1", Files.readString(new File(org.dbgl.util.Savestates.dir(b), "1.sav").toPath()));
+			assertEquals("A1", Files.readString(new File(org.dbgl.util.Savestates.dir(a), "1.sav").toPath()));
+
+			// a run of B that did not end properly left a state and its number: it goes to B when A starts
+			Files.writeString(owner.toPath(), "9413");
+			Files.writeString(new File(shared, "2.sav").toPath(), "B2");
+			ha = org.dbgl.util.DaumStates.bringIn(a);
+			assertNotNull(ha);
+			assertEquals("B2", Files.readString(new File(org.dbgl.util.Savestates.dir(b), "2.sav").toPath()));
+			assertFalse(new File(shared, "2.sav").exists());
+			assertEquals("A1", Files.readString(new File(shared, "1.sav").toPath()));
+			assertEquals("A10", Files.readString(new File(shared, "10.sav").toPath()));
+			// A overwrites slot 1
+			Files.writeString(new File(shared, "1.sav").toPath(), "A1 newer");
+			org.dbgl.util.DaumStates.takeOut(ha);
+			assertEquals("A1 newer", Files.readString(new File(org.dbgl.util.Savestates.dir(a), "1.sav").toPath()));
+			assertEquals("of nobody", Files.readString(new File(before, "1.sav").toPath()));
+			org.dbgl.util.DaumStates.takeOut(null);
+		} finally {
+			for (org.dbgl.model.aggregate.Profile p: profiles)
+				org.apache.commons.io.FileUtils.deleteQuietly(org.dbgl.util.Savestates.dir(p));
+			org.apache.commons.io.FileUtils.deleteQuietly(before);
+			if (shared != null)
+				org.apache.commons.io.FileUtils.deleteQuietly(shared);
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+	}
+
+	@Test
 	public void testSavestatesInBackup() throws Exception {
 		File root = org.dbgl.util.Savestates.root();
 		File state = new File(root, "9404/slot/x.sav");

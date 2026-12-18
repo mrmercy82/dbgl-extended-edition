@@ -71,6 +71,7 @@ public class ExecuteUtils {
 		private final Display display_;
 		private final int playTimeProfileId_;
 		private File saveDir_;
+		private Profile daumStatesOf_;
 
 		private List<ZipStart.Unpacked> unpacked_ = List.of();
 
@@ -83,6 +84,12 @@ public class ExecuteUtils {
 		/** alpha 48: DOSBox-X keeps the saved states of this start in this folder (-savedir), null: where it keeps them by itself */
 		ConfigurableExecutor saveDir(File saveDir) {
 			saveDir_ = saveDir;
+			return this;
+		}
+
+		/** alpha 58: DOSBox SVN-Daum keeps the save states of this profile for the time of this start (see DaumStates), null: not */
+		ConfigurableExecutor daumStatesOf(Profile profile) {
+			daumStatesOf_ = profile;
 			return this;
 		}
 
@@ -122,7 +129,12 @@ public class ExecuteUtils {
 					if (cmd.isDosboxCommand()) {
 						long start = System.currentTimeMillis();
 						long startNanos = System.nanoTime(); // the duration not changed when the clock is set while playing
-						doRunDosbox(dosboxVersion_, withSaveDir(new String[] {"-conf", conf_.getPath()}), false, dosboxVersion_.getCwd(), true);
+						DaumStates.Handle daumStates = (daumStatesOf_ != null) ? DaumStates.bringIn(daumStatesOf_): null;
+						try {
+							doRunDosbox(dosboxVersion_, withSaveDir(new String[] {"-conf", conf_.getPath()}), false, dosboxVersion_.getCwd(), true);
+						} finally {
+							DaumStates.takeOut(daumStates);
+						}
 						registerPlayTime(playTimeProfileId_, start, (System.nanoTime() - startNanos) / 1_000_000L);
 					} else {
 						execute(cmd.getCanonicalCommandAndParameters(), cmd.getCanonicalCwd(), cmd.isWaitFor());
@@ -464,7 +476,8 @@ public class ExecuteUtils {
 			doRunDosbox(dosboxVersion, new String[] {"-conf", preparedProfile.getConfigurationCanonicalFile().getPath()}, false, dosboxVersion.getCwd(), true);
 		else {
 			ConfigurableExecutor executor = new ConfigurableExecutor(preparedProfile, dosboxVersion, preparedProfile.getConfigurationCanonicalFile(), display,
-					(!prepareOnly && (mode != ProfileRunMode.SETUP)) ? prof.getId(): -1).saveDir(usesOwnSavestates(dosboxVersion) ? savestatesDir(prof): null).unpacked(unpacked);
+					(!prepareOnly && (mode != ProfileRunMode.SETUP)) ? prof.getId(): -1).saveDir(usesOwnSavestates(dosboxVersion) ? savestatesDir(prof): null)
+					.daumStatesOf((!prepareOnly && DaumStates.usesOwn(dosboxVersion)) ? prof: null).unpacked(unpacked);
 			lastStarted_ = executor;
 			executor.start();
 			// alpha 54: the hint of the profile (e.g. how to change the CD), above the window of DOSBox for a while
@@ -564,11 +577,16 @@ public class ExecuteUtils {
 				&& SettingsService.getInstance().getBooleanValue("dosbox", "ownsavestates");
 	}
 
-	/** alpha 55: true if a shortcut of the profile has to start it by DBGL: a game in an archive, or one that starts Windows 3.x */
+	/**
+	 * alpha 55: true if a shortcut of the profile has to start it by DBGL: a game in an archive, or one that starts Windows 3.x.
+	 * Alpha 58: also one of DOSBox SVN-Daum with save states of its own
+	 */
 	public static boolean shortcutNeedsDbgl(Profile profile) {
 		try {
 			if (Scummvm.is(profile.getDosboxVersion()))
 				return false;
+			if (DaumStates.usesOwn(profile.getDosboxVersion()))
+				return true; // alpha 58: DBGL brings its save states in and takes them out
 			if (profile.getConfiguration().getAutoexec().getMountingpoints().isEmpty())
 				profile.resetAndLoadConfiguration();
 			if (profile.getNettoMountingPoints().stream().anyMatch(ZipStart::isArchiveMount))
