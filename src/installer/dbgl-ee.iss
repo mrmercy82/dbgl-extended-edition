@@ -133,6 +133,8 @@ DowngradeWarning=A newer version of %1 is installed (%2).%n%nInstalling the olde
 de.DowngradeWarning=Es ist bereits eine neuere Version von %1 installiert (%2).%n%nDie ältere Version %3 darüber zu installieren, wird nicht empfohlen: Die neuere Version hat Ihre Profile und Einstellungen eventuell schon so geändert, dass die ältere sie nicht mehr versteht.%n%nDie ältere Version trotzdem installieren?
 UpdateInfo=Update of the installed version %1 to %2.%nProfiles, settings and games in %3 are kept.
 de.UpdateInfo=Update der installierten Version %1 auf %2.%nProfile, Einstellungen und Spiele in %3 bleiben erhalten.
+GameRunning=A program started from %1 is still running (%2), probably a game.%n%nSetup would close it, and what the game has not saved would be lost. Close the game, then start Setup again.
+de.GameRunning=Ein aus %1 gestartetes Programm läuft noch (%2), vermutlich ein Spiel.%n%nDas Setup würde es beenden, und was das Spiel nicht gespeichert hat, ginge verloren. Bitte das Spiel beenden und das Setup dann erneut starten.
 
 [Code]
 const
@@ -214,4 +216,50 @@ begin
   Result := Result + MemoDirInfo;
   if MemoTasksInfo <> '' then
     Result := Result + NewLine + NewLine + MemoTasksInfo;
+end;
+
+{ alpha 58: a program that runs from the folder of the installation, other than DBGL itself (its Java, its launcher) - a game
+  in the DOSBox that comes with DBGL. Setup closes what uses its files, by force (CloseApplications), and a game would lose
+  what it has not saved: tried, the game was ended with DBGL. '' if there is none, or if Windows does not tell. }
+function RunningFromApp(): String;
+var
+  Locator, Services, Processes, Process: Variant;
+  I: Integer;
+  Dir, Path, Name: String;
+begin
+  Result := '';
+  Dir := Lowercase(AddBackslash(WizardDirValue));
+  try
+    Locator := CreateOleObject('WbemScripting.SWbemLocator');
+    Services := Locator.ConnectServer('.', 'root\CIMV2');
+    Processes := Services.ExecQuery('SELECT Name, ExecutablePath FROM Win32_Process');
+    for I := 0 to Processes.Count - 1 do
+    begin
+      Process := Processes.ItemIndex(I);
+      if not VarIsNull(Process.ExecutablePath) then
+      begin
+        Path := Lowercase(Process.ExecutablePath);
+        Name := Lowercase(Process.Name);
+        if (Copy(Path, 1, Length(Dir)) = Dir) and (Name <> 'javaw.exe') and (Name <> 'java.exe') and (Name <> 'launch.exe') then
+        begin
+          Result := Process.Name;
+          Exit;
+        end;
+      end;
+    end;
+  except
+    Result := '';
+  end;
+end;
+
+{ before anything is closed or changed: with a game running Setup does not go on (a silent setup, as winget starts it, ends
+  with exit code 7 and has changed nothing; with its pages it says why, and Back and Next try again) }
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Running: String;
+begin
+  Result := '';
+  Running := RunningFromApp();
+  if Running <> '' then
+    Result := FmtMessage(CustomMessage('GameRunning'), ['{#AppName}', Running]);
 end;

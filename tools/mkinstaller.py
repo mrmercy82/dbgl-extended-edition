@@ -58,6 +58,8 @@ def winget_manifests(shown, num, tag, setup):
         + 'ReleaseDate: %s\n' % datetime.date.today().isoformat()
         + 'Installers:\n- Architecture: x64\n  InstallerUrl: %s\n  InstallerSha256: %s\n' % (url, sha256(setup).upper())
         + '  ProductCode: \'%s_is1\'\n' % APP_ID
+        # exit code 7: the setup did not go on because a game started from DBGL is running (PrepareToInstall, alpha 58)
+        + 'ExpectedReturnCodes:\n- InstallerReturnCode: 7\n  ReturnResponse: packageInUse\n'
         + 'ManifestType: installer\n' + tail,
         PACKAGE_ID + '.locale.en-US.yaml': schema('defaultLocale') + head
         + 'PackageLocale: en-US\nPublisher: mrmercy82\nPublisherUrl: https://github.com/mrmercy82\n'
