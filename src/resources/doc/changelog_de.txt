@@ -20,7 +20,8 @@ Neu
   Profils mit. Savestates, die schon in dem Ordner liegen und zu keinem
   Profil gehören, kommen einmalig nach "savestates\daum-before". Läuft
   bereits ein Spiel mit Daum, teilt sich ein zweites dessen Savestates.
-  Verknüpfungen und Steam-Einträge solcher Profile starten über DBGL.
+  Verknüpfungen und Steam-Einträge solcher Profile starten über DBGL. Der
+  Tooltip der Einstellung nennt den heutigen Ordner und die Tasten von Daum.
 
 Geändert
 - Einheitliche Begriffe in allen Sprachen. Deutsch: durchgehend "Savegames"

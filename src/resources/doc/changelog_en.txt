@@ -20,7 +20,8 @@ New
   deleted. Save states already in that folder that belong to no profile are
   moved once to "savestates\daum-before". While a game runs with Daum, a
   second one shares its save states. Shortcuts and Steam entries of such
-  profiles start by DBGL.
+  profiles start by DBGL. The tooltip of the setting names the folder of
+  today and the keys of Daum.
 
 Changed
 - The same words for the same things in all languages. English: "savegames"
