@@ -31,6 +31,11 @@ AppUpdatesURL={#RepoUrl}/releases
 VersionInfoVersion={#VerNum}.0
 VersionInfoProductTextVersion={#AppVer}
 PrivilegesRequired=lowest
+; a DBGL that is running is closed for the installation, by force if it does not close by itself (alpha 58: with a
+; window open in DBGL - the profile editor - it did not, and a silent setup, as winget starts it, gave up with exit
+; code 5 after 40 seconds: "Defaulting to Abort for suppressed message box"). The setup with its pages still asks first.
+CloseApplications=force
+RestartApplications=no
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 DefaultDirName={autopf}\{#AppName}
