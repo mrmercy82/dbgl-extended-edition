@@ -3784,6 +3784,16 @@ public class Dbgl0102Tests {
 			assertEquals("pentium_mmx", c.getValue("cpu", "cputype"));
 			assertEquals("true", c.getValue("ide, primary", "int13fakev86io"));
 			assertEquals("8", c.getValue("video", "vmemsize"));
+			// the output stays as it is - unless the DOSBox version has the text output with TrueType fonts (the file that
+			// comes with DOSBox-X): the CD does not start with it
+			String outputWas = x.getConfiguration().getValue("sdl", "output");
+			assertFalse(p.getConfiguration().hasValue("sdl", "output"));
+			Files.writeString(xConf.toPath(), Files.readString(xConf.toPath()).replaceFirst("(?m)^(output\\s*=\\s*)\\S*", "$1ttf"));
+			x.resetAndLoadConfiguration();
+			assertEquals("ttf", x.getConfiguration().getValue("sdl", "output"));
+			org.dbgl.model.aggregate.Profile ttf = org.dbgl.model.factory.ProfileFactory.create(x, (org.dbgl.model.aggregate.Template)null);
+			org.dbgl.util.Win9xSetup.applySettings(ttf);
+			assertEquals(outputWas, "default", ttf.getCombinedConfigurationForReading().getValue("sdl", "output"));
 		} finally {
 			org.apache.commons.io.FileUtils.deleteQuietly(dir);
 		}

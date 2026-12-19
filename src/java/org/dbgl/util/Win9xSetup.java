@@ -381,6 +381,11 @@ public final class Win9xSetup {
 		Presets.BUILT_IN.stream().filter(x -> x.key().equals("dialog.preset.win9x")).findFirst().ifPresent(x -> Presets.apply(profile, x));
 		for (String[] s: SETTINGS)
 			Presets.setFirstSupported(profile, s[0], s[1], s[2]);
+		// the text output with TrueType fonts (output = ttf, as in the dosbox-x.conf that comes with DOSBox-X) is for the DOS of
+		// DOSBox-X: with it the CD of Windows 98 did not start (black screen, "Illegal Unhandled Interrupt Called 6" without
+		// end; without that file it started - seen 2026-12-19). Any other output is left as it is
+		if ("ttf".equalsIgnoreCase(org.apache.commons.lang3.StringUtils.trimToEmpty(profile.getCombinedConfigurationForReading().getValue("sdl", "output"))))
+			Presets.setFirstSupported(profile, "sdl", "output", "default", "surface");
 	}
 
 	/** DOSBox-X: the only DOSBox Windows 95/98 is set up with */
