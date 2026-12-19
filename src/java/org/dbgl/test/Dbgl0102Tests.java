@@ -3695,6 +3695,22 @@ public class Dbgl0102Tests {
 			assertTrue(free.mkdirs());
 			assertEquals("WIN98SE2", org.dbgl.util.Win9xSetup.freeFolder(dir, "WIN98SE").getName());
 
+			// a CD whose SETUP.TXT is longer than the head DBGL looks at (64 KB on the real ones): still read, its head tells name and language
+			java.util.Map<String, byte[]> shop = new java.util.LinkedHashMap<>();
+			for (String n: List.of("SETUP.EXE", "PRECOPY1.CAB", "WIN98_21.CAB"))
+				shop.put(n, new byte[] {1});
+			byte[] longText = new byte[2040]; // longer than the head DBGL looks at
+			java.util.Arrays.fill(longText, (byte)' ');
+			byte[] head = "----------\r\nMicrosoft Windows 98 Zweite Ausgabe\r\n Informationsdatei f\u00fcr die Installation\r\nApril 1999\r\n".getBytes(java.nio.charset.Charset.forName("windows-1252"));
+			System.arraycopy(head, 0, longText, 0, head.length);
+			shop.put("SETUP.TXT", longText);
+			File longIso = new File(dir, "long.iso");
+			Files.write(longIso.toPath(), smallCd("WIN98", shop, true));
+			org.dbgl.util.Win9xSetup.Source longSource = org.dbgl.util.Win9xSetup.inspect(longIso);
+			assertEquals(org.dbgl.util.Win9xSetup.Edition.WINDOWS_98_SE, longSource.edition());
+			assertEquals("de", longSource.language());
+			assertEquals("Microsoft Windows 98 Zweite Ausgabe", longSource.title());
+
 			// a VHD by the cookie of its last 512 bytes, and big enough
 			File vhd = new File(dir, "base.vhd"), plain = new File(dir, "plain.img");
 			byte[] disk = new byte[4096];

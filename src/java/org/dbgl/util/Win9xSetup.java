@@ -97,7 +97,7 @@ public final class Win9xSetup {
 
 	/** the folders of the CDs sold in shops */
 	private static final List<String> FOLDERS = List.of("WIN98", "WIN95", "WIN9X");
-	private static final int MAX_CD_ENTRIES = 20000, TEXT_BYTES = 2000;
+	private static final int MAX_CD_ENTRIES = 20000, TEXT_BYTES = 2000, MAX_TEXT_FILE = 4 * 1024 * 1024;
 
 	private Win9xSetup() {
 	}
@@ -200,7 +200,10 @@ public final class Win9xSetup {
 				return NOTHING;
 			Map<String, org.dbgl.util.iso.ISO9660FileEntry> names = folders.get(folder);
 			org.dbgl.util.iso.ISO9660FileEntry txt = ABOUT.stream().map(names::get).filter(java.util.Objects::nonNull).findFirst().orElse(null);
-			byte[] text = (txt == null) ? null: iso.read(txt, TEXT_BYTES);
+			// the head of the file only; the file itself is far longer (64 KB on a CD of Windows 98 Second Edition, where
+			// asking for 2000 bytes at most returned nothing: no name, no language - seen 2026-12-19)
+			byte[] all = (txt == null) ? null: iso.read(txt, MAX_TEXT_FILE);
+			byte[] text = (all == null) ? null: java.util.Arrays.copyOf(all, Math.min(all.length, TEXT_BYTES));
 			return described(Kind.CD, image, folder, editionOf(names.keySet()), text, bootable(image), names.containsKey("MSBATCH.INF"));
 		}
 	}
