@@ -646,6 +646,19 @@ public final class ProfileFindings {
 					fix = fix((p, vs) -> p.getConfiguration().setValue(setting[0], setting[1], value), (p, t) -> t.setRaw(setting[0], setting[1], value));
 				}
 			}
+			case "win9xide" -> {
+				// alpha 58: all the switches the disk driver of Windows 95/98 needs in DOSBox-X, not only the one named
+				solution = "setwin9x";
+				fix = fix((p, vs) -> {
+					for (String[] s: Win9x.IDE_SWITCHES)
+						if (p.getDosboxVersion().getConfiguration().hasValue(s[0], s[1]))
+							p.getConfiguration().setValue(s[0], s[1], "true");
+				}, (p, t) -> {
+					for (String[] s: Win9x.IDE_SWITCHES)
+						if (p.getDosboxVersion().getConfiguration().hasValue(s[0], s[1]))
+							t.setRaw(s[0], s[1], "true");
+				});
+			}
 			case "win16inwindows" -> {
 				// alpha 53: the setup program started through Windows 3.x of the profile (WIN.COM C:\...\SETUP.EXE)
 				org.dbgl.model.conf.Autoexec ax = prof.getConfiguration().getAutoexec();

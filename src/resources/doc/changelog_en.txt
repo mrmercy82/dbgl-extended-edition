@@ -35,6 +35,13 @@ New
 - With less than 100 MB free on the drive of the data folder, DBGL asks once
   before a game starts. When DOSBox SVN-Daum reports "Save failed", DBGL
   says so after the game has ended and names the free room.
+- Windows 95/98 with DOSBox-X: the preset "Windows 95/98" and "Set
+  recommended Windows 9x settings..." now also set the switches int13fakeio
+  and int13fakev86io of the IDE and floppy controllers and the data rates
+  of hard disk and floppy. Without the switches drive C: ran in the slow
+  MS-DOS compatibility mode in Windows ("Code 10" at the hard disk
+  controller in the device manager). "Check profiles" reports such a
+  profile and sets the switches on request.
 
 Changed
 - At its start DBGL marks the profile marked last and always scrolls the

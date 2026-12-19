@@ -55,8 +55,15 @@ public final class Presets {
 	public static final String FIRST_PICTURE_PRESET = "dialog.preset.crt";
 
 	public static final List<Preset> BUILT_IN = List.of(
+		// alpha 58: with DOSBox-X also what its guide for Windows 98 has in the configuration and the preset lacked: without the
+		// "fake I/O" of INT 13h the disk driver of Windows does not take the controller ("Code 10" in the device manager) and
+		// drive C runs in the slow MS-DOS compatibility mode (seen with Windows 98 SE, 2026-12-18; gone with these). Other DOSBox
+		// versions do not have these settings: skipped there
 		new Preset("dialog.preset.win9x", true, List.of(e("dosbox", "memsize", "64"), e("cpu", "cputype", "pentium_mmx", "pentium", "pentium_slow"), e("cpu", "core", "normal"),
-			e("dos", "ems", "off", "false"))),
+			e("dos", "ems", "off", "false"), e(Win9x.IDE_SWITCHES[0][0], Win9x.IDE_SWITCHES[0][1], "true"), e(Win9x.IDE_SWITCHES[1][0], Win9x.IDE_SWITCHES[1][1], "true"),
+			e(Win9x.IDE_SWITCHES[2][0], Win9x.IDE_SWITCHES[2][1], "true"), e(Win9x.IDE_SWITCHES[3][0], Win9x.IDE_SWITCHES[3][1], "true"),
+			e(Win9x.IDE_SWITCHES[4][0], Win9x.IDE_SWITCHES[4][1], "true"), e("ide, secondary", "cd-rom insertion delay", "4000"), e("dos", "hard drive data rate limit", "0"),
+			e("dos", "floppy drive data rate limit", "0"))),
 		new Preset("dialog.preset.win31", true, List.of(e("dosbox", "machine", "svga_s3", "svga_s3trio64", "vesa_nolfb"), e("dosbox", "memsize", "16"),
 			e("cpu", "cputype", "486", "486_slow", "486_prefetch", "auto"), e("cpu", "core", "normal"), e("dos", "ems", "off", "false"),
 			// DOSBox Staging 0.83: Alt+Tab and the like go to Windows in DOSBox, not to the host (alpha 48)

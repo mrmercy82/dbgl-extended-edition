@@ -347,6 +347,14 @@ public final class Win9x {
 			result.add(new Problem("win9xgone", Win3x.shortList(gone)));
 	}
 
+	/**
+	 * alpha 58: the settings of DOSBox-X (section, item) that have to be "true" for the disk driver of Windows 95/98: INT 13h
+	 * then also does the I/O on the IDE and floppy controller that the driver looks for when Windows starts. Without them
+	 * (the default) Windows marks the controller as not working and uses the MS-DOS compatibility mode for the drive
+	 */
+	public static final String[][] IDE_SWITCHES = {{"ide, primary", "int13fakeio"}, {"ide, primary", "int13fakev86io"}, {"ide, secondary", "int13fakeio"},
+			{"ide, secondary", "int13fakev86io"}, {"fdc, primary", "int13fakev86io"}};
+
 	/** alpha 55 (W9-2): the most memory Windows 95/98 starts with as it was sold (more: "insufficient memory", it hangs) */
 	static final int MAX_MEMORY = 512, MIN_MEMORY = 16;
 
@@ -378,6 +386,27 @@ public final class Win9x {
 			String to = supported(version, "dosbox", "machine", "svga_s3", "svga_s3trio64");
 			if (to != null)
 				result.add(new Problem("win9xmachine", "[dosbox] machine", to, machine));
+		}
+		// alpha 58: DOSBox-X without the switches for the disk driver of Windows (one finding for all of them, named by the first
+		// one that is not set; the value that counts is the one of the profile, else the one of the DOSBox version)
+		if (version != null) {
+			for (String[] s: IDE_SWITCHES) {
+				String standard;
+				try {
+					if (!version.getConfiguration().hasValue(s[0], s[1]))
+						continue;
+					standard = version.getConfiguration().getValue(s[0], s[1]);
+				} catch (RuntimeException e) {
+					continue;
+				}
+				String now = StringUtils.trimToEmpty(applies.getValue(s[0], s[1]));
+				if (now.isEmpty())
+					now = StringUtils.trimToEmpty(standard);
+				if (!now.equalsIgnoreCase("true")) {
+					result.add(new Problem("win9xide", "[" + s[0] + "] " + s[1], "true", now));
+					break;
+				}
+			}
 		}
 		String core = StringUtils.trimToEmpty(applies.getValue("cpu", "core")).toLowerCase(Locale.ROOT);
 		boolean staging = (version != null) && StringUtils.defaultString(version.getFamily()).toLowerCase(Locale.ROOT).contains("staging");

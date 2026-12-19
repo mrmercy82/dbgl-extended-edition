@@ -5401,6 +5401,39 @@ public class Dbgl0102Tests {
 		java.util.function.Function<org.dbgl.util.Presets.Preset, String> coreOf = p -> p.entries().stream().filter(e -> e.item().equals("core")).findFirst().orElseThrow().candidates()[0];
 		assertEquals("dynamic", coreOf.apply(org.dbgl.util.Presets.forVersion(win9x, staging)));
 		assertEquals("normal", coreOf.apply(org.dbgl.util.Presets.forVersion(win9x, x)));
+
+		// alpha 58: a DOSBox-X as it is (its settings known): without the switches for the disk driver of Windows drive C runs in
+		// the MS-DOS compatibility mode - one finding, and the preset sets them
+		File xDir = Files.createTempDirectory("dbgl-w9x").toFile();
+		try {
+			org.dbgl.model.aggregate.DosboxVersion realX = DosboxVersionFactory.create(9414, "x", "DOSBox-X", "2026.10.01", false, true, false, null, xDir.getPath(), "", "",
+				new File(DATA_DIR, "dosbox-x-2026.10.01.conf").getPath(), null, null, null, 0);
+			realX.resetAndLoadConfiguration();
+			c.setValue("cpu", "core", "normal");
+			found.clear();
+			org.dbgl.util.Win9x.checkSettings(c, realX, found);
+			assertEquals(List.of("win9xide"), found.stream().map(p -> p.key()).toList());
+			assertEquals("[ide, primary] int13fakeio|true|false", java.util.Arrays.stream(found.get(0).args()).map(String::valueOf).collect(java.util.stream.Collectors.joining("|")));
+			org.dbgl.model.aggregate.Profile wp = org.dbgl.model.factory.ProfileFactory.create(realX, null);
+			java.util.List<String> changed = org.dbgl.util.Presets.preview(wp, win9x).stream().map(a -> a[0] + "=" + a[2]).toList();
+			for (String[] s: org.dbgl.util.Win9x.IDE_SWITCHES)
+				assertTrue(changed.toString(), changed.contains("[" + s[0] + "] " + s[1] + "=true"));
+			assertTrue(changed.toString(), changed.contains("[dos] hard drive data rate limit=0"));
+			assertTrue(changed.toString(), changed.contains("[ide, secondary] cd-rom insertion delay=4000"));
+			org.dbgl.util.Presets.apply(wp, win9x);
+			found.clear();
+			org.dbgl.util.Win9x.checkSettings(wp.getCombinedConfigurationForReading(), realX, found);
+			assertTrue(found.toString(), found.isEmpty());
+			// one of them taken back by hand: found again
+			wp.setValue("ide, secondary", "int13fakev86io", "false");
+			found.clear();
+			org.dbgl.util.Win9x.checkSettings(wp.getCombinedConfigurationForReading(), realX, found);
+			assertEquals("[ide, secondary] int13fakev86io", found.get(0).args()[0]);
+			// DOSBox Staging has no such settings: nothing of it in the preset as applied there, no finding
+			assertTrue(org.dbgl.util.Presets.preview(org.dbgl.model.factory.ProfileFactory.create(staging, null), win9x).stream().noneMatch(a -> a[0].contains("int13")));
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(xDir);
+		}
 	}
 
 	@Test

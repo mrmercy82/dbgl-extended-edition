@@ -36,6 +36,13 @@ Neu
 - Sind auf dem Laufwerk des Datenordners weniger als 100 MB frei, fragt DBGL
   vor dem Start eines Spiels einmal nach. Meldet DOSBox SVN-Daum "Save
   failed", sagt DBGL das nach dem Spielende und nennt den freien Platz.
+- Windows 95/98 mit DOSBox-X: Die Voreinstellung "Windows 95/98" und
+  "Empfohlene Windows 9x-Einstellungen setzen..." setzen nun auch die
+  Schalter int13fakeio und int13fakev86io der IDE- und Diskettencontroller
+  sowie die Datenraten für Festplatte und Diskette. Ohne die Schalter lief
+  Laufwerk C: in Windows im langsamen MS-DOS-Kompatibilitätsmodus (im
+  Geräte-Manager "Code 10" am Festplattencontroller). "Profile prüfen"
+  meldet ein solches Profil und setzt die Schalter auf Wunsch.
 
 Geändert
 - Beim Start markiert DBGL das zuletzt markierte Profil und blättert die
