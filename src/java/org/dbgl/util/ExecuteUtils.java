@@ -268,6 +268,14 @@ public class ExecuteUtils {
 	}
 
 	/**
+	 * alpha 58: DOSBox with one more configuration file (after that of the version), started in a folder; returns when DOSBox
+	 * has ended. For a job DBGL gives DOSBox, such as creating a hard disk image with IMGMAKE of DOSBox-X in that folder.
+	 */
+	public static void runDosboxWithConf(DosboxVersion dbversion, File conf, File cwd) throws IOException {
+		doRunDosbox(dbversion, new String[] {"-conf", conf.getPath()}, false, cwd, true, false);
+	}
+
+	/**
 	 * Let DOSBox write its configuration file again, e.g. after the executable was replaced by a newer version, so that new
 	 * settings are known. The current file is kept as .bak, and put back if DOSBox writes none.
 	 */

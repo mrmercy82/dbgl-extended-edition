@@ -282,4 +282,134 @@ public final class Win9xSetup {
 			return null;
 		}
 	}
+
+	// ---- step 2: the hard disk image and the profile that installs from a CD that starts by itself ----
+
+	/** the folder in dosroot with a folder for each Windows, and the name of the image in it */
+	public static final String FOLDER = "WIN9X", BASE = "base.vhd";
+	/** the configuration DOSBox-X creates the image with; removed afterwards */
+	public static final String IMAGE_CONF = "dbgl-imgmake.conf";
+	/** megabytes for IMGMAKE: 2000 as tried (2026-12-18/19, Windows 98 SE on it, ScanDisk without errors), 1000 as the small one */
+	public static final int[] SIZES = {2000, 1000};
+	/** in the profile: where the lines end that start the CD while Windows is not on the hard disk yet */
+	static final String HD_LABEL = "dbglhd";
+
+	/** "WIN98SE" and the like for the folder of a new Windows */
+	public static String folderName(Edition edition) {
+		return edition == Edition.WINDOWS_95 ? "WIN95": edition == Edition.WINDOWS_98 ? "WIN98": edition == Edition.WINDOWS_98_SE ? "WIN98SE": "WIN9X";
+	}
+
+	/** the year the Windows came out, for the profile */
+	public static String year(Edition edition) {
+		return edition == Edition.WINDOWS_95 ? "1995": edition == Edition.WINDOWS_98 ? "1998": edition == Edition.WINDOWS_98_SE ? "1999": "";
+	}
+
+	/** a folder that is not there yet: dosroot/WIN9X/name, name2, name3... */
+	public static File freeFolder(File dosroot, String name) {
+		File parent = new File(dosroot, FOLDER), f = new File(parent, name);
+		for (int i = 2; f.exists(); i++)
+			f = new File(parent, name + i);
+		return f;
+	}
+
+	/** the bytes the image takes on the disk of the host (IMGMAKE counts megabytes of 1024 * 1024 bytes at most; one more for what it adds) */
+	public static long bytes(int megabytes) {
+		return (megabytes + 1L) * 1024 * 1024;
+	}
+
+	/**
+	 * The configuration DOSBox-X is started with in the new folder to create the image: IMGMAKE as tried by hand, a fixed VHD
+	 * with its partition, formatted. (DBGL does not write the image itself: this one the setup of Windows took without a
+	 * question.)
+	 */
+	public static List<String> imageConf(int megabytes) {
+		return List.of("[autoexec]", "imgmake " + BASE + " -t hd -size " + megabytes, "exit");
+	}
+
+	/** whether the file is a VHD of at least this size: "conectix" at the start of its last 512 bytes */
+	public static boolean isVhd(File file, long atLeast) {
+		if ((file == null) || !file.isFile() || (file.length() < Math.max(atLeast, 1024)))
+			return false;
+		try (RandomAccessFile in = new RandomAccessFile(file, "r")) {
+			byte[] cookie = new byte[8];
+			in.seek(in.length() - 512);
+			in.readFully(cookie);
+			return "conectix".equals(new String(cookie, StandardCharsets.US_ASCII));
+		} catch (IOException e) {
+			return false;
+		}
+	}
+
+	/**
+	 * The lines of the profile: the image as drive C, the CD as drive D, and the hard disk started ("boot c:", DOSBox-X).
+	 *
+	 * @param image as the profile names it (below dosroot: from there)
+	 * @param cd    the CD image, null for none
+	 */
+	public static List<String> profileLines(String image, String cd) {
+		List<String> lines = new java.util.ArrayList<>();
+		lines.add("imgmount c \"" + image + "\"");
+		if (cd != null)
+			lines.add("imgmount d \"" + cd + "\"");
+		lines.add("boot c:");
+		return lines;
+	}
+
+	/**
+	 * What comes before "boot c:" while Windows is being installed: as long as the hard disk has no COMMAND.COM or IO.SYS (the
+	 * setup of Windows writes them, the system files, before its first restart; IO.SYS is hidden and may not be seen), the CD starts the computer; from then on the hard
+	 * disk does. So the same profile goes on after each restart of the setup, whether DOSBox-X runs these lines again by
+	 * itself or was closed and started anew.
+	 */
+	public static List<String> installLines() {
+		return List.of("if exist c:\\command.com goto " + HD_LABEL, "if exist c:\\io.sys goto " + HD_LABEL, "if exist c:\\windows\\win.com goto " + HD_LABEL, "imgmount a -bootcd d", "boot a:",
+			":" + HD_LABEL);
+	}
+
+	/**
+	 * What the profile gets besides the preset for Windows 95/98, as in the configuration the installation was tried with:
+	 * memory, the mouse caught by the window, video memory, and the Sound Blaster 16 Windows finds by itself (Plug and Play)
+	 */
+	static final String[][] SETTINGS = {{"dosbox", "memsize", "128"}, {"sdl", "autolock", "true"}, {"video", "vmemsize", "8"}, {"dosbox", "vmemsize", "8"},
+		{"sblaster", "sbtype", "sb16vibra"}};
+
+	/** the preset for Windows 95/98 and {@link #SETTINGS}, each where the DOSBox version of the profile has the setting */
+	public static void applySettings(org.dbgl.model.entity.TemplateProfileBase profile) {
+		Presets.BUILT_IN.stream().filter(x -> x.key().equals("dialog.preset.win9x")).findFirst().ifPresent(x -> Presets.apply(profile, x));
+		for (String[] s: SETTINGS)
+			Presets.setFirstSupported(profile, s[0], s[1], s[2]);
+	}
+
+	/** DOSBox-X: the only DOSBox Windows 95/98 is set up with */
+	public static boolean isDosboxX(org.dbgl.model.aggregate.DosboxVersion version) {
+		return (version != null) && org.dbgl.service.SettingsService.DOSBOX_X_DOSBOX_FAM.title_.equals(version.getFamily());
+	}
+
+	public enum State {
+		/** nothing of Windows on the hard disk yet */
+		EMPTY,
+		/** the setup has put Windows there (whether it has finished, the image does not tell) */
+		WINDOWS,
+		/** DBGL cannot read the image */
+		UNKNOWN
+	}
+
+	/** what is on the hard disk image, read without changing it (a fixed VHD is the plain disk with 512 bytes after it) */
+	public static State state(File image) {
+		try {
+			org.dbgl.util.fat.FileDisk disk = new org.dbgl.util.fat.FileDisk(image);
+			try {
+				org.dbgl.util.fat.FatLfnDirectory root = new org.dbgl.util.fat.FatFileSystem(disk).getRoot();
+				for (String system: List.of("COMMAND.COM", "IO.SYS", "MSDOS.SYS")) // the system files the setup writes to make the disk startable
+					if (Win9x.find(root, system) != null)
+						return State.WINDOWS;
+				org.dbgl.util.fat.FatLfnDirectoryEntry windows = Win9x.find(root, "WINDOWS");
+				return (windows != null) && windows.isDirectory() && (Win9x.find(windows.getDirectory(), "WIN.COM") != null) ? State.WINDOWS: State.EMPTY;
+			} finally {
+				disk.close();
+			}
+		} catch (IOException | RuntimeException e) {
+			return State.UNKNOWN;
+		}
+	}
 }

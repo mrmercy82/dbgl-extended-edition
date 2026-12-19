@@ -3012,6 +3012,20 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 					updateProfilesList(java.util.Set.of(profile.getId()));
 			}
 		}).build();
+		// alpha 58: a new Windows 95/98 from the CD of the user, on a hard disk image of its own (DOSBox-X only)
+		MenuItem_.on(imports).key("dialog.main.menu.win9xsetup").image(ImageService.IMG_NEW).listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				if (dbversionsList_.stream().noneMatch(org.dbgl.util.Win9xSetup::isDosboxX)) {
+					if (Mess_.on(shell_).key("dialog.win9xsetup.needsx").confirm())
+						doDownloadDosbox();
+					return;
+				}
+				Profile profile = new Win9xSetupDialog(shell_, dbversionsList_).open();
+				if (profile != null)
+					updateProfilesList(java.util.Set.of(profile.getId()));
+			}
+		}).build();
 		MenuItem_.on(imports).build();
 		MenuItem_.on(imports).key("dialog.main.menu.importstoregames").image(ImageService.IMG_IMPORT).listen(new SelectionAdapter() {
 			@Override

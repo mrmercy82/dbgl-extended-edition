@@ -1,0 +1,430 @@
+/*
+ *  Copyright (C) 2026  mrmercy82 (DBGL Extended Edition, written with the help of AI)
+ *  Part of a modified version of DBGL, Copyright (C) 2006-2025  Ronald Blankendaal
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ */
+package org.dbgl.gui.dialog;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.List;
+import org.apache.commons.lang3.StringUtils;
+import org.dbgl.gui.abstractdialog.SizeControlledButtonDialog;
+import org.dbgl.gui.controls.Button_;
+import org.dbgl.gui.controls.DarkTheme;
+import org.dbgl.gui.controls.Mess_;
+import org.dbgl.model.aggregate.DosboxVersion;
+import org.dbgl.model.aggregate.Profile;
+import org.dbgl.model.aggregate.Template;
+import org.dbgl.model.conf.Autoexec;
+import org.dbgl.model.factory.ProfileFactory;
+import org.dbgl.model.repository.ProfileRepository;
+import org.dbgl.service.FileLocationService;
+import org.dbgl.util.DiskUsage;
+import org.dbgl.util.ExecuteUtils;
+import org.dbgl.util.FilesUtils;
+import org.dbgl.util.SystemUtils;
+import org.dbgl.util.Win9xSetup;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.events.SelectionAdapter;
+import org.eclipse.swt.events.SelectionEvent;
+import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.layout.GridLayout;
+import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Combo;
+import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Text;
+
+
+/**
+ * alpha 58, Windows 95/98 step 2: a new Windows 95 or 98 from the CD of the user, on a hard disk image of its own in
+ * dosroot/WIN9X. The CD is pointed at as an image file; if it starts by itself (El Torito), DBGL lets DOSBox-X create the
+ * hard disk image (IMGMAKE), creates the profile (the image as drive C, the CD as drive D, the settings Windows 95/98 needs
+ * in DOSBox-X) and starts it: the CD starts the computer and the setup of Windows, which asks for the name and the product
+ * key itself - DBGL never sees or keeps the key. Until the setup has made the hard disk startable the profile starts the CD,
+ * from then on the hard disk (see Win9xSetup.installLines), also when the window was closed in between.
+ *
+ * A CD that does not start by itself is not installed from: its setup, started from the DOS of DOSBox-X, left a German
+ * Windows 98 without its accessories (their folder kept the name of the setup, "!$!$!$!$.acr"; tried twice, 2026-12-18/19).
+ */
+public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
+
+	private static final String SETTING = "win9xsetup";
+
+	private final List<DosboxVersion> versions_; // DOSBox-X only
+	private Text source_, title_;
+	private Combo size_, dosbox_;
+	private Label state_;
+	private Button start_, finish_, cancel_, browse_;
+	private Win9xSetup.Source found_ = Win9xSetup.inspect(null);
+	private String peeked_, suggestedTitle_ = StringUtils.EMPTY;
+	private boolean suggesting_, busy_;
+	private Profile profile_;
+	private File image_;
+	private Thread running_;
+	private Runnable after_;
+	private volatile IOException failed_;
+
+	public Win9xSetupDialog(Shell parent, List<DosboxVersion> versions) {
+		super(parent, "win9xsetupdialog");
+		versions_ = versions.stream().filter(Win9xSetup::isDosboxX).toList();
+	}
+
+	@Override
+	protected String getDialogTitle() {
+		return text_.get("dialog.win9xsetup.title");
+	}
+
+	@Override
+	protected boolean prepare() {
+		return !versions_.isEmpty();
+	}
+
+	@Override
+	protected void onShellCreated() {
+		contents_.setLayout(new GridLayout(3, false));
+		Label info = new Label(contents_, SWT.WRAP);
+		info.setText(text_.get("dialog.win9xsetup.info"));
+		GridData infoData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 3, 1);
+		infoData.widthHint = 640;
+		info.setLayoutData(infoData);
+
+		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win9xsetup.source"));
+		source_ = new Text(contents_, SWT.BORDER);
+		GridData sourceData = new GridData(SWT.FILL, SWT.CENTER, true, false);
+		sourceData.widthHint = 420;
+		source_.setLayoutData(sourceData);
+		browse_ = new Button(contents_, SWT.PUSH);
+		browse_.setText(text_.get("button.browse"));
+		browse_.addListener(SWT.Selection, e -> {
+			org.eclipse.swt.widgets.FileDialog d = new org.eclipse.swt.widgets.FileDialog(shell_, SWT.OPEN);
+			d.setFilterExtensions(new String[] {"*.iso;*.cue;*.bin;*.toast;*.cdr;*.ISO;*.CUE;*.BIN;*.TOAST;*.CDR", "*"});
+			File was = StringUtils.isBlank(source_.getText()) ? null: new File(source_.getText().strip());
+			if (was != null)
+				d.setFilterPath(was.isFile() ? was.getParent(): was.getPath());
+			String file = d.open();
+			if (file != null)
+				source_.setText(file);
+		});
+		source_.setText(StringUtils.defaultString(settings_.getValue("gui", SETTING)));
+
+		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win3shared.gametitle"));
+		title_ = new Text(contents_, SWT.BORDER);
+		title_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
+
+		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win9xsetup.size"));
+		size_ = new Combo(contents_, SWT.READ_ONLY);
+		for (int mb: Win9xSetup.SIZES)
+			size_.add((mb / 1000) + " GB");
+		size_.select(0);
+		size_.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false, 2, 1));
+
+		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win3shared.dosbox"));
+		dosbox_ = new Combo(contents_, SWT.READ_ONLY);
+		dosbox_.setItems(versions_.stream().map(DosboxVersion::getTitle).toArray(String[]::new));
+		int def = versions_.size() - 1; // the default version if it is a DOSBox-X, else the one added last
+		for (int i = 0; i < versions_.size(); i++)
+			if (versions_.get(i).isDefault())
+				def = i;
+		dosbox_.select(def);
+		dosbox_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
+
+		state_ = new Label(contents_, SWT.WRAP);
+		GridData stateData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 3, 1);
+		stateData.widthHint = 640;
+		stateData.verticalIndent = 8;
+		state_.setLayoutData(stateData);
+
+		start_ = Button_.on(okCancelButtons_).text().key("dialog.win3setup.start").listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				if (profile_ == null)
+					setUp();
+				else
+					runSetup();
+			}
+		}).ctrl();
+		finish_ = Button_.on(okCancelButtons_).text().key("dialog.win9xsetup.finish").listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				finish();
+			}
+		}).ctrl();
+		finish_.setEnabled(false);
+		cancel_ = Button_.on(okCancelButtons_).text().key("button.cancel").listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				shell_.close();
+			}
+		}).ctrl();
+		((GridLayout)okCancelButtons_.getLayout()).numColumns = 3;
+		setLayoutDataButtons(start_, finish_, cancel_);
+		// while DOSBox-X runs for the assistant the window stays: it goes on when DOSBox-X ends
+		shell_.addListener(SWT.Close, e -> {
+			if ((running_ != null) && running_.isAlive())
+				e.doit = false;
+		});
+		source_.addModifyListener(e -> update());
+		title_.addModifyListener(e -> update());
+		size_.addListener(SWT.Selection, e -> update());
+		update();
+		shell_.getDisplay().asyncExec(() -> { // once the window has its size
+			if (!shell_.isDisposed())
+				fit();
+		});
+		DarkTheme.apply(shell_);
+	}
+
+	/** all of the window visible: it grows when its text does, never beyond the screen */
+	private void fit() {
+		org.eclipse.swt.graphics.Point size = shell_.getSize();
+		int want = shell_.computeSize(size.x, SWT.DEFAULT).y;
+		int max = shell_.getDisplay().getClientArea().height - 40;
+		if (want > size.y)
+			shell_.setSize(size.x, Math.min(want, Math.max(size.y, max)));
+	}
+
+	private void say(String state) {
+		state_.setText(state);
+		contents_.layout(true, true);
+		shell_.layout(true, true);
+		if (shell_.isVisible())
+			fit();
+	}
+
+	private static File dosroot() {
+		return FileLocationService.getInstance().getDosroot();
+	}
+
+	private int megabytes() {
+		return Win9xSetup.SIZES[Math.max(0, size_.getSelectionIndex())];
+	}
+
+	/** how the CD names its Windows, else the name DBGL has for it */
+	private static String name(Win9xSetup.Source source) {
+		return StringUtils.isNotBlank(source.title()) ? source.title(): source.edition() != null ? source.edition().title(): source.file().getName();
+	}
+
+	/** the language by its name in the language of DBGL, "" if not told */
+	private String language(String code) {
+		if (StringUtils.isBlank(code))
+			return StringUtils.EMPTY;
+		java.util.Locale ui = java.util.Locale.of(StringUtils.defaultIfBlank(settings_.getValue("locale", "language"), "en"));
+		return java.util.Locale.forLanguageTag(code.replace('_', '-')).getDisplayName(ui);
+	}
+
+	/** what was found where the user points, or what is missing */
+	private void update() {
+		if ((profile_ != null) || suggesting_ || busy_)
+			return;
+		File chosen = StringUtils.isBlank(source_.getText()) ? null: new File(source_.getText().strip());
+		// a CD image is looked into once for each file chosen, not at every key in the other fields
+		String key = chosen == null ? StringUtils.EMPTY: chosen.getPath() + '|' + chosen.length() + '|' + chosen.lastModified();
+		if (!key.equals(peeked_)) {
+			peeked_ = key;
+			found_ = Win9xSetup.inspect(chosen);
+		}
+		Win9xSetup.Source source = found_;
+		String state;
+		boolean ok = false;
+		if ((source.kind() != Win9xSetup.Kind.CD) || (source.edition() == null))
+			state = text_.get("dialog.win9xsetup.nosource");
+		else if (!source.supported())
+			state = text_.get("dialog.win9xsetup.unsupported", new Object[] {name(source)});
+		else if (Boolean.FALSE.equals(source.bootable()))
+			state = text_.get("dialog.win9xsetup.notbootable", new Object[] {name(source)});
+		else {
+			// the title as long as the user set none
+			String title = title_.getText().strip();
+			if (title.isEmpty() || title.equals(suggestedTitle_)) {
+				suggesting_ = true;
+				suggestedTitle_ = name(source);
+				title_.setText(suggestedTitle_);
+				suggesting_ = false;
+			}
+			String language = language(source.language());
+			state = language.isEmpty() ? text_.get("dialog.win3setup.foundwindowsonly", new Object[] {name(source)})
+					: text_.get("dialog.win3setup.foundwindowslang", new Object[] {name(source), language});
+			File image = new File(Win9xSetup.freeFolder(dosroot(), Win9xSetup.folderName(source.edition())), Win9xSetup.BASE);
+			state += "\n" + text_.get("dialog.win9xsetup.target", new Object[] {image.getPath()});
+			long needs = Win9xSetup.bytes(megabytes()), free = dosroot().getUsableSpace();
+			if (free < needs)
+				state += "\n\n" + text_.get("dialog.win9xsetup.space",
+					new Object[] {DiskUsage.format(needs, DiskUsage.uiLocale()), DiskUsage.format(free, DiskUsage.uiLocale()), dosroot().getPath()});
+			else
+				ok = StringUtils.isNotBlank(title_.getText());
+		}
+		start_.setEnabled(ok);
+		say(state);
+	}
+
+	private void lock(boolean locked) {
+		busy_ = locked;
+		for (org.eclipse.swt.widgets.Control c: contents_.getChildren())
+			if (!(c instanceof Label))
+				c.setEnabled(!locked);
+		start_.setEnabled(!locked);
+		cancel_.setEnabled(!locked);
+	}
+
+	/** the folder and the hard disk image (DOSBox-X creates it), then the profile, then the CD is started */
+	private void setUp() {
+		Win9xSetup.Source source = found_;
+		if (!source.supported() || (source.kind() != Win9xSetup.Kind.CD))
+			return;
+		File folder = Win9xSetup.freeFolder(dosroot(), Win9xSetup.folderName(source.edition()));
+		int megabytes = megabytes();
+		DosboxVersion dv = versions_.get(Math.max(0, dosbox_.getSelectionIndex()));
+		File conf = new File(folder, Win9xSetup.IMAGE_CONF);
+		try {
+			java.nio.file.Files.createDirectories(folder.toPath());
+			java.nio.file.Files.write(conf.toPath(), (String.join(SystemUtils.EOLN, Win9xSetup.imageConf(megabytes)) + SystemUtils.EOLN).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		} catch (IOException e) {
+			Mess_.on(shell_).exception(e).warning();
+			tidy(folder);
+			return;
+		}
+		lock(true);
+		say(text_.get("dialog.win9xsetup.creating"));
+		failed_ = null;
+		Thread creator = new Thread(() -> {
+			try {
+				ExecuteUtils.runDosboxWithConf(dv, conf, folder);
+			} catch (IOException e) {
+				failed_ = e;
+			}
+		}, "IMGMAKE of DOSBox-X");
+		creator.setDaemon(true);
+		running_ = creator;
+		after_ = () -> created(source, folder, megabytes, dv);
+		creator.start();
+		watch();
+	}
+
+	/** what DBGL made in the folder is removed again, and the folder if nothing else is in it */
+	private static void tidy(File folder) {
+		new File(folder, Win9xSetup.IMAGE_CONF).delete();
+		new File(folder, Win9xSetup.BASE).delete();
+		if (folder.delete()) // empty only
+			folder.getParentFile().delete();
+	}
+
+	private void created(Win9xSetup.Source source, File folder, int megabytes, DosboxVersion dv) {
+		File image = new File(folder, Win9xSetup.BASE);
+		new File(folder, Win9xSetup.IMAGE_CONF).delete();
+		if ((failed_ != null) || !Win9xSetup.isVhd(image, megabytes * 1000000L)) {
+			if (failed_ != null)
+				Mess_.on(shell_).exception(failed_).warning();
+			else
+				Mess_.on(shell_).key("dialog.win9xsetup.noimage", new Object[] {image.getPath()}).warning();
+			tidy(folder);
+			lock(false);
+			update();
+			return;
+		}
+		try {
+			dv.resetAndLoadConfiguration();
+			Profile p = ProfileFactory.create(dv, (Template)null);
+			p.setTitle(title_.getText().strip());
+			p.setDeveloper("Microsoft Corporation");
+			p.setPublisher("Microsoft Corporation");
+			p.setGenre(text_.get("dialog.win3setup.genre"));
+			p.setYear(Win9xSetup.year(source.edition()));
+			if (StringUtils.isNotBlank(source.language()))
+				p.setLanguagesText(source.language());
+			Autoexec autoexec = p.getConfiguration().getAutoexec();
+			autoexec.load(Win9xSetup.profileLines(FilesUtils.makeRelativeTo(dosroot(), image).getPath(), source.file().getAbsolutePath()), null, null);
+			autoexec.setCustomSection(1, String.join(SystemUtils.EOLN, Win9xSetup.installLines()));
+			Win9xSetup.applySettings(p);
+			profile_ = new ProfileRepository().add(p);
+			result_ = profile_;
+			image_ = image;
+			settings_.setValue("gui", SETTING, source_.getText());
+			lock(true); // the fields stay as they are from here on
+			cancel_.setEnabled(true);
+			runSetup();
+		} catch (Exception e) {
+			Mess_.on(shell_).exception(e).warning();
+			if (profile_ == null) {
+				tidy(folder);
+				lock(false);
+				update();
+			}
+		}
+	}
+
+	/** the profile in DOSBox-X: the CD or, once the setup has made it startable, the hard disk; DBGL goes on when DOSBox-X has closed */
+	private void runSetup() {
+		try {
+			Thread before = ExecuteUtils.lastStarted();
+			ExecuteUtils.doRunProfile(ExecuteUtils.ProfileRunMode.NORMAL, profile_, false, shell_.getDisplay());
+			Thread started = ExecuteUtils.lastStarted();
+			running_ = started != before ? started: null;
+		} catch (IOException | RuntimeException e) {
+			Mess_.on(shell_).exception(e).warning();
+			running_ = null;
+		}
+		if (running_ == null) { // DOSBox-X did not start: the buttons stay, to try once more
+			closed();
+			return;
+		}
+		after_ = this::closed;
+		start_.setEnabled(false);
+		finish_.setEnabled(false);
+		cancel_.setEnabled(false);
+		say(text_.get("dialog.win9xsetup.steps"));
+		watch();
+	}
+
+	private void watch() {
+		shell_.getDisplay().timerExec(500, () -> {
+			if (shell_.isDisposed())
+				return;
+			if ((running_ != null) && running_.isAlive()) {
+				watch();
+				return;
+			}
+			running_ = null;
+			after_.run();
+		});
+	}
+
+	/** DOSBox-X has closed: to go on with the setup, or to say that Windows is done */
+	private void closed() {
+		boolean windows = Win9xSetup.state(image_) != Win9xSetup.State.EMPTY;
+		start_.setText(text_.get("dialog.win9xsetup.continue"));
+		cancel_.setText(text_.get("button.close")); // nothing is undone by it: the profile is there and goes on by itself as well
+		start_.setEnabled(true);
+		finish_.setEnabled(windows);
+		cancel_.setEnabled(true);
+		setLayoutDataButtons(start_, finish_, cancel_); // the longer text needs a wider button
+		say(text_.get(windows ? "dialog.win9xsetup.closed": "dialog.win9xsetup.notyet"));
+	}
+
+	/** Windows is set up: the profile starts the hard disk only from now on */
+	private void finish() {
+		try {
+			profile_.getConfiguration().getAutoexec().setCustomSection(1, StringUtils.EMPTY);
+			new ProfileRepository().update(profile_);
+			result_ = profile_;
+			Mess_.on(shell_).key("dialog.win9xsetup.done", new Object[] {name(found_), profile_.getTitle(), image_.getPath()}).display();
+			shell_.close();
+		} catch (Exception e) {
+			Mess_.on(shell_).exception(e).warning();
+		}
+	}
+}

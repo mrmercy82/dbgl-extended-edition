@@ -244,6 +244,7 @@ public class Autoexec {
 		startAsRead_ = autoexec.startAsRead_;
 		bootAsRead_ = autoexec.bootAsRead_;
 		bootAsReadFor_ = autoexec.bootAsReadFor_;
+		bootByDrive_ = autoexec.bootByDrive_;
 		startAsReadFor_ = autoexec.startAsReadFor_;
 		parameters_ = autoexec.parameters_;
 		img_ = new String[BOOTER_IMAGES];
@@ -293,6 +294,12 @@ public class Autoexec {
 	/** the BOOT line as read, for these images and drive: written again when DBGL cannot write a DOS path for an image (alpha 46) */
 	private String bootAsRead_;
 	private String[] bootAsReadFor_;
+	/**
+	 * alpha 58: the BOOT line as read named a drive only ("boot c:", "boot -l c") and that drive is an image attached by its
+	 * letter ("imgmount c x.vhd", DOSBox-X): written as it was. "boot "x.vhd" -l C" instead would attach the file a second
+	 * time, as a plain image - not what a VHD that only holds the differences to another one is
+	 */
+	private boolean bootByDrive_;
 
 	private static final java.util.Set<String> ANYWHERE = java.util.Set.of("rem", "cls", "echo", "@echo", "set", "config", "mount", "imgmount", "pause", "exit",
 		"keyb", "mixer", "ver", "prompt", "path", "choice", "::");
@@ -391,6 +398,8 @@ public class Autoexec {
 	private String bootLineAsRead(List<Mount> mountingpointsForExecutables) {
 		if ((bootAsRead_ == null) || !Arrays.equals(bootAsReadFor_, bootState()))
 			return null;
+		if (bootByDrive_ && StringUtils.isNotBlank(imgDriveletter_) && (findImageMatchByDrive(imgDriveletter_.charAt(0)) != null))
+			return bootAsRead_;
 		for (int i = 0; i < BOOTER_IMAGES; i++) {
 			if (StringUtils.isBlank(img_[i]) || img_[i].equals("file") || hasImageMountMatch(img_[i]))
 				continue;
@@ -832,6 +841,7 @@ public class Autoexec {
 		startAsRead_ = null;
 		bootAsRead_ = null;
 		bootAsReadFor_ = null;
+		bootByDrive_ = false;
 		String bootLine = null;
 		UnknownLine bootUnknown = null;
 		startAsReadFor_ = null;
@@ -1062,6 +1072,7 @@ public class Autoexec {
 					String matchingImageMount = findImageMatchByDrive(imgDriveletter_.charAt(0));
 					if (matchingImageMount != null) {
 						image[0] = matchingImageMount;
+						bootByDrive_ = true;
 					} else {
 						char driveNumber = (char)(imgDriveletter_.charAt(0) - 17);
 						matchingImageMount = findImageMatchByDrive(driveNumber);

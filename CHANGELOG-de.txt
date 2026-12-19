@@ -8,6 +8,17 @@ Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellco
 --------------------------
 
 Neu
+- Windows 95/98 einrichten (Profile, Importieren), erster Schritt: Aus der
+  Abbilddatei der eigenen Windows-CD (.iso) legt DBGL ein Festplattenabbild
+  unter "dosroot\WIN9X" und ein Profil an und startet die Einrichtung in
+  DOSBox-X; nach Namen und Produktschlüssel fragt Windows selbst. DOSBox-X
+  erzeugt das Abbild (2 GB oder 1 GB). Das Profil startet die CD, bis
+  Windows auf der Festplatte ist, danach die Festplatte, auch nach den
+  Neustarts der Einrichtung. Das Fenster zeigt vorab, welches Windows in
+  welcher Sprache die CD enthält. Die CD muss den Computer selbst starten
+  können; andere werden erkannt und abgelehnt (von einer solchen
+  eingerichtet, fehlte einem deutschen Windows 98 das Zubehör). Ist kein
+  DOSBox-X eingetragen, bietet DBGL den Download an.
 - Savestates von DOSBox SVN-Daum je Spiel. Daum legt seine zehn Savestates
   (linke Alt-Taste + F5 speichert, + F9 lädt, + F6/F7 wechselt den Slot) für
   alle Spiele in denselben Ordner "save" neben den Ordnern der Screenshots;
@@ -59,6 +70,10 @@ Geändert
   den Ordner C:\WINDOWS zu belassen.
 
 Behoben
+- Profile, die ein per Laufwerksbuchstaben eingehängtes Abbild starten
+  ("imgmount c ...", dann "boot c:" oder "boot -l c", DOSBox-X), behalten
+  diese Zeile. Bisher schrieb DBGL sie zu "boot <Abbild> -l C" um, was das
+  Abbild ein zweites Mal als Datei einband.
 - Windows-Setup: Lief DBGL mit einem offenen Fenster (etwa dem Profil-Editor),
   brach ein stilles Setup, wie winget es startet, nach 40 Sekunden ab. Jetzt
   schließt es DBGL notfalls erzwungen. Läuft ein Spiel im mitgelieferten

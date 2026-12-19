@@ -3683,6 +3683,97 @@ public class Dbgl0102Tests {
 	}
 
 	@Test
+	public void testWin9xSetupImage() throws Exception {
+		// alpha 58 (Windows 95/98, step 2): the hard disk image DOSBox-X creates, the lines of the profile and what the image tells
+		assertEquals(List.of("[autoexec]", "imgmake base.vhd -t hd -size 2000", "exit"), org.dbgl.util.Win9xSetup.imageConf(2000));
+		assertEquals("WIN98SE", org.dbgl.util.Win9xSetup.folderName(org.dbgl.util.Win9xSetup.Edition.WINDOWS_98_SE));
+		assertEquals("1995", org.dbgl.util.Win9xSetup.year(org.dbgl.util.Win9xSetup.Edition.WINDOWS_95));
+		File dir = Files.createTempDirectory("dbglw9img").toFile();
+		try {
+			File free = org.dbgl.util.Win9xSetup.freeFolder(dir, "WIN98SE");
+			assertEquals(new File(new File(dir, "WIN9X"), "WIN98SE"), free);
+			assertTrue(free.mkdirs());
+			assertEquals("WIN98SE2", org.dbgl.util.Win9xSetup.freeFolder(dir, "WIN98SE").getName());
+
+			// a VHD by the cookie of its last 512 bytes, and big enough
+			File vhd = new File(dir, "base.vhd"), plain = new File(dir, "plain.img");
+			byte[] disk = new byte[4096];
+			Files.write(plain.toPath(), disk);
+			System.arraycopy("conectix".getBytes(java.nio.charset.StandardCharsets.US_ASCII), 0, disk, disk.length - 512, 8);
+			Files.write(vhd.toPath(), disk);
+			assertTrue(org.dbgl.util.Win9xSetup.isVhd(vhd, 4096));
+			assertFalse(org.dbgl.util.Win9xSetup.isVhd(vhd, 5000)); // cut short
+			assertFalse(org.dbgl.util.Win9xSetup.isVhd(plain, 4096));
+			assertFalse(org.dbgl.util.Win9xSetup.isVhd(new File(dir, "none.vhd"), 0));
+
+			// what is on the hard disk: nothing (formatted only), Windows, or not readable
+			File empty = new File(dir, "empty.img");
+			org.dbgl.util.DiskImageMaker.hardDisk(empty, 32, "W98");
+			assertEquals(org.dbgl.util.Win9xSetup.State.EMPTY, org.dbgl.util.Win9xSetup.state(empty));
+			assertEquals(org.dbgl.util.Win9xSetup.State.WINDOWS, org.dbgl.util.Win9xSetup.state(unzipToTemp("win95-hdd.img.gz")));
+			assertEquals(org.dbgl.util.Win9xSetup.State.UNKNOWN, org.dbgl.util.Win9xSetup.state(plain));
+			assertEquals(org.dbgl.util.Win9xSetup.State.UNKNOWN, org.dbgl.util.Win9xSetup.state(new File(dir, "none.vhd")));
+
+			// the profile: "boot c:" stays as it is (not the image once more by its file, which a VHD of differences would not
+			// survive), the lines that start the CD before it while Windows is installed, and gone afterwards
+			String eol = org.dbgl.util.SystemUtils.EOLN;
+			org.dbgl.model.conf.Autoexec a = new org.dbgl.model.conf.Autoexec();
+			a.load(org.dbgl.util.Win9xSetup.profileLines("WIN9X" + File.separator + "WIN98SE" + File.separator + "base.vhd", new File(dir, "w98.iso").getPath()), null, null);
+			assertTrue(a.getUnknownLines().toString(), a.getUnknownLines().isEmpty());
+			assertTrue(a.isBooter());
+			assertEquals(2, a.getMountingpoints().size());
+			a.setCustomSection(1, String.join(eol, org.dbgl.util.Win9xSetup.installLines()));
+			String written = a.toString(false, null);
+			List<String> lines = Arrays.asList(written.split("\\R"));
+			assertTrue(written, lines.get(1).toLowerCase().startsWith("imgmount c ") && lines.get(1).contains("base.vhd") && lines.get(2).toLowerCase().startsWith("imgmount d "));
+			assertEquals(written, "boot c:", lines.get(lines.size() - 1));
+			int cd = lines.indexOf("boot a:"), check = lines.indexOf("if exist c:\\command.com goto dbglhd"), label = lines.indexOf(":dbglhd");
+			assertTrue(written, (check > 2) && (check < lines.indexOf("imgmount a -bootcd d")) && (lines.indexOf("imgmount a -bootcd d") < cd) && (cd < label) && (label < lines.size() - 1));
+			// read again as from the file of the profile: the same lines
+			org.dbgl.model.conf.Autoexec again = new org.dbgl.model.conf.Autoexec();
+			again.load(lines.subList(1, lines.size()), null, null);
+			assertTrue(again.getUnknownLines().toString(), again.getUnknownLines().isEmpty());
+			assertEquals(written, again.toString(false, null));
+			again.setCustomSection(1, "");
+			String done = again.toString(false, null);
+			assertTrue(done, done.endsWith("boot c:" + eol) && !done.contains("bootcd") && !done.contains("dbglhd") && !done.contains("boot a:"));
+
+			// "boot -l c" of an image attached by its letter stays too; an image named in the line is written as before
+			org.dbgl.model.conf.Autoexec byLetter = new org.dbgl.model.conf.Autoexec();
+			byLetter.load(List.of("imgmount c \"games" + File.separator + "hd.img\"", "boot -l c"), null, null);
+			assertTrue(byLetter.toString(false, null), byLetter.toString(false, null).contains(eol + "boot -l c" + eol));
+			org.dbgl.model.conf.Autoexec named = new org.dbgl.model.conf.Autoexec();
+			named.load(List.of("imgmount c \"games" + File.separator + "hd.img\"", "boot \"games" + File.separator + "hd.img\" -l c"), null, null);
+			assertTrue(named.toString(false, null), named.toString(false, null).contains("boot \"games" + File.separator + "hd.img\" -l C"));
+			// the drive changed afterwards: no longer the line as read
+			byLetter.setImgDriveletter("D");
+			assertFalse(byLetter.toString(false, null), byLetter.toString(false, null).contains("boot -l c" + eol));
+
+			// the settings: the preset for Windows 95/98 and what the tried configuration had besides, where DOSBox-X has them
+			File xDir = new File(dir, "x");
+			assertTrue(xDir.mkdirs());
+			File xConf = new File(xDir, "dosbox-x.conf");
+			Files.copy(new File(DATA_DIR, "dosbox-x-2026.10.01.conf").toPath(), xConf.toPath());
+			org.dbgl.model.aggregate.DosboxVersion x = DosboxVersionFactory.create("DOSBox-X", SettingsService.DOSBOX_X_DOSBOX_FAM.title_, "2026.10.01", false, true, false, null, xDir.getPath(), "", "",
+				xConf.getPath());
+			assertTrue(org.dbgl.util.Win9xSetup.isDosboxX(x));
+			assertFalse(org.dbgl.util.Win9xSetup.isDosboxX(null));
+			x.resetAndLoadConfiguration();
+			org.dbgl.model.aggregate.Profile p = org.dbgl.model.factory.ProfileFactory.create(x, (org.dbgl.model.aggregate.Template)null);
+			org.dbgl.util.Win9xSetup.applySettings(p);
+			org.dbgl.model.conf.Configuration c = p.getCombinedConfigurationForReading();
+			assertEquals("128", c.getValue("dosbox", "memsize"));
+			assertEquals("true", c.getValue("sdl", "autolock"));
+			assertEquals("sb16vibra", c.getValue("sblaster", "sbtype"));
+			assertEquals("pentium_mmx", c.getValue("cpu", "cputype"));
+			assertEquals("true", c.getValue("ide, primary", "int13fakev86io"));
+			assertEquals("8", c.getValue("video", "vmemsize"));
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+	}
+
+	@Test
 	public void testWin9xSetupSource() throws Exception {
 		// alpha 58 (Windows 95/98, step 1): the source of a setup - a folder or a CD image, the files at the top (an OEM CD) or in
 		// WIN98 (the CDs sold in shops), which Windows by the cabinets and the head of SETUP.TXT
