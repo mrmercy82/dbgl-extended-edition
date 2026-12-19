@@ -3760,7 +3760,9 @@ public class Dbgl0102Tests {
 							"Microsoft Windows 98 Deuxi\u00e8me \u00c9dition"},
 					{"es", "INSTALAR.TXT", "34,850", "-----\r\n        L\u00c9AME de Microsoft Windows 98 Segunda edici\u00f3n\r\n   sobre la instalaci\u00f3n\r\n   Abril 1999\r\n", "Microsoft Windows 98 Segunda edici\u00f3n"},
 					{"it", "INSTALLA.TXT", "39,850", "-----\r\n File LEGGIMI di Microsoft Windows 98 Seconda edizione\r\n\t      relativo all'installazione \r\n  Aprile 1999\r\n",
-							"Microsoft Windows 98 Seconda edizione"}};
+							"Microsoft Windows 98 Seconda edizione"},
+					// the same name of the file as in Spanish, and the English name of the edition
+					{"pt", "INSTALAR.TXT", "55,850", "-----\r\n        LEIAME do Microsoft Windows 98 Second Edition\r\n        para Instala\u00e7\u00e3o\r\n   Abril 1999\r\n", "Microsoft Windows 98 Second Edition"}};
 			for (String[] o: others) {
 				File lang = new File(dir, o[0]);
 				lang.mkdirs();

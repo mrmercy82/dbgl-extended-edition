@@ -77,7 +77,7 @@ public final class Win9xSetup {
 	 * @param folder   in a CD image the start of the paths of the files of the setup ("" at the top, "WIN98/"), else ""
 	 * @param edition  which Windows, null if not told
 	 * @param title    how the CD names it in its own language (head of SETUP.TXT or what it is called there), null if not found
-	 * @param language "de", "en", "fr", "es" or "it" if that file is in that language, else null
+	 * @param language "de", "en", "fr", "es", "it" or "pt" if that file is in that language, else null
 	 * @param bootable a CD image that starts by itself (El Torito); null: not known (a folder, an image that is not plain ISO)
 	 * @param batch    MSBATCH.INF is there (may hold a product key: never read by DBGL)
 	 */
@@ -209,15 +209,17 @@ public final class Win9xSetup {
 
 	/**
 	 * The file about the setup next to SETUP.EXE, by language of the CD (seen on CDs of Windows 98 Second Edition: German and
-	 * English SETUP.TXT, French INSTALL.TXT, Spanish INSTALAR.TXT, Italian INSTALLA.TXT)
+	 * English SETUP.TXT, French INSTALL.TXT, Spanish and Portuguese INSTALAR.TXT, Italian INSTALLA.TXT)
 	 */
 	static final List<String> ABOUT = List.of("SETUP.TXT", "INSTALL.TXT", "INSTALAR.TXT", "INSTALLA.TXT");
 	/** a language and words of that file in it (small letters) */
 	private static final String[][] LANGUAGES = {{"de", "informationsdatei", "zweite ausgabe", "hinweise zur installation"}, {"fr", "lisez-moi", "deuxi\u00e8me \u00e9dition"},
-			{"es", "l\u00e9ame", "segunda edici\u00f3n"}, {"it", "leggimi", "seconda edizione"}, {"en", "setup information", "second edition", "release notes"}};
+			{"es", "l\u00e9ame", "segunda edici\u00f3n"}, {"it", "leggimi", "seconda edizione"},
+			// Portuguese (seen: Brazil) keeps the English "Second Edition" in its name: before English
+			{"pt", "leiame", "instala\u00e7\u00e3o"}, {"en", "setup information", "second edition", "release notes"}};
 	private static final List<String> SECOND = List.of("second edition", "zweite ausgabe", "deuxi\u00e8me \u00e9dition", "segunda edici\u00f3n", "seconda edizione");
 	/** country and code page for [config] country of DOSBox-X, by language of the CD (the long names of folders are right with it) */
-	private static final java.util.Map<String, String> COUNTRY = java.util.Map.of("de", "49,850", "fr", "33,850", "es", "34,850", "it", "39,850");
+	private static final java.util.Map<String, String> COUNTRY = java.util.Map.of("de", "49,850", "fr", "33,850", "es", "34,850", "it", "39,850", "pt", "55,850");
 
 	/** what [config] country of DOSBox-X is to be while SETUP runs from its DOS, null: as it is (English, or a language not known) */
 	public static String country(Source source) {
