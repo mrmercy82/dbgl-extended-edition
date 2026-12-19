@@ -651,11 +651,11 @@ public final class ProfileFindings {
 				solution = "setwin9x";
 				fix = fix((p, vs) -> {
 					for (String[] s: Win9x.IDE_SWITCHES)
-						if (p.getDosboxVersion().getConfiguration().hasValue(s[0], s[1]))
+						if (p.getDosboxVersion().getConfiguration().hasValue(s[0], s[1]) || Win9xSetup.isDosboxX(p.getDosboxVersion()))
 							p.getConfiguration().setValue(s[0], s[1], "true");
 				}, (p, t) -> {
 					for (String[] s: Win9x.IDE_SWITCHES)
-						if (p.getDosboxVersion().getConfiguration().hasValue(s[0], s[1]))
+						if (p.getDosboxVersion().getConfiguration().hasValue(s[0], s[1]) || Win9xSetup.isDosboxX(p.getDosboxVersion()))
 							t.setRaw(s[0], s[1], "true");
 				});
 			}

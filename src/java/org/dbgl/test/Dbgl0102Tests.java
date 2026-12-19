@@ -3784,6 +3784,39 @@ public class Dbgl0102Tests {
 			assertEquals("pentium_mmx", c.getValue("cpu", "cputype"));
 			assertEquals("true", c.getValue("ide, primary", "int13fakev86io"));
 			assertEquals("8", c.getValue("video", "vmemsize"));
+			// DOSBox-X whose configuration file does not list the switches for the disk driver (the file that comes with it):
+			// written into the profile all the same, and kept when the profile is read and written again
+			File bareDir = new File(dir, "bare");
+			assertTrue(bareDir.mkdirs());
+			File bareConf = new File(bareDir, "dosbox-x.conf");
+			StringBuilder bare = new StringBuilder();
+			boolean skip = false;
+			for (String l: Files.readAllLines(xConf.toPath())) {
+				if (l.startsWith("["))
+					skip = l.startsWith("[ide, ") || l.startsWith("[fdc, ");
+				if (!skip)
+					bare.append(l).append("\r\n");
+			}
+			Files.writeString(bareConf.toPath(), bare.toString());
+			org.dbgl.model.aggregate.DosboxVersion bx = DosboxVersionFactory.create("DOSBox-X", SettingsService.DOSBOX_X_DOSBOX_FAM.title_, "2026.12.01", false, true, false, null, bareDir.getPath(), "",
+				"", bareConf.getPath());
+			bx.resetAndLoadConfiguration();
+			assertFalse(bx.getConfiguration().hasValue("ide, primary", "int13fakeio"));
+			org.dbgl.model.aggregate.Profile bp = org.dbgl.model.factory.ProfileFactory.create(bx, (org.dbgl.model.aggregate.Template)null);
+			List<org.dbgl.util.ProfileChecks.Problem> bareFound = new java.util.ArrayList<>();
+			org.dbgl.util.Win9x.checkSettings(bp.getCombinedConfigurationForReading(), bx, bareFound);
+			assertTrue(bareFound.toString(), bareFound.stream().anyMatch(f -> f.key().equals("win9xide")));
+			org.dbgl.util.Win9xSetup.applySettings(bp);
+			for (String[] s: org.dbgl.util.Win9x.IDE_SWITCHES)
+				assertEquals(s[0] + ' ' + s[1], "true", bp.getConfiguration().getValue(s[0], s[1]));
+			assertEquals("4000", bp.getConfiguration().getValue("ide, secondary", "cd-rom insertion delay"));
+			assertEquals("true", bp.getConfiguration().getValue("dosbox", "disable graphical splash"));
+			bareFound.clear();
+			org.dbgl.util.Win9x.checkSettings(bp.getCombinedConfigurationForReading(), bx, bareFound);
+			assertTrue(bareFound.toString(), bareFound.stream().noneMatch(f -> f.key().equals("win9xide")));
+			String bareWritten = bp.getConfiguration().toString(null);
+			assertTrue(bareWritten, bareWritten.contains("[ide, primary]") && bareWritten.contains("int13fakeio=true") && bareWritten.contains("[fdc, primary]"));
+
 			// the output stays as it is - unless the DOSBox version has the text output with TrueType fonts (the file that
 			// comes with DOSBox-X): the CD does not start with it
 			String outputWas = x.getConfiguration().getValue("sdl", "output");
@@ -5684,7 +5717,8 @@ public class Dbgl0102Tests {
 		assertEquals("dynamic", found.get(1).args()[1]);
 		found.clear();
 		org.dbgl.util.Win9x.checkSettings(c, x, found);
-		assertTrue(found.isEmpty());
+		// the core is not judged; the switches for the disk driver are missing, also for a DOSBox-X whose file does not list them
+		assertEquals(List.of("win9xide"), found.stream().map(p -> p.key()).toList());
 		for (String core: new String[] {"dynamic", "auto"}) {
 			c.setValue("cpu", "core", core);
 			found.clear();

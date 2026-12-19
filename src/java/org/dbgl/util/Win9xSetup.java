@@ -376,11 +376,25 @@ public final class Win9xSetup {
 	static final String[][] SETTINGS = {{"dosbox", "memsize", "128"}, {"sdl", "autolock", "true"}, {"video", "vmemsize", "8"}, {"dosbox", "vmemsize", "8"},
 		{"sblaster", "sbtype", "sb16vibra"}};
 
+	/**
+	 * For DOSBox-X in any case: the switches the disk driver of Windows needs, the time a CD takes to be there, and no picture
+	 * of DOSBox-X at the start (a part of it stayed on the screen while the CD started)
+	 */
+	static final String[][] FORCED = {{"ide, primary", "int13fakeio", "true"}, {"ide, primary", "int13fakev86io", "true"}, {"ide, secondary", "int13fakeio", "true"},
+		{"ide, secondary", "int13fakev86io", "true"}, {"fdc, primary", "int13fakev86io", "true"}, {"ide, secondary", "cd-rom insertion delay", "4000"},
+		{"dosbox", "disable graphical splash", "true"}};
+
 	/** the preset for Windows 95/98 and {@link #SETTINGS}, each where the DOSBox version of the profile has the setting */
 	public static void applySettings(org.dbgl.model.entity.TemplateProfileBase profile) {
 		Presets.BUILT_IN.stream().filter(x -> x.key().equals("dialog.preset.win9x")).findFirst().ifPresent(x -> Presets.apply(profile, x));
 		for (String[] s: SETTINGS)
 			Presets.setFirstSupported(profile, s[0], s[1], s[2]);
+		// DOSBox-X has these settings whether its configuration file lists them or not - the file that comes with DOSBox-X
+		// does not (only "dosbox-x.reference.full.conf" does), and what the preset sets where the file has it was left out:
+		// drive C in the MS-DOS compatibility mode after the setup (seen 2026-12-20). Written into the profile in any case
+		if (isDosboxX(profile.getDosboxVersion()))
+			for (String[] s: FORCED)
+				profile.getConfiguration().setValue(s[0], s[1], s[2]);
 		// the text output with TrueType fonts (output = ttf, as in the dosbox-x.conf that comes with DOSBox-X) is for the DOS of
 		// DOSBox-X: with it the CD of Windows 98 did not start (black screen, "Illegal Unhandled Interrupt Called 6" without
 		// end; without that file it started - seen 2026-12-19). Any other output is left as it is

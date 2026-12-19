@@ -393,9 +393,13 @@ public final class Win9x {
 			for (String[] s: IDE_SWITCHES) {
 				String standard;
 				try {
-					if (!version.getConfiguration().hasValue(s[0], s[1]))
+					// DOSBox-X has the switches (off) also where its configuration file does not list them
+					if (version.getConfiguration().hasValue(s[0], s[1]))
+						standard = version.getConfiguration().getValue(s[0], s[1]);
+					else if (Win9xSetup.isDosboxX(version))
+						standard = "false";
+					else
 						continue;
-					standard = version.getConfiguration().getValue(s[0], s[1]);
 				} catch (RuntimeException e) {
 					continue;
 				}
