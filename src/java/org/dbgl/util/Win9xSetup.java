@@ -76,8 +76,8 @@ public final class Win9xSetup {
 	 * @param file     the folder that holds the files of the setup, or the CD image
 	 * @param folder   in a CD image the start of the paths of the files of the setup ("" at the top, "WIN98/"), else ""
 	 * @param edition  which Windows, null if not told
-	 * @param title    how the CD names it in its own language (first line of SETUP.TXT), null if not found
-	 * @param language "de" or "en" if SETUP.TXT is in that language, else null
+	 * @param title    how the CD names it in its own language (head of SETUP.TXT or what it is called there), null if not found
+	 * @param language "de", "en", "fr", "es" or "it" if that file is in that language, else null
 	 * @param bootable a CD image that starts by itself (El Torito); null: not known (a folder, an image that is not plain ISO)
 	 * @param batch    MSBATCH.INF is there (may hold a product key: never read by DBGL)
 	 */
@@ -168,7 +168,7 @@ public final class Win9xSetup {
 		if (edition == null)
 			return NOTHING;
 		byte[] text = null;
-		File txt = byName.get("SETUP.TXT");
+		File txt = ABOUT.stream().map(byName::get).filter(java.util.Objects::nonNull).findFirst().orElse(null);
 		if (txt != null) {
 			try (java.io.InputStream in = Files.newInputStream(txt.toPath())) {
 				text = in.readNBytes(TEXT_BYTES);
@@ -199,7 +199,7 @@ public final class Win9xSetup {
 			if (folder == null)
 				return NOTHING;
 			Map<String, org.dbgl.util.iso.ISO9660FileEntry> names = folders.get(folder);
-			org.dbgl.util.iso.ISO9660FileEntry txt = names.get("SETUP.TXT");
+			org.dbgl.util.iso.ISO9660FileEntry txt = ABOUT.stream().map(names::get).filter(java.util.Objects::nonNull).findFirst().orElse(null);
 			byte[] text = (txt == null) ? null: iso.read(txt, TEXT_BYTES);
 			return described(Kind.CD, image, folder, editionOf(names.keySet()), text, bootable(image), names.containsKey("MSBATCH.INF"));
 		}
@@ -207,27 +207,42 @@ public final class Win9xSetup {
 
 	private static final Charset CP1252 = Charset.forName("windows-1252");
 
+	/**
+	 * The file about the setup next to SETUP.EXE, by language of the CD (seen on CDs of Windows 98 Second Edition: German and
+	 * English SETUP.TXT, French INSTALL.TXT, Spanish INSTALAR.TXT, Italian INSTALLA.TXT)
+	 */
+	static final List<String> ABOUT = List.of("SETUP.TXT", "INSTALL.TXT", "INSTALAR.TXT", "INSTALLA.TXT");
+	/** a language and words of that file in it (small letters) */
+	private static final String[][] LANGUAGES = {{"de", "informationsdatei", "zweite ausgabe", "hinweise zur installation"}, {"fr", "lisez-moi", "deuxi\u00e8me \u00e9dition"},
+			{"es", "l\u00e9ame", "segunda edici\u00f3n"}, {"it", "leggimi", "seconda edizione"}, {"en", "setup information", "second edition", "release notes"}};
+	private static final List<String> SECOND = List.of("second edition", "zweite ausgabe", "deuxi\u00e8me \u00e9dition", "segunda edici\u00f3n", "seconda edizione");
+	/** country and code page for [config] country of DOSBox-X, by language of the CD (the long names of folders are right with it) */
+	private static final java.util.Map<String, String> COUNTRY = java.util.Map.of("de", "49,850", "fr", "33,850", "es", "34,850", "it", "39,850");
+
+	/** what [config] country of DOSBox-X is to be while SETUP runs from its DOS, null: as it is (English, or a language not known) */
+	public static String country(Source source) {
+		return (source == null) || (source.language() == null) ? null: COUNTRY.get(source.language());
+	}
+
 	private static Source described(Kind kind, File file, String folder, Edition edition, byte[] setupTxt, Boolean bootable, boolean batch) {
 		String title = null, language = null;
 		if (setupTxt != null) {
 			String text = new String(setupTxt, CP1252);
-			// its head: a line of dashes, the name of Windows, what the file is, the month
-			for (String line: text.split("\\r?\\n")) {
-				String t = line.strip();
-				if (t.isEmpty() || t.matches("[-=_*]+"))
-					continue;
-				if (t.toLowerCase(Locale.ROOT).contains("windows"))
-					title = t.replaceAll("\\s+", " ");
-				break;
-			}
+			// its head, between two lines of dashes: the name of Windows (alone in a line, or after "LÉAME de", "dans" ...),
+			// what the file is, the month
+			java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)(?:Microsoft\\s+)?Windows\\s+(95|98)\\b([^\\r\\n]*)").matcher(text.substring(0, Math.min(text.length(), 500)));
+			if (m.find())
+				title = ("Microsoft Windows " + m.group(1) + " " + m.group(2).strip()).replaceAll("\\s+", " ").strip();
 			String lower = text.toLowerCase(Locale.ROOT);
-			if (lower.contains("informationsdatei") || lower.contains("zweite ausgabe") || lower.contains("hinweise zur installation"))
-				language = "de";
-			else if (lower.contains("setup information") || lower.contains("second edition") || lower.contains("release notes"))
-				language = "en";
-			// the second edition has the cabinets of Windows 98; its name tells it: more than "Windows 98" in the first line
-			if ((edition == Edition.WINDOWS_98) && (title != null) && title.replaceAll("(?i)^microsoft\\s+", "").replaceAll("(?i)^windows\\s+98", "").strip().length() > 2)
-				edition = Edition.WINDOWS_98_SE;
+			for (String[] l: LANGUAGES)
+				if ((language == null) && java.util.Arrays.stream(l).skip(1).anyMatch(lower::contains))
+					language = l[0];
+			// the second edition has the cabinets of Windows 98: its name tells it (in the languages seen), or the year of its head
+			if (edition == Edition.WINDOWS_98) {
+				String head = lower.substring(0, Math.min(lower.length(), 500));
+				if (SECOND.stream().anyMatch(head::contains) || (head.contains("1999") && !head.contains("1998")))
+					edition = Edition.WINDOWS_98_SE;
+			}
 		}
 		return new Source(kind, file, folder, edition, title, language, bootable, batch);
 	}

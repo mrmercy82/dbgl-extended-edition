@@ -3754,6 +3754,28 @@ public class Dbgl0102Tests {
 			s = org.dbgl.util.Win9xSetup.inspect(me);
 			assertEquals(org.dbgl.util.Win9xSetup.Edition.WINDOWS_ME, s.edition());
 			assertFalse(s.supported());
+			// other languages: the file is called differently and names Windows in the middle of a line (heads as on the CDs)
+			String[][] others = {
+					{"fr", "INSTALL.TXT", "33,850", "---------\r\n       LISEZ-MOI \u00e0 propos de l'installation \r\n    dans Microsoft Windows 98 Deuxi\u00e8me \u00c9dition        \r\n   Avril 1999\r\n",
+							"Microsoft Windows 98 Deuxi\u00e8me \u00c9dition"},
+					{"es", "INSTALAR.TXT", "34,850", "-----\r\n        L\u00c9AME de Microsoft Windows 98 Segunda edici\u00f3n\r\n   sobre la instalaci\u00f3n\r\n   Abril 1999\r\n", "Microsoft Windows 98 Segunda edici\u00f3n"},
+					{"it", "INSTALLA.TXT", "39,850", "-----\r\n File LEGGIMI di Microsoft Windows 98 Seconda edizione\r\n\t      relativo all'installazione \r\n  Aprile 1999\r\n",
+							"Microsoft Windows 98 Seconda edizione"}};
+			for (String[] o: others) {
+				File lang = new File(dir, o[0]);
+				lang.mkdirs();
+				for (String n: List.of("SETUP.EXE", "PRECOPY1.CAB", "WIN98_21.CAB"))
+					Files.write(new File(lang, n).toPath(), one);
+				Files.write(new File(lang, o[1]).toPath(), o[3].getBytes(java.nio.charset.Charset.forName("windows-1252")));
+				s = org.dbgl.util.Win9xSetup.inspect(lang);
+				assertEquals(o[0], o[0], s.language());
+				assertEquals(o[0], org.dbgl.util.Win9xSetup.Edition.WINDOWS_98_SE, s.edition());
+				assertEquals(o[0], o[4], s.title());
+				assertEquals(o[0], o[2], org.dbgl.util.Win9xSetup.country(s));
+			}
+			assertEquals("49,850", org.dbgl.util.Win9xSetup.country(org.dbgl.util.Win9xSetup.inspect(flat)));
+			assertNull(org.dbgl.util.Win9xSetup.country(org.dbgl.util.Win9xSetup.inspect(cd95)));
+
 			File none = new File(dir, "none");
 			none.mkdirs();
 			Files.write(new File(none, "SETUP.EXE").toPath(), one);
