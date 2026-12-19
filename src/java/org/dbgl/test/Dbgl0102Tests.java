@@ -3618,6 +3618,153 @@ public class Dbgl0102Tests {
 		assertTrue(kept, kept.contains("(exit code 3)"));
 	}
 
+	/** alpha 58: a small CD image (2048 bytes a sector): the files at the top, or in one folder below it */
+	private static byte[] smallCd(String folder, java.util.Map<String, byte[]> files, boolean bootable) {
+		final int S = 2048;
+		int first = 20, sectors = first + files.size() + 1;
+		byte[] img = new byte[sectors * S];
+		java.util.function.BiConsumer<Integer, Integer> both32 = (at, v) -> {
+			for (int i = 0; i < 4; i++) {
+				img[at + i] = (byte)(v >> (8 * i));
+				img[at + 7 - i] = (byte)(v >> (8 * i));
+			}
+		};
+		java.util.function.Function<Object[], Integer> record = r -> {
+			int at = (Integer)r[0];
+			byte[] id = (byte[])r[4];
+			int len = 33 + id.length + ((id.length % 2 == 0) ? 1: 0);
+			img[at] = (byte)len;
+			both32.accept(at + 2, (Integer)r[1]);
+			both32.accept(at + 10, (Integer)r[2]);
+			img[at + 18] = 99;
+			img[at + 19] = 4;
+			img[at + 20] = 23;
+			img[at + 25] = (byte)(int)(Integer)r[3];
+			img[at + 28] = 1;
+			img[at + 31] = 1;
+			img[at + 32] = (byte)id.length;
+			java.lang.System.arraycopy(id, 0, img, at + 33, id.length);
+			return len;
+		};
+		int pvd = 16 * S;
+		img[pvd] = 1;
+		java.lang.System.arraycopy("CD001".getBytes(StandardCharsets.US_ASCII), 0, img, pvd + 1, 5);
+		img[pvd + 6] = 1;
+		both32.accept(pvd + 80, sectors);
+		img[pvd + 129] = 8;
+		img[pvd + 130] = 8;
+		record.apply(new Object[] {pvd + 156, 18, S, 2, new byte[] {0}});
+		// sector 17: the boot record of El Torito, or the end of the descriptors
+		img[17 * S] = (byte)(bootable ? 0: 255);
+		java.lang.System.arraycopy("CD001".getBytes(StandardCharsets.US_ASCII), 0, img, 17 * S + 1, 5);
+		img[17 * S + 6] = 1;
+		if (bootable)
+			java.lang.System.arraycopy("EL TORITO SPECIFICATION".getBytes(StandardCharsets.US_ASCII), 0, img, 17 * S + 7, 23);
+		int root = 18 * S, sub = 19 * S;
+		int at = root;
+		at += record.apply(new Object[] {at, 18, S, 2, new byte[] {0}});
+		at += record.apply(new Object[] {at, 18, S, 2, new byte[] {1}});
+		int dir = root;
+		if (folder != null) {
+			record.apply(new Object[] {at, 19, S, 2, folder.getBytes(StandardCharsets.US_ASCII)});
+			at = sub;
+			at += record.apply(new Object[] {at, 19, S, 2, new byte[] {0}});
+			at += record.apply(new Object[] {at, 18, S, 2, new byte[] {1}});
+			dir = sub;
+		}
+		int sector = first;
+		for (java.util.Map.Entry<String, byte[]> f: files.entrySet()) {
+			at += record.apply(new Object[] {at, sector, f.getValue().length, 0, (f.getKey() + ";1").getBytes(StandardCharsets.US_ASCII)});
+			java.lang.System.arraycopy(f.getValue(), 0, img, sector * S, f.getValue().length);
+			sector++;
+		}
+		assertTrue(at - dir < S);
+		return img;
+	}
+
+	@Test
+	public void testWin9xSetupSource() throws Exception {
+		// alpha 58 (Windows 95/98, step 1): the source of a setup - a folder or a CD image, the files at the top (an OEM CD) or in
+		// WIN98 (the CDs sold in shops), which Windows by the cabinets and the head of SETUP.TXT
+		File dir = Files.createTempDirectory("dbglw9src").toFile();
+		try {
+			byte[] one = {1};
+			String de = "-------------------------------------------------------------\r\nMicrosoft Windows 98 Zweite Ausgabe\r\n Informationsdatei f\u00fcr die Installation\r\nApril 1999\r\n";
+			String en = "-----------\r\nMicrosoft Windows 98\r\n Setup Information\r\n";
+			java.util.Map<String, byte[]> oem = new java.util.LinkedHashMap<>();
+			for (String n: List.of("SETUP.EXE", "PRECOPY1.CAB", "PRECOPY2.CAB", "W98SETUP.BIN", "WIN98_21.CAB", "WIN98_22.CAB", "MSBATCH.INF"))
+				oem.put(n, one);
+			oem.put("SETUP.TXT", de.getBytes(java.nio.charset.Charset.forName("windows-1252")));
+
+			// a CD image with the files at the top, not bootable
+			File iso = new File(dir, "w98.iso");
+			Files.write(iso.toPath(), smallCd(null, oem, false));
+			org.dbgl.util.Win9xSetup.Source s = org.dbgl.util.Win9xSetup.inspect(iso);
+			assertEquals(org.dbgl.util.Win9xSetup.Kind.CD, s.kind());
+			assertEquals("", s.folder());
+			assertEquals(org.dbgl.util.Win9xSetup.Edition.WINDOWS_98_SE, s.edition());
+			assertEquals("Microsoft Windows 98 Zweite Ausgabe", s.title());
+			assertEquals("de", s.language());
+			assertEquals(Boolean.FALSE, s.bootable());
+			assertTrue(s.batch() && s.supported());
+			// the folder it lies in is as good
+			assertEquals(iso, org.dbgl.util.Win9xSetup.inspect(dir).file());
+
+			// a CD from a shop: in WIN98, bootable, English, the first edition, no MSBATCH.INF
+			java.util.Map<String, byte[]> shop = new java.util.LinkedHashMap<>(oem);
+			shop.remove("MSBATCH.INF");
+			shop.put("SETUP.TXT", en.getBytes(StandardCharsets.US_ASCII));
+			Files.delete(iso.toPath());
+			File iso2 = new File(dir, "shop.iso");
+			Files.write(iso2.toPath(), smallCd("WIN98", shop, true));
+			s = org.dbgl.util.Win9xSetup.inspect(iso2);
+			assertEquals(org.dbgl.util.Win9xSetup.Kind.CD, s.kind());
+			assertEquals("WIN98/", s.folder());
+			assertEquals(org.dbgl.util.Win9xSetup.Edition.WINDOWS_98, s.edition());
+			assertEquals("en", s.language());
+			assertEquals(Boolean.TRUE, s.bootable());
+			assertFalse(s.batch());
+			Files.delete(iso2.toPath());
+
+			// folders: the one with the files, and the one above WIN95
+			File flat = new File(dir, "flat");
+			flat.mkdirs();
+			for (java.util.Map.Entry<String, byte[]> f: oem.entrySet())
+				Files.write(new File(flat, f.getKey().toLowerCase()).toPath(), f.getValue());
+			s = org.dbgl.util.Win9xSetup.inspect(flat);
+			assertEquals(org.dbgl.util.Win9xSetup.Kind.FOLDER, s.kind());
+			assertEquals(flat, s.file());
+			assertEquals(org.dbgl.util.Win9xSetup.Edition.WINDOWS_98_SE, s.edition());
+			assertNull(s.bootable());
+			File cd95 = new File(dir, "cd95"), win95 = new File(cd95, "Win95");
+			win95.mkdirs();
+			for (String n: List.of("SETUP.EXE", "PRECOPY1.CAB", "WIN95_02.CAB"))
+				Files.write(new File(win95, n).toPath(), one);
+			s = org.dbgl.util.Win9xSetup.inspect(cd95);
+			assertEquals(win95, s.file());
+			assertEquals(org.dbgl.util.Win9xSetup.Edition.WINDOWS_95, s.edition());
+			assertNull(s.title());
+			assertTrue(s.supported());
+
+			// Windows Me is told apart and not taken; a folder without the cabinets is nothing
+			File me = new File(dir, "me");
+			me.mkdirs();
+			for (String n: List.of("SETUP.EXE", "PRECOPY1.CAB", "WIN_8.CAB"))
+				Files.write(new File(me, n).toPath(), one);
+			s = org.dbgl.util.Win9xSetup.inspect(me);
+			assertEquals(org.dbgl.util.Win9xSetup.Edition.WINDOWS_ME, s.edition());
+			assertFalse(s.supported());
+			File none = new File(dir, "none");
+			none.mkdirs();
+			Files.write(new File(none, "SETUP.EXE").toPath(), one);
+			assertFalse(org.dbgl.util.Win9xSetup.inspect(none).found());
+			assertFalse(org.dbgl.util.Win9xSetup.inspect(new File(dir, "missing")).found());
+			assertFalse(org.dbgl.util.Win9xSetup.inspect(null).found());
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+	}
+
 	@Test
 	public void testDaumStates() throws Exception {
 		File dir = Files.createTempDirectory("dbgl-daum").toFile();
