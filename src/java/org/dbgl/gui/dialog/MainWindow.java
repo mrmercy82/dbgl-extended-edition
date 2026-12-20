@@ -3974,6 +3974,12 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 					}
 					java.io.File win9xGame = win9xGame(prof);
 					if (win9xGame != null) { // alpha 58: its Windows without the game, and which program DBGL starts in it
+						MenuItem_.on(menu).pos(0).key("dialog.main.profile.win9xexchange").image(ImageService.IMG_FOLDER).listen(new SelectionAdapter() {
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								createWin9xExchange(win9xGame);
+							}
+						}).build();
 						MenuItem_.on(menu).pos(0).key("dialog.main.profile.win9xfiles").image(ImageService.IMG_FOLDER).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
@@ -7339,6 +7345,31 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	private boolean win9xAny_;
 
 	/** alpha 58: "Windows 95/98: program to start..." for the profile of a game on a Windows 95/98 */
+	/** alpha 58: the exchange drive of a Windows 95/98 game, created from a folder (Win9xExchange) */
+	private void createWin9xExchange(java.io.File game) {
+		String setup = text_.get("dialog.main.runprofilesetup").replace("&", ""), where = text_.get("dialog.win9xstart.where");
+		if (!Mess_.on(shell_).key("dialog.win9xexchange.info", new Object[] {setup, where}).confirm())
+			return;
+		String dir = new org.eclipse.swt.widgets.DirectoryDialog(shell_).open();
+		if (dir == null)
+			return;
+		int[] files = {0};
+		IOException[] failed = {null};
+		org.eclipse.swt.custom.BusyIndicator.showWhile(display_, () -> {
+			try {
+				files[0] = org.dbgl.util.Win9xExchange.create(new java.io.File(dir), org.dbgl.util.Win9xExchange.of(game));
+			} catch (IOException e) {
+				failed[0] = e;
+			}
+		});
+		if (failed[0] == null)
+			Mess_.on(shell_).key("dialog.win9xexchange.done", new Object[] {files[0], setup, where}).display();
+		else if (org.dbgl.util.Win9xExchange.isTooMuch(failed[0]))
+			Mess_.on(shell_).key("dialog.win9xexchange.toomuch").warning();
+		else
+			Mess_.on(shell_).exception(failed[0]).warning();
+	}
+
 	/** alpha 58: the files a Windows 95/98 game created or changed in its Windows, to copy them out of its hard disk file */
 	private void getWin9xFiles(Profile prof, java.io.File game) {
 		java.util.List<org.dbgl.util.Win9xFiles.Entry> files = new java.util.ArrayList<>();

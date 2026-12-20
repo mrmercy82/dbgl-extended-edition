@@ -197,6 +197,7 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 									else { // with it its floppy disk and what DBGL noted for it
 										org.dbgl.util.Win9xStart.floppyOf(own).delete();
 										org.dbgl.util.Win9xStart.notesOf(own).delete();
+										org.dbgl.util.Win9xExchange.of(own).delete();
 									}
 								}
 							}

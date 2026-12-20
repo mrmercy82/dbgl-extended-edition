@@ -50,6 +50,10 @@ Neu
   die Dateien, die das Spiel in seinem Windows angelegt oder geändert hat,
   etwa Savegames, und kopiert die angekreuzten samt Ordnern in einen
   Ordner des Rechners. Die Festplattendatei wird nur gelesen.
+- Windows-95/98-Spiele: Austauschlaufwerk (Kontextmenü des Profils). DBGL
+  erzeugt aus einem Ordner eine zweite Festplatte, um Dateien in das
+  Windows des Spiels zu bringen (ein Spiel, das als Ordner vorliegt,
+  Savegames). Angeschlossen ist sie nur bei "Setupdatei starten".
 - Savestates von DOSBox SVN-Daum je Spiel. Daum legt seine zehn Savestates
   (linke Alt-Taste + F5 speichert, + F9 lädt, + F6/F7 wechselt den Slot) für
   alle Spiele in denselben Ordner "save" neben den Ordnern der Screenshots;

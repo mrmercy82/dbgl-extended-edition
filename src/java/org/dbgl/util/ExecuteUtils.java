@@ -471,6 +471,15 @@ public class ExecuteUtils {
 					// without the program DBGL starts in it otherwise (Win9xStart.prepare below)
 					if (Win9xSetup.gameOf(prof) == null)
 						preparedProfile.setAutoexecSettings(preparedProfile.getSetupString(), preparedProfile.getSetupParams());
+					else {
+						// and with the exchange drive of the game, if it has one, as a second hard disk (only here: Win9xExchange)
+						File exchange = Win9xExchange.of(Win9xSetup.gameOf(prof));
+						if (exchange.isFile()) {
+							String line = Win9xExchange.mountLine(FilesUtils.makeRelativeTo(FileLocationService.getInstance().getDosroot(), exchange).getPath());
+							String custom = preparedProfile.getConfiguration().getAutoexec().getCustomSection(1);
+							preparedProfile.getConfiguration().getAutoexec().setCustomSection(1, StringUtils.isBlank(custom) ? line: custom + SystemUtils.EOLN + line);
+						}
+					}
 					break;
 				case ALT1:
 					preparedProfile.setAutoexecSettings(preparedProfile.getAltExeStrings()[0], preparedProfile.getAltExeParams()[0]);

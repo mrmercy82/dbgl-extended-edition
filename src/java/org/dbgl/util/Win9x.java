@@ -167,7 +167,7 @@ public final class Win9x {
 	}
 
 	/** an entry of a directory, its long or short name in any case */
-	static FatLfnDirectoryEntry find(FatLfnDirectory dir, String name) {
+	public static FatLfnDirectoryEntry find(FatLfnDirectory dir, String name) {
 		for (Iterator<FatLfnDirectoryEntry> it = dir.iterator(); it.hasNext();) {
 			FatLfnDirectoryEntry e = it.next();
 			if (e.isDeleted())

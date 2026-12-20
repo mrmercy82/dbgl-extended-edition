@@ -3882,6 +3882,46 @@ public class Dbgl0102Tests {
 			assertFalse(new File(copied.getPath() + ".part").exists());
 			// a game that is its Windows unchanged: nothing of its own
 			assertTrue(org.dbgl.util.Win9xFiles.own(game).stream().allMatch(e -> !e.added()));
+			// the exchange drive: a hard disk image made of a folder of the host, with long names, folders in folders, an
+			// empty file and one of several clusters - read back with the reader that reads the images of Windows
+			File host = new File(moved, "host"), deep = new File(host, "Saved Games/slot one");
+			assertTrue(deep.mkdirs());
+			byte[] big = new byte[70000];
+			new java.util.Random(7).nextBytes(big);
+			Files.write(new File(host, "README.TXT").toPath(), "short".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+			Files.write(new File(host, "My long file name.sav").toPath(), big);
+			Files.write(new File(host, "My long file name.bak").toPath(), new byte[0]);
+			Files.write(new File(deep, "quick.sav").toPath(), "deep".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+			File exchange = org.dbgl.util.Win9xExchange.of(withFiles);
+			assertEquals("game-x.img", exchange.getName());
+			assertEquals(4, org.dbgl.util.Win9xExchange.create(host, exchange));
+			assertTrue(exchange.length() >= (32L << 20) - (1 << 20));
+			assertFalse(new File(exchange.getPath() + ".part").exists());
+			org.dbgl.util.fat.BlockDevice xDisk = org.dbgl.util.fat.VhdDisk.open(exchange);
+			try {
+				org.dbgl.util.fat.FatLfnDirectory xRoot = new org.dbgl.util.fat.FatFileSystem(xDisk).getRoot();
+				java.util.Map<String, org.dbgl.util.fat.FatLfnDirectoryEntry> seen = new java.util.HashMap<>();
+				for (java.util.Iterator<org.dbgl.util.fat.FatLfnDirectoryEntry> it = xRoot.iterator(); it.hasNext();) {
+					org.dbgl.util.fat.FatLfnDirectoryEntry e = it.next();
+					seen.put(org.dbgl.util.Win9xFiles.name(e), e);
+				}
+				assertTrue(seen.keySet().toString(), seen.keySet().containsAll(List.of("README.TXT", "My long file name.sav", "My long file name.bak", "Saved Games")));
+				assertEquals("MYLONG~1BAK", seen.get("My long file name.bak").getShortNameAsString());
+				assertEquals("MYLONG~1SAV", seen.get("My long file name.sav").getShortNameAsString());
+				assertEquals(0, seen.get("My long file name.bak").getLength());
+				java.io.ByteArrayOutputStream read = new java.io.ByteArrayOutputStream();
+				seen.get("My long file name.sav").copyTo(read);
+				org.junit.Assert.assertArrayEquals(big, read.toByteArray());
+				org.dbgl.util.fat.FatLfnDirectoryEntry slot = org.dbgl.util.Win9x.find(seen.get("Saved Games").getDirectory(), "slot one");
+				assertTrue((slot != null) && slot.isDirectory());
+				org.dbgl.util.fat.FatLfnDirectoryEntry quick = org.dbgl.util.Win9x.find(slot.getDirectory(), "quick.sav");
+				read.reset();
+				quick.copyTo(read);
+				assertEquals("deep", read.toString("US-ASCII"));
+			} finally {
+				xDisk.close();
+			}
+			assertEquals("imgmount 3 \"WIN9X/W/game-x.img\" -t hdd -fs none -ide 1s", org.dbgl.util.Win9xExchange.mountLine("WIN9X/W/game-x.img"));
 			// names of the image a host does not take, and the times of DOS
 			assertEquals("a_b_", org.dbgl.util.Win9xFiles.hostName("a:b?. "));
 			assertEquals("_", org.dbgl.util.Win9xFiles.hostName(".."));

@@ -81,7 +81,7 @@ public final class Win9xFiles {
 	}
 
 	/** the name of an entry: its long one, else its short one as DOS shows it ("README.TXT") */
-	static String name(FatLfnDirectoryEntry e) {
+	public static String name(FatLfnDirectoryEntry e) {
 		String raw = e.getName(), plain = e.getShortNameAsString();
 		if (!raw.equals(plain))
 			return raw;
