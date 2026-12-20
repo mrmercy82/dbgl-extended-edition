@@ -595,6 +595,75 @@ public final class Win9xSetup {
 		return List.of("[autoexec]", "vhdmake -l " + BASE + " " + file, "exit");
 	}
 
+	/** next to the image of a Windows: what was found on its CD when it was set up (name and language), for the windows that show it */
+	public static final String INFO = "base.info";
+
+	/** notes name and language of the Windows next to its image; not being able to is no fault */
+	public static void noteInfo(File base, String title, String language) {
+		java.util.Properties p = new java.util.Properties();
+		p.setProperty("title", org.apache.commons.lang3.StringUtils.defaultString(title));
+		p.setProperty("language", org.apache.commons.lang3.StringUtils.defaultString(language));
+		try (java.io.Writer out = Files.newBufferedWriter(new File(base.getParentFile(), INFO).toPath(), StandardCharsets.UTF_8)) {
+			p.store(out, null);
+		} catch (IOException e) {
+			// shown without them then
+		}
+	}
+
+	/** name and language of a Windows as noted when it was set up: {title, language}, each "" if not known */
+	public static String[] info(File base) {
+		java.util.Properties p = new java.util.Properties();
+		File f = new File(base.getParentFile(), INFO);
+		if (f.isFile())
+			try (java.io.Reader in = Files.newBufferedReader(f.toPath(), StandardCharsets.UTF_8)) {
+				p.load(in);
+			} catch (IOException | IllegalArgumentException e) {
+				// not known
+			}
+		return new String[] {p.getProperty("title", ""), p.getProperty("language", "")};
+	}
+
+	/**
+	 * The files a CD image refers to that are not there: the track files of a .cue (FILE lines; a missing one and DOSBox-X
+	 * does not attach the CD, or it has no music), the .mdf of an .mds, the .img of a .ccd. Names as the image has them.
+	 */
+	public static List<String> missingCdFiles(File cd) {
+		List<String> missing = new java.util.ArrayList<>();
+		if ((cd == null) || !cd.isFile())
+			return missing;
+		String name = cd.getName(), lower = name.toLowerCase(Locale.ROOT);
+		File dir = cd.getAbsoluteFile().getParentFile();
+		List<String> wanted = new java.util.ArrayList<>();
+		if (lower.endsWith(".mds"))
+			wanted.add(name.substring(0, name.length() - 4) + ".mdf");
+		else if (lower.endsWith(".ccd"))
+			wanted.add(name.substring(0, name.length() - 4) + ".img");
+		else if (lower.endsWith(".cue") && (cd.length() < (1 << 20)))
+			try {
+				java.util.regex.Pattern file = java.util.regex.Pattern.compile("^\\s*FILE\\s+(?:\"([^\"]+)\"|(\\S+))", java.util.regex.Pattern.CASE_INSENSITIVE);
+				for (String line: new String(Files.readAllBytes(cd.toPath()), StandardCharsets.ISO_8859_1).split("\\R")) {
+					java.util.regex.Matcher m = file.matcher(line);
+					if (m.find())
+						wanted.add(m.group(1) != null ? m.group(1): m.group(2));
+				}
+			} catch (IOException e) {
+				return missing;
+			}
+		String[] there = dir.list();
+		for (String w: wanted) {
+			File f = new File(w.replace('\\', File.separatorChar));
+			if (!f.isAbsolute())
+				f = new File(dir, f.getPath());
+			boolean found = f.isFile();
+			if (!found && (there != null) && (f.getParentFile() != null) && f.getParentFile().equals(dir)) // another case of letters: DOSBox-X finds it too
+				for (String t: there)
+					found |= t.equalsIgnoreCase(f.getName());
+			if (!found && !missing.contains(w))
+				missing.add(w);
+		}
+		return missing;
+	}
+
 	/** the CD of a game as DOSBox-X is to get it: the .cue next to an .iso if there is one (only it tells the audio tracks) */
 	public static File cdOf(File chosen) {
 		if ((chosen == null) || !chosen.getName().toLowerCase(Locale.ROOT).endsWith(".iso"))

@@ -3798,6 +3798,28 @@ public class Dbgl0102Tests {
 			assertEquals(other, org.dbgl.util.Win9xSetup.cdOf(other));
 			assertEquals(gameCue, org.dbgl.util.Win9xSetup.cdOf(gameCue));
 			assertNull(org.dbgl.util.Win9xSetup.cdOf(null));
+			// the files a CD image refers to: all there, or the missing ones by name
+			File audio = new File(dir, "Track02.ogg");
+			Files.write(audio.toPath(), new byte[1]);
+			Files.writeString(gameCue.toPath(), "FILE \"Game.iso\" BINARY\r\n  TRACK 01 MODE1/2048\r\n    INDEX 01 00:00:00\r\nFILE \"track02.OGG\" OGG\r\n  TRACK 02 AUDIO\r\nFILE \"Track03.ogg\" OGG\r\nFILE plain.bin BINARY\r\n");
+			assertEquals(List.of("Track03.ogg", "plain.bin"), org.dbgl.util.Win9xSetup.missingCdFiles(gameCue));
+			Files.write(new File(dir, "Track03.ogg").toPath(), new byte[1]);
+			Files.write(new File(dir, "plain.bin").toPath(), new byte[1]);
+			assertTrue(org.dbgl.util.Win9xSetup.missingCdFiles(gameCue).isEmpty());
+			assertTrue(org.dbgl.util.Win9xSetup.missingCdFiles(gameIso).isEmpty());
+			assertTrue(org.dbgl.util.Win9xSetup.missingCdFiles(null).isEmpty());
+			File mds = new File(dir, "disc.mds"), ccd = new File(dir, "clone.ccd");
+			Files.write(mds.toPath(), new byte[1]);
+			Files.write(ccd.toPath(), new byte[1]);
+			assertEquals(List.of("disc.mdf"), org.dbgl.util.Win9xSetup.missingCdFiles(mds));
+			assertEquals(List.of("clone.img"), org.dbgl.util.Win9xSetup.missingCdFiles(ccd));
+			Files.write(new File(dir, "DISC.MDF").toPath(), new byte[1]);
+			assertTrue(org.dbgl.util.Win9xSetup.missingCdFiles(mds).isEmpty());
+			// name and language of a Windows, noted next to its image
+			assertEquals(List.of("", ""), List.of(org.dbgl.util.Win9xSetup.info(base95)));
+			org.dbgl.util.Win9xSetup.noteInfo(base95, "Microsoft Windows 98 Zweite Ausgabe", "de");
+			assertEquals(List.of("Microsoft Windows 98 Zweite Ausgabe", "de"), List.of(org.dbgl.util.Win9xSetup.info(base95)));
+			assertEquals(List.of(base95, base98), org.dbgl.util.Win9xSetup.bases(root)); // the note is no Windows
 
 			// what is on the hard disk: nothing (formatted only), Windows, or not readable
 			File empty = new File(dir, "empty.img");

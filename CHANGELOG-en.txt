@@ -28,7 +28,8 @@ New
   starts: DBGL offers to add a game on it or to unlock it knowingly. When a
   game profile is deleted its hard disk file can be deleted with it; the
   Windows itself stays. "Check profiles" looks into the Windows such a game
-  is built on.
+  is built on. If files a .cue, .mds or .ccd refers to are missing, the
+  window names them and does not create the game.
 - Save states of DOSBox SVN-Daum per game. Daum keeps its ten save states
   (left Alt + F5 saves, + F9 loads, + F6/F7 changes the slot) of all games
   in one folder "save" next to the folders of the screenshots; loading the

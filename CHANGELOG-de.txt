@@ -30,7 +30,8 @@ Neu
   an, ein Spiel darauf anzulegen oder es bewusst zu entsperren. Beim Löschen
   eines Spielprofils lässt sich seine Festplattendatei mitlöschen; das
   Windows selbst bleibt. "Profile prüfen" sieht bei solchen Spielen in das
-  Windows, auf dem sie aufbauen.
+  Windows, auf dem sie aufbauen. Fehlen Dateien, auf die sich eine .cue, .mds
+  oder .ccd bezieht, nennt das Fenster sie und legt das Spiel nicht an.
 - Savestates von DOSBox SVN-Daum je Spiel. Daum legt seine zehn Savestates
   (linke Alt-Taste + F5 speichert, + F9 lädt, + F6/F7 wechselt den Slot) für
   alle Spiele in denselben Ordner "save" neben den Ordnern der Screenshots;

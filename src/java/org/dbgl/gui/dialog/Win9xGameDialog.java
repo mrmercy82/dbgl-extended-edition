@@ -65,7 +65,8 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 	private final File preselected_;
 	private Combo base_, dosbox_;
 	private Text title_, cd_;
-	private Label state_;
+	private Label state_, found_;
+	private final java.util.Map<File, String[]> infos_ = new java.util.HashMap<>();
 	private Button start_, cancel_;
 	private boolean busy_;
 	private Thread running_;
@@ -109,6 +110,9 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 				chosen = i;
 		base_.select(chosen);
 		base_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
+		new Label(contents_, SWT.NONE);
+		found_ = new Label(contents_, SWT.WRAP); // which Windows that is: its name, language and size
+		found_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
 
 		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win3shared.gametitle"));
 		title_ = new Text(contents_, SWT.BORDER);
@@ -182,13 +186,47 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 		shell_.layout(true, true);
 	}
 
+	/** name and language of a Windows: as noted when it was set up, else from the profile that starts it */
+	private String[] info(File base) {
+		return infos_.computeIfAbsent(base, b -> {
+			String[] noted = Win9xSetup.info(b);
+			if (!noted[0].isEmpty())
+				return noted;
+			try { // a Windows set up before DBGL noted it (or by hand): the title and language of its profile
+				for (Profile p: new ProfileRepository().list("", "", versions_))
+					if (b.equals(Win9xSetup.baseOf(p)))
+						return new String[] {StringUtils.defaultString(p.getTitle()), StringUtils.defaultString(p.getLanguagesText())};
+			} catch (java.sql.SQLException | RuntimeException e) {
+				// not known
+			}
+			return noted;
+		});
+	}
+
+	private String language(String code) {
+		if (StringUtils.isBlank(code) || !code.matches("[A-Za-z]{2,3}([_-][A-Za-z]{2})?"))
+			return StringUtils.defaultString(code).strip();
+		java.util.Locale ui = java.util.Locale.of(StringUtils.defaultIfBlank(settings_.getValue("locale", "language"), "en"));
+		return java.util.Locale.forLanguageTag(code.replace('_', '-')).getDisplayName(ui);
+	}
+
 	private void update() {
 		if (busy_)
 			return;
+		File base = base();
+		String[] info = info(base);
+		found_.setText(java.util.stream.Stream.of(info[0], language(info[1]), org.dbgl.util.DiskUsage.format(base.length(), org.dbgl.util.DiskUsage.uiLocale())).filter(StringUtils::isNotBlank)
+				.collect(java.util.stream.Collectors.joining(", ")));
 		String title = title_.getText().strip();
 		File cd = StringUtils.isBlank(cd_.getText()) ? null: new File(cd_.getText().strip());
-		start_.setEnabled(!title.isEmpty() && ((cd == null) || cd.isFile()));
-		say(title.isEmpty() ? StringUtils.EMPTY: text_.get("dialog.win9xgame.target", new Object[] {Win9xSetup.freeGame(base().getParentFile(), title).getPath()}));
+		List<String> missing = Win9xSetup.missingCdFiles(cd == null ? null: Win9xSetup.cdOf(cd));
+		start_.setEnabled(!title.isEmpty() && ((cd == null) || cd.isFile()) && missing.isEmpty());
+		String state = text_.get("dialog.win9xgame.basefile", new Object[] {base.getPath()});
+		if (!title.isEmpty())
+			state += "\n" + text_.get("dialog.win9xgame.target", new Object[] {Win9xSetup.freeGame(base.getParentFile(), title).getPath()});
+		if (!missing.isEmpty())
+			state += "\n\n" + text_.get("dialog.win9xgame.cdmissing", new Object[] {String.join(", ", missing)});
+		say(state);
 	}
 
 	private void lock(boolean locked) {
@@ -305,6 +343,7 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 			update();
 			return;
 		}
+		Mess_.on(shell_).key("dialog.win9xgame.starting", new Object[] {result_.getTitle()}).display();
 		try { // Windows from the new file, to install the game in it
 			ExecuteUtils.doRunProfile(ExecuteUtils.ProfileRunMode.NORMAL, result_, false, shell_.getDisplay());
 		} catch (IOException | RuntimeException e) {

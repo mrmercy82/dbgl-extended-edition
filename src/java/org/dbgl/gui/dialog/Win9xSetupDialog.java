@@ -353,6 +353,7 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 			profile_ = new ProfileRepository().add(p);
 			result_ = profile_;
 			image_ = image;
+			Win9xSetup.noteInfo(image, name(source), source.language());
 			settings_.setValue("gui", SETTING, source_.getText());
 			lock(true); // the fields stay as they are from here on
 			cancel_.setEnabled(true);
