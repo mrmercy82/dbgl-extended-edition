@@ -1,0 +1,315 @@
+/*
+ *  Copyright (C) 2026  mrmercy82 (DBGL Extended Edition, written with the help of AI)
+ *  Part of a modified version of DBGL, Copyright (C) 2006-2025  Ronald Blankendaal
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ */
+package org.dbgl.gui.dialog;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.List;
+import org.apache.commons.lang3.StringUtils;
+import org.dbgl.gui.abstractdialog.SizeControlledButtonDialog;
+import org.dbgl.gui.controls.Button_;
+import org.dbgl.gui.controls.DarkTheme;
+import org.dbgl.gui.controls.Mess_;
+import org.dbgl.model.aggregate.DosboxVersion;
+import org.dbgl.model.aggregate.Profile;
+import org.dbgl.model.aggregate.Template;
+import org.dbgl.model.factory.ProfileFactory;
+import org.dbgl.model.repository.ProfileRepository;
+import org.dbgl.service.FileLocationService;
+import org.dbgl.util.ExecuteUtils;
+import org.dbgl.util.FilesUtils;
+import org.dbgl.util.SystemUtils;
+import org.dbgl.util.Win9xSetup;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.events.SelectionAdapter;
+import org.eclipse.swt.events.SelectionEvent;
+import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.layout.GridLayout;
+import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Combo;
+import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Text;
+
+
+/**
+ * alpha 58, Windows 95/98 steps 3 and 4: a game on a Windows that "Set up Windows 95/98" has set up. The game gets a hard
+ * disk file of its own in the folder of that Windows, a VHD that only holds the differences to base.vhd (VHDMAKE of
+ * DOSBox-X), and a profile that starts Windows from it with the CD of the game as drive D; the game is installed in that
+ * Windows by the user. Before the first game the Windows is write-protected and its checksum noted, after the user has
+ * confirmed that it is ready: a base that changes afterwards no longer fits the files built on it.
+ *
+ * Tried by hand before (2026-12-19, DOSBox-X 2026.12.01, Windows 98 SE): Windows starts from such a file without ScanDisk,
+ * two games stay apart, the base keeps its checksum, the folder can be moved as a whole.
+ */
+public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
+
+	private final List<DosboxVersion> versions_; // DOSBox-X only
+	private final List<File> bases_;
+	private final File preselected_;
+	private Combo base_, dosbox_;
+	private Text title_, cd_;
+	private Label state_;
+	private Button start_, cancel_;
+	private boolean busy_;
+	private Thread running_;
+	private Runnable after_;
+	private volatile IOException failed_;
+
+	public Win9xGameDialog(Shell parent, List<DosboxVersion> versions, File preselectedBase) {
+		super(parent, "win9xgamedialog");
+		versions_ = versions.stream().filter(Win9xSetup::isDosboxX).toList();
+		bases_ = Win9xSetup.bases(FileLocationService.getInstance().getDosroot());
+		preselected_ = preselectedBase;
+	}
+
+	@Override
+	protected String getDialogTitle() {
+		return text_.get("dialog.win9xgame.title");
+	}
+
+	@Override
+	protected boolean prepare() {
+		return !versions_.isEmpty() && !bases_.isEmpty();
+	}
+
+	@Override
+	protected void onShellCreated() {
+		contents_.setLayout(new GridLayout(3, false));
+		Label info = new Label(contents_, SWT.WRAP);
+		info.setText(text_.get("dialog.win9xgame.info"));
+		GridData infoData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 3, 1);
+		infoData.widthHint = 640;
+		info.setLayoutData(infoData);
+
+		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win9xgame.base"));
+		base_ = new Combo(contents_, SWT.READ_ONLY);
+		File dosroot = FileLocationService.getInstance().getDosroot();
+		for (File b: bases_)
+			base_.add(FilesUtils.makeRelativeTo(dosroot, b.getParentFile()).getPath());
+		int chosen = 0;
+		for (int i = 0; i < bases_.size(); i++)
+			if (bases_.get(i).equals(preselected_))
+				chosen = i;
+		base_.select(chosen);
+		base_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
+
+		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win3shared.gametitle"));
+		title_ = new Text(contents_, SWT.BORDER);
+		GridData titleData = new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1);
+		titleData.widthHint = 420;
+		title_.setLayoutData(titleData);
+
+		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win9xgame.cd"));
+		cd_ = new Text(contents_, SWT.BORDER);
+		cd_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+		Button browse = new Button(contents_, SWT.PUSH);
+		browse.setText(text_.get("button.browse"));
+		browse.addListener(SWT.Selection, e -> {
+			org.eclipse.swt.widgets.FileDialog d = new org.eclipse.swt.widgets.FileDialog(shell_, SWT.OPEN);
+			d.setFilterExtensions(new String[] {"*.cue;*.iso;*.bin;*.mds;*.ccd;*.CUE;*.ISO;*.BIN;*.MDS;*.CCD", "*"});
+			File was = StringUtils.isBlank(cd_.getText()) ? null: new File(cd_.getText().strip());
+			if (was != null)
+				d.setFilterPath(was.isFile() ? was.getParent(): was.getPath());
+			String file = d.open();
+			if (file != null) // the .cue next to an .iso: only it tells the audio tracks of the CD
+				cd_.setText(Win9xSetup.cdOf(new File(file)).getPath());
+		});
+
+		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win3shared.dosbox"));
+		dosbox_ = new Combo(contents_, SWT.READ_ONLY);
+		dosbox_.setItems(versions_.stream().map(DosboxVersion::getTitle).toArray(String[]::new));
+		int def = versions_.size() - 1;
+		for (int i = 0; i < versions_.size(); i++)
+			if (versions_.get(i).isDefault())
+				def = i;
+		dosbox_.select(def);
+		dosbox_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
+
+		state_ = new Label(contents_, SWT.WRAP);
+		GridData stateData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 3, 1);
+		stateData.widthHint = 640;
+		stateData.verticalIndent = 8;
+		state_.setLayoutData(stateData);
+
+		start_ = Button_.on(okCancelButtons_).text().key("button.ok").listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				create();
+			}
+		}).ctrl();
+		cancel_ = Button_.on(okCancelButtons_).text().key("button.cancel").listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				shell_.close();
+			}
+		}).ctrl();
+		setLayoutDataButtons(start_, cancel_);
+		shell_.addListener(SWT.Close, e -> {
+			if ((running_ != null) && running_.isAlive())
+				e.doit = false;
+		});
+		title_.addModifyListener(e -> update());
+		cd_.addModifyListener(e -> update());
+		base_.addListener(SWT.Selection, e -> update());
+		update();
+		DarkTheme.apply(shell_);
+	}
+
+	private File base() {
+		return bases_.get(Math.max(0, base_.getSelectionIndex()));
+	}
+
+	private void say(String state) {
+		state_.setText(state);
+		contents_.layout(true, true);
+		shell_.layout(true, true);
+	}
+
+	private void update() {
+		if (busy_)
+			return;
+		String title = title_.getText().strip();
+		File cd = StringUtils.isBlank(cd_.getText()) ? null: new File(cd_.getText().strip());
+		start_.setEnabled(!title.isEmpty() && ((cd == null) || cd.isFile()));
+		say(title.isEmpty() ? StringUtils.EMPTY: text_.get("dialog.win9xgame.target", new Object[] {Win9xSetup.freeGame(base().getParentFile(), title).getPath()}));
+	}
+
+	private void lock(boolean locked) {
+		busy_ = locked;
+		for (org.eclipse.swt.widgets.Control c: contents_.getChildren())
+			if (!(c instanceof Label))
+				c.setEnabled(!locked);
+		start_.setEnabled(!locked);
+		cancel_.setEnabled(!locked);
+	}
+
+	/** in a thread of its own, the window waiting for it */
+	private void inBackground(String name, String state, IoJob job, Runnable then) {
+		lock(true);
+		say(state);
+		failed_ = null;
+		Thread t = new Thread(() -> {
+			try {
+				job.run();
+			} catch (IOException e) {
+				failed_ = e;
+			}
+		}, name);
+		t.setDaemon(true);
+		running_ = t;
+		after_ = then;
+		t.start();
+		watch();
+	}
+
+	@FunctionalInterface
+	private interface IoJob {
+		void run() throws IOException;
+	}
+
+	private void watch() {
+		shell_.getDisplay().timerExec(300, () -> {
+			if (shell_.isDisposed())
+				return;
+			if ((running_ != null) && running_.isAlive()) {
+				watch();
+				return;
+			}
+			running_ = null;
+			after_.run();
+		});
+	}
+
+	private boolean failed() {
+		if (failed_ == null)
+			return false;
+		Mess_.on(shell_).exception(failed_).warning();
+		lock(false);
+		update();
+		return true;
+	}
+
+	/** the Windows write-protected if it is not yet (asked), then the file of the game, then its profile, and Windows starts */
+	private void create() {
+		File base = base();
+		if (Win9xSetup.isFrozen(base)) {
+			makeFile(base);
+			return;
+		}
+		if (!Mess_.on(shell_).key("dialog.win9xgame.freeze").confirm())
+			return;
+		inBackground("checksum of the Windows image", text_.get("dialog.win9xgame.freezing"), () -> Win9xSetup.freeze(base), () -> {
+			if (!failed())
+				makeFile(base);
+		});
+	}
+
+	private void makeFile(File base) {
+		File folder = base.getParentFile(), file = Win9xSetup.freeGame(folder, title_.getText().strip()), conf = new File(folder, Win9xSetup.GAME_CONF);
+		DosboxVersion dv = versions_.get(Math.max(0, dosbox_.getSelectionIndex()));
+		try {
+			java.nio.file.Files.write(conf.toPath(), (String.join(SystemUtils.EOLN, Win9xSetup.gameConf(file.getName())) + SystemUtils.EOLN).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		} catch (IOException e) {
+			Mess_.on(shell_).exception(e).warning();
+			lock(false);
+			update();
+			return;
+		}
+		inBackground("VHDMAKE of DOSBox-X", text_.get("dialog.win9xgame.creating"), () -> ExecuteUtils.runDosboxWithConf(dv, conf, folder), () -> {
+			conf.delete();
+			if (failed()) {
+				file.delete();
+				return;
+			}
+			if (!Win9xSetup.isDiffVhd(file)) {
+				Mess_.on(shell_).key("dialog.win9xgame.nodiff", new Object[] {file.getPath()}).warning();
+				file.delete();
+				lock(false);
+				update();
+				return;
+			}
+			profile(file, dv);
+		});
+	}
+
+	private void profile(File file, DosboxVersion dv) {
+		try {
+			dv.resetAndLoadConfiguration();
+			Profile p = ProfileFactory.create(dv, (Template)null);
+			p.setTitle(title_.getText().strip());
+			String cd = StringUtils.isBlank(cd_.getText()) ? null: Win9xSetup.cdOf(new File(cd_.getText().strip())).getAbsolutePath(); // also for a path typed in
+			p.getConfiguration().getAutoexec().load(Win9xSetup.profileLines(FilesUtils.makeRelativeTo(FileLocationService.getInstance().getDosroot(), file).getPath(), cd), null, null);
+			Win9xSetup.applySettings(p);
+			result_ = new ProfileRepository().add(p);
+		} catch (Exception e) {
+			Mess_.on(shell_).exception(e).warning();
+			file.delete();
+			lock(false);
+			update();
+			return;
+		}
+		try { // Windows from the new file, to install the game in it
+			ExecuteUtils.doRunProfile(ExecuteUtils.ProfileRunMode.NORMAL, result_, false, shell_.getDisplay());
+		} catch (IOException | RuntimeException e) {
+			Mess_.on(shell_).exception(e).warning();
+		}
+		shell_.close();
+	}
+}

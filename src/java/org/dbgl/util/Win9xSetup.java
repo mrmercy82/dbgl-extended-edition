@@ -452,4 +452,155 @@ public final class Win9xSetup {
 			return State.UNKNOWN;
 		}
 	}
+
+	// ---- steps 3 and 4: the Windows write-protected, and games on it, each with a hard disk file of its differences ----
+
+	/** next to the image of a Windows: its SHA-256 from when it was write-protected */
+	public static final String CHECKSUM = "base.sha256";
+	/** the configuration DOSBox-X creates the file of a game with; removed afterwards */
+	public static final String GAME_CONF = "dbgl-vhdmake.conf";
+
+	/** the image file drive C of a profile is attached from, null if it is none */
+	public static File driveC(org.dbgl.model.aggregate.Profile profile) {
+		try {
+			if (profile.getConfiguration().getAutoexec().getMountingpoints().isEmpty()) // not read yet (a profile of the list)
+				profile.resetAndLoadConfiguration();
+			for (org.dbgl.model.conf.mount.Mount m: profile.getNettoMountingPoints())
+				if ((m instanceof org.dbgl.model.conf.mount.ImageMount im) && !m.isUnmounted() && (Character.toUpperCase(m.getDrive()) == 'C'))
+					for (File f: im.getCanonicalImgPaths())
+						if (f.isFile())
+							return f;
+		} catch (IOException | RuntimeException e) {
+			// not to be read: none
+		}
+		return null;
+	}
+
+	/** the image of a Windows as "Set up Windows 95/98" creates it: base.vhd, a fixed VHD */
+	public static boolean isBase(File file) {
+		return (file != null) && file.getName().equalsIgnoreCase(BASE) && isFixedVhd(file);
+	}
+
+	/** a VHD that only holds the differences to another one (type 4 in its footer) */
+	public static boolean isDiffVhd(File file) {
+		if (!isVhd(file, 0))
+			return false;
+		try (RandomAccessFile in = new RandomAccessFile(file, "r")) {
+			in.seek(in.length() - 512 + 60);
+			return in.readInt() == 4;
+		} catch (IOException e) {
+			return false;
+		}
+	}
+
+	/** the image of the Windows a profile starts directly, null if it does not */
+	public static File baseOf(org.dbgl.model.aggregate.Profile profile) {
+		File c = driveC(profile);
+		return isBase(c) ? c: null;
+	}
+
+	/** the hard disk file of a game on a Windows (a file of differences next to a base.vhd), null if the profile has none */
+	public static File gameOf(org.dbgl.model.aggregate.Profile profile) {
+		File c = driveC(profile);
+		return (c != null) && isDiffVhd(c) && isBase(new File(c.getParentFile(), BASE)) ? c: null;
+	}
+
+	/** write-protected: games are (or may be) built on it */
+	public static boolean isFrozen(File base) {
+		// by the mark of the file itself (read-only in Windows, no write permission for its owner elsewhere), not by whether
+		// this process could write all the same (an administrator can)
+		try {
+			java.nio.file.Path path = base.toPath();
+			if (SystemUtils.IS_WINDOWS)
+				return Boolean.TRUE.equals(java.nio.file.Files.getAttribute(path, "dos:readonly"));
+			return !java.nio.file.Files.getPosixFilePermissions(path).contains(java.nio.file.attribute.PosixFilePermission.OWNER_WRITE);
+		} catch (IOException | UnsupportedOperationException | IllegalArgumentException e) {
+			return !base.canWrite();
+		}
+	}
+
+	/** the Windows in dosroot/WIN9X, each by its base.vhd, by name */
+	public static List<File> bases(File dosroot) {
+		List<File> result = new java.util.ArrayList<>();
+		File[] folders = new File(dosroot, FOLDER).listFiles(File::isDirectory);
+		if (folders != null)
+			for (File folder: folders)
+				if (isBase(new File(folder, BASE)))
+					result.add(new File(folder, BASE));
+		result.sort(java.util.Comparator.comparing(f -> f.getParentFile().getName().toLowerCase(Locale.ROOT)));
+		return result;
+	}
+
+	/** the hard disk files of the games built on a Windows: the other VHDs in its folder, by name */
+	public static List<File> games(File base) {
+		List<File> result = new java.util.ArrayList<>();
+		File[] files = base.getParentFile().listFiles(f -> f.isFile() && f.getName().toLowerCase(Locale.ROOT).endsWith(".vhd") && !f.getName().equalsIgnoreCase(BASE));
+		if (files != null)
+			for (File f: files)
+				if (isVhd(f, 0))
+					result.add(f);
+		result.sort(java.util.Comparator.comparing(f -> f.getName().toLowerCase(Locale.ROOT)));
+		return result;
+	}
+
+	/**
+	 * The Windows gets its checksum noted (SHA-256, in base.sha256 next to it, in the form sha256sum checks) and is
+	 * write-protected: what its games are built on must not change any more.
+	 *
+	 * @return the checksum
+	 */
+	public static String freeze(File base) throws IOException {
+		String sum;
+		try (java.io.InputStream in = new java.io.BufferedInputStream(new java.io.FileInputStream(base), 1 << 20)) {
+			java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+			byte[] buffer = new byte[1 << 20];
+			for (int n; (n = in.read(buffer)) > 0;)
+				digest.update(buffer, 0, n);
+			sum = java.util.HexFormat.of().formatHex(digest.digest());
+		} catch (java.security.NoSuchAlgorithmException e) {
+			throw new IOException(e);
+		}
+		java.nio.file.Files.write(new File(base.getParentFile(), CHECKSUM).toPath(), (sum + " *" + base.getName() + "\n").getBytes(StandardCharsets.US_ASCII));
+		if (!base.setReadOnly())
+			throw new IOException(base.getPath());
+		return sum;
+	}
+
+	/** the write protection off again (the checksum no longer holds and goes): for a Windows that is to be changed */
+	public static void unlock(File base) throws IOException {
+		if (!base.setWritable(true))
+			throw new IOException(base.getPath());
+		new File(base.getParentFile(), CHECKSUM).delete();
+	}
+
+	/** a file for a new game in the folder of a Windows, named after its title: plain letters and digits, not there yet */
+	public static File freeGame(File folder, String title) {
+		String plain = java.text.Normalizer.normalize(org.apache.commons.lang3.StringUtils.defaultString(title), java.text.Normalizer.Form.NFD).replaceAll("[^A-Za-z0-9]", "").toLowerCase(Locale.ROOT);
+		if (plain.length() > 24)
+			plain = plain.substring(0, 24);
+		if (plain.isEmpty() || plain.equals("base"))
+			plain = "game";
+		File f = new File(folder, plain + ".vhd");
+		for (int i = 2; f.exists(); i++)
+			f = new File(folder, plain + i + ".vhd");
+		return f;
+	}
+
+	/**
+	 * The configuration DOSBox-X is started with in the folder of the Windows to create the file of a game: VHDMAKE as tried
+	 * by hand (2026-12-19; also with the base write-protected). The file names the base as ".\base.vhd", so the folder can
+	 * be moved as a whole.
+	 */
+	public static List<String> gameConf(String file) {
+		return List.of("[autoexec]", "vhdmake -l " + BASE + " " + file, "exit");
+	}
+
+	/** the CD of a game as DOSBox-X is to get it: the .cue next to an .iso if there is one (only it tells the audio tracks) */
+	public static File cdOf(File chosen) {
+		if ((chosen == null) || !chosen.getName().toLowerCase(Locale.ROOT).endsWith(".iso"))
+			return chosen;
+		String stem = chosen.getName().substring(0, chosen.getName().length() - 4);
+		File[] cues = chosen.getAbsoluteFile().getParentFile().listFiles(f -> f.isFile() && f.getName().equalsIgnoreCase(stem + ".cue"));
+		return (cues != null) && (cues.length > 0) ? cues[0]: chosen;
+	}
 }

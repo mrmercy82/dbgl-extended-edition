@@ -18,6 +18,17 @@ New
   holds. The CD has to start the computer by itself; others are recognised
   and refused (set up from such a CD, a German Windows 98 lacked its
   accessories). Without a DOSBox-X in the list DBGL offers the download.
+- Add Windows 95/98 game (Profiles, Import): creates a hard disk file of its
+  own for a game on a Windows set up this way, holding only the differences
+  to that Windows (VHDMAKE of DOSBox-X), and the profile with the CD of the
+  game, and starts Windows to install it. A .cue next to the .iso is
+  attached instead (only it tells the audio tracks). Before the first game
+  the Windows is write-protected after a question and its checksum noted
+  (base.sha256). The profile of a write-protected Windows no longer simply
+  starts: DBGL offers to add a game on it or to unlock it knowingly. When a
+  game profile is deleted its hard disk file can be deleted with it; the
+  Windows itself stays. "Check profiles" looks into the Windows such a game
+  is built on.
 - Save states of DOSBox SVN-Daum per game. Daum keeps its ten save states
   (left Alt + F5 saves, + F9 loads, + F6/F7 changes the slot) of all games
   in one folder "save" next to the folders of the screenshots; loading the

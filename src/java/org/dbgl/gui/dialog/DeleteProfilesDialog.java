@@ -129,6 +129,24 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 				all[pos - 1].setToolTipText(deleteOverlays.getToolTipText());
 		}
 
+		// alpha 58: the hard disk file of a game on a Windows 95/98 (dosroot/WIN9X/<Windows>/<game>.vhd), a choice of its own,
+		// not ticked; only there if a profile has one. The Windows itself (base.vhd) is never deleted from here
+		java.util.Map<Profile, java.io.File> win9xGames = new java.util.LinkedHashMap<>();
+		for (Profile prof: profilesToBeDeleted_) {
+			java.io.File own = org.dbgl.util.Win9xSetup.gameOf(prof);
+			if (own != null)
+				win9xGames.put(prof, own);
+		}
+		Button deleteWin9xGames = win9xGames.isEmpty() ? null: Chain.on(composite).lbl(l -> l.key("dialog.deleteprofiles.confirm.removewin9xgame")).but(b -> b.select(false)).button();
+		if (deleteWin9xGames != null) {
+			String paths = win9xGames.values().stream().limit(8).map(java.io.File::getPath).collect(java.util.stream.Collectors.joining("\n"));
+			deleteWin9xGames.setToolTipText(text_.get("dialog.deleteprofiles.confirm.removewin9xgame.tooltip", new Object[] {paths}));
+			org.eclipse.swt.widgets.Control[] all = composite.getChildren();
+			int pos = java.util.Arrays.asList(all).indexOf(deleteWin9xGames);
+			if (pos > 0)
+				all[pos - 1].setToolTipText(deleteWin9xGames.getToolTipText());
+		}
+
 		createOkCancelButtons(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
@@ -171,6 +189,11 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 									} catch (java.io.IOException e) {
 										Mess_.on(shell_).exception(e).warning();
 									}
+							if ((deleteWin9xGames != null) && deleteWin9xGames.getSelection()) {
+								java.io.File own = win9xGames.get(prof);
+								if ((own != null) && !own.getName().equalsIgnoreCase(org.dbgl.util.Win9xSetup.BASE) && !own.delete())
+									Mess_.on(shell_).exception(new java.io.IOException(own.getPath())).warning();
+							}
 						} catch (SQLException e) {
 							java.io.File statesDir = org.dbgl.util.Savestates.dir(prof);
 							if ((keptStates != null) && !statesDir.exists()) // the profile is still there: its save states back to it

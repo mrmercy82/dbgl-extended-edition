@@ -80,6 +80,9 @@ public final class Win9x {
 					// alpha 58: also a fixed VHD (the plain disk with 512 bytes after it), as "Set up Windows 95/98" creates it
 					if (f.isFile() && (FilesUtils.isFatImage(f.getName()) || Win9xSetup.isFixedVhd(f)))
 						result.add(f);
+					// the file of a game holds only its differences: the Windows it is built on is the one to look into
+					else if (f.isFile() && Win9xSetup.isDiffVhd(f) && Win9xSetup.isBase(new File(f.getParentFile(), Win9xSetup.BASE)))
+						result.add(new File(f.getParentFile(), Win9xSetup.BASE));
 		}
 		return result;
 	}

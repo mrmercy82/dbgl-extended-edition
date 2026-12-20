@@ -3026,6 +3026,13 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 					updateProfilesList(java.util.Set.of(profile.getId()));
 			}
 		}).build();
+		// alpha 58: a game on such a Windows, with a hard disk file of its own that holds only its differences
+		MenuItem_.on(imports).key("dialog.main.menu.win9xgame").image(ImageService.IMG_NEW).listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				addWin9xGame(null);
+			}
+		}).build();
 		MenuItem_.on(imports).build();
 		MenuItem_.on(imports).key("dialog.main.menu.importstoregames").image(ImageService.IMG_IMPORT).listen(new SelectionAdapter() {
 			@Override
@@ -7255,6 +7262,50 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		}
 	}
 
+	/** alpha 58: "Add Windows 95/98 game", for the Windows given or the first there is */
+	private void addWin9xGame(java.io.File base) {
+		java.io.File dosroot = org.dbgl.service.FileLocationService.getInstance().getDosroot();
+		if (dbversionsList_.stream().noneMatch(org.dbgl.util.Win9xSetup::isDosboxX) || org.dbgl.util.Win9xSetup.bases(dosroot).isEmpty()) {
+			Mess_.on(shell_).key("dialog.win9xgame.nobase", new Object[] {new java.io.File(dosroot, org.dbgl.util.Win9xSetup.FOLDER).getPath()}).display();
+			return;
+		}
+		Profile profile = new Win9xGameDialog(shell_, dbversionsList_, base).open();
+		if (profile != null)
+			updateProfilesList(java.util.Set.of(profile.getId()));
+	}
+
+	/**
+	 * alpha 58: the profile of a Windows 95/98 that is write-protected because games are built on it does not start as it is
+	 * (Windows could not write to its hard disk): a game on it is offered, or to unlock it knowingly - what it changes then no
+	 * longer fits the games built on it.
+	 *
+	 * @return whether the profile is to be started
+	 */
+	private boolean win9xBaseAllows(Profile prof) {
+		java.io.File base = org.dbgl.util.Win9xSetup.baseOf(prof);
+		if ((base == null) || !org.dbgl.util.Win9xSetup.isFrozen(base))
+			return true;
+		List<java.io.File> games = org.dbgl.util.Win9xSetup.games(base);
+		String names = games.isEmpty() ? "-": games.stream().map(java.io.File::getName).collect(java.util.stream.Collectors.joining(", "));
+		int choice = Mess_.on(shell_).key("dialog.win9xbase.locked", new Object[] {prof.getTitle(), names}).choose(prof.getTitle(), text_.get("dialog.win9xbase.addgame"),
+			text_.get("dialog.win9xbase.unlock"), text_.get("button.cancel"));
+		if (choice == SWT.YES) {
+			addWin9xGame(base);
+			return false;
+		}
+		if (choice != SWT.NO)
+			return false;
+		if (!games.isEmpty() && !Mess_.on(shell_).key("dialog.win9xbase.unlockconfirm", new Object[] {prof.getTitle(), String.join("\n", games.stream().map(java.io.File::getName).toList())}).confirm())
+			return false;
+		try {
+			org.dbgl.util.Win9xSetup.unlock(base);
+			return true;
+		} catch (IOException e) {
+			Mess_.on(shell_).exception(e).warning();
+			return false;
+		}
+	}
+
 	private void doRunProfile(ProfileRunMode mode, boolean prepareOnly) {
 		int index = profileTable_.getSelectionIndex();
 		if (index != -1) {
@@ -7265,6 +7316,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 					if (StringUtils.isNotEmpty(warningsLog))
 						Mess_.on(shell_).txt(warningsLog).warning();
 					if (!pendingWin3InstallAllows(prof))
+						return;
+					if (!prepareOnly && (mode == ProfileRunMode.NORMAL) && !win9xBaseAllows(prof))
 						return;
 					ExecuteUtils.doRunProfile(mode, prof, prepareOnly, display_);
 					if (mode == ProfileRunMode.NORMAL) {

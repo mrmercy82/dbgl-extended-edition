@@ -3744,6 +3744,61 @@ public class Dbgl0102Tests {
 					assertNotNull(org.dbgl.util.Win9x.read(images.get(0)));
 			}
 
+			// steps 3 and 4: the Windows in dosroot/WIN9X, write-protected with its checksum, and the files of games next to it
+			File root = new File(dir, "root"), w98 = new File(new File(root, "WIN9X"), "WIN98SE"), w95 = new File(new File(root, "WIN9X"), "WIN95");
+			assertTrue(w98.mkdirs() && w95.mkdirs() && new File(new File(root, "WIN9X"), "EMPTY").mkdirs());
+			File base98 = new File(w98, "base.vhd"), base95 = new File(w95, "base.vhd");
+			Files.copy(fixed.toPath(), base98.toPath());
+			Files.copy(fixed.toPath(), base95.toPath());
+			assertEquals(List.of(base95, base98), org.dbgl.util.Win9xSetup.bases(root));
+			assertTrue(org.dbgl.util.Win9xSetup.bases(dir).isEmpty());
+			assertTrue(org.dbgl.util.Win9xSetup.isBase(base98) && !org.dbgl.util.Win9xSetup.isBase(fixed) && !org.dbgl.util.Win9xSetup.isBase(null));
+			assertFalse(org.dbgl.util.Win9xSetup.isFrozen(base98));
+			String sum = org.dbgl.util.Win9xSetup.freeze(base98);
+			try {
+				assertTrue(org.dbgl.util.Win9xSetup.isFrozen(base98));
+				assertEquals(64, sum.length());
+				assertEquals(java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(base98.toPath()))), sum);
+				assertEquals(sum + " *base.vhd\n", Files.readString(new File(w98, "base.sha256").toPath()));
+			} finally {
+				org.dbgl.util.Win9xSetup.unlock(base98);
+			}
+			assertFalse(org.dbgl.util.Win9xSetup.isFrozen(base98));
+			assertFalse(new File(w98, "base.sha256").exists());
+			// the file of a game: named after its title in plain letters, never "base", never one that is there
+			assertEquals("commandconquer.vhd", org.dbgl.util.Win9xSetup.freeGame(w98, "Command & Conquer").getName());
+			assertEquals("game.vhd", org.dbgl.util.Win9xSetup.freeGame(w98, "Base").getName());
+			assertEquals("game.vhd", org.dbgl.util.Win9xSetup.freeGame(w98, "\u30b2\u30fc\u30e0").getName());
+			assertEquals("zubehor.vhd", org.dbgl.util.Win9xSetup.freeGame(w98, "Zubeh\u00f6r").getName());
+			assertEquals(24 + 4, org.dbgl.util.Win9xSetup.freeGame(w98, "A very long title of a game that goes on and on").getName().length());
+			File game = org.dbgl.util.Win9xSetup.freeGame(w98, "My Game");
+			Files.copy(diff.toPath(), game.toPath());
+			assertEquals("mygame2.vhd", org.dbgl.util.Win9xSetup.freeGame(w98, "My Game").getName());
+			assertEquals(List.of(game), org.dbgl.util.Win9xSetup.games(base98));
+			assertTrue(org.dbgl.util.Win9xSetup.games(base95).isEmpty());
+			assertEquals(List.of("[autoexec]", "vhdmake -l base.vhd mygame.vhd", "exit"), org.dbgl.util.Win9xSetup.gameConf("mygame.vhd"));
+			assertTrue(org.dbgl.util.Win9xSetup.isDiffVhd(game) && !org.dbgl.util.Win9xSetup.isDiffVhd(base98) && !org.dbgl.util.Win9xSetup.isDiffVhd(plain));
+			// "Check profiles" looks into the Windows the file of a game is built on
+			org.dbgl.model.conf.Autoexec ofGame = new org.dbgl.model.conf.Autoexec();
+			ofGame.load(org.dbgl.util.Win9xSetup.profileLines(game.getPath(), null), null, null);
+			assertEquals(List.of(base98.getCanonicalFile()), org.dbgl.util.Win9x.hddImages(ofGame.getMountingpoints()).stream().map(f -> {
+				try {
+					return f.getCanonicalFile();
+				} catch (java.io.IOException e) {
+					return f;
+				}
+			}).toList());
+			// the CD of a game: the .cue next to an .iso (only it tells the audio tracks), else the file as chosen
+			File gameIso = new File(dir, "Game.iso"), gameCue = new File(dir, "game.CUE"), other = new File(dir, "other.iso");
+			Files.write(gameIso.toPath(), new byte[1]);
+			Files.write(other.toPath(), new byte[1]);
+			assertEquals(gameIso, org.dbgl.util.Win9xSetup.cdOf(gameIso));
+			Files.write(gameCue.toPath(), new byte[1]);
+			assertEquals(gameCue.getName(), org.dbgl.util.Win9xSetup.cdOf(gameIso).getName());
+			assertEquals(other, org.dbgl.util.Win9xSetup.cdOf(other));
+			assertEquals(gameCue, org.dbgl.util.Win9xSetup.cdOf(gameCue));
+			assertNull(org.dbgl.util.Win9xSetup.cdOf(null));
+
 			// what is on the hard disk: nothing (formatted only), Windows, or not readable
 			File empty = new File(dir, "empty.img");
 			org.dbgl.util.DiskImageMaker.hardDisk(empty, 32, "W98");
