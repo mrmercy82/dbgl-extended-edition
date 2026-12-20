@@ -3902,11 +3902,11 @@ public class Dbgl0102Tests {
 			}
 
 			// the names next to the hard disk file of the game, and the choice noted there
-			File game = new File(dir, "commandconquer.vhd");
-			assertEquals("commandconquer-a.img", org.dbgl.util.Win9xStart.floppyOf(game).getName());
-			assertEquals("commandconquer.dbgl", org.dbgl.util.Win9xStart.notesOf(game).getName());
+			File game = new File(dir, "starplanet.vhd");
+			assertEquals("starplanet-a.img", org.dbgl.util.Win9xStart.floppyOf(game).getName());
+			assertEquals("starplanet.dbgl", org.dbgl.util.Win9xStart.notesOf(game).getName());
 			assertNull(org.dbgl.util.Win9xStart.autostart(game)); // not chosen yet
-			String link = "C:\\WINDOWS\\Startmen\u00fc\\Programme\\Westwood\\C&C \"Gold\".lnk";
+			String link = "C:\\WINDOWS\\Startmen\u00fc\\Programme\\Maker\\S&P \"Gold\".lnk";
 			org.dbgl.util.Win9xStart.setAutostart(game, link);
 			assertEquals(link, org.dbgl.util.Win9xStart.autostart(game));
 			org.dbgl.util.Win9xStart.setAutostart(game, null);
@@ -3915,7 +3915,7 @@ public class Dbgl0102Tests {
 			// the scripts: quotes doubled, lines joined, the names as given
 			assertEquals("\"a \"\"b\"\"\" & vbCrLf & \"c\"", org.dbgl.util.Win9xStart.vbs("a \"b\"\nc"));
 			String run = org.dbgl.util.Win9xStart.runScript(link);
-			assertTrue(run, run.contains(".Run \"\"\"\" & \"C:\\WINDOWS\\Startmen\u00fc\\Programme\\Westwood\\C&C \"\"Gold\"\".lnk\" & \"\"\"\", 1, False\r\n"));
+			assertTrue(run, run.contains(".Run \"\"\"\" & \"C:\\WINDOWS\\Startmen\u00fc\\Programme\\Maker\\S&P \"\"Gold\"\".lnk\" & \"\"\"\", 1, False\r\n"));
 			String set = org.dbgl.util.Win9xStart.setupScript("Windows: beenden?", "Fertig.\n\"Windows beenden\" liegt auf dem Desktop.");
 			assertTrue(set, set.contains("CreateTextFile(w & \"\\DBGLGO.VBS\", True)"));
 			assertTrue(set, set.contains("t.WriteLine \"If f.FileExists(\"\"A:\\DBGLRUN.VBS\"\") Then CreateObject(\"\"WScript.Shell\"\").Run \"\"wscript.exe A:\\DBGLRUN.VBS\"\", 1, False\""));
@@ -4060,7 +4060,7 @@ public class Dbgl0102Tests {
 			assertFalse(org.dbgl.util.Win9xSetup.isFrozen(base98));
 			assertFalse(new File(w98, "base.sha256").exists());
 			// the file of a game: named after its title in plain letters, never "base", never one that is there
-			assertEquals("commandconquer.vhd", org.dbgl.util.Win9xSetup.freeGame(w98, "Command & Conquer").getName());
+			assertEquals("starplanet.vhd", org.dbgl.util.Win9xSetup.freeGame(w98, "Star & Planet").getName());
 			assertEquals("game.vhd", org.dbgl.util.Win9xSetup.freeGame(w98, "Base").getName());
 			assertEquals("game.vhd", org.dbgl.util.Win9xSetup.freeGame(w98, "\u30b2\u30fc\u30e0").getName());
 			assertEquals("zubehor.vhd", org.dbgl.util.Win9xSetup.freeGame(w98, "Zubeh\u00f6r").getName());
