@@ -3903,6 +3903,7 @@ public class Dbgl0102Tests {
 
 			// the names next to the hard disk file of the game, and the choice noted there
 			File game = new File(dir, "starplanet.vhd");
+			assertEquals("use \"Shut down\" there, \"so\" and \u0027so\u0027", org.dbgl.util.Win9xStart.plainQuotes("use \u201EShut down\u201C there, \u00AB\u00A0so\u00A0\u00BB and \u2018so\u2019"));
 			assertEquals("starplanet-a.img", org.dbgl.util.Win9xStart.floppyOf(game).getName());
 			assertEquals("starplanet.dbgl", org.dbgl.util.Win9xStart.notesOf(game).getName());
 			assertNull(org.dbgl.util.Win9xStart.autostart(game)); // not chosen yet
@@ -3932,7 +3933,7 @@ public class Dbgl0102Tests {
 			assertEquals(List.of("DBGLSET.VBS", "DBGLRUN.VBS"), withStart.files().stream().map(e -> e.path()).toList());
 			String onDisk = new String(withStart.read(withStart.files().get(1)), "windows-1252");
 			assertTrue(onDisk, onDisk.contains("Startmen\u00fc"));
-			assertTrue(new String(withStart.read(withStart.files().get(0)), "windows-1252").contains("\u201eWindows beenden\u201c"));
+			assertTrue(new String(withStart.read(withStart.files().get(0)), "windows-1252").contains("Fertig: \"\"Windows beenden\"\" liegt"));
 			org.dbgl.util.Win9xStart.writeFloppy(game, "", "de", texts);
 			assertEquals(List.of("DBGLSET.VBS"), org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game)).files().stream().map(e -> e.path()).toList());
 			assertFalse(new File(org.dbgl.util.Win9xStart.floppyOf(game).getPath() + ".part").exists());

@@ -115,6 +115,10 @@ public final class Win9xStart {
 	}
 
 	/** a text as a string of VBScript, its lines joined by vbCrLf */
+	public static String plainQuotes(String text) {
+		return text.replaceAll("\u00AB[\u00A0\u202F]?|[\u00A0\u202F]?\u00BB|[\u201C\u201D\u201E\u201F\u300C\u300D]", "\"").replaceAll("[\u2018\u2019\u201A\u2039\u203A]", "\u0027");
+	}
+
 	public static String vbs(String text) {
 		return List.of(text.split("\\R", -1)).stream().map(l -> '"' + l.replace("\"", "\"\"") + '"').collect(Collectors.joining(" & vbCrLf & "));
 	}
@@ -151,7 +155,8 @@ public final class Win9xStart {
 	 */
 	public static void writeFloppy(File game, String link, String language, String[] texts) throws IOException {
 		Charset cs = charset(language);
-		String shutdown = texts[0], done = texts[1];
+		// plain quotation marks: the message boxes of Windows 95/98 show the typographic ones as bars
+		String shutdown = plainQuotes(texts[0]), done = plainQuotes(texts[1]);
 		if (!cs.newEncoder().canEncode(shutdown) || !cs.newEncoder().canEncode(done)) {
 			shutdown = "Shut down Windows";
 			done = "DBGL is set up in this Windows.\n\nFrom now on DBGL starts the game by itself.\nTo shut Windows down use \"" + shutdown + "\" on the desktop.";

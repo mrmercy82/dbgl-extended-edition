@@ -50,7 +50,7 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 	private final File game_;
 	private final Win9xStart.Inside inside_;
 	private final List<String> links_ = new ArrayList<>(); // "" for none
-	private org.eclipse.swt.widgets.List list_;
+	private org.eclipse.swt.widgets.Table list_;
 
 	public Win9xStartDialog(Shell parent, String profileTitle, File game, Win9xStart.Inside inside) {
 		super(parent, "win9xstartdialog");
@@ -68,36 +68,43 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(1, false));
 		String setup = text_.get("dialog.main.runprofilesetup").replace("&", "");
-		org.eclipse.swt.custom.StyledText info = ListText.create(contents_, text_.get("dialog.win9xstart.info", new Object[] {text_.get("dialog.win9xstart.shutdown"), setup}));
+		String where = text_.get("dialog.win9xstart.where");
+		org.eclipse.swt.custom.StyledText info = ListText.create(contents_, text_.get("dialog.win9xstart.info", new Object[] {text_.get("dialog.win9xstart.shutdown"), setup, where}));
 		GridData infoData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
 		infoData.widthHint = 600;
 		info.setLayoutData(infoData);
 
-		list_ = new org.eclipse.swt.widgets.List(contents_, SWT.BORDER | SWT.SINGLE | SWT.V_SCROLL);
+		// two columns, so that the places of the shortcuts stand under each other
+		list_ = new org.eclipse.swt.widgets.Table(contents_, SWT.BORDER | SWT.SINGLE | SWT.FULL_SELECTION | SWT.V_SCROLL);
+		org.eclipse.swt.widgets.TableColumn nameColumn = new org.eclipse.swt.widgets.TableColumn(list_, SWT.LEFT);
+		org.eclipse.swt.widgets.TableColumn placeColumn = new org.eclipse.swt.widgets.TableColumn(list_, SWT.LEFT);
 		GridData listData = new GridData(SWT.FILL, SWT.FILL, true, true);
 		listData.heightHint = 200;
 		list_.setLayoutData(listData);
-		list_.add(text_.get("dialog.win9xstart.none"));
+		new org.eclipse.swt.widgets.TableItem(list_, SWT.NONE).setText(0, text_.get("dialog.win9xstart.none"));
 		links_.add(StringUtils.EMPTY);
 		String chosen = StringUtils.defaultString(Win9xStart.autostart(game_));
 		int select = 0;
 		if (inside_ != null)
 			for (Win9x.Shortcut s: inside_.shortcuts()) {
 				String link = inside_.link(s);
-				list_.add(s.name() + "   (" + (s.folder().isEmpty() ? s.target(): s.folder()) + ")");
+				new org.eclipse.swt.widgets.TableItem(list_, SWT.NONE).setText(new String[] {s.name(), s.folder().isEmpty() ? s.target(): s.folder()});
 				links_.add(link);
 				if (link.equalsIgnoreCase(chosen))
 					select = links_.size() - 1;
 			}
 		if (!chosen.isEmpty() && (select == 0)) { // chosen before and no longer among the shortcuts: kept as it is
-			list_.add(chosen);
+			new org.eclipse.swt.widgets.TableItem(list_, SWT.NONE).setText(0, chosen);
 			links_.add(chosen);
 			select = links_.size() - 1;
 		}
 		list_.select(select);
+		nameColumn.pack();
+		nameColumn.setWidth(nameColumn.getWidth() + 24);
+		placeColumn.pack();
 
 		Label state = new Label(contents_, SWT.WRAP);
-		state.setText(((inside_ != null) && inside_.setUp()) ? text_.get("dialog.win9xstart.hooked"): text_.get("dialog.win9xstart.nothooked", new Object[] {setup}));
+		state.setText(((inside_ != null) && inside_.setUp()) ? text_.get("dialog.win9xstart.hooked"): text_.get("dialog.win9xstart.nothooked", new Object[] {setup, where}));
 		GridData stateData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
 		stateData.widthHint = 600;
 		state.setLayoutData(stateData);
