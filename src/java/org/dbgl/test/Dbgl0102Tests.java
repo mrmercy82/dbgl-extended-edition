@@ -3682,6 +3682,157 @@ public class Dbgl0102Tests {
 		return img;
 	}
 
+	/**
+	 * A VHD of the kind DOSBox-X writes with VHDMAKE: the footer, the header "cxsparse", the table, the two names of the
+	 * image it is built on (full path and from its own folder), then a block with its bitmap for each block that has a
+	 * sector differing from the base, and the footer again. Type 4 (differences) or 3 (dynamic, base all zeros).
+	 */
+	private static byte[] vhdOfBlocks(byte[] base, byte[] disk, int type, String absoluteParent, String relativeParent) throws IOException {
+		int blockSize = 2 * 1024 * 1024, spb = blockSize / 512, bitmapBytes = 512, blocks = (disk.length + blockSize - 1) / blockSize;
+		int tableBytes = ((blocks * 4 + 511) / 512) * 512;
+		java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+		java.nio.ByteBuffer footer = java.nio.ByteBuffer.allocate(512);
+		footer.put("conectix".getBytes(java.nio.charset.StandardCharsets.US_ASCII)).putInt(2).putInt(0x10000).putLong(512);
+		footer.putLong(48, disk.length).putLong(40, disk.length).putInt(60, type);
+		java.nio.ByteBuffer header = java.nio.ByteBuffer.allocate(1024);
+		header.put("cxsparse".getBytes(java.nio.charset.StandardCharsets.US_ASCII)).putLong(-1L).putLong(1536).putInt(0x10000).putInt(blocks).putInt(blockSize);
+		int namesAt = 1536 + tableBytes, firstBlockAt = namesAt + 1024;
+		byte[] abs = absoluteParent == null ? new byte[0]: absoluteParent.getBytes(java.nio.charset.StandardCharsets.UTF_16LE);
+		byte[] rel = relativeParent == null ? new byte[0]: relativeParent.getBytes(java.nio.charset.StandardCharsets.UTF_16LE);
+		if (abs.length > 0)
+			header.position(576).put("W2ku".getBytes(java.nio.charset.StandardCharsets.US_ASCII)).putInt(512).putInt(abs.length).putInt(0).putLong(namesAt);
+		if (rel.length > 0)
+			header.position(600).put("W2ru".getBytes(java.nio.charset.StandardCharsets.US_ASCII)).putInt(512).putInt(rel.length).putInt(0).putLong(namesAt + 512);
+		java.nio.ByteBuffer table = java.nio.ByteBuffer.allocate(tableBytes);
+		java.io.ByteArrayOutputStream data = new java.io.ByteArrayOutputStream();
+		for (int b = 0; b < blocks; b++) {
+			byte[] bitmap = new byte[bitmapBytes], block = new byte[blockSize];
+			boolean any = false;
+			for (int i = 0; i < spb; i++) {
+				int at = b * blockSize + i * 512;
+				if (at >= disk.length)
+					break;
+				byte[] now = Arrays.copyOfRange(disk, at, at + 512), was = base == null ? new byte[512]: Arrays.copyOfRange(base, at, at + 512);
+				if (!Arrays.equals(now, was)) {
+					bitmap[i / 8] |= (byte)(0x80 >> (i % 8));
+					System.arraycopy(now, 0, block, i * 512, 512);
+					any = true;
+				}
+			}
+			if (any) {
+				table.putInt((firstBlockAt + data.size()) / 512);
+				data.write(bitmap);
+				data.write(block);
+			} else
+				table.putInt(0xFFFFFFFF);
+		}
+		while (table.hasRemaining())
+			table.putInt(0xFFFFFFFF);
+		out.write(footer.array());
+		out.write(header.array());
+		out.write(table.array());
+		out.write(Arrays.copyOf(abs, 512));
+		out.write(Arrays.copyOf(rel, 512));
+		out.write(data.toByteArray());
+		out.write(footer.array());
+		return out.toByteArray();
+	}
+
+	private static byte[] readAll(org.dbgl.util.fat.BlockDevice d, int step) throws IOException {
+		byte[] all = new byte[(int)d.getSize()];
+		for (int at = 0; at < all.length; at += step) {
+			java.nio.ByteBuffer part = java.nio.ByteBuffer.wrap(all, at, Math.min(step, all.length - at));
+			d.read(at, part);
+		}
+		return all;
+	}
+
+	@Test
+	public void testVhdDisk() throws Exception {
+		// alpha 58: the hard disk file of a game on a Windows 95/98 holds only the sectors that differ from the Windows; read
+		// together with it, it is the whole disk
+		File dir = Files.createTempDirectory("dbglvhd").toFile(), moved = Files.createTempDirectory("dbglvhdmoved").toFile();
+		try {
+			byte[] windows = Files.readAllBytes(unzipToTemp("win95-hdd.img.gz").toPath());
+			File base = new File(dir, "base.vhd"), game = new File(dir, "game.vhd");
+			byte[] fixed = Arrays.copyOf(windows, windows.length + 512);
+			System.arraycopy("conectix".getBytes(java.nio.charset.StandardCharsets.US_ASCII), 0, fixed, windows.length, 8);
+			java.nio.ByteBuffer.wrap(fixed).putLong(windows.length + 48, windows.length).putInt(windows.length + 60, 2);
+			Files.write(base.toPath(), fixed);
+			assertEquals(2, org.dbgl.util.fat.VhdDisk.type(base));
+			// the game changed sectors in three blocks, among them the very last sector, and left the others
+			byte[] played = windows.clone();
+			for (int sector: new int[] {5000, 5001, 9000, windows.length / 512 - 1})
+				Arrays.fill(played, sector * 512, sector * 512 + 512, (byte)(sector % 251 + 1));
+			played[4200 * 512 + 17] ^= 0x55; // a single byte
+			Files.write(game.toPath(), vhdOfBlocks(windows, played, 4, "X:\\somewhere\\else\\base.vhd", ".\\base.vhd"));
+			assertEquals(4, org.dbgl.util.fat.VhdDisk.type(game));
+			assertEquals(0, org.dbgl.util.fat.VhdDisk.type(new File(dir, "none.vhd")));
+			for (int step: new int[] {512, 4096, 1000, 70000}) { // whole sectors, and reads that begin and end inside one
+				org.dbgl.util.fat.BlockDevice d = org.dbgl.util.fat.VhdDisk.open(game);
+				try {
+					assertEquals(windows.length, d.getSize());
+					org.junit.Assert.assertArrayEquals("step " + step, played, readAll(d, step));
+				} finally {
+					d.close();
+				}
+			}
+			// the Windows on it is found through the file of the game, and "Check profiles" takes the file itself
+			assertNotNull(org.dbgl.util.Win9x.read(game));
+			org.dbgl.model.conf.Autoexec ofGame = new org.dbgl.model.conf.Autoexec();
+			ofGame.load(org.dbgl.util.Win9xSetup.profileLines(game.getPath(), (String)null), null, null);
+			assertEquals(List.of(game.getName()), org.dbgl.util.Win9x.hddImages(ofGame.getMountingpoints()).stream().map(File::getName).toList());
+			// a fixed VHD and a plain image are read as they are
+			org.dbgl.util.fat.BlockDevice plain = org.dbgl.util.fat.VhdDisk.open(base);
+			try {
+				assertTrue(plain instanceof org.dbgl.util.fat.FileDisk);
+			} finally {
+				plain.close();
+			}
+			// the folder moved as a whole: the base is found next to the file, whatever its full path once was
+			Files.copy(base.toPath(), new File(moved, "base.vhd").toPath());
+			Files.write(new File(moved, "onlyfull.vhd").toPath(), vhdOfBlocks(windows, played, 4, dir.getPath() + "\\nowhere\\base.vhd", null));
+			org.dbgl.util.fat.BlockDevice byName = org.dbgl.util.fat.VhdDisk.open(new File(moved, "onlyfull.vhd"));
+			try {
+				org.junit.Assert.assertArrayEquals(played, readAll(byName, 65536));
+			} finally {
+				byName.close();
+			}
+			// no base: told, not read as zeros
+			File orphan = new File(moved, "orphan.vhd");
+			Files.write(orphan.toPath(), vhdOfBlocks(windows, played, 4, null, ".\\gone.vhd"));
+			try {
+				org.dbgl.util.fat.VhdDisk.open(orphan).close();
+				fail("a file of differences without its base was opened");
+			} catch (IOException e) {
+				assertTrue(e.getMessage(), e.getMessage().contains("built on"));
+			}
+			assertNull(org.dbgl.util.Win9x.read(orphan));
+			// a dynamic VHD (type 3): what it does not hold is empty
+			File dynamic = new File(moved, "dynamic.vhd");
+			Files.write(dynamic.toPath(), vhdOfBlocks(null, played, 3, null, null));
+			org.dbgl.util.fat.BlockDevice dyn = org.dbgl.util.fat.VhdDisk.open(dynamic);
+			try {
+				org.junit.Assert.assertArrayEquals(played, readAll(dyn, 8192));
+			} finally {
+				dyn.close();
+			}
+			// one built on another one built on the base
+			byte[] later = played.clone();
+			Arrays.fill(later, 100 * 512, 101 * 512, (byte)7);
+			Files.write(new File(dir, "later.vhd").toPath(), vhdOfBlocks(played, later, 4, null, ".\\game.vhd"));
+			org.dbgl.util.fat.BlockDevice chain = org.dbgl.util.fat.VhdDisk.open(new File(dir, "later.vhd"));
+			try {
+				org.junit.Assert.assertArrayEquals(later, readAll(chain, 4096));
+			} finally {
+				chain.close();
+			}
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+			org.apache.commons.io.FileUtils.deleteQuietly(moved);
+		}
+	}
+
 	@Test
 	public void testListText() {
 		// alpha 58: a text with a list (lines that begin with a dash or a number) is told from one without, so that it is shown
@@ -3747,7 +3898,7 @@ public class Dbgl0102Tests {
 			assertFalse(org.dbgl.util.Win9xSetup.isVhd(plain, 4096));
 			assertFalse(org.dbgl.util.Win9xSetup.isVhd(new File(dir, "none.vhd"), 0));
 
-			// a fixed VHD (type 2) reads like a plain image: "Check profiles" looks into the Windows on it; one of differences not
+			// a fixed VHD (type 2) reads like a plain image: "Check profiles" looks into the Windows on it
 			assertFalse(org.dbgl.util.Win9xSetup.isFixedVhd(vhd)); // no type
 			File fixed = new File(dir, "win.vhd"), diff = new File(dir, "diff.vhd");
 			byte[] windows = Files.readAllBytes(unzipToTemp("win95-hdd.img.gz").toPath());
@@ -3762,11 +3913,13 @@ public class Dbgl0102Tests {
 			assertFalse(org.dbgl.util.Win9xSetup.isFixedVhd(plain));
 			for (File image: new File[] {fixed, diff}) {
 				org.dbgl.model.conf.Autoexec booting = new org.dbgl.model.conf.Autoexec();
-				booting.load(org.dbgl.util.Win9xSetup.profileLines(image.getPath(), null), null, null);
+				booting.load(org.dbgl.util.Win9xSetup.profileLines(image.getPath(), (String)null), null, null);
 				List<File> images = org.dbgl.util.Win9x.hddImages(booting.getMountingpoints());
-				assertEquals(image.getName(), image == fixed ? 1: 0, images.size());
+				assertEquals(image.getName(), 1, images.size());
 				if (image == fixed)
 					assertNotNull(org.dbgl.util.Win9x.read(images.get(0)));
+				else // marked as a file of differences, but without what makes one: not read (a real one: testVhdDisk)
+					assertNull(org.dbgl.util.Win9x.read(images.get(0)));
 			}
 
 			// steps 3 and 4: the Windows in dosroot/WIN9X, write-protected with its checksum, and the files of games next to it
@@ -3803,10 +3956,10 @@ public class Dbgl0102Tests {
 			assertTrue(org.dbgl.util.Win9xSetup.games(base95).isEmpty());
 			assertEquals(List.of("[autoexec]", "vhdmake -l base.vhd mygame.vhd", "exit"), org.dbgl.util.Win9xSetup.gameConf("mygame.vhd"));
 			assertTrue(org.dbgl.util.Win9xSetup.isDiffVhd(game) && !org.dbgl.util.Win9xSetup.isDiffVhd(base98) && !org.dbgl.util.Win9xSetup.isDiffVhd(plain));
-			// "Check profiles" looks into the Windows the file of a game is built on
+			// "Check profiles" takes the file of a game itself: it is read together with the Windows it is built on (testVhdDisk)
 			org.dbgl.model.conf.Autoexec ofGame = new org.dbgl.model.conf.Autoexec();
-			ofGame.load(org.dbgl.util.Win9xSetup.profileLines(game.getPath(), null), null, null);
-			assertEquals(List.of(base98.getCanonicalFile()), org.dbgl.util.Win9x.hddImages(ofGame.getMountingpoints()).stream().map(f -> {
+			ofGame.load(org.dbgl.util.Win9xSetup.profileLines(game.getPath(), (String)null), null, null);
+			assertEquals(List.of(game.getCanonicalFile()), org.dbgl.util.Win9x.hddImages(ofGame.getMountingpoints()).stream().map(f -> {
 				try {
 					return f.getCanonicalFile();
 				} catch (java.io.IOException e) {
@@ -3823,6 +3976,14 @@ public class Dbgl0102Tests {
 			assertEquals(other, org.dbgl.util.Win9xSetup.cdOf(other));
 			assertEquals(gameCue, org.dbgl.util.Win9xSetup.cdOf(gameCue));
 			assertNull(org.dbgl.util.Win9xSetup.cdOf(null));
+			// a game on several CDs: all in drive D, in the order given, each as DOSBox-X is to get it
+			assertEquals(List.of(gameCue.getName(), other.getName()), org.dbgl.util.Win9xSetup.cdsOf(gameIso.getPath() + "; " + other.getPath() + ";").stream().map(File::getName).toList());
+			assertTrue(org.dbgl.util.Win9xSetup.cdsOf(" ").isEmpty() && org.dbgl.util.Win9xSetup.cdsOf(null).isEmpty());
+			org.dbgl.model.conf.Autoexec twoCds = new org.dbgl.model.conf.Autoexec();
+			twoCds.load(org.dbgl.util.Win9xSetup.profileLines(game.getPath(), List.of(gameCue.getPath(), other.getPath())), null, null);
+			assertTrue(twoCds.getUnknownLines().toString(), twoCds.getUnknownLines().isEmpty());
+			String twoWritten = twoCds.toString(false, null);
+			assertTrue(twoWritten, twoWritten.toLowerCase().contains("game.cue\" \"") && twoWritten.contains("other.iso\"") && twoWritten.contains("boot c:"));
 			// the files a CD image refers to: all there, or the missing ones by name
 			File audio = new File(dir, "Track02.ogg");
 			Files.write(audio.toPath(), new byte[1]);

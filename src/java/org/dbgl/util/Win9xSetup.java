@@ -365,10 +365,15 @@ public final class Win9xSetup {
 	 * @param cd    the CD image, null for none
 	 */
 	public static List<String> profileLines(String image, String cd) {
+		return profileLines(image, cd == null ? List.of(): List.of(cd));
+	}
+
+	/** {@link #profileLines(String, String)} for a game on several CDs: all in drive D, the first one in it, changed in DOSBox-X */
+	public static List<String> profileLines(String image, List<String> cds) {
 		List<String> lines = new java.util.ArrayList<>();
 		lines.add("imgmount c \"" + image + "\"");
-		if (cd != null)
-			lines.add("imgmount d \"" + cd + "\"");
+		if (!cds.isEmpty())
+			lines.add("imgmount d \"" + String.join("\" \"", cds) + "\"");
 		lines.add("boot c:");
 		return lines;
 	}
@@ -662,6 +667,18 @@ public final class Win9xSetup {
 				missing.add(w);
 		}
 		return missing;
+	}
+
+	/** what stands between the CDs of a game in the field of the window */
+	public static final String CD_SEPARATOR = ";";
+
+	/** the CDs named in the field, each as DOSBox-X is to get it ({@link #cdOf}), in their order */
+	public static List<File> cdsOf(String field) {
+		List<File> result = new java.util.ArrayList<>();
+		for (String part: org.apache.commons.lang3.StringUtils.defaultString(field).split(CD_SEPARATOR))
+			if (!part.isBlank())
+				result.add(cdOf(new File(part.strip())));
+		return result;
 	}
 
 	/** the CD of a game as DOSBox-X is to get it: the .cue next to an .iso if there is one (only it tells the audio tracks) */

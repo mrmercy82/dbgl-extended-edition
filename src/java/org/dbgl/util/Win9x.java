@@ -34,7 +34,6 @@ import org.dbgl.util.fat.BlockDevice;
 import org.dbgl.util.fat.FatFileSystem;
 import org.dbgl.util.fat.FatLfnDirectory;
 import org.dbgl.util.fat.FatLfnDirectoryEntry;
-import org.dbgl.util.fat.FileDisk;
 
 
 /**
@@ -80,9 +79,9 @@ public final class Win9x {
 					// alpha 58: also a fixed VHD (the plain disk with 512 bytes after it), as "Set up Windows 95/98" creates it
 					if (f.isFile() && (FilesUtils.isFatImage(f.getName()) || Win9xSetup.isFixedVhd(f)))
 						result.add(f);
-					// the file of a game holds only its differences: the Windows it is built on is the one to look into
-					else if (f.isFile() && Win9xSetup.isDiffVhd(f) && Win9xSetup.isBase(new File(f.getParentFile(), Win9xSetup.BASE)))
-						result.add(new File(f.getParentFile(), Win9xSetup.BASE));
+					// the file of a game holds only its differences: read together with the Windows it is built on (VhdDisk)
+					else if (f.isFile() && Win9xSetup.isDiffVhd(f))
+						result.add(f);
 		}
 		return result;
 	}
@@ -105,7 +104,7 @@ public final class Win9x {
 	private static final java.util.Map<String, java.util.Optional<Report>> SEEN = new java.util.concurrent.ConcurrentHashMap<>();
 
 	private static Report readNow(File image) {
-		try (Closer device = new Closer(new FileDisk(image))) {
+		try (Closer device = new Closer(org.dbgl.util.fat.VhdDisk.open(image))) { // alpha 58: also the file of a game, with the Windows it is built on
 			FatLfnDirectory root = new FatFileSystem(device.device_).getRoot();
 			String winDir = windowsDir(root);
 			FatLfnDirectoryEntry win = find(root, winDir);
@@ -325,7 +324,7 @@ public final class Win9x {
 	public static void check(Report r, List<Problem> result) {
 		List<String> programs = new ArrayList<>(), startup = new ArrayList<>(), gone = new ArrayList<>();
 		Set<String> seen = new java.util.HashSet<>();
-		try (Closer device = new Closer(new FileDisk(r.image()))) {
+		try (Closer device = new Closer(org.dbgl.util.fat.VhdDisk.open(r.image()))) {
 			FatLfnDirectory root = new FatFileSystem(device.device_).getRoot();
 			String winDir = windowsDir(root);
 			for (Shortcut s: r.shortcuts()) {

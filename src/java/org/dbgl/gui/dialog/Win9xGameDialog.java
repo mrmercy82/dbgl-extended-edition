@@ -125,14 +125,20 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 		Button browse = new Button(contents_, SWT.PUSH);
 		browse.setText(text_.get("button.browse"));
 		browse.addListener(SWT.Selection, e -> {
-			org.eclipse.swt.widgets.FileDialog d = new org.eclipse.swt.widgets.FileDialog(shell_, SWT.OPEN);
+			// several CDs of a game can be chosen at once; they go into drive D in the order of their names
+			org.eclipse.swt.widgets.FileDialog d = new org.eclipse.swt.widgets.FileDialog(shell_, SWT.OPEN | SWT.MULTI);
 			d.setFilterExtensions(new String[] {"*.cue;*.iso;*.bin;*.mds;*.ccd;*.CUE;*.ISO;*.BIN;*.MDS;*.CCD", "*"});
-			File was = StringUtils.isBlank(cd_.getText()) ? null: new File(cd_.getText().strip());
-			if (was != null)
-				d.setFilterPath(was.isFile() ? was.getParent(): was.getPath());
-			String file = d.open();
-			if (file != null) // the .cue next to an .iso: only it tells the audio tracks of the CD
-				cd_.setText(Win9xSetup.cdOf(new File(file)).getPath());
+			List<File> were = Win9xSetup.cdsOf(cd_.getText());
+			if (!were.isEmpty())
+				d.setFilterPath(were.get(0).isFile() ? were.get(0).getParent(): were.get(0).getPath());
+			if (d.open() != null) { // the .cue next to an .iso: only it tells the audio tracks of the CD
+				java.util.LinkedHashSet<String> cds = new java.util.LinkedHashSet<>();
+				String[] names = d.getFileNames().clone();
+				java.util.Arrays.sort(names, String.CASE_INSENSITIVE_ORDER);
+				for (String name: names)
+					cds.add(Win9xSetup.cdOf(new File(d.getFilterPath(), name)).getPath());
+				cd_.setText(String.join(Win9xSetup.CD_SEPARATOR + " ", cds));
+			}
 		});
 
 		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win3shared.dosbox"));
@@ -232,9 +238,11 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 		found_.setText(java.util.stream.Stream.of(info[0], language(info[1]), org.dbgl.util.DiskUsage.format(base.length(), org.dbgl.util.DiskUsage.uiLocale())).filter(StringUtils::isNotBlank)
 				.collect(java.util.stream.Collectors.joining(", ")));
 		String title = title_.getText().strip();
-		File cd = StringUtils.isBlank(cd_.getText()) ? null: new File(cd_.getText().strip());
-		List<String> missing = Win9xSetup.missingCdFiles(cd == null ? null: Win9xSetup.cdOf(cd));
-		start_.setEnabled(!title.isEmpty() && ((cd == null) || cd.isFile()) && missing.isEmpty());
+		List<File> cds = Win9xSetup.cdsOf(cd_.getText());
+		List<String> missing = new java.util.ArrayList<>();
+		for (File cd: cds)
+			missing.addAll(Win9xSetup.missingCdFiles(cd));
+		start_.setEnabled(!title.isEmpty() && cds.stream().allMatch(File::isFile) && missing.isEmpty());
 		baseFile_.setText(base.getPath().replace("&", "&&"));
 		gameFile_.setText(title.isEmpty() ? StringUtils.EMPTY: Win9xSetup.freeGame(base.getParentFile(), title).getPath().replace("&", "&&"));
 		say(missing.isEmpty() ? StringUtils.EMPTY: text_.get("dialog.win9xgame.cdmissing", new Object[] {String.join(", ", missing)}));
@@ -343,7 +351,7 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 			dv.resetAndLoadConfiguration();
 			Profile p = ProfileFactory.create(dv, (Template)null);
 			p.setTitle(title_.getText().strip());
-			String cd = StringUtils.isBlank(cd_.getText()) ? null: Win9xSetup.cdOf(new File(cd_.getText().strip())).getAbsolutePath(); // also for a path typed in
+			List<String> cd = Win9xSetup.cdsOf(cd_.getText()).stream().map(File::getAbsolutePath).toList(); // also for paths typed in
 			p.getConfiguration().getAutoexec().load(Win9xSetup.profileLines(FilesUtils.makeRelativeTo(FileLocationService.getInstance().getDosroot(), file).getPath(), cd), null, null);
 			Win9xSetup.applySettings(p);
 			result_ = new ProfileRepository().add(p);
