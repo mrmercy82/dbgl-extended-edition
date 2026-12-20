@@ -826,6 +826,12 @@ public final class ProfileChecks {
 
 		// settings DOSBox Staging 0.83 lists as deprecated: renamed (e.g. disney -> lpt_dac = disney), gone or replaced
 		Set<String> handled = new java.util.HashSet<>();
+		// alpha 58: settings DOSBox-X has although its configuration file does not list them (the file that comes with it has
+		// no [ide, ...] and [fdc, primary] sections): a Windows 95/98 needs them in the profile. They were told as settings of
+		// another DOSBox version (one whose file lists them, such as DOSBox Daum), with "remove value" as the solution
+		if (Win9xSetup.isDosboxX(prof.getDosboxVersion()))
+			for (String[] f: Win9xSetup.FORCED)
+				handled.add("[" + f[0] + "] " + f[1]);
 		for (StagingChange ch: stagingChanges(prof)) {
 			handled.add("[" + ch.old().section() + "] " + ch.old().item());
 			String old = "[" + ch.old().section() + "] " + ch.old().item();
