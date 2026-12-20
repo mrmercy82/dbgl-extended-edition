@@ -102,8 +102,7 @@ public class Win9xFilesDialog extends SizeControlledButtonDialog<Boolean> {
 				parent = folder;
 			}
 			TreeItem item = (parent == null) ? new TreeItem(tree_, SWT.NONE): new TreeItem(parent, SWT.NONE);
-			item.setText(new String[] {e.name(), size(e.size()), e.time() == null ? "": when.format(e.time()),
-					text_.get(e.added() ? "dialog.win9xfiles.added": "dialog.win9xfiles.changed")});
+			item.setText(new String[] {e.name(), size(e.size()), e.time() == null ? "": when.format(e.time()), ""});
 			item.setData(e);
 		}
 		for (TreeItem folder: folders.values())
@@ -111,7 +110,26 @@ public class Win9xFilesDialog extends SizeControlledButtonDialog<Boolean> {
 		for (TreeColumn c: tree_.getColumns())
 			c.pack();
 		tree_.getColumn(0).setWidth(Math.max(260, tree_.getColumn(0).getWidth() + 16));
+		states(tree_.getItems());
+		tree_.getColumn(3).pack();
 		tree_.setRedraw(true);
+	}
+
+	/**
+	 * Each file against the target folder: "new" if it is not there, "changed" if the one there is of another size or time,
+	 * nothing if it is there as it is in the game. Without a target folder nothing.
+	 */
+	private void states(TreeItem[] items) {
+		String dir = (target_ == null) ? "": target_.getText().trim();
+		for (TreeItem item: items) {
+			if (item.getData() instanceof Win9xFiles.Entry e)
+				item.setText(3, dir.isEmpty() ? "": switch (Win9xFiles.state(new File(dir), e)) {
+					case 0 -> text_.get("dialog.win9xfiles.added");
+					case 1 -> text_.get("dialog.win9xfiles.changed");
+					default -> "";
+				});
+			states(item.getItems());
+		}
 	}
 
 	private static void check(TreeItem item, boolean checked) {
@@ -132,7 +150,7 @@ public class Win9xFilesDialog extends SizeControlledButtonDialog<Boolean> {
 	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(1, false));
-		org.eclipse.swt.custom.StyledText info = ListText.create(contents_, text_.get("dialog.win9xfiles.info"));
+		org.eclipse.swt.custom.StyledText info = ListText.create(contents_, text_.get("dialog.win9xfiles.info") + "\n- " + text_.get("dialog.win9xfiles.state"));
 		GridData infoData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
 		infoData.widthHint = 640;
 		info.setLayoutData(infoData);
@@ -175,6 +193,10 @@ public class Win9xFilesDialog extends SizeControlledButtonDialog<Boolean> {
 				target_.setText(dir);
 		});
 		fill();
+		target_.addModifyListener(e -> {
+			states(tree_.getItems());
+			tree_.getColumn(3).pack();
+		});
 
 		createOkCancelButtons(new SelectionAdapter() {
 			@Override
@@ -187,6 +209,9 @@ public class Win9xFilesDialog extends SizeControlledButtonDialog<Boolean> {
 					return;
 				}
 				File to = new File(dir);
+				long there = chosen.stream().filter(e -> Win9xFiles.target(to, e.path()).exists()).count();
+				if ((there > 0) && !Mess_.on(shell_).key("dialog.win9xfiles.overwrite", new Object[] {there}).confirm())
+					return;
 				int[] done = {0};
 				IOException[] failed = {null};
 				BusyIndicator.showWhile(shell_.getDisplay(), () -> {

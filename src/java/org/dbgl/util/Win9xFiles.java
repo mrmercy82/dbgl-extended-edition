@@ -188,6 +188,23 @@ public final class Win9xFiles {
 	}
 
 	/**
+	 * A file of the game against a folder files were copied to.
+	 *
+	 * @return 0 if it is not there, 1 if the one there is of another size or time, 2 if it is there as it is in the game
+	 */
+	public static int state(File dir, Entry entry) {
+		File f = target(dir, entry.path());
+		if (!f.isFile())
+			return 0;
+		if (f.length() != entry.size())
+			return 1;
+		if (entry.time() == null)
+			return 2;
+		long diff = Math.abs(f.lastModified() - entry.time().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
+		return diff <= 2000 ? 2: 1; // DOS notes times in steps of two seconds
+	}
+
+	/**
 	 * Copies files of the game into a folder of the host, each under its folders of the image; files already there are
 	 * replaced.
 	 *

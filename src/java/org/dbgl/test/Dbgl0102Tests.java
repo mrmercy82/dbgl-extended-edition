@@ -3868,7 +3868,14 @@ public class Dbgl0102Tests {
 			assertEquals(8, addedFile.size());
 			assertFalse(addedFile.inWindows());
 			File outDir = new File(moved, "out");
+			assertEquals(0, org.dbgl.util.Win9xFiles.state(outDir, addedFile));
 			assertEquals(2, org.dbgl.util.Win9xFiles.copy(withFiles, own, outDir));
+			// against the folder they were copied to: there as they are, until one of the two changes
+			assertEquals(2, org.dbgl.util.Win9xFiles.state(outDir, addedFile));
+			assertEquals(2, org.dbgl.util.Win9xFiles.state(outDir, changedFile));
+			File copiedExe = org.dbgl.util.Win9xFiles.target(outDir, changedFile.path());
+			assertTrue(copiedExe.setLastModified(copiedExe.lastModified() - 60000));
+			assertEquals(1, org.dbgl.util.Win9xFiles.state(outDir, changedFile));
 			File copied = new File(outDir, addedFile.path().replace('\\', File.separatorChar));
 			assertEquals("readme\r\n", Files.readString(copied.toPath()));
 			assertEquals(64, org.dbgl.util.Win9xFiles.target(outDir, changedFile.path()).length());
