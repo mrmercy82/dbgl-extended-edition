@@ -3683,6 +3683,31 @@ public class Dbgl0102Tests {
 	}
 
 	@Test
+	public void testListText() {
+		// alpha 58: a text with a list (lines that begin with a dash or a number) is told from one without, so that it is shown
+		// where a line that wraps continues below its text, not below the dash
+		assertTrue(org.dbgl.gui.controls.ListText.hasList("Before:\n- one\n- two"));
+		assertTrue(org.dbgl.gui.controls.ListText.hasList("1. first\n2. second"));
+		assertTrue(org.dbgl.gui.controls.ListText.hasList("Steps\r\n\r\n  - indented"));
+		assertFalse(org.dbgl.gui.controls.ListText.hasList("A sentence - with a dash - in it.\nAnd 3.5 MB free."));
+		assertFalse(org.dbgl.gui.controls.ListText.hasList("-no blank after the dash"));
+		assertFalse(org.dbgl.gui.controls.ListText.hasList(null));
+		org.eclipse.swt.widgets.Shell shell = new org.eclipse.swt.widgets.Shell(org.eclipse.swt.widgets.Display.getDefault());
+		try {
+			org.eclipse.swt.custom.StyledText st = org.dbgl.gui.controls.ListText.create(shell, "Before:\n- one item that is long\n12. numbered\nplain");
+			assertEquals(0, st.getLineWrapIndent(0));
+			assertTrue(st.getLineWrapIndent(1) > 0);
+			assertTrue(st.getLineWrapIndent(2) > st.getLineWrapIndent(1)); // as wide as "12. "
+			assertEquals(0, st.getLineWrapIndent(3));
+			assertFalse(st.getEditable());
+			org.dbgl.gui.controls.ListText.setText(st, "no list any more");
+			assertEquals(0, st.getLineWrapIndent(0));
+		} finally {
+			shell.dispose();
+		}
+	}
+
+	@Test
 	public void testWin9xSetupImage() throws Exception {
 		// alpha 58 (Windows 95/98, step 2): the hard disk image DOSBox-X creates, the lines of the profile and what the image tells
 		assertEquals(List.of("[autoexec]", "imgmake base.vhd -t hd -size 2000", "exit"), org.dbgl.util.Win9xSetup.imageConf(2000));

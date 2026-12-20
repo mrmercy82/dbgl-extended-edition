@@ -77,7 +77,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 	private Runnable after_; // what follows when DOSBox has closed
 	private boolean soundSet_, displaySet_, manual_;
 	private Combo dosbox_;
-	private Label state_;
+	private org.eclipse.swt.custom.StyledText state_; // alpha 58: its steps are a list that keeps its shape when a line wraps
 	private Button start_, cancel_, browse_, noSounds_;
 	private Profile profile_;
 	private File drive_;
@@ -201,7 +201,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		noSoundsInfoData.horizontalIndent = 20;
 		noSoundsInfo.setLayoutData(noSoundsInfoData);
 
-		state_ = new Label(contents_, SWT.WRAP);
+		state_ = org.dbgl.gui.controls.ListText.create(contents_, StringUtils.EMPTY);
 		GridData stateData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 3, 1);
 		stateData.widthHint = 640;
 		state_.setLayoutData(stateData);
@@ -487,7 +487,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			state += (peekedWindows_ != null) && !peekedWindows_.unattended() ? "\n" + text_.get("dialog.win3setup.only30", new Object[] {peekedWindows_.name()}): foundLines();
 			ok = StringUtils.isNotBlank(title_.getText());
 		}
-		state_.setText(state);
+		org.dbgl.gui.controls.ListText.setText(state_, state);
 		start_.setEnabled(ok);
 		contents_.layout(true, true);
 		if (shell_.isVisible())
@@ -569,7 +569,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			windowsName_ = windows.name();
 			settings_.setValue("gui", SETTING, source_.getText());
 			for (org.eclipse.swt.widgets.Control c: contents_.getChildren())
-				if (!(c instanceof Label))
+				if (!(c instanceof Label) && !(c instanceof org.eclipse.swt.custom.StyledText))
 					c.setEnabled(false);
 			runSetup();
 		} catch (Exception e) {
@@ -606,7 +606,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			if (running_ == null)
 				return false;
 			after_ = after;
-			state_.setText(state);
+			org.dbgl.gui.controls.ListText.setText(state_, state);
 			start_.setEnabled(false);
 			cancel_.setEnabled(false);
 			shell_.layout(true, true);
@@ -637,7 +637,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 	private void finish() {
 		File winCom = Win3Setup.installed(drive_);
 		if (winCom == null) {
-			state_.setText(text_.get("dialog.win3setup.failed", new Object[] {drive_.getPath(), profile_.getTitle()}));
+			org.dbgl.gui.controls.ListText.setText(state_, text_.get("dialog.win3setup.failed", new Object[] {drive_.getPath(), profile_.getTitle()}));
 			start_.setText(text_.get("dialog.win3setup.again"));
 			start_.setEnabled(true);
 			setLayoutDataButtons(start_, cancel_); // the longer text needs a wider button
@@ -837,7 +837,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		if ((soundDir_ != null) && (creative(soundDir_) == null))
 			folders.add(soundDir_);
 		if (!folders.isEmpty()) {
-			state_.setText(StringUtils.EMPTY);
+			org.dbgl.gui.controls.ListText.setText(state_, StringUtils.EMPTY);
 			String suggested = displayDir_ == null ? null: Win3DriversDialog.suggested(winCom_, displayDir_);
 			Mess_.on(shell_).txt(suggested == null ? text_.get("dialog.win3setup.driverschoose"): text_.get("dialog.win3setup.driversnext", new Object[] {suggested})).display();
 			displaySet_ = Boolean.TRUE.equals(new Win3DriversDialog(shell_, profile_, winCom_, folders).open());

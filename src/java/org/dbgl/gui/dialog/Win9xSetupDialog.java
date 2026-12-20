@@ -68,7 +68,7 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 	private final List<DosboxVersion> versions_; // DOSBox-X only
 	private Text source_, title_;
 	private Combo size_, dosbox_;
-	private Label state_;
+	private org.eclipse.swt.custom.StyledText state_;
 	private Button start_, finish_, cancel_, browse_;
 	private Win9xSetup.Source found_ = Win9xSetup.inspect(null);
 	private String peeked_, suggestedTitle_ = StringUtils.EMPTY;
@@ -97,8 +97,7 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(3, false));
-		Label info = new Label(contents_, SWT.WRAP);
-		info.setText(text_.get("dialog.win9xsetup.info"));
+		org.eclipse.swt.custom.StyledText info = org.dbgl.gui.controls.ListText.create(contents_, text_.get("dialog.win9xsetup.info"));
 		GridData infoData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 3, 1);
 		infoData.widthHint = 640;
 		info.setLayoutData(infoData);
@@ -143,7 +142,7 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		dosbox_.select(def);
 		dosbox_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
 
-		state_ = new Label(contents_, SWT.WRAP);
+		state_ = org.dbgl.gui.controls.ListText.create(contents_, StringUtils.EMPTY); // its steps are a list
 		GridData stateData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 3, 1);
 		stateData.widthHint = 640;
 		stateData.verticalIndent = 8;
@@ -199,7 +198,7 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 	}
 
 	private void say(String state) {
-		state_.setText(state);
+		org.dbgl.gui.controls.ListText.setText(state_, state);
 		contents_.layout(true, true);
 		shell_.layout(true, true);
 		if (shell_.isVisible())
@@ -275,7 +274,7 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 	private void lock(boolean locked) {
 		busy_ = locked;
 		for (org.eclipse.swt.widgets.Control c: contents_.getChildren())
-			if (!(c instanceof Label))
+			if (!(c instanceof Label) && !(c instanceof org.eclipse.swt.custom.StyledText) && (c.getClass() != org.eclipse.swt.widgets.Composite.class))
 				c.setEnabled(!locked);
 		start_.setEnabled(!locked);
 		cancel_.setEnabled(!locked);

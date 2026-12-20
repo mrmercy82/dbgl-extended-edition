@@ -183,8 +183,10 @@ public class Mess_ {
 			if (exception_ != null)
 				exception_.printStackTrace(printStream_);
 
-			if (shell_ != null && DarkTheme.forced())
-				return darkBox(msg); // alpha 48: the message box of the system stays light
+			// alpha 48: the message box of the system stays light. Alpha 58: nor can it keep a list in shape (a line that wraps
+			// continues below its dash), so a message with a list is shown in the dialog of DBGL's own in the light mode too
+			if (shell_ != null && (DarkTheme.forced() || ListText.hasList(msg)))
+				return darkBox(msg);
 			if (shell_ != null) {
 				// alpha 51: with no window of DBGL showing (e.g. a fatal error at startup), the message stays in front: else it could
 				// go behind other windows, without a button in the taskbar, and DBGL kept running unseen
@@ -303,11 +305,17 @@ public class Mess_ {
 			org.eclipse.swt.widgets.Label icon = new org.eclipse.swt.widgets.Label(dlg, SWT.NONE);
 			icon.setImage(display.getSystemImage(iconStyle == 0 ? SWT.ICON_INFORMATION: iconStyle));
 			icon.setLayoutData(new org.eclipse.swt.layout.GridData(SWT.BEGINNING, SWT.BEGINNING, false, false));
-			org.eclipse.swt.widgets.Label text = new org.eclipse.swt.widgets.Label(dlg, SWT.WRAP);
-			text.setText(msg.replace("&", "&&"));
 			org.eclipse.swt.layout.GridData textData = new org.eclipse.swt.layout.GridData(SWT.FILL, SWT.CENTER, true, false);
-			textData.widthHint = Math.min(640, Math.max(260, text.computeSize(SWT.DEFAULT, SWT.DEFAULT).x)); // a usual sentence on one line
-			text.setLayoutData(textData);
+			if (ListText.hasList(msg)) { // alpha 58: a list keeps its shape when a line wraps
+				org.eclipse.swt.custom.StyledText text = ListText.create(dlg, msg);
+				textData.widthHint = Math.min(640, Math.max(260, ListText.widestLine(text)));
+				text.setLayoutData(textData);
+			} else {
+				org.eclipse.swt.widgets.Label text = new org.eclipse.swt.widgets.Label(dlg, SWT.WRAP);
+				text.setText(msg.replace("&", "&&"));
+				textData.widthHint = Math.min(640, Math.max(260, text.computeSize(SWT.DEFAULT, SWT.DEFAULT).x)); // a usual sentence on one line
+				text.setLayoutData(textData);
+			}
 
 			List<int[]> buttons = new ArrayList<>(); // result, text key index
 			if ((style_ & SWT.YES) != 0)

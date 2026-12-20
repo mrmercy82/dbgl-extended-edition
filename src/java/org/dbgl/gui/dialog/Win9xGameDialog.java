@@ -65,7 +65,7 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 	private final File preselected_;
 	private Combo base_, dosbox_;
 	private Text title_, cd_;
-	private Label state_, found_;
+	private Label state_, found_, baseFile_, gameFile_;
 	private final java.util.Map<File, String[]> infos_ = new java.util.HashMap<>();
 	private Button start_, cancel_;
 	private boolean busy_;
@@ -93,8 +93,7 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(3, false));
-		Label info = new Label(contents_, SWT.WRAP);
-		info.setText(text_.get("dialog.win9xgame.info"));
+		org.eclipse.swt.custom.StyledText info = org.dbgl.gui.controls.ListText.create(contents_, text_.get("dialog.win9xgame.info"));
 		GridData infoData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 3, 1);
 		infoData.widthHint = 640;
 		info.setLayoutData(infoData);
@@ -146,10 +145,25 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 		dosbox_.select(def);
 		dosbox_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
 
+		// the two files, their paths one below the other
+		org.eclipse.swt.widgets.Composite files = new org.eclipse.swt.widgets.Composite(contents_, SWT.NONE);
+		GridLayout filesLayout = new GridLayout(2, false);
+		filesLayout.marginWidth = 0;
+		filesLayout.marginHeight = 0;
+		files.setLayout(filesLayout);
+		GridData filesData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 3, 1);
+		filesData.verticalIndent = 8;
+		files.setLayoutData(filesData);
+		new Label(files, SWT.NONE).setText(text_.get("dialog.win9xgame.basefile", new Object[] {StringUtils.EMPTY}).strip());
+		baseFile_ = new Label(files, SWT.NONE);
+		baseFile_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+		new Label(files, SWT.NONE).setText(text_.get("dialog.win9xgame.target", new Object[] {StringUtils.EMPTY}).strip());
+		gameFile_ = new Label(files, SWT.NONE);
+		gameFile_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+
 		state_ = new Label(contents_, SWT.WRAP);
 		GridData stateData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 3, 1);
 		stateData.widthHint = 640;
-		stateData.verticalIndent = 8;
 		state_.setLayoutData(stateData);
 
 		start_ = Button_.on(okCancelButtons_).text().key("button.ok").listen(new SelectionAdapter() {
@@ -221,18 +235,15 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 		File cd = StringUtils.isBlank(cd_.getText()) ? null: new File(cd_.getText().strip());
 		List<String> missing = Win9xSetup.missingCdFiles(cd == null ? null: Win9xSetup.cdOf(cd));
 		start_.setEnabled(!title.isEmpty() && ((cd == null) || cd.isFile()) && missing.isEmpty());
-		String state = text_.get("dialog.win9xgame.basefile", new Object[] {base.getPath()});
-		if (!title.isEmpty())
-			state += "\n" + text_.get("dialog.win9xgame.target", new Object[] {Win9xSetup.freeGame(base.getParentFile(), title).getPath()});
-		if (!missing.isEmpty())
-			state += "\n\n" + text_.get("dialog.win9xgame.cdmissing", new Object[] {String.join(", ", missing)});
-		say(state);
+		baseFile_.setText(base.getPath().replace("&", "&&"));
+		gameFile_.setText(title.isEmpty() ? StringUtils.EMPTY: Win9xSetup.freeGame(base.getParentFile(), title).getPath().replace("&", "&&"));
+		say(missing.isEmpty() ? StringUtils.EMPTY: text_.get("dialog.win9xgame.cdmissing", new Object[] {String.join(", ", missing)}));
 	}
 
 	private void lock(boolean locked) {
 		busy_ = locked;
 		for (org.eclipse.swt.widgets.Control c: contents_.getChildren())
-			if (!(c instanceof Label))
+			if (!(c instanceof Label) && !(c instanceof org.eclipse.swt.custom.StyledText) && (c.getClass() != org.eclipse.swt.widgets.Composite.class))
 				c.setEnabled(!locked);
 		start_.setEnabled(!locked);
 		cancel_.setEnabled(!locked);

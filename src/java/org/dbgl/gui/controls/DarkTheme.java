@@ -122,7 +122,7 @@ public class DarkTheme {
 				continue;
 			org.eclipse.swt.graphics.RGB bg = c.getBackground().getRGB(), fg = c.getForeground().getRGB();
 			boolean list = (c instanceof org.eclipse.swt.widgets.List) || (c instanceof org.eclipse.swt.widgets.Table) || (c instanceof org.eclipse.swt.widgets.Tree)
-					|| (c instanceof org.eclipse.swt.custom.StyledText) || ((c instanceof org.eclipse.swt.widgets.Text) && ((c.getStyle() & org.eclipse.swt.SWT.MULTI) != 0));
+					|| ((c instanceof org.eclipse.swt.custom.StyledText) && !Boolean.TRUE.equals(c.getData(ListText.AS_LABEL))) || ((c instanceof org.eclipse.swt.widgets.Text) && ((c.getStyle() & org.eclipse.swt.SWT.MULTI) != 0));
 			boolean field = list || (c instanceof org.eclipse.swt.widgets.Text) || (c instanceof org.eclipse.swt.widgets.Combo) || (c instanceof org.eclipse.swt.custom.CCombo)
 					|| (c instanceof org.eclipse.swt.widgets.Spinner);
 			boolean pushButton = (c instanceof org.eclipse.swt.widgets.Button b) && ((b.getStyle() & (org.eclipse.swt.SWT.CHECK | org.eclipse.swt.SWT.RADIO)) == 0);
