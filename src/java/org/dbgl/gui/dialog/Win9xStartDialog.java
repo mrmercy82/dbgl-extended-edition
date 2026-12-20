@@ -104,7 +104,7 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 		placeColumn.pack();
 
 		Label state = new Label(contents_, SWT.WRAP);
-		state.setText(((inside_ != null) && inside_.setUp()) ? text_.get("dialog.win9xstart.hooked"): text_.get("dialog.win9xstart.nothooked", new Object[] {setup, where}));
+		state.setText(((inside_ != null) && inside_.setUp()) ? text_.get("dialog.win9xstart.hooked"): text_.get("dialog.win9xstart.nothooked", new Object[] {setup, where, text_.get("dialog.win9xstart.floppypath")}));
 		GridData stateData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
 		stateData.widthHint = 600;
 		state.setLayoutData(stateData);

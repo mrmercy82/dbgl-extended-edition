@@ -3974,6 +3974,12 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 					}
 					java.io.File win9xGame = win9xGame(prof);
 					if (win9xGame != null) { // alpha 58: its Windows without the game, and which program DBGL starts in it
+						MenuItem_.on(menu).pos(0).key("dialog.main.profile.win9xfiles").image(ImageService.IMG_FOLDER).listen(new SelectionAdapter() {
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								getWin9xFiles(prof, win9xGame);
+							}
+						}).build();
 						MenuItem_.on(menu).pos(0).key("dialog.main.profile.win9xstart").image(ImageService.IMG_SETUP).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
@@ -7333,6 +7339,25 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	private boolean win9xAny_;
 
 	/** alpha 58: "Windows 95/98: program to start..." for the profile of a game on a Windows 95/98 */
+	/** alpha 58: the files a Windows 95/98 game created or changed in its Windows, to copy them out of its hard disk file */
+	private void getWin9xFiles(Profile prof, java.io.File game) {
+		java.util.List<org.dbgl.util.Win9xFiles.Entry> files = new java.util.ArrayList<>();
+		IOException[] failed = {null};
+		org.eclipse.swt.custom.BusyIndicator.showWhile(display_, () -> {
+			try {
+				files.addAll(org.dbgl.util.Win9xFiles.own(game));
+			} catch (IOException e) {
+				failed[0] = e;
+			}
+		});
+		if (failed[0] != null)
+			Mess_.on(shell_).exception(failed[0]).warning();
+		else if (files.isEmpty())
+			Mess_.on(shell_).key("dialog.win9xfiles.none").display();
+		else
+			new Win9xFilesDialog(shell_, prof.getTitle(), game, files).open();
+	}
+
 	private void chooseWin9xStart(Profile prof, java.io.File game) {
 		try {
 			String warnings = prof.resetAndLoadConfiguration();

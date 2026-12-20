@@ -98,6 +98,32 @@ public final class FatLfnDirectoryEntry {
 		return buf.array();
 	}
 
+	/** alpha 58: where the content starts and when it was written last (FatDirectoryEntry.getDosTime) */
+	public long getStartCluster() {
+		return realEntry_.getStartCluster();
+	}
+
+	public long getDosTime() {
+		return realEntry_.getDosTime();
+	}
+
+	/** alpha 58: the whole content of the file, piece by piece (for files of any size) */
+	public void copyTo(java.io.OutputStream out) throws java.io.IOException {
+		long left = getLength(), at = 0;
+		if ((left <= 0) || (realEntry_.getStartCluster() == 0))
+			return;
+		ClusterChain chain = new ClusterChain(parent_.getFat(), realEntry_.getStartCluster());
+		int cluster = parent_.getFat().getBootSector().getBytesPerCluster();
+		byte[] piece = new byte[cluster * Math.max(1, (1 << 20) / cluster)];
+		while (left > 0) {
+			int len = (int)Math.min(left, piece.length);
+			chain.readData(at, java.nio.ByteBuffer.wrap(piece, 0, len));
+			out.write(piece, 0, len);
+			at += len;
+			left -= len;
+		}
+	}
+
 	public boolean isFile() {
 		return realEntry_.isFile();
 	}

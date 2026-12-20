@@ -147,6 +147,11 @@ public final class FatDirectoryEntry {
 		return Util.getUInt16(data_, 0x1a);
 	}
 
+	/** alpha 58: when the file was written last, as DOS notes it: the date in the upper 16 bits, the time in the lower */
+	public long getDosTime() {
+		return ((long)Util.getUInt16(data_, 0x18) << 16) | Util.getUInt16(data_, 0x16);
+	}
+
 	@Override
 	public String toString() {
 		return getClass().getSimpleName() + " [name=" + getShortName() + "]"; // NOI18N

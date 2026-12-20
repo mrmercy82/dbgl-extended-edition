@@ -115,20 +115,20 @@ win.file(None, short('WIN', 'INI'), b'[windows]\r\nload=\r\nrun=C:\\TOOLS\\CLOCK
 win.file(None, short('NOTEPAD', 'EXE'), b'MZ' + bytes(62))
 start = win.sub('Startmenü', short('STARTM~1'))
 progs = start.sub('Programme', short('PROGRA~1'))
-progs.file('EarthSiege 2.lnk', short('EARTHS~1', 'LNK'), link('C:\\SIERRA\\ES2\\ES2.EXE', 'EarthSiege 2'))
+progs.file('Star Planet 2.lnk', short('STARPL~1', 'LNK'), link('C:\\MAKER\\SP2\\SP2.EXE', 'Star Planet 2'))
 progs.file('Gone Game.lnk', short('GONEGA~1', 'LNK'), link('C:\\GAMES\\GONE.EXE'))
 progs.file('CD Game.lnk', short('CDGAME~1', 'LNK'), link('D:\\SETUP.EXE', 'CD', unicode=True))
-progs.file('Readme.lnk', short('README', 'LNK'), link('C:\\SIERRA\\ES2\\README.TXT'))
+progs.file('Readme.lnk', short('README', 'LNK'), link('C:\\MAKER\\SP2\\README.TXT'))
 acc = progs.sub('Zubehör', short('ZUBEH~1'))
 acc.file('Editor.lnk', short('EDITOR', 'LNK'), link('C:\\WINDOWS\\NOTEPAD.EXE'))
 auto = progs.sub('Autostart', short('AUTOST~1'))
-auto.file('Tool.lnk', short('TOOL', 'LNK'), link('C:\\SIERRA\\ES2\\ES2.EXE'))
-sierra = root.sub(None, short('SIERRA'))
-es2 = sierra.sub(None, short('ES2'))
-es2.file(None, short('ES2', 'EXE'), b'MZ' + bytes(62))
+auto.file('Tool.lnk', short('TOOL', 'LNK'), link('C:\\MAKER\\SP2\\SP2.EXE'))
+maker = root.sub(None, short('MAKER'))
+es2 = maker.sub(None, short('SP2'))
+es2.file(None, short('SP2', 'EXE'), b'MZ' + bytes(62))
 es2.file(None, short('README', 'TXT'), b'readme\r\n')
 
-for d in [win, system, start, progs, acc, auto, sierra, es2]:
+for d in [win, system, start, progs, acc, auto, maker, es2]:
     b = d.write()
     assert len(b) <= CB
     data[d.cluster] = b

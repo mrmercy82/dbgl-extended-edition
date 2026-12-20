@@ -367,7 +367,7 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 			update();
 			return;
 		}
-		Mess_.on(shell_).key("dialog.win9xgame.starting", new Object[] {result_.getTitle()}).display();
+		Mess_.on(shell_).key("dialog.win9xgame.starting", new Object[] {result_.getTitle(), text_.get("dialog.win9xstart.floppypath")}).display();
 		try { // Windows from the new file, to install the game in it
 			ExecuteUtils.doRunProfile(ExecuteUtils.ProfileRunMode.NORMAL, result_, false, shell_.getDisplay());
 		} catch (IOException | RuntimeException e) {

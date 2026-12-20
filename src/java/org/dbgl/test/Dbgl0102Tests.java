@@ -2713,14 +2713,14 @@ public class Dbgl0102Tests {
 		assertEquals(new File(xeen, "XEEN.EXE").getCanonicalPath().toLowerCase(), new File(wp.getConfiguration().getAutoexec().getMain()).getCanonicalPath().toLowerCase());
 		assertEquals(new File(xeen, "INSTALL.EXE").getCanonicalFile(), new File(wp.getSetupString()).getCanonicalFile());
 		assertEquals(1, wp.getConfiguration().getAutoexec().getMountingpoints().size());
-		// a DOSBox SVN-Daum bundle (Earthsiege 2): Windows 95 booted from a hard disk image, the CD on the IDE bus, "imgmount d:" with a colon
-		File es = new File(root, "earthsiege ii");
+		// a DOSBox SVN-Daum bundle: Windows 95 booted from a hard disk image, the CD on the IDE bus, "imgmount d:" with a colon
+		File es = new File(root, "store game ii");
 		new File(es, "CD").mkdirs();
 		for (String n: new String[] {"dosbox.exe", "250.img", "CD/track01.cue"})
 			new File(es, n).createNewFile();
 		Files.writeString(new File(es, "dosbox.conf").toPath(), "# This is the configuration file for DOSBox SVN-Daum.\n[cpu]\ncore=dynamic\ncycles=max 105%\n[autoexec]\nlgdfxrom 86c764x1.bin\n"
 			+ "imgmount 2 250.img -size 512,63,16,520 -t hdd -fs none\nimgmount d: \"CD\\track01.cue\" -t iso -fs iso -ide 2m\nboot -l c\n");
-		org.dbgl.util.StoreGameImport.Found e = org.dbgl.util.StoreGameImport.find(root).stream().filter(f -> f.gameDir().getName().equals("earthsiege ii")).findFirst().orElseThrow();
+		org.dbgl.util.StoreGameImport.Found e = org.dbgl.util.StoreGameImport.find(root).stream().filter(f -> f.gameDir().getName().equals("store game ii")).findFirst().orElseThrow();
 		org.dbgl.model.aggregate.Profile ep = org.dbgl.util.StoreGameImport.toProfile(e, v083, GenericTextService.getInstance());
 		var em = ep.getConfiguration().getAutoexec().getMountingpoints();
 		assertEquals(em.toString(), 2, em.size()); // the CD is there (before, "d:" made it an invalid mount and it was left out)
@@ -3837,6 +3837,49 @@ public class Dbgl0102Tests {
 			// the same game on the Windows it really came from: nothing of its own
 			assertTrue(org.dbgl.util.Win9xStart.inside(game).shortcuts().isEmpty());
 			assertNull(org.dbgl.util.Win9xStart.inside(orphan));
+
+			// the files of a game: what its hard disk file holds that its Windows does not. Here the Windows below lacks one
+			// file of the game and has another with an older time; all else is the same in both
+			File filesDir = new File(moved, "WINF");
+			assertTrue(filesDir.mkdirs());
+			byte[] older = Arrays.copyOf(windows, windows.length + 512);
+			System.arraycopy(fixed, windows.length, older, windows.length, 512);
+			int exe = -1, readme = -1;
+			byte[] exeName = "SP2     EXE".getBytes(java.nio.charset.StandardCharsets.US_ASCII), readmeName = "README  TXT".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+			for (int i = 0; i + 32 <= windows.length; i += 32) {
+				if (Arrays.equals(Arrays.copyOfRange(windows, i, i + 11), exeName))
+					exe = i;
+				if (Arrays.equals(Arrays.copyOfRange(windows, i, i + 11), readmeName))
+					readme = i;
+			}
+			assertTrue((exe > 0) && (readme > 0));
+			older[exe + 0x16] ^= 0x20; // written at another time
+			older[readme] = (byte)0xE5; // not there
+			Files.write(new File(filesDir, "base.vhd").toPath(), older);
+			File withFiles = new File(filesDir, "game.vhd");
+			Files.write(withFiles.toPath(), vhdOfBlocks(Arrays.copyOf(older, windows.length), windows, 4, null, ".\\base.vhd"));
+			List<org.dbgl.util.Win9xFiles.Entry> own = org.dbgl.util.Win9xFiles.own(withFiles);
+			assertEquals(own.toString(), 2, own.size());
+			org.dbgl.util.Win9xFiles.Entry changedFile = own.stream().filter(e -> !e.added()).findFirst().orElseThrow();
+			org.dbgl.util.Win9xFiles.Entry addedFile = own.stream().filter(e -> e.added()).findFirst().orElseThrow();
+			assertEquals("MAKER\\SP2\\SP2.EXE", changedFile.path().toUpperCase());
+			assertEquals("MAKER\\SP2\\README.TXT", addedFile.path().toUpperCase());
+			assertEquals("MAKER\\SP2", addedFile.folder().toUpperCase());
+			assertEquals(8, addedFile.size());
+			assertFalse(addedFile.inWindows());
+			File outDir = new File(moved, "out");
+			assertEquals(2, org.dbgl.util.Win9xFiles.copy(withFiles, own, outDir));
+			File copied = new File(outDir, addedFile.path().replace('\\', File.separatorChar));
+			assertEquals("readme\r\n", Files.readString(copied.toPath()));
+			assertEquals(64, org.dbgl.util.Win9xFiles.target(outDir, changedFile.path()).length());
+			assertFalse(new File(copied.getPath() + ".part").exists());
+			// a game that is its Windows unchanged: nothing of its own
+			assertTrue(org.dbgl.util.Win9xFiles.own(game).stream().allMatch(e -> !e.added()));
+			// names of the image a host does not take, and the times of DOS
+			assertEquals("a_b_", org.dbgl.util.Win9xFiles.hostName("a:b?. "));
+			assertEquals("_", org.dbgl.util.Win9xFiles.hostName(".."));
+			assertEquals(java.time.LocalDateTime.of(1998, 6, 11, 22, 22, 0), org.dbgl.util.Win9xFiles.time(((long)(((1998 - 1980) << 9) | (6 << 5) | 11) << 16) | (22 << 11) | (22 << 5)));
+			assertNull(org.dbgl.util.Win9xFiles.time(0));
 
 			// one built on another one built on the base
 			byte[] later = played.clone();
@@ -5541,7 +5584,7 @@ public class Dbgl0102Tests {
 
 	@Test
 	public void testRunIssues() {
-		// alpha 53: lines as DOSBox-X 2026.10.01 writes them (EarthSiege II, TEST19)
+		// alpha 53: lines as DOSBox-X 2026.10.01 writes them
 		List<org.dbgl.util.RunIssues.Issue> found = org.dbgl.util.RunIssues.scan(List.of("LOG: SETUP: mkdir_recursive failed: Permission denied",
 			"LOG: \"\" is not a valid value for variable: enable supermegazeux tweakmode.", "It might now be reset to the default value: ",
 			"LOG: \"\" is not a valid value for variable: enable supermegazeux tweakmode.", "LOG: WinPcap has to be installed for the NE2000 to work.",
@@ -5617,11 +5660,11 @@ public class Dbgl0102Tests {
 		for (org.dbgl.util.Win9x.Shortcut s: r.shortcuts())
 			byName.put(s.name(), s);
 		assertEquals(6, r.shortcuts().size());
-		assertEquals("C:\\SIERRA\\ES2\\ES2.EXE", byName.get("EarthSiege 2").target());
-		assertEquals("Startmenü\\Programme", byName.get("EarthSiege 2").folder());
+		assertEquals("C:\\MAKER\\SP2\\SP2.EXE", byName.get("Star Planet 2").target());
+		assertEquals("Startmenü\\Programme", byName.get("Star Planet 2").folder());
 		assertEquals("D:\\SETUP.EXE", byName.get("CD Game").target());
 		assertTrue(byName.get("Tool").startup());
-		assertFalse(byName.get("EarthSiege 2").startup());
+		assertFalse(byName.get("Star Planet 2").startup());
 		assertEquals(List.of("C:\\TOOLS\\CLOCK.EXE"), r.run());
 		// alpha 55: what it starts by itself, for the profile editor: the startup folder, then WIN.INI
 		List<org.dbgl.util.Win3x.From> starts = org.dbgl.util.Win9x.startedFrom(r);
@@ -5635,7 +5678,7 @@ public class Dbgl0102Tests {
 			byKey.put(p.key(), String.valueOf(p.args()[0]));
 		// the programs of Windows itself (Editor, Zubehör) and documents (Readme) are left out; D: (the CD) counts as there
 		assertEquals(java.util.Set.of("win9xstartup", "win9xprograms", "win9xgone"), byKey.keySet());
-		assertTrue(byKey.get("win9xprograms"), byKey.get("win9xprograms").contains("EarthSiege 2 (C:\\SIERRA\\ES2\\ES2.EXE)"));
+		assertTrue(byKey.get("win9xprograms"), byKey.get("win9xprograms").contains("Star Planet 2 (C:\\MAKER\\SP2\\SP2.EXE)"));
 		assertTrue(byKey.get("win9xprograms").contains("CD Game"));
 		assertFalse(byKey.get("win9xprograms").contains("Editor"));
 		assertFalse(byKey.get("win9xprograms").contains("Readme"));

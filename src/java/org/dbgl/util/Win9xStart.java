@@ -94,9 +94,22 @@ public final class Win9xStart {
 		return notes(game).getProperty(AUTOSTART);
 	}
 
+	/** something else DBGL noted for the game, null if nothing */
+	public static String note(File game, String key) {
+		return notes(game).getProperty(key);
+	}
+
+	public static void setNote(File game, String key, String value) throws IOException {
+		setProperty(game, key, value);
+	}
+
 	public static void setAutostart(File game, String link) throws IOException {
+		setProperty(game, AUTOSTART, link);
+	}
+
+	private static void setProperty(File game, String key, String link) throws IOException {
 		Properties p = notes(game);
-		p.setProperty(AUTOSTART, StringUtils.defaultString(link));
+		p.setProperty(key, StringUtils.defaultString(link));
 		try (java.io.Writer out = Files.newBufferedWriter(notesOf(game).toPath(), StandardCharsets.UTF_8)) {
 			p.store(out, null);
 		}

@@ -1,0 +1,239 @@
+/*
+ *  Copyright (C) 2026  mrmercy82 (DBGL Extended Edition, written with the help of AI)
+ *  Part of a modified version of DBGL, Copyright (C) 2006-2025  Ronald Blankendaal
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ */
+package org.dbgl.util;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.attribute.FileTime;
+import java.time.DateTimeException;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import org.dbgl.util.fat.BlockDevice;
+import org.dbgl.util.fat.FatFileSystem;
+import org.dbgl.util.fat.FatLfnDirectory;
+import org.dbgl.util.fat.FatLfnDirectoryEntry;
+import org.dbgl.util.fat.VhdDisk;
+
+
+/**
+ * alpha 58: the files of a Windows 95/98 game: what the hard disk file of the game holds that the Windows it is built on does
+ * not - files the game added (its program, its savegames) and files it changed - and copying them out to a folder of the
+ * host. Reading only: neither file is written to. A file counts as changed if its entry in its folder differs from the one
+ * in the Windows below (size, place or time of the last writing).
+ */
+public final class Win9xFiles {
+
+	private static final int MAX_DEPTH = 24, MAX_FILES = 200000;
+	private static final String SWAP = "win386.swp";
+
+	/**
+	 * @param path      in the image, with backslashes and the long names, without the drive ("GAMES\\Game\\SAVE1.DAT")
+	 * @param time      of the last writing, null if the image notes none that is a date
+	 * @param added     not in the Windows below at all (else: changed)
+	 * @param inWindows in the folder of Windows itself
+	 */
+	public record Entry(String path, long size, LocalDateTime time, boolean added, boolean inWindows) {
+
+		public String name() {
+			return path.substring(path.lastIndexOf('\\') + 1);
+		}
+
+		public String folder() {
+			int i = path.lastIndexOf('\\');
+			return i < 0 ? "": path.substring(0, i);
+		}
+	}
+
+	private Win9xFiles() {
+	}
+
+	public static LocalDateTime time(long dos) {
+		int date = (int)(dos >>> 16), time = (int)(dos & 0xFFFF);
+		try {
+			return LocalDateTime.of(1980 + (date >>> 9), (date >>> 5) & 15, date & 31, time >>> 11, (time >>> 5) & 63, Math.min(59, (time & 31) * 2));
+		} catch (DateTimeException e) {
+			return null;
+		}
+	}
+
+	/** the name of an entry: its long one, else its short one as DOS shows it ("README.TXT") */
+	static String name(FatLfnDirectoryEntry e) {
+		String raw = e.getName(), plain = e.getShortNameAsString();
+		if (!raw.equals(plain))
+			return raw;
+		String main = (plain.length() > 8 ? plain.substring(0, 8): plain).trim(), ext = plain.length() > 8 ? plain.substring(8).trim(): "";
+		return ext.isEmpty() ? main: main + '.' + ext;
+	}
+
+	private static String key(FatLfnDirectoryEntry e) {
+		return name(e).toLowerCase(Locale.ROOT);
+	}
+
+	private static boolean dots(FatLfnDirectoryEntry e) {
+		String n = e.getShortNameAsString().trim();
+		return n.equals(".") || n.equals("..");
+	}
+
+	private static Map<String, FatLfnDirectoryEntry> entries(FatLfnDirectory dir) {
+		Map<String, FatLfnDirectoryEntry> result = new HashMap<>();
+		if (dir != null)
+			for (Iterator<FatLfnDirectoryEntry> it = dir.iterator(); it.hasNext();) {
+				FatLfnDirectoryEntry e = it.next();
+				if (!e.isDeleted() && !dots(e) && (e.isFile() || e.isDirectory()))
+					result.putIfAbsent(key(e), e);
+			}
+		return result;
+	}
+
+	private static void walk(FatLfnDirectory mine, FatLfnDirectory below, String path, int depth, String windir, List<Entry> result) throws IOException {
+		if ((depth > MAX_DEPTH) || (result.size() >= MAX_FILES))
+			return;
+		Map<String, FatLfnDirectoryEntry> known = entries(below);
+		for (Iterator<FatLfnDirectoryEntry> it = mine.iterator(); it.hasNext();) {
+			FatLfnDirectoryEntry e = it.next();
+			if (e.isDeleted() || dots(e))
+				continue;
+			String full = path.isEmpty() ? name(e): path + '\\' + name(e);
+			FatLfnDirectoryEntry was = known.get(key(e));
+			if (e.isDirectory()) {
+				FatLfnDirectory sub;
+				try {
+					sub = e.getDirectory();
+				} catch (IOException | RuntimeException ex) {
+					continue; // a folder that cannot be read: left out
+				}
+				FatLfnDirectory subBelow = null;
+				if ((was != null) && was.isDirectory())
+					try {
+						subBelow = was.getDirectory();
+					} catch (IOException | RuntimeException ex) {
+						// as if it was not there
+					}
+				walk(sub, subBelow, full, depth + 1, windir, result);
+			} else if (e.isFile()) {
+				if ((depth == 0) && name(e).equalsIgnoreCase(SWAP))
+					continue;
+				boolean added = (was == null) || !was.isFile();
+				if (added || (was.getLength() != e.getLength()) || (was.getStartCluster() != e.getStartCluster()) || (was.getDosTime() != e.getDosTime())) {
+					String lower = full.toLowerCase(Locale.ROOT), win = windir.toLowerCase(Locale.ROOT);
+					if (lower.equals(win + '\\' + SWAP))
+						continue; // the swap file of Windows
+					result.add(new Entry(full, e.getLength(), time(e.getDosTime()), added, lower.startsWith(win + '\\')));
+				}
+			}
+		}
+	}
+
+	/**
+	 * The files the game added or changed, in the order of the image.
+	 *
+	 * @param game its hard disk file; next to it the one of its Windows (Win9xSetup.BASE)
+	 * @throws IOException if one of the two cannot be read
+	 */
+	public static List<Entry> own(File game) throws IOException {
+		File base = new File(game.getParentFile(), Win9xSetup.BASE);
+		List<Entry> result = new ArrayList<>();
+		BlockDevice mine = VhdDisk.open(game);
+		try {
+			BlockDevice below = VhdDisk.open(base);
+			try {
+				FatLfnDirectory root = new FatFileSystem(mine).getRoot();
+				walk(root, new FatFileSystem(below).getRoot(), "", 0, Win9x.windowsDir(root), result);
+			} catch (RuntimeException e) {
+				throw new IOException(e);
+			} finally {
+				below.close();
+			}
+		} finally {
+			mine.close();
+		}
+		return result;
+	}
+
+	/** a name of the image as a name of the host: without what a host does not take in names */
+	public static String hostName(String name) {
+		String n = name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").replaceAll("[. ]+$", "");
+		return (n.isEmpty() || n.equals(".") || n.equals("..")) ? "_": n;
+	}
+
+	public static File target(File dir, String path) {
+		File f = dir;
+		for (String part: path.split("\\\\"))
+			f = new File(f, hostName(part));
+		return f;
+	}
+
+	/**
+	 * Copies files of the game into a folder of the host, each under its folders of the image; files already there are
+	 * replaced.
+	 *
+	 * @return the number of files copied (a file no longer in the image is left out)
+	 */
+	public static int copy(File game, List<Entry> files, File dir) throws IOException {
+		int done = 0;
+		BlockDevice disk = VhdDisk.open(game);
+		try {
+			FatLfnDirectory root = new FatFileSystem(disk).getRoot();
+			for (Entry entry: files) {
+				FatLfnDirectory at = root;
+				FatLfnDirectoryEntry found = null;
+				String[] parts = entry.path().split("\\\\");
+				for (int i = 0; (i < parts.length) && (at != null); i++) {
+					found = null;
+					for (Iterator<FatLfnDirectoryEntry> it = at.iterator(); it.hasNext();) {
+						FatLfnDirectoryEntry e = it.next();
+						if (!e.isDeleted() && name(e).equalsIgnoreCase(parts[i])) {
+							found = e;
+							break;
+						}
+					}
+					at = ((found != null) && found.isDirectory() && (i < parts.length - 1)) ? found.getDirectory(): null;
+				}
+				if ((found == null) || !found.isFile())
+					continue;
+				File out = target(dir, entry.path());
+				Files.createDirectories(out.getParentFile().toPath());
+				File part = new File(out.getPath() + ".part");
+				try (OutputStream os = Files.newOutputStream(part.toPath())) {
+					found.copyTo(os);
+				} catch (IOException | RuntimeException e) {
+					Files.deleteIfExists(part.toPath());
+					throw (e instanceof IOException io) ? io: new IOException(entry.path(), e);
+				}
+				Files.move(part.toPath(), out.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+				if (entry.time() != null)
+					Files.setLastModifiedTime(out.toPath(), FileTime.from(entry.time().atZone(ZoneId.systemDefault()).toInstant()));
+				done++;
+			}
+		} catch (RuntimeException e) {
+			throw new IOException(e);
+		} finally {
+			disk.close();
+		}
+		return done;
+	}
+}

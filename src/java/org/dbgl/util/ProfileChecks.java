@@ -709,7 +709,7 @@ public final class ProfileChecks {
 			else
 				result.add(new Problem(ri.key(), ri.args().toArray()));
 		// alpha 53: a hard disk image the system in it cannot write to (write protected, or no right to change it): Windows 95
-		// and DOS then report write errors and ScanDisk runs at every start (TEST19, EarthSiege II)
+		// and DOS then report write errors and ScanDisk runs at every start
 		for (Mount m: netto)
 			if ((m instanceof org.dbgl.model.conf.mount.ImageMount im) && !m.isUnmounted()
 					&& ("hdd".equalsIgnoreCase(StringUtils.defaultString(m.getMountAs())) || (m.getDrive() == '2') || (m.getDrive() == '3')))

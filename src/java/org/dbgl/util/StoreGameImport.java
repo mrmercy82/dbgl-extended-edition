@@ -180,7 +180,7 @@ public final class StoreGameImport {
 		return gameDir.getAbsolutePath().toLowerCase(Locale.ROOT).replace('\\', '/').contains("/steamapps/") ? "Steam": "DOSBox";
 	}
 
-	/** "Duke_Nukem_3D" or "duke-nukem-3d" -> "Duke Nukem 3D", "earthsiege ii" -> "Earthsiege II" */
+	/** "Duke_Nukem_3D" or "duke-nukem-3d" -> "Duke Nukem 3D", "store game ii" -> "Store Game II" */
 	static String titleOf(String folder) {
 		String t = folder.replace('_', ' ').replace('-', ' ').replaceAll("\\s+", " ").trim();
 		StringBuilder b = new StringBuilder();
