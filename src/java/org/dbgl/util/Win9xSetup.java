@@ -389,7 +389,10 @@ public final class Win9xSetup {
 	 * memory, the mouse caught by the window, video memory, and the Sound Blaster 16 Windows finds by itself (Plug and Play)
 	 */
 	static final String[][] SETTINGS = {{"dosbox", "memsize", "128"}, {"sdl", "autolock", "true"}, {"video", "vmemsize", "8"}, {"dosbox", "vmemsize", "8"},
-		{"sblaster", "sbtype", "sb16vibra"}};
+		{"sblaster", "sbtype", "sb16vibra"},
+		// no welcome text of DOSBox-X and no wait at its logo: the profile starts Windows at once, and a part of that text
+		// stayed on the screen for seconds while the CD started
+		{"dosbox", "startbanner", "false"}, {"dosbox", "fastbioslogo", "true"}};
 
 	/**
 	 * For DOSBox-X in any case: the switches the disk driver of Windows needs, the time a CD takes to be there, and no picture

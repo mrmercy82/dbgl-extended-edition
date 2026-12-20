@@ -3806,6 +3806,8 @@ public class Dbgl0102Tests {
 			assertEquals("pentium_mmx", c.getValue("cpu", "cputype"));
 			assertEquals("true", c.getValue("ide, primary", "int13fakev86io"));
 			assertEquals("8", c.getValue("video", "vmemsize"));
+			assertEquals("false", c.getValue("dosbox", "startbanner"));
+			assertEquals("true", c.getValue("dosbox", "fastbioslogo"));
 			// DOSBox-X whose configuration file does not list the switches for the disk driver (the file that comes with it):
 			// written into the profile all the same, and kept when the profile is read and written again
 			File bareDir = new File(dir, "bare");
