@@ -3817,6 +3817,27 @@ public class Dbgl0102Tests {
 			} finally {
 				dyn.close();
 			}
+			// what DBGL knows of the Windows of a game: the shortcuts the game added to those of its Windows, each as Windows
+			// names its file, and whether DBGLSET was run there. Here the "Windows" is an empty disk and the game brought all
+			File emptyDir = new File(moved, "WINX");
+			assertTrue(emptyDir.mkdirs());
+			byte[] nothing = new byte[windows.length + 512];
+			System.arraycopy(fixed, windows.length, nothing, windows.length, 512);
+			Files.write(new File(emptyDir, "base.vhd").toPath(), nothing);
+			File all = new File(emptyDir, "all.vhd");
+			Files.write(all.toPath(), vhdOfBlocks(new byte[windows.length], windows, 4, null, ".\\base.vhd"));
+			org.dbgl.util.Win9xStart.Inside inside = org.dbgl.util.Win9xStart.inside(all);
+			assertNotNull(inside);
+			assertFalse(inside.setUp());
+			assertEquals("WINDOWS", inside.windir().toUpperCase());
+			assertFalse(inside.shortcuts().isEmpty());
+			assertTrue(inside.shortcuts().stream().noneMatch(sc -> sc.startup()));
+			String aLink = inside.link(inside.shortcuts().get(0));
+			assertTrue(aLink, aLink.toUpperCase().startsWith("C:\\WINDOWS\\") && aLink.endsWith(".lnk") && !aLink.contains("\\\\"));
+			// the same game on the Windows it really came from: nothing of its own
+			assertTrue(org.dbgl.util.Win9xStart.inside(game).shortcuts().isEmpty());
+			assertNull(org.dbgl.util.Win9xStart.inside(orphan));
+
 			// one built on another one built on the base
 			byte[] later = played.clone();
 			Arrays.fill(later, 100 * 512, 101 * 512, (byte)7);
@@ -3830,6 +3851,101 @@ public class Dbgl0102Tests {
 		} finally {
 			org.apache.commons.io.FileUtils.deleteQuietly(dir);
 			org.apache.commons.io.FileUtils.deleteQuietly(moved);
+		}
+	}
+
+	@Test
+	public void testWin9xStart() throws Exception {
+		// alpha 58: the floppy disk DBGL hands to the Windows of a game, and the scripts on it
+		java.util.Map<String, byte[]> files = new java.util.LinkedHashMap<>();
+		byte[] big = new byte[5000];
+		for (int i = 0; i < big.length; i++)
+			big[i] = (byte)(i * 7);
+		files.put("DBGLSET.VBS", "one\r\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+		files.put("BIG.BIN", big);
+		files.put("EMPTY.TXT", new byte[0]);
+		byte[] image = org.dbgl.util.FloppyWriter.fat12(files, "DBGL");
+		assertEquals(1474560, image.length);
+		assertTrue(org.dbgl.util.FloppyImage.plausible(Arrays.copyOf(image, 512), image.length));
+		org.dbgl.util.FloppyImage read = org.dbgl.util.FloppyImage.of(image);
+		assertEquals(List.of("DBGLSET.VBS", "BIG.BIN", "EMPTY.TXT"), read.files().stream().map(e -> e.path()).toList());
+		for (org.dbgl.util.FloppyImage.Entry e: read.files())
+			org.junit.Assert.assertArrayEquals(e.path(), files.get(e.path()), read.read(e));
+		assertEquals(java.time.LocalDate.now().getYear(), read.files().get(0).year());
+		// the generic reader of FAT images takes it too, and both tables are the same
+		File dir = Files.createTempDirectory("dbglw9start").toFile();
+		try {
+			File img = new File(dir, "a.img");
+			Files.write(img.toPath(), image);
+			org.dbgl.util.fat.FileDisk disk = new org.dbgl.util.fat.FileDisk(img);
+			try {
+				org.dbgl.util.fat.FatLfnDirectory root = new org.dbgl.util.fat.FatFileSystem(disk).getRoot();
+				List<String> names = new java.util.ArrayList<>();
+				for (java.util.Iterator<org.dbgl.util.fat.FatLfnDirectoryEntry> it = root.iterator(); it.hasNext();)
+					names.add(it.next().getName());
+				assertTrue(names.toString(), names.stream().anyMatch(n -> n.replace(" ", "").replace(".", "").equalsIgnoreCase("BIGBIN")) && names.stream().anyMatch(n -> n.replace(" ", "").replace(".", "").equalsIgnoreCase("DBGLSETVBS"))); // short names as the entry has them
+			} finally {
+				disk.close();
+			}
+			org.junit.Assert.assertArrayEquals(Arrays.copyOfRange(image, 512, 512 + 9 * 512), Arrays.copyOfRange(image, 512 + 9 * 512, 512 + 18 * 512));
+			try {
+				org.dbgl.util.FloppyWriter.fat12(java.util.Map.of("too long name.txt", new byte[1]), "X");
+				fail("a name that is none for a floppy disk was taken");
+			} catch (IllegalArgumentException e) {
+				// as it should
+			}
+			try {
+				org.dbgl.util.FloppyWriter.fat12(java.util.Map.of("HUGE.BIN", new byte[1474560]), "X");
+				fail("more than fits was taken");
+			} catch (IllegalArgumentException e) {
+				// as it should
+			}
+
+			// the names next to the hard disk file of the game, and the choice noted there
+			File game = new File(dir, "commandconquer.vhd");
+			assertEquals("commandconquer-a.img", org.dbgl.util.Win9xStart.floppyOf(game).getName());
+			assertEquals("commandconquer.dbgl", org.dbgl.util.Win9xStart.notesOf(game).getName());
+			assertNull(org.dbgl.util.Win9xStart.autostart(game)); // not chosen yet
+			String link = "C:\\WINDOWS\\Startmen\u00fc\\Programme\\Westwood\\C&C \"Gold\".lnk";
+			org.dbgl.util.Win9xStart.setAutostart(game, link);
+			assertEquals(link, org.dbgl.util.Win9xStart.autostart(game));
+			org.dbgl.util.Win9xStart.setAutostart(game, null);
+			assertEquals("", org.dbgl.util.Win9xStart.autostart(game)); // chosen: none
+
+			// the scripts: quotes doubled, lines joined, the names as given
+			assertEquals("\"a \"\"b\"\"\" & vbCrLf & \"c\"", org.dbgl.util.Win9xStart.vbs("a \"b\"\nc"));
+			String run = org.dbgl.util.Win9xStart.runScript(link);
+			assertTrue(run, run.contains(".Run \"\"\"\" & \"C:\\WINDOWS\\Startmen\u00fc\\Programme\\Westwood\\C&C \"\"Gold\"\".lnk\" & \"\"\"\", 1, False\r\n"));
+			String set = org.dbgl.util.Win9xStart.setupScript("Windows: beenden?", "Fertig.\n\"Windows beenden\" liegt auf dem Desktop.");
+			assertTrue(set, set.contains("CreateTextFile(w & \"\\DBGLGO.VBS\", True)"));
+			assertTrue(set, set.contains("t.WriteLine \"If f.FileExists(\"\"A:\\DBGLRUN.VBS\"\") Then CreateObject(\"\"WScript.Shell\"\").Run \"\"wscript.exe A:\\DBGLRUN.VBS\"\", 1, False\""));
+			assertTrue(set, set.contains("s.SpecialFolders(\"Startup\") & \"\\DBGL.lnk\""));
+			assertTrue(set, set.contains("s.SpecialFolders(\"Desktop\") & \"\\\" & \"Windows  beenden\" & \".lnk\")")); // no characters a file name cannot have
+			assertTrue(set, set.contains("MsgBox \"Fertig.\" & vbCrLf & \"\"\"Windows beenden\"\" liegt auf dem Desktop.\", 64, \"DBGL\""));
+			for (String line: set.split("\r\n")) // every line has its quotes in pairs
+				assertEquals(line, 0, line.chars().filter(c -> c == '"').count() % 2);
+
+			// the floppy disk of a game: the setup always, the start only with a shortcut chosen; in the characters of its Windows
+			String[] texts = {"Windows beenden", "Fertig: \u201eWindows beenden\u201c liegt auf dem Desktop."};
+			org.dbgl.util.Win9xStart.writeFloppy(game, link, "de", texts);
+			org.dbgl.util.FloppyImage withStart = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
+			assertEquals(List.of("DBGLSET.VBS", "DBGLRUN.VBS"), withStart.files().stream().map(e -> e.path()).toList());
+			String onDisk = new String(withStart.read(withStart.files().get(1)), "windows-1252");
+			assertTrue(onDisk, onDisk.contains("Startmen\u00fc"));
+			assertTrue(new String(withStart.read(withStart.files().get(0)), "windows-1252").contains("\u201eWindows beenden\u201c"));
+			org.dbgl.util.Win9xStart.writeFloppy(game, "", "de", texts);
+			assertEquals(List.of("DBGLSET.VBS"), org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game)).files().stream().map(e -> e.path()).toList());
+			assertFalse(new File(org.dbgl.util.Win9xStart.floppyOf(game).getPath() + ".part").exists());
+			// texts a Windows of that language cannot show: English instead
+			org.dbgl.util.Win9xStart.writeFloppy(game, null, "de", new String[] {"\u30b7\u30e3\u30c3\u30c8\u30c0\u30a6\u30f3", "\u5b8c\u4e86"});
+			org.dbgl.util.FloppyImage english = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
+			assertTrue(new String(english.read(english.files().get(0)), "windows-1252").contains("\"Shut down Windows\" & \".lnk\""));
+			assertEquals("windows-1250", org.dbgl.util.Win9xStart.charset("pl").name());
+			assertEquals("windows-1251", org.dbgl.util.Win9xStart.charset("ru").name());
+			assertEquals("windows-1252", org.dbgl.util.Win9xStart.charset("pt_BR").name());
+			assertEquals("windows-1252", org.dbgl.util.Win9xStart.charset(null).name());
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
 		}
 	}
 

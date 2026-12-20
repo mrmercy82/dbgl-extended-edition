@@ -1,0 +1,255 @@
+/*
+ *  Copyright (C) 2026  mrmercy82 (DBGL Extended Edition, written with the help of AI)
+ *  Part of a modified version of DBGL, Copyright (C) 2006-2025  Ronald Blankendaal
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ */
+package org.dbgl.util;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Properties;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.apache.commons.lang3.StringUtils;
+import org.dbgl.util.fat.BlockDevice;
+import org.dbgl.util.fat.FatFileSystem;
+import org.dbgl.util.fat.FatLfnDirectory;
+import org.dbgl.util.fat.FatLfnDirectoryEntry;
+import org.dbgl.util.fat.VhdDisk;
+
+
+/**
+ * alpha 58: starting the game of a Windows 95/98 profile from DBGL. DBGL does not write into the hard disk file of the
+ * game; it hands Windows a floppy disk (drive A, an image next to the file of the game, written anew at each start):
+ *
+ * - DBGLSET.VBS, run once by the user in that Windows: it puts a small script into the Windows folder and a shortcut to
+ * it into the startup folder, and a shortcut on the desktop that shuts Windows down.
+ * - DBGLRUN.VBS, there only when the profile is started to play: the script of the startup folder runs it, and it starts
+ * the shortcut of the start menu the user chose in DBGL. With "Run setup" it is left out: Windows comes up to its desktop.
+ *
+ * Tried by hand before (2026-12-20, Windows 98 SE in DOSBox-X 2026.12.01): a file on A: is run from the startup folder, a
+ * Windows without it comes up as usual, the script creates the shortcut, the shortcut shuts Windows down and DOSBox-X
+ * closes. Waiting for the end of a game and shutting down then was dropped: START /W returns when a game starts a second
+ * program, and the shutdown ran into the starting game.
+ */
+public final class Win9xStart {
+
+	public static final String RUN = "DBGLRUN.VBS", SET = "DBGLSET.VBS", STUB = "DBGLGO.VBS";
+	/** in the notes of a game: the shortcut to start, as Windows names it ("C:\WINDOWS\...\Game.lnk"); empty: none */
+	static final String AUTOSTART = "autostart";
+
+	private Win9xStart() {
+	}
+
+	private static String stem(File game) {
+		String name = game.getName();
+		return name.toLowerCase(Locale.ROOT).endsWith(".vhd") ? name.substring(0, name.length() - 4): name;
+	}
+
+	/** the floppy disk of a game: next to its hard disk file, named like it with "-a" */
+	public static File floppyOf(File game) {
+		return new File(game.getParentFile(), stem(game) + "-a.img");
+	}
+
+	/** what DBGL notes for a game, next to its hard disk file */
+	public static File notesOf(File game) {
+		return new File(game.getParentFile(), stem(game) + ".dbgl");
+	}
+
+	private static Properties notes(File game) {
+		Properties p = new Properties();
+		File f = notesOf(game);
+		if (f.isFile())
+			try (java.io.Reader in = Files.newBufferedReader(f.toPath(), StandardCharsets.UTF_8)) {
+				p.load(in);
+			} catch (IOException | IllegalArgumentException e) {
+				// as if nothing was noted
+			}
+		return p;
+	}
+
+	/** the shortcut DBGL starts in the Windows of the game: null if not chosen yet, "" for none */
+	public static String autostart(File game) {
+		return notes(game).getProperty(AUTOSTART);
+	}
+
+	public static void setAutostart(File game, String link) throws IOException {
+		Properties p = notes(game);
+		p.setProperty(AUTOSTART, StringUtils.defaultString(link));
+		try (java.io.Writer out = Files.newBufferedWriter(notesOf(game).toPath(), StandardCharsets.UTF_8)) {
+			p.store(out, null);
+		}
+	}
+
+	/** the character set a Windows 95/98 of a language reads its scripts in (its ANSI code page) */
+	public static Charset charset(String language) {
+		String l = StringUtils.defaultString(language).toLowerCase(Locale.ROOT);
+		String name = Set.of("pl", "cs", "sk", "sl", "hu", "hr", "ro").contains(l) ? "windows-1250"
+				: Set.of("ru", "uk", "bg").contains(l) ? "windows-1251": l.equals("el") ? "windows-1253": l.equals("tr") ? "windows-1254": "windows-1252";
+		try {
+			return Charset.forName(name);
+		} catch (RuntimeException e) {
+			return StandardCharsets.ISO_8859_1;
+		}
+	}
+
+	/** a text as a string of VBScript, its lines joined by vbCrLf */
+	public static String vbs(String text) {
+		return List.of(text.split("\\R", -1)).stream().map(l -> '"' + l.replace("\"", "\"\"") + '"').collect(Collectors.joining(" & vbCrLf & "));
+	}
+
+	/**
+	 * The script the user runs once in the Windows of the game.
+	 *
+	 * @param shutdown the name of the shortcut on the desktop that shuts Windows down
+	 * @param done     what the script says at its end
+	 */
+	public static String setupScript(String shutdown, String done) {
+		String name = shutdown.replaceAll("[\\\\/:*?\"<>|]", " ").strip();
+		return String.join("\r\n", "' DBGL: sets up this Windows for games started from DBGL. To be run once in this Windows.", "Set s = CreateObject(\"WScript.Shell\")",
+			"Set f = CreateObject(\"Scripting.FileSystemObject\")", "w = s.ExpandEnvironmentStrings(\"%WINDIR%\")", "Set t = f.CreateTextFile(w & \"\\" + STUB + "\", True)",
+			"t.WriteLine \"On Error Resume Next\"", "t.WriteLine \"Set f = CreateObject(\"\"Scripting.FileSystemObject\"\")\"",
+			"t.WriteLine \"If f.FileExists(\"\"A:\\" + RUN + "\"\") Then CreateObject(\"\"WScript.Shell\"\").Run \"\"wscript.exe A:\\" + RUN + "\"\", 1, False\"", "t.Close",
+			"Set l = s.CreateShortcut(s.SpecialFolders(\"Startup\") & \"\\DBGL.lnk\")", "l.TargetPath = \"wscript.exe\"", "l.Arguments = \"\"\"\" & w & \"\\" + STUB + "\"\"\"", "l.Save",
+			"Set l = s.CreateShortcut(s.SpecialFolders(\"Desktop\") & \"\\\" & " + vbs(name) + " & \".lnk\")", "l.TargetPath = \"rundll32.exe\"",
+			"l.Arguments = \"shell32.dll,SHExitWindowsEx 1\"", "l.IconLocation = \"shell32.dll,27\"", "l.Save", "MsgBox " + vbs(done) + ", 64, \"DBGL\"", "");
+	}
+
+	/** the script that starts the shortcut (or program) of the game */
+	public static String runScript(String link) {
+		return String.join("\r\n", "' DBGL: starts the game of this profile. Written anew at each start.", "CreateObject(\"WScript.Shell\").Run \"\"\"\" & " + vbs(link) + " & \"\"\"\", 1, False", "");
+	}
+
+	/**
+	 * The floppy disk of a game, written anew.
+	 *
+	 * @param link     the shortcut to start, null or empty for none (Windows comes up to its desktop)
+	 * @param language of the Windows, for the characters of its scripts
+	 * @param texts    {name of the shortcut that shuts Windows down, what the setup says at its end}, in the language of
+	 *                 DBGL; if that Windows cannot show one of them, both in English
+	 */
+	public static void writeFloppy(File game, String link, String language, String[] texts) throws IOException {
+		Charset cs = charset(language);
+		String shutdown = texts[0], done = texts[1];
+		if (!cs.newEncoder().canEncode(shutdown) || !cs.newEncoder().canEncode(done)) {
+			shutdown = "Shut down Windows";
+			done = "DBGL is set up in this Windows.\n\nFrom now on DBGL starts the game by itself.\nTo shut Windows down use \"" + shutdown + "\" on the desktop.";
+		}
+		Map<String, byte[]> files = new LinkedHashMap<>();
+		files.put(SET, setupScript(shutdown, done).getBytes(cs));
+		if (StringUtils.isNotBlank(link))
+			files.put(RUN, runScript(link).getBytes(cs));
+		File floppy = floppyOf(game), part = new File(floppy.getPath() + ".part");
+		Files.write(part.toPath(), FloppyWriter.fat12(files, "DBGL"));
+		Files.move(part.toPath(), floppy.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+	}
+
+	/** the line of a profile that puts the floppy disk of the game into drive A */
+	public static String mountLine(String floppy) {
+		return "imgmount a \"" + floppy + "\" -t floppy";
+	}
+
+	/** whether the profile has the floppy disk of its game in drive A (profiles from before DBGL wrote one have not) */
+	public static boolean mountsFloppy(org.dbgl.model.aggregate.Profile profile, File game) {
+		try {
+			File floppy = floppyOf(game).getCanonicalFile();
+			for (org.dbgl.model.conf.mount.Mount m: profile.getNettoMountingPoints())
+				if ((m instanceof org.dbgl.model.conf.mount.ImageMount im) && !m.isUnmounted() && (Character.toUpperCase(m.getDrive()) == 'A'))
+					for (File f: im.getCanonicalImgPaths())
+						if (f.getCanonicalFile().equals(floppy))
+							return true;
+		} catch (IOException | RuntimeException e) {
+			// not to be told: as if not
+		}
+		return false;
+	}
+
+	/** the texts of the setup script in the language of DBGL: the name of the shortcut that shuts Windows down, and what the script says at its end */
+	public static String[] texts() {
+		org.dbgl.service.ITextService text = org.dbgl.service.TextService.getInstance();
+		String shutdown = text.get("dialog.win9xstart.shutdown");
+		return new String[] {shutdown, text.get("dialog.win9xstart.setupdone", new Object[] {shutdown})};
+	}
+
+	/**
+	 * Before a profile starts: if it is a game on a Windows 95/98 with its floppy disk in drive A, the disk is written anew -
+	 * with the program to start, or without for "Run setup". A disk that cannot be written (the game still runs) stays.
+	 */
+	public static void prepare(org.dbgl.model.aggregate.Profile profile, boolean play) {
+		File game = Win9xSetup.gameOf(profile);
+		if ((game == null) || !mountsFloppy(profile, game))
+			return;
+		try {
+			writeFloppy(game, play ? autostart(game): null, Win9xSetup.info(new File(game.getParentFile(), Win9xSetup.BASE))[1], texts());
+		} catch (IOException | RuntimeException e) {
+			// the disk as it was
+		}
+	}
+
+	/** what DBGL knows of the Windows of a game by looking into its hard disk file */
+	public record Inside(boolean setUp, String windir, List<Win9x.Shortcut> shortcuts) {
+
+		/** a shortcut as Windows names its file */
+		public String link(Win9x.Shortcut s) {
+			return "C:\\" + windir + "\\" + (s.folder().isEmpty() ? "": s.folder() + "\\") + s.name() + ".lnk";
+		}
+	}
+
+	/**
+	 * Looks into the Windows of a game: whether DBGLSET was run in it (its script is in the Windows folder), and the
+	 * shortcuts the game added to those of the Windows it is built on (the candidates for "start this program").
+	 *
+	 * @return null if the file cannot be read
+	 */
+	public static Inside inside(File game) {
+		Win9x.Report mine = Win9x.read(game);
+		if (mine == null)
+			return null;
+		String windir = "WINDOWS";
+		boolean setUp = false;
+		try {
+			BlockDevice disk = VhdDisk.open(game);
+			try {
+				FatLfnDirectory root = new FatFileSystem(disk).getRoot();
+				windir = Win9x.windowsDir(root);
+				FatLfnDirectoryEntry win = Win9x.find(root, windir);
+				setUp = (win != null) && win.isDirectory() && (Win9x.find(win.getDirectory(), STUB) != null);
+			} finally {
+				disk.close();
+			}
+		} catch (IOException | RuntimeException e) {
+			// as far as it was read
+		}
+		Set<String> ofWindows = new java.util.HashSet<>();
+		File base = new File(game.getParentFile(), Win9xSetup.BASE);
+		Win9x.Report windows = Win9xSetup.isBase(base) ? Win9x.read(base): null;
+		if (windows != null)
+			windows.shortcuts().forEach(s -> ofWindows.add((s.folder() + '\\' + s.name()).toLowerCase(Locale.ROOT)));
+		List<Win9x.Shortcut> own = new ArrayList<>();
+		for (Win9x.Shortcut s: mine.shortcuts())
+			if (!s.startup() && !ofWindows.contains((s.folder() + '\\' + s.name()).toLowerCase(Locale.ROOT)) && !s.target().toLowerCase(Locale.ROOT).contains("rundll32"))
+				own.add(s);
+		return new Inside(setUp, windir, own);
+	}
+}

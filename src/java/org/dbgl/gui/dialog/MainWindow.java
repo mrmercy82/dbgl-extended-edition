@@ -3972,6 +3972,16 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 							}
 						}).build();
 					}
+					java.io.File win9xGame = win9xGame(prof);
+					if (win9xGame != null) { // alpha 58: its Windows without the game, and which program DBGL starts in it
+						MenuItem_.on(menu).pos(0).key("dialog.main.profile.win9xstart").image(ImageService.IMG_SETUP).listen(new SelectionAdapter() {
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								chooseWin9xStart(prof, win9xGame);
+							}
+						}).build();
+						MenuItem_.on(menu).pos(0).key("dialog.main.profile.setup").image(ImageService.IMG_SETUP).listen(setupProfAdapter).build();
+					}
 					if (prof.hasSetup()) {
 						if (dbversionsList_.size() > 1)
 							MenuItem_.on(menu).pos(0).key("dialog.main.profile.setupwith").image(ImageService.IMG_SETUP).build().setMenu(createDosboxVersionsSubmenu(menu, ProfileRunMode.SETUP, false));
@@ -4911,7 +4921,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				displayPlayInfo(prof);
 			}
 			if (!setupToolItem_.isDisposed())
-				setupToolItem_.setEnabled(prof.hasSetup());
+				setupToolItem_.setEnabled(prof.hasSetup() || (win9xGame(prof) != null)); // alpha 58: a game on a Windows 95/98: its Windows without the game
 		}
 		if (forceRefresh)
 			profileTable_.redraw();
@@ -7306,11 +7316,62 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		}
 	}
 
+	/**
+	 * alpha 58: the hard disk file of the profile if it is a game on a Windows 95/98, else null. Asked for often (the
+	 * buttons follow the selection): only looked for at all while there is such a Windows in dosroot.
+	 */
+	private java.io.File win9xGame(Profile prof) {
+		long now = System.currentTimeMillis();
+		if (now - win9xSeenAt_ > 5000) {
+			win9xAny_ = !org.dbgl.util.Win9xSetup.bases(org.dbgl.service.FileLocationService.getInstance().getDosroot()).isEmpty();
+			win9xSeenAt_ = now;
+		}
+		return win9xAny_ && (prof != null) ? org.dbgl.util.Win9xSetup.gameOf(prof): null;
+	}
+
+	private long win9xSeenAt_;
+	private boolean win9xAny_;
+
+	/** alpha 58: "Windows 95/98: program to start..." for the profile of a game on a Windows 95/98 */
+	private void chooseWin9xStart(Profile prof, java.io.File game) {
+		try {
+			String warnings = prof.resetAndLoadConfiguration();
+			if (StringUtils.isNotEmpty(warnings))
+				Mess_.on(shell_).txt(warnings).warning();
+			// a game from before DBGL gave it a floppy disk: it gets one now, in drive A, if that drive is free
+			if (!org.dbgl.util.Win9xStart.mountsFloppy(prof, game)
+					&& prof.getNettoMountingPoints().stream().noneMatch(m -> !m.isUnmounted() && (Character.toUpperCase(m.getDrive()) == 'A'))) {
+				org.dbgl.util.Win9xStart.writeFloppy(game, null, org.dbgl.util.Win9xSetup.info(new java.io.File(game.getParentFile(), org.dbgl.util.Win9xSetup.BASE))[1],
+					org.dbgl.util.Win9xStart.texts());
+				prof.getConfiguration().getAutoexec().addMount(org.dbgl.util.Win9xStart
+						.mountLine(FilesUtils.makeRelativeTo(org.dbgl.service.FileLocationService.getInstance().getDosroot(), org.dbgl.util.Win9xStart.floppyOf(game)).getPath()));
+				new ProfileRepository().update(prof);
+			}
+		} catch (IOException | SQLException | RuntimeException e) {
+			Mess_.on(shell_).exception(e).warning();
+			return;
+		}
+		new Win9xStartDialog(shell_, prof.getTitle(), game, org.dbgl.util.Win9xStart.inside(game)).open();
+	}
+
+	/**
+	 * alpha 58: before a game on a Windows 95/98 starts to play: once DBGLSET was run in its Windows and the game has
+	 * shortcuts there, the user is asked once which of them DBGL is to start ("none" is an answer too).
+	 */
+	private void win9xStartChoice(Profile prof) {
+		java.io.File game = win9xGame(prof);
+		if ((game == null) || !org.dbgl.util.Win9xStart.mountsFloppy(prof, game) || (org.dbgl.util.Win9xStart.autostart(game) != null))
+			return;
+		org.dbgl.util.Win9xStart.Inside inside = org.dbgl.util.Win9xStart.inside(game);
+		if ((inside != null) && inside.setUp() && !inside.shortcuts().isEmpty())
+			new Win9xStartDialog(shell_, prof.getTitle(), game, inside).open();
+	}
+
 	private void doRunProfile(ProfileRunMode mode, boolean prepareOnly) {
 		int index = profileTable_.getSelectionIndex();
 		if (index != -1) {
 			Profile prof = profilesList_.get(index);
-			if (mode != ProfileRunMode.SETUP || prof.hasSetup()) {
+			if (mode != ProfileRunMode.SETUP || prof.hasSetup() || (win9xGame(prof) != null)) {
 				try {
 					String warningsLog = prof.resetAndLoadConfiguration();
 					if (StringUtils.isNotEmpty(warningsLog))
@@ -7319,6 +7380,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 						return;
 					if (!prepareOnly && (mode == ProfileRunMode.NORMAL) && !win9xBaseAllows(prof))
 						return;
+					if (!prepareOnly && (mode == ProfileRunMode.NORMAL))
+						win9xStartChoice(prof);
 					ExecuteUtils.doRunProfile(mode, prof, prepareOnly, display_);
 					if (mode == ProfileRunMode.NORMAL) {
 						prof = new ProfileRepository().registerRun(prof);

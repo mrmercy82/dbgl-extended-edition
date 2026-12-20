@@ -36,6 +36,16 @@ Neu
   alle in Laufwerk D und werden in DOSBox-X gewechselt. DBGL liest die
   Festplattendatei eines Spiels jetzt selbst, zusammen mit dem Windows, auf
   dem sie aufbaut (VHD mit Unterschieden, auch dynamische VHD).
+- Windows-95/98-Spiele starten wie andere Profile: DBGL gibt dem Windows des
+  Spiels eine Diskette mit (Laufwerk A, bei jedem Start neu geschrieben).
+  Einmal im Windows des Spiels das Skript DBGLSET von dieser Diskette
+  ausführen; danach startet "Profil starten" das gewählte Programm, und auf
+  dem Desktop liegt "Windows beenden". "Setupdatei starten" startet
+  dasselbe Windows ohne das Programm, zum Installieren und Einstellen.
+  Welches Programm, wählt man aus den Verknüpfungen, die das Spiel in
+  seinem Windows angelegt hat (Kontextmenü: "Windows 95/98: Startprogramm
+  wählen..."; DBGL fragt beim ersten Start danach). In die Festplattendatei
+  schreibt DBGL dabei nicht.
 - Savestates von DOSBox SVN-Daum je Spiel. Daum legt seine zehn Savestates
   (linke Alt-Taste + F5 speichert, + F9 lädt, + F6/F7 wechselt den Slot) für
   alle Spiele in denselben Ordner "save" neben den Ordnern der Screenshots;

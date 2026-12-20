@@ -467,7 +467,10 @@ public class ExecuteUtils {
 			preparedProfile.getConfiguration().setCharset(prof.getConfiguration().getCharset()); // the same charset as the file
 			switch (mode) {
 				case SETUP:
-					preparedProfile.setAutoexecSettings(preparedProfile.getSetupString(), preparedProfile.getSetupParams());
+					// alpha 58: a game on a Windows 95/98 has no setup program of DOS: "Run setup" starts its Windows as it is,
+					// without the program DBGL starts in it otherwise (Win9xStart.prepare below)
+					if (Win9xSetup.gameOf(prof) == null)
+						preparedProfile.setAutoexecSettings(preparedProfile.getSetupString(), preparedProfile.getSetupParams());
 					break;
 				case ALT1:
 					preparedProfile.setAutoexecSettings(preparedProfile.getAltExeStrings()[0], preparedProfile.getAltExeParams()[0]);
@@ -490,6 +493,9 @@ public class ExecuteUtils {
 				unpacked = ZipStart.prepare(preparedProfile, dosboxVersion, prof.getId());
 			preparedProfile.saveConfiguration(prepareOnly);
 		}
+
+		if (!prepareOnly && ((mode == ProfileRunMode.NORMAL) || (mode == ProfileRunMode.SETUP)))
+			Win9xStart.prepare(prof, mode == ProfileRunMode.NORMAL); // alpha 58: the floppy disk that tells a Windows 95/98 which program to start
 
 		if (mode == ProfileRunMode.INSTALLER)
 			doRunDosbox(dosboxVersion, new String[] {"-conf", preparedProfile.getConfigurationCanonicalFile().getPath()}, false, dosboxVersion.getCwd(), true);

@@ -191,8 +191,14 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 									}
 							if ((deleteWin9xGames != null) && deleteWin9xGames.getSelection()) {
 								java.io.File own = win9xGames.get(prof);
-								if ((own != null) && !own.getName().equalsIgnoreCase(org.dbgl.util.Win9xSetup.BASE) && !own.delete())
-									Mess_.on(shell_).exception(new java.io.IOException(own.getPath())).warning();
+								if ((own != null) && !own.getName().equalsIgnoreCase(org.dbgl.util.Win9xSetup.BASE)) {
+									if (!own.delete())
+										Mess_.on(shell_).exception(new java.io.IOException(own.getPath())).warning();
+									else { // with it its floppy disk and what DBGL noted for it
+										org.dbgl.util.Win9xStart.floppyOf(own).delete();
+										org.dbgl.util.Win9xStart.notesOf(own).delete();
+									}
+								}
 							}
 						} catch (SQLException e) {
 							java.io.File statesDir = org.dbgl.util.Savestates.dir(prof);

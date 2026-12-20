@@ -33,6 +33,15 @@ New
   several images can be chosen; they all go into drive D and are changed in
   DOSBox-X. DBGL now reads the hard disk file of a game itself, together
   with the Windows it is built on (VHD of differences, dynamic VHD too).
+- Windows 95/98 games start like other profiles: DBGL hands the Windows of
+  the game a floppy disk (drive A, written anew at each start). Run the
+  script DBGLSET from that disk once in the Windows of the game; from then
+  on "Run profile" starts the chosen program, and "Shut down Windows" is on
+  the desktop. "Run setup" starts the same Windows without the program, to
+  install and to change settings. The program is chosen from the shortcuts
+  the game created in its Windows (context menu: "Windows 95/98: program to
+  start..."; DBGL asks at the first start). DBGL does not write into the
+  hard disk file for this.
 - Save states of DOSBox SVN-Daum per game. Daum keeps its ten save states
   (left Alt + F5 saves, + F9 loads, + F6/F7 changes the slot) of all games
   in one folder "save" next to the folders of the screenshots; loading the
