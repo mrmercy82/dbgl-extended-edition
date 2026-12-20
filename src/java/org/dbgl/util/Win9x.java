@@ -77,7 +77,8 @@ public final class Win9x {
 			char d = m.getDrive();
 			if (as.equals("hdd") || (d == '2') || (d == '3') || (Character.toUpperCase(d) == 'C'))
 				for (File f: im.getCanonicalImgPaths())
-					if (f.isFile() && FilesUtils.isFatImage(f.getName()))
+					// alpha 58: also a fixed VHD (the plain disk with 512 bytes after it), as "Set up Windows 95/98" creates it
+					if (f.isFile() && (FilesUtils.isFatImage(f.getName()) || Win9xSetup.isFixedVhd(f)))
 						result.add(f);
 		}
 		return result;

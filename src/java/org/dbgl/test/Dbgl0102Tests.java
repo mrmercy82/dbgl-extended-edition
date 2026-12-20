@@ -3722,6 +3722,28 @@ public class Dbgl0102Tests {
 			assertFalse(org.dbgl.util.Win9xSetup.isVhd(plain, 4096));
 			assertFalse(org.dbgl.util.Win9xSetup.isVhd(new File(dir, "none.vhd"), 0));
 
+			// a fixed VHD (type 2) reads like a plain image: "Check profiles" looks into the Windows on it; one of differences not
+			assertFalse(org.dbgl.util.Win9xSetup.isFixedVhd(vhd)); // no type
+			File fixed = new File(dir, "win.vhd"), diff = new File(dir, "diff.vhd");
+			byte[] windows = Files.readAllBytes(unzipToTemp("win95-hdd.img.gz").toPath());
+			for (int type: new int[] {2, 4}) {
+				byte[] withFooter = Arrays.copyOf(windows, windows.length + 512);
+				System.arraycopy("conectix".getBytes(java.nio.charset.StandardCharsets.US_ASCII), 0, withFooter, windows.length, 8);
+				withFooter[windows.length + 63] = (byte)type;
+				Files.write((type == 2 ? fixed: diff).toPath(), withFooter);
+			}
+			assertTrue(org.dbgl.util.Win9xSetup.isFixedVhd(fixed));
+			assertFalse(org.dbgl.util.Win9xSetup.isFixedVhd(diff));
+			assertFalse(org.dbgl.util.Win9xSetup.isFixedVhd(plain));
+			for (File image: new File[] {fixed, diff}) {
+				org.dbgl.model.conf.Autoexec booting = new org.dbgl.model.conf.Autoexec();
+				booting.load(org.dbgl.util.Win9xSetup.profileLines(image.getPath(), null), null, null);
+				List<File> images = org.dbgl.util.Win9x.hddImages(booting.getMountingpoints());
+				assertEquals(image.getName(), image == fixed ? 1: 0, images.size());
+				if (image == fixed)
+					assertNotNull(org.dbgl.util.Win9x.read(images.get(0)));
+			}
+
 			// what is on the hard disk: nothing (formatted only), Windows, or not readable
 			File empty = new File(dir, "empty.img");
 			org.dbgl.util.DiskImageMaker.hardDisk(empty, 32, "W98");

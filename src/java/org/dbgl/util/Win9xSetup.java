@@ -344,6 +344,21 @@ public final class Win9xSetup {
 	}
 
 	/**
+	 * A VHD that holds the whole disk as it is (type 2 in its footer), so that it reads like a plain image; not one that
+	 * grows or one that only holds the differences to another
+	 */
+	public static boolean isFixedVhd(File file) {
+		if (!isVhd(file, 0))
+			return false;
+		try (RandomAccessFile in = new RandomAccessFile(file, "r")) {
+			in.seek(in.length() - 512 + 60);
+			return in.readInt() == 2;
+		} catch (IOException e) {
+			return false;
+		}
+	}
+
+	/**
 	 * The lines of the profile: the image as drive C, the CD as drive D, and the hard disk started ("boot c:", DOSBox-X).
 	 *
 	 * @param image as the profile names it (below dosroot: from there)
