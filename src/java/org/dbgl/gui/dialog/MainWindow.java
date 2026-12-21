@@ -3974,6 +3974,18 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 					}
 					java.io.File win9xGame = win9xGame(prof);
 					if (win9xGame != null) { // alpha 58: its Windows without the game, and which program DBGL starts in it
+						MenuItem_.on(menu).pos(0).key("dialog.main.profile.win9xreset").image(ImageService.IMG_UNDO).listen(new SelectionAdapter() {
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								resetWin9xGame(prof, win9xGame);
+							}
+						}).build();
+						MenuItem_.on(menu).pos(0).key("dialog.main.profile.win9xverify").image(ImageService.IMG_SETUP).listen(new SelectionAdapter() {
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								verifyWin9x(new java.io.File(win9xGame.getParentFile(), org.dbgl.util.Win9xSetup.BASE));
+							}
+						}).build();
 						MenuItem_.on(menu).pos(0).key("dialog.main.profile.win9xexchange").image(ImageService.IMG_FOLDER).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
@@ -7346,6 +7358,58 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	private boolean win9xAny_;
 
 	/** alpha 58: "Windows 95/98: program to start..." for the profile of a game on a Windows 95/98 */
+	/** alpha 58: whether the Windows of a game is still as it was frozen (its checksum; a while for 2 GB, so in the background) */
+	private void verifyWin9x(java.io.File base) {
+		Boolean[] same = {null};
+		IOException[] failed = {null};
+		Thread t = new Thread(() -> {
+			try {
+				same[0] = org.dbgl.util.Win9xSetup.verify(base);
+			} catch (IOException e) {
+				failed[0] = e;
+			}
+		}, "checksum of a Windows 95/98");
+		t.setDaemon(true);
+		t.start();
+		org.eclipse.swt.custom.BusyIndicator.showWhile(display_, () -> {
+			while (t.isAlive() && !shell_.isDisposed())
+				if (!display_.readAndDispatch())
+					display_.sleep();
+		});
+		if (shell_.isDisposed())
+			return;
+		if (failed[0] != null)
+			Mess_.on(shell_).exception(failed[0]).warning();
+		else if (same[0] == null)
+			Mess_.on(shell_).key("dialog.win9xverify.none").display();
+		else if (same[0])
+			Mess_.on(shell_).key("dialog.win9xverify.ok").display();
+		else
+			Mess_.on(shell_).key("dialog.win9xverify.changed", new Object[] {base.getPath()}).warning();
+	}
+
+	/** alpha 58: the hard disk file of a Windows 95/98 game created anew, after a question */
+	private void resetWin9xGame(Profile prof, java.io.File game) {
+		if (!Mess_.on(shell_).key("dialog.win9xreset.confirm", new Object[] {prof.getTitle()}).confirm())
+			return;
+		boolean[] done = {false};
+		IOException[] failed = {null};
+		org.eclipse.swt.custom.BusyIndicator.showWhile(display_, () -> {
+			try {
+				done[0] = org.dbgl.util.Win9xSetup.resetGame(prof.getDosboxVersion(), game);
+			} catch (IOException e) {
+				failed[0] = e;
+			}
+		});
+		org.dbgl.util.DiskUsage.forget(prof.getId());
+		if (failed[0] != null)
+			Mess_.on(shell_).exception(failed[0]).warning();
+		else if (done[0])
+			Mess_.on(shell_).key("dialog.win9xreset.done").display();
+		else
+			Mess_.on(shell_).key("dialog.win9xgame.nodiff", new Object[] {game.getPath()}).warning();
+	}
+
 	/** alpha 58: the exchange drive of a Windows 95/98 game, created from a folder (Win9xExchange) */
 	private void createWin9xExchange(java.io.File game) {
 		String setup = text_.get("dialog.main.runprofilesetup").replace("&", ""), where = text_.get("dialog.win9xstart.where");

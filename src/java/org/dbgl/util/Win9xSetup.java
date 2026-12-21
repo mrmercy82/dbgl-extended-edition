@@ -573,20 +573,66 @@ public final class Win9xSetup {
 	 * @return the checksum
 	 */
 	public static String freeze(File base) throws IOException {
-		String sum;
-		try (java.io.InputStream in = new java.io.BufferedInputStream(new java.io.FileInputStream(base), 1 << 20)) {
-			java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
-			byte[] buffer = new byte[1 << 20];
-			for (int n; (n = in.read(buffer)) > 0;)
-				digest.update(buffer, 0, n);
-			sum = java.util.HexFormat.of().formatHex(digest.digest());
-		} catch (java.security.NoSuchAlgorithmException e) {
-			throw new IOException(e);
-		}
+		String sum = checksum(base);
 		java.nio.file.Files.write(new File(base.getParentFile(), CHECKSUM).toPath(), (sum + " *" + base.getName() + "\n").getBytes(StandardCharsets.US_ASCII));
 		if (!base.setReadOnly())
 			throw new IOException(base.getPath());
 		return sum;
+	}
+
+	/** the SHA-256 of a file, in small hexadecimal digits */
+	public static String checksum(File file) throws IOException {
+		try (java.io.InputStream in = new java.io.BufferedInputStream(new java.io.FileInputStream(file), 1 << 20)) {
+			java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+			byte[] buffer = new byte[1 << 20];
+			for (int n; (n = in.read(buffer)) > 0;)
+				digest.update(buffer, 0, n);
+			return java.util.HexFormat.of().formatHex(digest.digest());
+		} catch (java.security.NoSuchAlgorithmException e) {
+			throw new IOException(e);
+		}
+	}
+
+	/**
+	 * Whether a Windows is still as it was when it was frozen: its checksum against the one noted then.
+	 *
+	 * @return null if none is noted (not frozen), else whether they are the same
+	 */
+	public static Boolean verify(File base) throws IOException {
+		File noted = new File(base.getParentFile(), CHECKSUM);
+		if (!noted.isFile())
+			return null;
+		String[] parts = new String(java.nio.file.Files.readAllBytes(noted.toPath()), StandardCharsets.US_ASCII).strip().split("\\s+");
+		if ((parts.length == 0) || (parts[0].length() != 64))
+			return null;
+		return parts[0].equalsIgnoreCase(checksum(base));
+	}
+
+	/**
+	 * A game as when it was added: its hard disk file created anew on its Windows (VHDMAKE of DOSBox-X, as when it was
+	 * added), what was noted of its Windows (the program to start) forgotten. The file there is put aside for it and comes
+	 * back if no new one came about.
+	 *
+	 * @return whether the game has a new file now
+	 */
+	public static boolean resetGame(org.dbgl.model.aggregate.DosboxVersion dosbox, File game) throws IOException {
+		File folder = game.getParentFile(), aside = new File(folder, game.getName() + ".old"), conf = new File(folder, GAME_CONF);
+		java.nio.file.Files.move(game.toPath(), aside.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+		try {
+			java.nio.file.Files.write(conf.toPath(), (String.join(SystemUtils.EOLN, gameConf(game.getName())) + SystemUtils.EOLN).getBytes(StandardCharsets.UTF_8));
+			ExecuteUtils.runDosboxWithConf(dosbox, conf, folder);
+		} finally {
+			conf.delete();
+			if (!isDiffVhd(game)) {
+				game.delete();
+				java.nio.file.Files.move(aside.toPath(), game.toPath());
+			}
+		}
+		if (!aside.exists())
+			return false;
+		aside.delete();
+		Win9xStart.setAutostart(game, "");
+		return true;
 	}
 
 	/** the write protection off again (the checksum no longer holds and goes): for a Windows that is to be changed */

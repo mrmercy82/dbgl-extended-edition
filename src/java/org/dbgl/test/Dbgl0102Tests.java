@@ -3949,6 +3949,17 @@ public class Dbgl0102Tests {
 			}
 			assertEquals(withFiles.length() + exchange.length(), org.dbgl.util.DiskUsage.win9xSize(withFiles));
 			assertTrue(org.dbgl.util.Win9xSetup.isFiles(host) && org.dbgl.util.Win9xSetup.isFiles(new File("a/Game.ZIP")) && !org.dbgl.util.Win9xSetup.isFiles(new File("a/game.cue")));
+			// the checksum of a Windows: none noted, the one noted when it was frozen, another one after a change
+			File sumBase = new File(filesDir, "base.vhd");
+			assertNull(org.dbgl.util.Win9xSetup.verify(sumBase));
+			org.dbgl.util.Win9xSetup.freeze(sumBase);
+			assertEquals(Boolean.TRUE, org.dbgl.util.Win9xSetup.verify(sumBase));
+			assertEquals(64, org.dbgl.util.Win9xSetup.checksum(sumBase).length());
+			org.dbgl.util.Win9xSetup.unlock(sumBase);
+			assertNull(org.dbgl.util.Win9xSetup.verify(sumBase));
+			Files.writeString(new File(filesDir, org.dbgl.util.Win9xSetup.CHECKSUM).toPath(), "0".repeat(64) + " *base.vhd\n");
+			assertEquals(Boolean.FALSE, org.dbgl.util.Win9xSetup.verify(sumBase));
+			assertTrue(new File(filesDir, org.dbgl.util.Win9xSetup.CHECKSUM).delete());
 			// the files on the exchange drive: listed with "D:\\" in front and copied into a folder "D"
 			List<org.dbgl.util.Win9xFiles.Entry> onD = org.dbgl.util.Win9xFiles.exchange(withFiles);
 			assertEquals(onD.toString(), 2, onD.size());
