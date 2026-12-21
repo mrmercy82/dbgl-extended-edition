@@ -471,15 +471,6 @@ public class ExecuteUtils {
 					// without the program DBGL starts in it otherwise (Win9xStart.prepare below)
 					if (Win9xSetup.gameOf(prof) == null)
 						preparedProfile.setAutoexecSettings(preparedProfile.getSetupString(), preparedProfile.getSetupParams());
-					else {
-						// and with the exchange drive of the game, if it has one, as a second hard disk (only here: Win9xExchange)
-						File exchange = Win9xExchange.of(Win9xSetup.gameOf(prof));
-						if (exchange.isFile()) {
-							String line = Win9xExchange.mountLine(FilesUtils.makeRelativeTo(FileLocationService.getInstance().getDosroot(), exchange).getPath());
-							String custom = preparedProfile.getConfiguration().getAutoexec().getCustomSection(1);
-							preparedProfile.getConfiguration().getAutoexec().setCustomSection(1, StringUtils.isBlank(custom) ? line: custom + SystemUtils.EOLN + line);
-						}
-					}
 					break;
 				case ALT1:
 					preparedProfile.setAutoexecSettings(preparedProfile.getAltExeStrings()[0], preparedProfile.getAltExeParams()[0]);
@@ -498,6 +489,15 @@ public class ExecuteUtils {
 			if ((mapper != null) && !new File(preparedProfile.getConfiguration().getValue("sdl", "mapperfile")).isAbsolute()
 					&& !mapper.getParentFile().equals(preparedProfile.getConfigurationCanonicalFile().getParentFile()))
 				preparedProfile.getConfiguration().setValue("sdl", "mapperfile", mapper.getPath());
+			// alpha 58: a game on a Windows 95/98 with its exchange drive, if it has one, as the second hard disk (Win9xExchange)
+			if (((mode == ProfileRunMode.NORMAL) || (mode == ProfileRunMode.SETUP)) && (Win9xSetup.gameOf(prof) != null)) {
+				File exchange = Win9xExchange.of(Win9xSetup.gameOf(prof));
+				if (exchange.isFile()) {
+					String line = Win9xExchange.mountLine(FilesUtils.makeRelativeTo(FileLocationService.getInstance().getDosroot(), exchange).getPath());
+					String custom = preparedProfile.getConfiguration().getAutoexec().getCustomSection(1);
+					preparedProfile.getConfiguration().getAutoexec().setCustomSection(1, StringUtils.isBlank(custom) ? line: custom + SystemUtils.EOLN + line);
+				}
+			}
 			if (archives)
 				unpacked = ZipStart.prepare(preparedProfile, dosboxVersion, prof.getId());
 			preparedProfile.saveConfiguration(prepareOnly);

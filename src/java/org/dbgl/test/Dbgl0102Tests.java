@@ -3947,6 +3947,13 @@ public class Dbgl0102Tests {
 			} finally {
 				zDisk.close();
 			}
+			org.dbgl.util.Win9xExchange.createEmpty(exchange);
+			org.dbgl.util.fat.BlockDevice eDisk = org.dbgl.util.fat.VhdDisk.open(exchange);
+			try {
+				assertNull(org.dbgl.util.Win9x.find(new org.dbgl.util.fat.FatFileSystem(eDisk).getRoot(), "Game"));
+			} finally {
+				eDisk.close();
+			}
 			assertEquals("imgmount 3 \"WIN9X/W/game-x.img\" -t hdd -fs none -ide 1s", org.dbgl.util.Win9xExchange.mountLine("WIN9X/W/game-x.img"));
 			// names of the image a host does not take, and the times of DOS
 			assertEquals("a_b_", org.dbgl.util.Win9xFiles.hostName("a:b?. "));

@@ -357,17 +357,20 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 			org.dbgl.util.Win9xStart.writeFloppy(file, null, Win9xSetup.info(base())[1], org.dbgl.util.Win9xStart.texts());
 			p.getConfiguration().getAutoexec().addMount(
 				org.dbgl.util.Win9xStart.mountLine(FilesUtils.makeRelativeTo(FileLocationService.getInstance().getDosroot(), org.dbgl.util.Win9xStart.floppyOf(file)).getPath()));
+			// and its exchange drive, empty for now: from the start the second hard disk (D), so that the CD drive is E for good
+			org.dbgl.util.Win9xExchange.createEmpty(org.dbgl.util.Win9xExchange.of(file));
 			Win9xSetup.applySettings(p);
 			result_ = new ProfileRepository().add(p);
 		} catch (Exception e) {
 			Mess_.on(shell_).exception(e).warning();
 			file.delete();
 			org.dbgl.util.Win9xStart.floppyOf(file).delete();
+			org.dbgl.util.Win9xExchange.of(file).delete();
 			lock(false);
 			update();
 			return;
 		}
-		Mess_.on(shell_).key("dialog.win9xgame.starting", new Object[] {result_.getTitle(), text_.get("dialog.win9xstart.floppypath")}).display();
+		Mess_.on(shell_).txt(text_.get("dialog.win9xgame.starting", new Object[] {result_.getTitle(), text_.get("dialog.win9xstart.floppypath")}) + "\n- " + text_.get("dialog.win9xgame.drives")).display();
 		try { // Windows from the new file, to install the game in it
 			ExecuteUtils.doRunProfile(ExecuteUtils.ProfileRunMode.NORMAL, result_, false, shell_.getDisplay());
 		} catch (IOException | RuntimeException e) {

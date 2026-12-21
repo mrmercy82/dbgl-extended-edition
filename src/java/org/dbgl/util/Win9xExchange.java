@@ -39,10 +39,11 @@ import java.util.Set;
 /**
  * alpha 58: the exchange drive of a Windows 95/98 game: a second hard disk DBGL creates from a folder of the host - a way
  * for files into a Windows whose hard disk file DBGL does not write into (a game that comes as a folder, savegames to bring
- * back). It lies next to the hard disk file of the game ("&lt;game&gt;-x.img") and is attached only when the profile is
- * started with "Run setup": a second hard disk takes the letter after C in Windows and moves the CD drive one on, which a
- * game that knows its CD by letter must not see. The image is a plain one with one partition, FAT16 with long names, as
- * FDISK and FORMAT of Windows 98 lay it out; the room left free is for Windows to write to.
+ * back). It lies next to the hard disk file of the game ("&lt;game&gt;-x.img") and is attached whenever the profile starts,
+ * if it is there: a second hard disk takes the letter after C in Windows and moves the CD drive one on (a Windows 98 did so
+ * in a trial of 2026-12-21: D the disk, E the CD). A new game gets an empty one at once, so that its CD drive is E from the
+ * first start and stays there. The image is a plain one with one partition, FAT16 with long names, as FDISK and FORMAT of
+ * Windows 98 lay it out; the room left free is for Windows to write to.
  */
 public final class Win9xExchange {
 
@@ -372,6 +373,16 @@ public final class Win9xExchange {
 		}
 		Files.move(part.toPath(), image.toPath(), StandardCopyOption.REPLACE_EXISTING);
 		return files(root);
+	}
+
+	/** an exchange drive with nothing on it yet (of the smallest size) */
+	public static void createEmpty(File image) throws IOException {
+		java.nio.file.Path temp = Files.createTempDirectory("dbgl-x");
+		try {
+			create(temp.toFile(), image);
+		} finally {
+			Files.deleteIfExists(temp);
+		}
 	}
 
 	/** {@link #create(File, File)} with the content of a ZIP file, unpacked for it into a folder for the moment */
