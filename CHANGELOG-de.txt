@@ -56,6 +56,19 @@ Neu
 - Das AppImage heißt jetzt ...-linux-x86_64.AppImage und steht damit in der
   Liste der Downloads neben dem Archiv für Linux. Das Paket mit Quelltext
   und Patch heißt source-dbgl-...-update.zip und steht am Ende der Liste.
+- Windows-95/98-Spiele: alles Weitere im Kontextmenü des Profils unter
+  "Windows 95/98": Startprogramm wählen, Dateien herausholen (auch vom
+  Austauschlaufwerk), Austauschlaufwerk füllen, das Windows prüfen (seine
+  Prüfsumme gegen die beim Einfrieren notierte) und das Spiel zurücksetzen
+  (seine Festplattendatei neu anlegen).
+- Windows 95/98: Der Ordner für die Windows ist wählbar (beim Einrichten
+  eines Windows), für alle, die ihre Spiele nicht in dosroot halten.
+- Windows 95/98: Anleitung unter Hilfe.
+- "Auf USB-Stick mitnehmen": Ein Windows-95/98-Spiel nimmt das Windows mit,
+  auf dem es aufbaut, und sein Austauschlaufwerk.
+- Voreinstellung "Windows 95/98": setzt mit DOSBox-X die Schalter der
+  Laufwerkscontroller auch dann, wenn die DOSBox-Version sie nicht auflistet
+  (ohne sie läuft die Festplatte im MS-DOS-Kompatibilitätsmodus).
 - Windows-95/98-Spiele: Austauschlaufwerk (Kontextmenü des Profils). DBGL
   erzeugt aus einem Ordner oder ZIP eine zweite Festplatte, um Dateien in das
   Windows des Spiels zu bringen (ein Spiel, das als Ordner vorliegt,

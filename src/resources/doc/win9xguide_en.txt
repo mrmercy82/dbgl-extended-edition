@@ -63,7 +63,7 @@ Windows CD as an image and your own product key.
   - Start the game with its own profile in the list of profiles.
   - The first time DBGL asks which program to start: one of the shortcuts
     the game created, or one of its programs. To change it later: context
-    menu, "Windows 95/98: program to start...".
+    menu, "Windows 95/98", "Program to start...".
   - "Run setup" in the context menu starts the same Windows without the
     game, to install more and to change settings.
   - A program for DOS may ask for the MS-DOS mode: confirm once and restart
@@ -73,9 +73,9 @@ Windows CD as an image and your own product key.
 
 5. FILES IN AND OUT
 -------------------
-  - In: context menu, "Windows 95/98: exchange drive...". DBGL fills drive
+  - In: context menu, "Windows 95/98", "Exchange drive...". DBGL fills drive
     D: anew from a folder or a ZIP file. What was on it before is replaced.
-  - Out: context menu, "Windows 95/98: get files out...". DBGL shows the
+  - Out: context menu, "Windows 95/98", "Get files out...". DBGL shows the
     files the game created or changed, such as savegames, and the files on
     D:, and copies the ticked ones into a folder.
   - DBGL never writes into the hard disk file of a game. The way in is
@@ -84,9 +84,9 @@ Windows CD as an image and your own product key.
 
 6. CARE
 -------
-  - "Windows 95/98: check the Windows...": compares the checksum of the
+  - "Windows 95/98", "Check the Windows...": compares the checksum of the
     frozen Windows with the one noted.
-  - "Windows 95/98: reset the game...": creates the hard disk file of the
+  - "Windows 95/98", "Reset the game...": creates the hard disk file of the
     game anew. Installation and savegames are lost, the profile stays.
   - Changing the Windows itself: start its profile, "Unlock and start".
     After that the games built on it may no longer fit.

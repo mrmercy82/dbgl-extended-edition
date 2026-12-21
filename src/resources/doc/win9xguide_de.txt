@@ -64,7 +64,7 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
   - Das Spiel über sein eigenes Profil in der Profilliste starten.
   - Beim ersten Mal fragt DBGL, welches Programm starten soll: eine der
     Verknüpfungen, die das Spiel angelegt hat, oder eines seiner Programme.
-    Später ändern: Kontextmenü, "Windows 95/98: Startprogramm wählen...".
+    Später ändern: Kontextmenü, "Windows 95/98", "Startprogramm wählen...".
   - "Setupdatei starten" im Kontextmenü startet dasselbe Windows ohne das
     Spiel, zum Nachinstallieren und Einstellen.
   - Ein DOS-Programm verlangt womöglich den MS-DOS-Modus: einmal
@@ -74,10 +74,10 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
 
 5. DATEIEN HINEIN UND HERAUS
 ----------------------------
-  - Hinein: Kontextmenü, "Windows 95/98: Austauschlaufwerk...". DBGL füllt
+  - Hinein: Kontextmenü, "Windows 95/98", "Austauschlaufwerk...". DBGL füllt
     Laufwerk D: neu aus einem Ordner oder einer ZIP-Datei. Was vorher darauf
     lag, wird ersetzt.
-  - Heraus: Kontextmenü, "Windows 95/98: Dateien herausholen...". DBGL zeigt
+  - Heraus: Kontextmenü, "Windows 95/98", "Dateien herausholen...". DBGL zeigt
     die Dateien, die das Spiel angelegt oder geändert hat, etwa Savegames,
     und die Dateien auf D:, und kopiert die angekreuzten in einen Ordner.
   - DBGL schreibt nie in die Festplattendatei eines Spiels. Der Weg hinein
@@ -86,9 +86,9 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
 
 6. PFLEGE
 ---------
-  - "Windows 95/98: Windows prüfen...": vergleicht die Prüfsumme des
+  - "Windows 95/98", "Windows prüfen...": vergleicht die Prüfsumme des
     eingefrorenen Windows mit der notierten.
-  - "Windows 95/98: Spiel zurücksetzen...": legt die Festplattendatei des
+  - "Windows 95/98", "Spiel zurücksetzen...": legt die Festplattendatei des
     Spiels neu an. Installation und Savegames gehen verloren, das Profil
     bleibt.
   - Das Windows selbst ändern: sein Profil starten, "Entsperren und starten".

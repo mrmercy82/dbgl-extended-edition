@@ -3954,6 +3954,9 @@ public class Dbgl0102Tests {
 			assertNull(org.dbgl.util.Win9xSetup.verify(sumBase));
 			org.dbgl.util.Win9xSetup.freeze(sumBase);
 			assertEquals(Boolean.TRUE, org.dbgl.util.Win9xSetup.verify(sumBase));
+			// a copy that lost the mark of the file is frozen all the same, by the checksum noted
+			assertTrue(sumBase.setWritable(true));
+			assertTrue(org.dbgl.util.Win9xSetup.isFrozen(sumBase));
 			assertEquals(64, org.dbgl.util.Win9xSetup.checksum(sumBase).length());
 			org.dbgl.util.Win9xSetup.unlock(sumBase);
 			assertNull(org.dbgl.util.Win9xSetup.verify(sumBase));

@@ -52,6 +52,19 @@ New
 - The AppImage is now named ...-linux-x86_64.AppImage, so it stands next to
   the archive for Linux in the list of downloads. The package with source
   and patch is named source-dbgl-...-update.zip, at the end of the list.
+- Windows 95/98 games: all else in the context menu of the profile under
+  "Windows 95/98": program to start, get files out (also from the exchange
+  drive), fill the exchange drive, check the Windows (its checksum against
+  the one noted when it was frozen) and reset the game (its hard disk file
+  anew).
+- Windows 95/98: the folder for the Windows can be chosen (when a Windows
+  is set up), for those who do not keep their games in dosroot.
+- Windows 95/98: a guide under Help.
+- "Take along on a USB stick": a Windows 95/98 game takes along the Windows
+  it is built on, and its exchange drive.
+- Preset "Windows 95/98": with DOSBox-X it sets the switches of the disk
+  controllers also when the DOSBox version does not list them (without
+  them the hard disk runs in the MS-DOS compatibility mode).
 - Windows 95/98 games: exchange drive (context menu of the profile). DBGL
   creates a second hard disk from a folder or ZIP, to bring files into the
   Windows of the game (a game that comes as a folder, savegames). New

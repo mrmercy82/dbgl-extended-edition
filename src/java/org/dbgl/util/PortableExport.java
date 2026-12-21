@@ -591,6 +591,19 @@ public final class PortableExport {
 				}
 			}
 		}
+		// alpha 58: a game on a Windows 95/98 works only with that Windows: the hard disk file it is built on goes along (with
+		// its checksum and what was noted of it), and the exchange drive and the notes of the game, none of which the profile
+		// names itself
+		File win9x = Win9xSetup.gameOf(p);
+		if (win9x != null) {
+			File folder = win9x.getParentFile();
+			for (File extra: new File[] {new File(folder, Win9xSetup.BASE), new File(folder, Win9xSetup.CHECKSUM), new File(folder, Win9xSetup.INFO), Win9xExchange.of(win9x),
+					Win9xStart.notesOf(win9x)})
+				if (extra.isFile()) {
+					File f = extra.getCanonicalFile();
+					result.add(new Need(inside(dosroot_, f) ? null: f.getParentFile(), f, false, Set.of()));
+				}
+		}
 		return result;
 	}
 

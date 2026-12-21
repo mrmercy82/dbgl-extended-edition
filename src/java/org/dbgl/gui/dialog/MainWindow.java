@@ -3981,37 +3981,40 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 					}
 					java.io.File win9xGame = win9xGame(prof);
 					if (win9xGame != null) { // alpha 58: its Windows without the game, and which program DBGL starts in it
-						MenuItem_.on(menu).pos(0).key("dialog.main.profile.win9xreset").image(ImageService.IMG_UNDO).listen(new SelectionAdapter() {
+						// one entry "Windows 95/98" with what there is to do with the game and its Windows
+						Menu win9xMenu = new Menu(menu);
+						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xstart")).image(ImageService.IMG_SETUP).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
-								resetWin9xGame(prof, win9xGame);
+								chooseWin9xStart(prof, win9xGame);
 							}
 						}).build();
-						MenuItem_.on(menu).pos(0).key("dialog.main.profile.win9xverify").image(ImageService.IMG_SETUP).listen(new SelectionAdapter() {
+						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xfiles")).image(ImageService.IMG_FOLDER).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
-								verifyWin9x(new java.io.File(win9xGame.getParentFile(), org.dbgl.util.Win9xSetup.BASE));
+								getWin9xFiles(prof, win9xGame);
 							}
 						}).build();
-						MenuItem_.on(menu).pos(0).key("dialog.main.profile.win9xexchange").image(ImageService.IMG_FOLDER).listen(new SelectionAdapter() {
+						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xexchange")).image(ImageService.IMG_FOLDER).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
 								createWin9xExchange(win9xGame);
 								org.dbgl.util.DiskUsage.forget(prof.getId()); // its size is another one now
 							}
 						}).build();
-						MenuItem_.on(menu).pos(0).key("dialog.main.profile.win9xfiles").image(ImageService.IMG_FOLDER).listen(new SelectionAdapter() {
+						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xverify")).image(ImageService.IMG_SETUP).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
-								getWin9xFiles(prof, win9xGame);
+								verifyWin9x(new java.io.File(win9xGame.getParentFile(), org.dbgl.util.Win9xSetup.BASE));
 							}
 						}).build();
-						MenuItem_.on(menu).pos(0).key("dialog.main.profile.win9xstart").image(ImageService.IMG_SETUP).listen(new SelectionAdapter() {
+						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xreset")).image(ImageService.IMG_UNDO).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
-								chooseWin9xStart(prof, win9xGame);
+								resetWin9xGame(prof, win9xGame);
 							}
 						}).build();
+						MenuItem_.on(menu).pos(0).txt("Windows 95/98").image(ImageService.IMG_SETUP).build().setMenu(win9xMenu);
 						MenuItem_.on(menu).pos(0).key("dialog.main.profile.setup").image(ImageService.IMG_SETUP).listen(setupProfAdapter).build();
 					}
 					if (prof.hasSetup()) {
@@ -7359,6 +7362,12 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			win9xSeenAt_ = now;
 		}
 		return win9xAny_ && (prof != null) ? org.dbgl.util.Win9xSetup.gameOf(prof): null;
+	}
+
+	/** the text of an entry without the "Windows 95/98: " it starts with, for the menu of that name */
+	private String win9xLabel(String key) {
+		String label = text_.get(key).replaceFirst("^Windows 95/98\\s*[:\uFF1A]\\s*", "");
+		return label.isEmpty() ? label: label.substring(0, 1).toUpperCase() + label.substring(1);
 	}
 
 	private long win9xSeenAt_;

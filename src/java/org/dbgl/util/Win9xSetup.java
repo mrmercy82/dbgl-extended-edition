@@ -526,6 +526,13 @@ public final class Win9xSetup {
 
 	/** write-protected: games are (or may be) built on it */
 	public static boolean isFrozen(File base) {
+		// a Windows with its checksum noted was frozen; a copy of it (to a stick, from a backup) may have lost the mark of the
+		// file, which is set again then (unlocking takes the checksum away)
+		if (new File(base.getParentFile(), CHECKSUM).isFile()) {
+			if (base.canWrite())
+				base.setReadOnly();
+			return true;
+		}
 		// by the mark of the file itself (read-only in Windows, no write permission for its owner elsewhere), not by whether
 		// this process could write all the same (an administrator can)
 		try {
