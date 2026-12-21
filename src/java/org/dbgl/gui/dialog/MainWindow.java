@@ -3380,6 +3380,13 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				showDocument("win3guide", "dialog.main.menu.win3guide");
 			}
 		}).build();
+		// alpha 58: the same for Windows 95/98 and the games on it (doc/win9xguide_de.txt, _en.txt)
+		MenuItem_.on(helpMenu).key("dialog.main.menu.win9xguide").image(ImageService.IMG_WHATSNEW).listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				showDocument("win9xguide", "dialog.main.menu.win9xguide");
+			}
+		}).build();
 		MenuItem_.on(helpMenu).build();
 		MenuItem_.on(helpMenu).key("dialog.main.menu.newfeatures").image(ImageService.IMG_WHATSNEW).listen(new SelectionAdapter() {
 			@Override

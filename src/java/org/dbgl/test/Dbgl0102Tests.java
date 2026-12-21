@@ -1525,7 +1525,7 @@ public class Dbgl0102Tests {
 				+ "|BULLET:Saving leaves a file as it was.|BULLET:Second & last|SUB:New|BULLET:A thing:|BULLET1:nested entry|SECTION:WHAT IS NEW"
 				+ "|BULLET:indented entry continued|PARAGRAPH:All details: Help.", shown);
 		// the real documents: every line of text ends up in a part, nothing is lost
-		for (String name: new String[] {"changelog_de", "changelog_en", "whatsnew_de", "whatsnew_en", "win3guide_de", "win3guide_en"}) {
+		for (String name: new String[] {"changelog_de", "changelog_en", "whatsnew_de", "whatsnew_en", "win3guide_de", "win3guide_en", "win9xguide_de", "win9xguide_en"}) {
 			String text;
 			try (java.io.InputStream in = getClass().getClassLoader().getResourceAsStream("doc/" + name + ".txt")) {
 				text = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);

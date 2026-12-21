@@ -1,0 +1,100 @@
+Windows 95/98 einrichten und Spiele darauf spielen
+==================================================
+
+Diese Anleitung richtet ein Windows 95 oder 98 in DBGL ein und fügt Spiele
+hinzu, die Windows brauchen. Jedes Spiel bekommt dabei sein eigenes Windows
+auf der Grundlage eines gemeinsamen: Was ein Spiel installiert oder
+verstellt, betrifft die anderen nicht. Erprobt mit Windows 98 Zweite Ausgabe
+(deutsch) und DOSBox-X 2026.12.01.
+
+DBGL liefert Windows nicht mit und lädt es auch nicht herunter. Sie brauchen
+Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
+
+
+1. WAS SIE BRAUCHEN
+-------------------
+  - DOSBox-X, in DBGL eingetragen. Andere DOSBox-Versionen starten
+    Windows 95/98 nicht auf diesem Weg.
+  - Ein Abbild der Windows-CD (ISO oder CUE/BIN), von dem sich starten
+    lässt. CDs, von denen sich nicht starten lässt, lehnt DBGL ab.
+  - Den Produktschlüssel der CD. Windows fragt bei der Einrichtung danach;
+    DBGL liest, speichert und überträgt ihn nicht.
+  - Etwa 2 GB freien Platz für das Windows, dazu den Platz der Spiele.
+
+
+2. WINDOWS EINRICHTEN
+---------------------
+  - "Profile", "Importieren", "Windows 95/98 einrichten...".
+  - Das CD-Abbild wählen. DBGL zeigt, welches Windows in welcher Sprache es
+    erkannt hat.
+  - "Ordner für Windows 95/98": vorgegeben ist der Ordner WIN9X in dosroot.
+    Wer seine Spiele woanders hält, wählt hier einen anderen Ordner.
+  - "Einrichten": DBGL legt das Festplattenabbild an und startet
+    die CD. In den Menüs der CD erst 2 (von CD-ROM starten), dann 1
+    (Windows-Setup starten) wählen.
+  - Die Einrichtung von Windows dauert etwa 30 bis 60 Minuten. Windows
+    startet dabei mehrmals neu; DBGL wechselt von selbst zur Festplatte.
+  - Schließt sich DOSBox-X zwischendurch: "Einrichtung fortsetzen".
+  - Ist Windows fertig und heruntergefahren: "Windows ist eingerichtet".
+  - Treiber und Einstellungen, die alle Spiele haben sollen, jetzt in
+    diesem Windows vornehmen (über sein Profil starten).
+
+
+3. EIN SPIEL HINZUFÜGEN
+-----------------------
+  - "Profile", "Importieren", "Windows-95/98-Spiel hinzufügen...".
+  - Das Windows wählen, einen Titel angeben und das Spiel: ein oder
+    mehrere CD-Abbilder, einen Ordner oder eine ZIP-Datei.
+  - Beim ersten Spiel friert DBGL das Windows ein: Es wird schreibgeschützt
+    und bekommt eine Prüfsumme. Alle Spiele bauen auf diesem Stand auf.
+  - DBGL legt die Festplattendatei des Spiels an und startet Windows 9x.
+    Die Laufwerke dort:
+      - C: die Festplatte
+      - D: das Austauschlaufwerk, für Dateien vom Rechner
+      - E: das CD-Laufwerk, wenn das Spiel eine CD hat
+  - Das Spiel von Hand installieren: von der CD (E:) oder aus seinen
+    Dateien auf D:.
+  - Einmal die Diskette A: öffnen (Arbeitsplatz, 3,5-Diskette A:) und dort
+    DBGLSET doppelklicken. Danach liegt "Windows beenden" auf dem Desktop.
+  - Windows über "Windows beenden" herunterfahren.
+
+
+4. DAS SPIEL STARTEN
+--------------------
+  - Das Spiel über sein eigenes Profil in der Profilliste starten.
+  - Beim ersten Mal fragt DBGL, welches Programm starten soll: eine der
+    Verknüpfungen, die das Spiel angelegt hat, oder eines seiner Programme.
+    Später ändern: Kontextmenü, "Windows 95/98: Startprogramm wählen...".
+  - "Setupdatei starten" im Kontextmenü startet dasselbe Windows ohne das
+    Spiel, zum Nachinstallieren und Einstellen.
+  - Ein DOS-Programm verlangt womöglich den MS-DOS-Modus: einmal
+    bestätigen und Windows von Hand neu starten. Solche Spiele laufen meist
+    einfacher in einem Profil von DOSBox selbst.
+
+
+5. DATEIEN HINEIN UND HERAUS
+----------------------------
+  - Hinein: Kontextmenü, "Windows 95/98: Austauschlaufwerk...". DBGL füllt
+    Laufwerk D: neu aus einem Ordner oder einer ZIP-Datei. Was vorher darauf
+    lag, wird ersetzt.
+  - Heraus: Kontextmenü, "Windows 95/98: Dateien herausholen...". DBGL zeigt
+    die Dateien, die das Spiel angelegt oder geändert hat, etwa Savegames,
+    und die Dateien auf D:, und kopiert die angekreuzten in einen Ordner.
+  - DBGL schreibt nie in die Festplattendatei eines Spiels. Der Weg hinein
+    führt immer über D:.
+
+
+6. PFLEGE
+---------
+  - "Windows 95/98: Windows prüfen...": vergleicht die Prüfsumme des
+    eingefrorenen Windows mit der notierten.
+  - "Windows 95/98: Spiel zurücksetzen...": legt die Festplattendatei des
+    Spiels neu an. Installation und Savegames gehen verloren, das Profil
+    bleibt.
+  - Das Windows selbst ändern: sein Profil starten, "Entsperren und starten".
+    Danach passen die Spiele, die darauf aufbauen, womöglich nicht mehr.
+  - Sichern: den ganzen Ordner des Windows kopieren. Das Windows, seine
+    Spiele, ihre Disketten und Austauschlaufwerke liegen dort zusammen und
+    funktionieren nur zusammen.
+  - Beim Löschen eines Spielprofils bietet DBGL an, seine Festplattendatei
+    mit zu löschen. Das Windows wird dabei nie gelöscht.

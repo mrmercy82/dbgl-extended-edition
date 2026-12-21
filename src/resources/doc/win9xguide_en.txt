@@ -1,0 +1,97 @@
+Setting up Windows 95/98 and playing games on it
+================================================
+
+This guide sets up a Windows 95 or 98 in DBGL and adds games that need
+Windows. Each game gets a Windows of its own, built on a shared one: what a
+game installs or changes does not touch the others. Tried with Windows 98
+Second Edition (German) and DOSBox-X 2026.12.01.
+
+DBGL does not come with Windows and does not download it. You need your own
+Windows CD as an image and your own product key.
+
+
+1. WHAT YOU NEED
+----------------
+  - DOSBox-X, entered in DBGL. Other DOSBox versions do not start
+    Windows 95/98 this way.
+  - An image of the Windows CD (ISO or CUE/BIN) that can be started from.
+    DBGL refuses CDs that cannot be started from.
+  - The product key of the CD. Windows asks for it during setup; DBGL does
+    not read, store or send it.
+  - About 2 GB of free space for the Windows, plus the space of the games.
+
+
+2. SETTING UP WINDOWS
+---------------------
+  - "Profiles", "Import", "Set up Windows 95/98...".
+  - Choose the CD image. DBGL shows which Windows in which language it
+    found.
+  - "Folder for Windows 95/98": the folder WIN9X in dosroot by default.
+    Choose another one here if you keep your games elsewhere.
+  - "Set up": DBGL creates the hard disk image and starts the CD. In
+    the menus of the CD choose 2 (boot from CD-ROM), then 1 (start Windows
+    Setup).
+  - The setup of Windows takes about 30 to 60 minutes. Windows restarts
+    several times; DBGL switches to the hard disk by itself.
+  - If DOSBox-X closes in between: "Continue the setup".
+  - When Windows is ready and shut down: "Windows is set up".
+  - Install drivers and change settings that all games are to have now, in
+    this Windows (start it with its profile).
+
+
+3. ADDING A GAME
+----------------
+  - "Profiles", "Import", "Add Windows 95/98 game...".
+  - Choose the Windows, give a title and the game: one or more CD images,
+    a folder or a ZIP file.
+  - With the first game DBGL freezes the Windows: it is write-protected and
+    gets a checksum. All games are built on this state.
+  - DBGL creates the hard disk file of the game and starts Windows 9x. The
+    drives there:
+      - C: the hard disk
+      - D: the exchange drive, for files from this computer
+      - E: the CD drive, if the game has a CD
+  - Install the game by hand: from the CD (E:) or from its files on D:.
+  - Open the floppy disk A: once (My Computer, 3.5 Floppy A:) and
+    double-click DBGLSET there. After that "Shut down Windows" is on the
+    desktop.
+  - Shut Windows down with "Shut down Windows".
+
+
+4. STARTING THE GAME
+--------------------
+  - Start the game with its own profile in the list of profiles.
+  - The first time DBGL asks which program to start: one of the shortcuts
+    the game created, or one of its programs. To change it later: context
+    menu, "Windows 95/98: program to start...".
+  - "Run setup" in the context menu starts the same Windows without the
+    game, to install more and to change settings.
+  - A program for DOS may ask for the MS-DOS mode: confirm once and restart
+    Windows by hand. Such games are usually easier in a profile of DOSBox
+    itself.
+
+
+5. FILES IN AND OUT
+-------------------
+  - In: context menu, "Windows 95/98: exchange drive...". DBGL fills drive
+    D: anew from a folder or a ZIP file. What was on it before is replaced.
+  - Out: context menu, "Windows 95/98: get files out...". DBGL shows the
+    files the game created or changed, such as savegames, and the files on
+    D:, and copies the ticked ones into a folder.
+  - DBGL never writes into the hard disk file of a game. The way in is
+    always through D:.
+
+
+6. CARE
+-------
+  - "Windows 95/98: check the Windows...": compares the checksum of the
+    frozen Windows with the one noted.
+  - "Windows 95/98: reset the game...": creates the hard disk file of the
+    game anew. Installation and savegames are lost, the profile stays.
+  - Changing the Windows itself: start its profile, "Unlock and start".
+    After that the games built on it may no longer fit.
+  - Backing up: copy the whole folder of the Windows. The Windows, its
+    games, their floppy disks and exchange drives are there together and
+    work only together.
+  - When a game profile is deleted, DBGL offers to delete its hard disk
+    file too. The Windows is never deleted with it.
