@@ -7289,7 +7289,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	private void addWin9xGame(java.io.File base) {
 		java.io.File dosroot = org.dbgl.service.FileLocationService.getInstance().getDosroot();
 		if (dbversionsList_.stream().noneMatch(org.dbgl.util.Win9xSetup::isDosboxX) || org.dbgl.util.Win9xSetup.bases(dosroot).isEmpty()) {
-			Mess_.on(shell_).key("dialog.win9xgame.nobase", new Object[] {new java.io.File(dosroot, org.dbgl.util.Win9xSetup.FOLDER).getPath()}).display();
+			Mess_.on(shell_).key("dialog.win9xgame.nobase", new Object[] {org.dbgl.util.Win9xSetup.root(dosroot).getPath()}).display();
 			return;
 		}
 		Profile profile = new Win9xGameDialog(shell_, dbversionsList_, base).open();

@@ -200,6 +200,18 @@ public final class Presets {
 		for (Entry entry: preset.entries())
 			if (setFirstSupported(configurable, entry.section(), entry.item(), entry.candidates()))
 				applied++;
+		// alpha 58: Windows 95/98 with DOSBox-X: the switches of the disk controllers also where the configuration of the
+		// version does not list their sections (the dosbox-x.conf that comes with DOSBox-X does not; without them the
+		// hard disk runs in the MS-DOS compatibility mode)
+		if ("dialog.preset.win9x".equals(preset.key()) && Win9xSetup.isDosboxX(configurable.getDosboxVersion()))
+			for (String[] s: Win9xSetup.FORCED)
+				if (s[0].startsWith("ide,") || s[0].startsWith("fdc,")) {
+					String now = configurable.getCombinedConfigurationForReading().getValue(s[0], s[1]);
+					if (!s[2].equalsIgnoreCase(org.apache.commons.lang3.StringUtils.trimToEmpty(now))) {
+						configurable.getConfiguration().setValue(s[0], s[1], s[2]);
+						applied++;
+					}
+				}
 		return applied;
 	}
 

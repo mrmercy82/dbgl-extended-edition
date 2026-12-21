@@ -132,6 +132,31 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		size_.select(0);
 		size_.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false, 2, 1));
 
+		// where the Windows go: dosroot/WIN9X, or a folder of the user's choice (kept as a setting)
+		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win9xsetup.folder"));
+		Text folder = new Text(contents_, SWT.BORDER | SWT.READ_ONLY);
+		folder.setText(Win9xSetup.root(dosroot()).getPath());
+		folder.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+		Button folderBrowse = new Button(contents_, SWT.PUSH);
+		folderBrowse.setText(text_.get("button.browse"));
+		folderBrowse.addListener(SWT.Selection, e -> {
+			org.eclipse.swt.widgets.DirectoryDialog d = new org.eclipse.swt.widgets.DirectoryDialog(shell_);
+			d.setFilterPath(folder.getText());
+			String dir = d.open();
+			if (dir == null)
+				return;
+			// the folder in dosroot is the setting left empty, so that a DBGL that is moved takes it along
+			boolean standard = new File(dir).getAbsoluteFile().equals(new File(dosroot(), Win9xSetup.FOLDER).getAbsoluteFile());
+			settings_.setValue(Win9xSetup.SETTING_SECTION, Win9xSetup.SETTING_FOLDER, standard ? StringUtils.EMPTY: dir);
+			try {
+				settings_.save();
+			} catch (java.io.IOException ex) {
+				Mess_.on(shell_).exception(ex).warning();
+			}
+			folder.setText(Win9xSetup.root(dosroot()).getPath());
+			update();
+		});
+
 		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win3shared.dosbox"));
 		dosbox_ = new Combo(contents_, SWT.READ_ONLY);
 		dosbox_.setItems(versions_.stream().map(DosboxVersion::getTitle).toArray(String[]::new));
@@ -260,10 +285,13 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 					: text_.get("dialog.win3setup.foundwindowslang", new Object[] {name(source), language});
 			File image = new File(Win9xSetup.freeFolder(dosroot(), Win9xSetup.folderName(source.edition())), Win9xSetup.BASE);
 			state += "\n" + text_.get("dialog.win9xsetup.target", new Object[] {image.getPath()});
-			long needs = Win9xSetup.bytes(megabytes()), free = dosroot().getUsableSpace();
+			File root = Win9xSetup.root(dosroot()), there = root;
+			while ((there != null) && !there.exists())
+				there = there.getParentFile(); // the folder may not be there yet: the room of the disk it will be on
+			long needs = Win9xSetup.bytes(megabytes()), free = there == null ? 0: there.getUsableSpace();
 			if (free < needs)
 				state += "\n\n" + text_.get("dialog.win9xsetup.space",
-					new Object[] {DiskUsage.format(needs, DiskUsage.uiLocale()), DiskUsage.format(free, DiskUsage.uiLocale()), dosroot().getPath()});
+					new Object[] {DiskUsage.format(needs, DiskUsage.uiLocale()), DiskUsage.format(free, DiskUsage.uiLocale()), root.getPath()});
 			else
 				ok = StringUtils.isNotBlank(title_.getText());
 		}

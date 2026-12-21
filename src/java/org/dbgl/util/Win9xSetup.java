@@ -307,9 +307,23 @@ public final class Win9xSetup {
 		return edition == Edition.WINDOWS_95 ? "1995": edition == Edition.WINDOWS_98 ? "1998": edition == Edition.WINDOWS_98_SE ? "1999": "";
 	}
 
-	/** a folder that is not there yet: dosroot/WIN9X/name, name2, name3... */
+	/** the setting with the folder for Windows 95/98, for those who keep such things elsewhere than in dosroot; empty: dosroot/WIN9X */
+	public static final String SETTING_SECTION = "win9x", SETTING_FOLDER = "folder";
+
+	/** the folder new Windows are set up in: the one of the setting, else dosroot/WIN9X */
+	public static File root(File dosroot) {
+		String set;
+		try {
+			set = org.dbgl.service.SettingsService.getInstance().getValue(SETTING_SECTION, SETTING_FOLDER);
+		} catch (RuntimeException e) {
+			set = null;
+		}
+		return org.apache.commons.lang3.StringUtils.isBlank(set) ? new File(dosroot, FOLDER): new File(set.strip());
+	}
+
+	/** a folder that is not there yet: (folder for Windows 95/98)/name, name2, name3... */
 	public static File freeFolder(File dosroot, String name) {
-		File parent = new File(dosroot, FOLDER), f = new File(parent, name);
+		File parent = root(dosroot), f = new File(parent, name);
 		for (int i = 2; f.exists(); i++)
 			f = new File(parent, name + i);
 		return f;
@@ -527,11 +541,15 @@ public final class Win9xSetup {
 	/** the Windows in dosroot/WIN9X, each by its base.vhd, by name */
 	public static List<File> bases(File dosroot) {
 		List<File> result = new java.util.ArrayList<>();
-		File[] folders = new File(dosroot, FOLDER).listFiles(File::isDirectory);
-		if (folders != null)
-			for (File folder: folders)
-				if (isBase(new File(folder, BASE)))
-					result.add(new File(folder, BASE));
+		// in the folder of the setting, and in dosroot/WIN9X too if that is another one (Windows set up before it was changed)
+		java.util.Set<File> roots = new java.util.LinkedHashSet<>(List.of(root(dosroot).getAbsoluteFile(), new File(dosroot, FOLDER).getAbsoluteFile()));
+		for (File root: roots) {
+			File[] folders = root.listFiles(File::isDirectory);
+			if (folders != null)
+				for (File folder: folders)
+					if (isBase(new File(folder, BASE)))
+						result.add(new File(folder, BASE));
+		}
 		result.sort(java.util.Comparator.comparing(f -> f.getParentFile().getName().toLowerCase(Locale.ROOT)));
 		return result;
 	}
