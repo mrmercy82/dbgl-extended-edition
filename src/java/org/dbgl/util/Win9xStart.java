@@ -191,16 +191,16 @@ public final class Win9xStart {
 	public static String runScript(String link) {
 		String lower = link.toLowerCase(Locale.ROOT);
 		if (!lower.endsWith(".lnk") && !lower.endsWith(".pif") && (link.lastIndexOf('\\') > 1)) {
-			// a program itself: through a shortcut made for it, for the folder it is in to be the one it works in
+			// a program itself: started by START of Windows, as a double click on it in its folder does, from a shortcut to START
+			// that makes the folder of the program the one it works in. No shortcut to the program itself: Windows keeps what it
+			// was told about a program for DOS (the MS-DOS mode) in a shortcut it makes itself next to the program, and did not
+			// do so with one DBGL had made (a trial of 2026-12-21)
 			String folder = link.substring(0, link.lastIndexOf('\\'));
-			String stem = link.lastIndexOf('.') > link.lastIndexOf('\\') ? link.substring(0, link.lastIndexOf('.')): link;
 			return String.join("\r\n", "' DBGL: starts the game of this profile. Written anew at each start.", ONCE[0], ONCE[1], ONCE[2], "Set s = CreateObject(\"WScript.Shell\")",
-				// the shortcut is made next to the program and under its name, once, and then kept: that is where Windows itself
-				// keeps the shortcut of a program for DOS (as .pif) and in it what was set for the program - the MS-DOS mode it
-				// asked about. One Windows made before is used as it is
-				"Set f = CreateObject(\"Scripting.FileSystemObject\")", "n = " + vbs(stem + ".lnk"), "p = " + vbs(stem + ".pif"), "If Not f.FileExists(n) And Not f.FileExists(p) Then",
-				"Set l = s.CreateShortcut(n)", "l.TargetPath = " + vbs(link), "l.WorkingDirectory = " + vbs(folder.length() == 2 ? folder + "\\": folder), "l.Save", "End If",
-				"If Not f.FileExists(n) Then n = p", "s.Run \"\"\"\" & n & \"\"\"\", 1, False", "");
+				"Set f = CreateObject(\"Scripting.FileSystemObject\")", "w = s.ExpandEnvironmentStrings(\"%WINDIR%\")", "n = w & \"\\DBGLRUN.lnk\"",
+				"If f.FileExists(n) Then f.DeleteFile n, True", "Set l = s.CreateShortcut(n)", "l.TargetPath = w & \"\\COMMAND\\START.EXE\"", "l.Arguments = " + vbs("\"" + link + "\""),
+				"l.WorkingDirectory = " + vbs(folder.length() == 2 ? folder + "\\": folder), "l.WindowStyle = 7", "l.Save", "If Not f.FileExists(n) Then n = w & \"\\DBGLRUN.pif\"",
+				"s.Run \"\"\"\" & n & \"\"\"\", 1, False", "");
 		}
 		return String.join("\r\n", "' DBGL: starts the game of this profile. Written anew at each start.", ONCE[0], ONCE[1], ONCE[2], "CreateObject(\"WScript.Shell\").Run \"\"\"\" & " + vbs(link) + " & \"\"\"\", 1, False", "");
 	}
