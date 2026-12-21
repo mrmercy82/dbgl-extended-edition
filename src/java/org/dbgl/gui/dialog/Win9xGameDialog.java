@@ -122,12 +122,25 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win9xgame.cd"));
 		cd_ = new Text(contents_, SWT.BORDER);
 		cd_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-		Button browse = new Button(contents_, SWT.PUSH);
+		// a game comes on CDs (images, into the CD drive) or as files (a folder or a ZIP file, onto its exchange drive)
+		org.eclipse.swt.widgets.Composite pick = new org.eclipse.swt.widgets.Composite(contents_, SWT.NONE);
+		org.eclipse.swt.layout.GridLayout pickLayout = new org.eclipse.swt.layout.GridLayout(2, false);
+		pickLayout.marginWidth = 0;
+		pickLayout.marginHeight = 0;
+		pick.setLayout(pickLayout);
+		Button browse = new Button(pick, SWT.PUSH);
 		browse.setText(text_.get("button.browse"));
+		Button folder = new Button(pick, SWT.PUSH);
+		folder.setText(text_.get("dialog.win9xexchange.folder"));
+		folder.addListener(SWT.Selection, e -> {
+			String dir = new org.eclipse.swt.widgets.DirectoryDialog(shell_).open();
+			if (dir != null)
+				cd_.setText(dir);
+		});
 		browse.addListener(SWT.Selection, e -> {
 			// several CDs of a game can be chosen at once; they go into drive D in the order of their names
 			org.eclipse.swt.widgets.FileDialog d = new org.eclipse.swt.widgets.FileDialog(shell_, SWT.OPEN | SWT.MULTI);
-			d.setFilterExtensions(new String[] {"*.cue;*.iso;*.bin;*.mds;*.ccd;*.CUE;*.ISO;*.BIN;*.MDS;*.CCD", "*"});
+			d.setFilterExtensions(new String[] {"*.cue;*.iso;*.bin;*.mds;*.ccd;*.zip;*.CUE;*.ISO;*.BIN;*.MDS;*.CCD;*.ZIP", "*"});
 			List<File> were = Win9xSetup.cdsOf(cd_.getText());
 			if (!were.isEmpty())
 				d.setFilterPath(were.get(0).isFile() ? were.get(0).getParent(): were.get(0).getPath());
@@ -238,11 +251,11 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 		found_.setText(java.util.stream.Stream.of(info[0], language(info[1]), org.dbgl.util.DiskUsage.format(base.length(), org.dbgl.util.DiskUsage.uiLocale())).filter(StringUtils::isNotBlank)
 				.collect(java.util.stream.Collectors.joining(", ")));
 		String title = title_.getText().strip();
-		List<File> cds = Win9xSetup.cdsOf(cd_.getText());
+		List<File> all = Win9xSetup.cdsOf(cd_.getText()), cds = all.stream().filter(f -> !Win9xSetup.isFiles(f)).toList();
 		List<String> missing = new java.util.ArrayList<>();
 		for (File cd: cds)
 			missing.addAll(Win9xSetup.missingCdFiles(cd));
-		start_.setEnabled(!title.isEmpty() && cds.stream().allMatch(File::isFile) && missing.isEmpty());
+		start_.setEnabled(!title.isEmpty() && all.stream().allMatch(File::exists) && cds.stream().allMatch(File::isFile) && (all.size() - cds.size() <= 1) && missing.isEmpty());
 		baseFile_.setText(base.getPath().replace("&", "&&"));
 		gameFile_.setText(title.isEmpty() ? StringUtils.EMPTY: Win9xSetup.freeGame(base.getParentFile(), title).getPath().replace("&", "&&"));
 		say(missing.isEmpty() ? StringUtils.EMPTY: text_.get("dialog.win9xgame.cdmissing", new Object[] {String.join(", ", missing)}));
@@ -351,14 +364,31 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 			dv.resetAndLoadConfiguration();
 			Profile p = ProfileFactory.create(dv, (Template)null);
 			p.setTitle(title_.getText().strip());
-			List<String> cd = Win9xSetup.cdsOf(cd_.getText()).stream().map(File::getAbsolutePath).toList(); // also for paths typed in
+			List<String> cd = Win9xSetup.cdsOf(cd_.getText()).stream().filter(f -> !Win9xSetup.isFiles(f)).map(File::getAbsolutePath).toList(); // also for paths typed in
 			p.getConfiguration().getAutoexec().load(Win9xSetup.profileLines(FilesUtils.makeRelativeTo(FileLocationService.getInstance().getDosroot(), file).getPath(), cd), null, null);
 			// the floppy disk DBGL tells this Windows with which program to start: in drive A, written anew at each start
 			org.dbgl.util.Win9xStart.writeFloppy(file, null, Win9xSetup.info(base())[1], org.dbgl.util.Win9xStart.texts());
 			p.getConfiguration().getAutoexec().addMount(
 				org.dbgl.util.Win9xStart.mountLine(FilesUtils.makeRelativeTo(FileLocationService.getInstance().getDosroot(), org.dbgl.util.Win9xStart.floppyOf(file)).getPath()));
 			// and its exchange drive, empty for now: from the start the second hard disk (D), so that the CD drive is E for good
-			org.dbgl.util.Win9xExchange.createEmpty(org.dbgl.util.Win9xExchange.of(file));
+			// - or with the game on it, if it comes as a folder or a ZIP file
+			File files = Win9xSetup.cdsOf(cd_.getText()).stream().filter(Win9xSetup::isFiles).findFirst().orElse(null);
+			File exchange = org.dbgl.util.Win9xExchange.of(file);
+			IOException[] failed = {null};
+			org.eclipse.swt.custom.BusyIndicator.showWhile(shell_.getDisplay(), () -> {
+				try {
+					if (files == null)
+						org.dbgl.util.Win9xExchange.createEmpty(exchange);
+					else if (files.isDirectory())
+						org.dbgl.util.Win9xExchange.create(files, exchange);
+					else
+						org.dbgl.util.Win9xExchange.createFromZip(files, exchange);
+				} catch (IOException e) {
+					failed[0] = e;
+				}
+			});
+			if (failed[0] != null)
+				throw org.dbgl.util.Win9xExchange.isTooMuch(failed[0]) ? new IOException(text_.get("dialog.win9xexchange.toomuch")): failed[0];
 			Win9xSetup.applySettings(p);
 			result_ = new ProfileRepository().add(p);
 		} catch (Exception e) {

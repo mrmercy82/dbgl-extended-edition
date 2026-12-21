@@ -673,6 +673,11 @@ public final class Win9xSetup {
 	public static final String CD_SEPARATOR = ";";
 
 	/** the CDs named in the field, each as DOSBox-X is to get it ({@link #cdOf}), in their order */
+	/** whether what was chosen for a game is its files (a folder or a ZIP file, for its exchange drive) and not a CD */
+	public static boolean isFiles(File chosen) {
+		return chosen.isDirectory() || chosen.getName().toLowerCase(Locale.ROOT).endsWith(".zip");
+	}
+
 	public static List<File> cdsOf(String field) {
 		List<File> result = new java.util.ArrayList<>();
 		for (String part: org.apache.commons.lang3.StringUtils.defaultString(field).split(CD_SEPARATOR))
