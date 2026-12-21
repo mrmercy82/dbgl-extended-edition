@@ -51,6 +51,8 @@ Neu
   die Dateien, die das Spiel in seinem Windows angelegt oder geändert hat,
   etwa Savegames, und kopiert die angekreuzten samt Ordnern in einen
   Ordner des Rechners. Die Festplattendatei wird nur gelesen.
+- Das AppImage heißt jetzt ...-linux-x86_64.AppImage und steht damit in der
+  Liste der Downloads neben dem Archiv für Linux.
 - Windows-95/98-Spiele: Austauschlaufwerk (Kontextmenü des Profils). DBGL
   erzeugt aus einem Ordner oder ZIP eine zweite Festplatte, um Dateien in das
   Windows des Spiels zu bringen (ein Spiel, das als Ordner vorliegt,

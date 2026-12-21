@@ -53,7 +53,7 @@ Linux:    unpack the archive, then start ./dbgl. DOSBox is not included:
           install it with your distribution and add it on the tab "DOSBox
           versions". DBGL keeps its data in your home folder.
           Instead of the archive there is an AppImage
-          ("...-x86_64.AppImage"), one file with a Java 21 of its own: make
+          ("...-linux-x86_64.AppImage"), one file with its own Java 21: make
           it executable (chmod +x) and start it. It keeps the same data
           and cannot update itself; DBGL names the page of a new version.
 macOS:    take the package for your Mac: "...-macos-arm" for Apple
@@ -154,7 +154,7 @@ Linux:    Archiv entpacken, dann ./dbgl starten. DOSBox liegt nicht bei:
           ueber die Distribution installieren und auf dem Reiter
           "DOSBox-Versionen" eintragen. DBGL legt seine Daten im
           Benutzerordner ab.
-          Statt des Archivs gibt es ein AppImage ("...-x86_64.AppImage"),
+          Statt des Archivs gibt es ein AppImage ("...-linux-x86_64.AppImage"),
           eine Datei mit eigenem Java 21: ausfuehrbar machen (chmod +x) und
           starten. Es nutzt dieselben Daten und kann sich nicht selbst
           aktualisieren; DBGL nennt die Seite einer neuen Version.

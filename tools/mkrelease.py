@@ -15,7 +15,7 @@ Builds all packages of a release of DBGL Extended Edition from a commit of this 
                                                LIESMICH-README.txt, COPYING.txt
   DBGL-Extended-Edition-<v>-windows.zip        with the Java of --jre in the folder jre (left out without --jre)
   DBGL-Extended-Edition-<v>-windows-without-java.zip, -linux.tar.xz, -macos-x86.tar.gz, -macos-arm.tar.gz   (layout of build.xml)
-  DBGL-Extended-Edition-<v>-x86_64.AppImage    Linux, one file with its Java (alpha 57; with --jre-linux and
+  DBGL-Extended-Edition-<v>-linux-x86_64.AppImage    Linux, one file with its Java (alpha 57; with --jre-linux and
                                                --appimage-runtime, needs mksquashfs)
   SHA256SUMS.txt
 
@@ -429,7 +429,7 @@ def main():
     if bool(a.jre_linux) != bool(a.appimage_runtime):
         sys.exit('the AppImage needs both --jre-linux and --appimage-runtime')
     if a.jre_linux:
-        appimage(lin, a.jre_linux, a.appimage_runtime, T + '/src/resources/img/ico/256.png', OUT + '/%s-x86_64.AppImage' % name)
+        appimage(lin, a.jre_linux, a.appimage_runtime, T + '/src/resources/img/ico/256.png', OUT + '/%s-linux-x86_64.AppImage' % name)
 
     # 6. macOS
     for a in ('x86', 'arm'):
