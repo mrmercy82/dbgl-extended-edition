@@ -4061,8 +4061,9 @@ public class Dbgl0102Tests {
 			assertTrue(run, run.indexOf("DeleteFile WScript.ScriptFullName") > 0 && run.indexOf("DeleteFile WScript.ScriptFullName") < run.indexOf(".Run "));
 			// a program itself: started through a shortcut made for it, working in its folder
 			String runExe = org.dbgl.util.Win9xStart.runScript("C:\\GAMES\\My Game\\GO.EXE");
-			assertTrue(runExe, runExe.contains("l.TargetPath = \"C:\\GAMES\\My Game\\GO.EXE\"") && runExe.contains("l.WorkingDirectory = \"C:\\GAMES\\My Game\"") && runExe.contains("DBGLRUN.lnk")
-					&& runExe.contains("If Not f.FileExists(n) Then n = p") && runExe.contains("DBGLRUN.pif"));
+			assertTrue(runExe, runExe.contains("l.TargetPath = \"C:\\GAMES\\My Game\\GO.EXE\"") && runExe.contains("l.WorkingDirectory = \"C:\\GAMES\\My Game\"") && runExe.contains(org.dbgl.util.Win9xStart.shortcutName("c:\\games\\my game\\go.exe") + ".lnk")
+					&& runExe.contains("If Not f.FileExists(n) Then n = p") && runExe.contains("If Not f.FileExists(n) And Not f.FileExists(p) Then") && !runExe.contains("DeleteFile n"));
+			assertTrue(org.dbgl.util.Win9xStart.shortcutName("C:\\A.EXE").matches("DB[0-9A-F]{6}") && !org.dbgl.util.Win9xStart.shortcutName("C:\\A.EXE").equals(org.dbgl.util.Win9xStart.shortcutName("C:\\B.EXE")));
 			assertTrue(org.dbgl.util.Win9xStart.runScript("C:\\GO.BAT").contains("l.WorkingDirectory = \"C:\\\""));
 			assertTrue(run, run.contains(".Run \"\"\"\" & \"C:\\WINDOWS\\Startmen\u00fc\\Programme\\Maker\\S&P \"\"Gold\"\".lnk\" & \"\"\"\", 1, False\r\n"));
 			String set = org.dbgl.util.Win9xStart.setupScript("Windows: beenden?", "Fertig.\n\"Windows beenden\" liegt auf dem Desktop.");
