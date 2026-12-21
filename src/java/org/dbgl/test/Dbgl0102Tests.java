@@ -4041,6 +4041,8 @@ public class Dbgl0102Tests {
 			// the scripts: quotes doubled, lines joined, the names as given
 			assertEquals("\"a \"\"b\"\"\" & vbCrLf & \"c\"", org.dbgl.util.Win9xStart.vbs("a \"b\"\nc"));
 			String run = org.dbgl.util.Win9xStart.runScript(link);
+			// it runs once for each start of the profile: its first act is to take itself off the floppy disk
+			assertTrue(run, run.indexOf("DeleteFile WScript.ScriptFullName") > 0 && run.indexOf("DeleteFile WScript.ScriptFullName") < run.indexOf(".Run "));
 			// a program itself: started through a shortcut made for it, working in its folder
 			String runExe = org.dbgl.util.Win9xStart.runScript("C:\\GAMES\\My Game\\GO.EXE");
 			assertTrue(runExe, runExe.contains("l.TargetPath = \"C:\\GAMES\\My Game\\GO.EXE\"") && runExe.contains("l.WorkingDirectory = \"C:\\GAMES\\My Game\"") && runExe.contains("DBGLRUN.lnk")

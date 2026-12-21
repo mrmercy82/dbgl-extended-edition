@@ -154,19 +154,26 @@ public final class Win9xStart {
 	}
 
 	/** the script that starts the shortcut (or program) of the game */
+	/**
+	 * The first lines of the script that starts the game: it takes itself off the floppy disk, so that it runs once for each
+	 * start of the profile - a Windows that starts again in the same run (a game for the MS-DOS mode ends in a restart of
+	 * Windows; a restart asked for by an installation) comes up to its desktop and does not start the game again.
+	 */
+	private static final String[] ONCE = {"On Error Resume Next", "CreateObject(\"Scripting.FileSystemObject\").DeleteFile WScript.ScriptFullName, True", "On Error GoTo 0"};
+
 	public static String runScript(String link) {
 		String lower = link.toLowerCase(Locale.ROOT);
 		if (!lower.endsWith(".lnk") && !lower.endsWith(".pif") && (link.lastIndexOf('\\') > 1)) {
 			// a program itself: through a shortcut made for it, for the folder it is in to be the one it works in
 			String folder = link.substring(0, link.lastIndexOf('\\'));
-			return String.join("\r\n", "' DBGL: starts the game of this profile. Written anew at each start.", "Set s = CreateObject(\"WScript.Shell\")",
+			return String.join("\r\n", "' DBGL: starts the game of this profile. Written anew at each start.", ONCE[0], ONCE[1], ONCE[2], "Set s = CreateObject(\"WScript.Shell\")",
 				"Set f = CreateObject(\"Scripting.FileSystemObject\")", "n = s.ExpandEnvironmentStrings(\"%WINDIR%\") & \"\\DBGLRUN.lnk\"",
 				// Windows keeps the shortcut to a program for DOS under another name (.pif): the one of this start is the one there
 				"p = s.ExpandEnvironmentStrings(\"%WINDIR%\") & \"\\DBGLRUN.pif\"", "If f.FileExists(n) Then f.DeleteFile n, True", "If f.FileExists(p) Then f.DeleteFile p, True",
 				"Set l = s.CreateShortcut(n)", "l.TargetPath = " + vbs(link), "l.WorkingDirectory = " + vbs(folder.length() == 2 ? folder + "\\": folder), "l.Save",
 				"If Not f.FileExists(n) Then n = p", "s.Run \"\"\"\" & n & \"\"\"\", 1, False", "");
 		}
-		return String.join("\r\n", "' DBGL: starts the game of this profile. Written anew at each start.", "CreateObject(\"WScript.Shell\").Run \"\"\"\" & " + vbs(link) + " & \"\"\"\", 1, False", "");
+		return String.join("\r\n", "' DBGL: starts the game of this profile. Written anew at each start.", ONCE[0], ONCE[1], ONCE[2], "CreateObject(\"WScript.Shell\").Run \"\"\"\" & " + vbs(link) + " & \"\"\"\", 1, False", "");
 	}
 
 	/**
