@@ -262,6 +262,16 @@ public final class DiskUsage {
 	 * @param cancelled asked between files; true ends it
 	 * @return the number of profiles whose size was found now
 	 */
+	private static boolean mentionsWin9x(Profile profile) {
+		try {
+			File conf = profile.getConfigurationCanonicalFile();
+			return (conf.length() < (1 << 20)) && new String(java.nio.file.Files.readAllBytes(conf.toPath()), java.nio.charset.StandardCharsets.ISO_8859_1).toLowerCase(Locale.ROOT)
+					.contains(Win9xSetup.FOLDER.toLowerCase(Locale.ROOT));
+		} catch (IOException | RuntimeException e) {
+			return false;
+		}
+	}
+
 	/** alpha 58: what a game on a Windows 95/98 takes on the disk by itself */
 	public static long win9xSize(File game) {
 		return game.length() + Win9xStart.floppyOf(game).length() + Win9xExchange.of(game).length() + Win9xStart.notesOf(game).length();
@@ -284,8 +294,9 @@ public final class DiskUsage {
 			Entry cached = CACHE.get(profile.getId());
 			// alpha 54 (TEST15): a size not known (no folder found, e.g. a game of ScummVM before alpha 52) is looked for again a day later
 			// alpha 58: but a size found for a folder of Windows 95/98 as a whole (before the files of a game were counted alone)
-			boolean win9xFolder = (cached != null) && (cached.path().contains(File.separator + Win9xSetup.FOLDER + File.separator) || cached.path().endsWith(File.separator + Win9xSetup.FOLDER))
-					&& !cached.path().toLowerCase(Locale.ROOT).endsWith(".vhd");
+			// (whatever folder that was: a profile whose file names the folder of Windows 95/98 and whose size is not that of a
+			// hard disk file yet)
+			boolean win9xFolder = (cached != null) && !cached.path().toLowerCase(Locale.ROOT).endsWith(".vhd") && mentionsWin9x(profile);
 			if ((cached != null) && !win9xFolder && ((cached.bytes() >= 0) || (System.currentTimeMillis() - cached.when() < 86_400_000L)))
 				continue;
 			String[] where = {"", ""};
