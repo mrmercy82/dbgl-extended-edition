@@ -11,7 +11,7 @@ Builds all packages of a release of DBGL Extended Edition from a commit of this 
 
   dbgl-<v>-update.zip                          launch.exe, lib, docs, plugins, db/dbconf.*, dbgl.jar, update-readme.txt
                                                (the one-click update finds it by this name, together with SHA256SUMS.txt)
-  DBGL-Extended-Edition-<v>-update-source.zip  update/, source/ (patch against 0.100 beta 17, git archive), README.md,
+  source-dbgl-<v>-update.zip                    update/, source/ (patch against 0.100 beta 17, git archive), README.md,
                                                LIESMICH-README.txt, COPYING.txt
   DBGL-Extended-Edition-<v>-windows.zip        with the Java of --jre in the folder jre (left out without --jre)
   DBGL-Extended-Edition-<v>-windows-without-java.zip, -linux.tar.xz, -macos-x86.tar.gz, -macos-arm.tar.gz   (layout of build.xml)
@@ -376,7 +376,7 @@ def main():
     up.zip(upd)
 
     # 3. update-source zip
-    top = 'DBGL-Extended-Edition-%s-update-source/' % v
+    top = 'source-dbgl-%s-update/' % v
     so = Tree()
     so.add('source/dbgl-0100beta17-to-%s.patch' % vf, data=git('diff', '--binary', base, commit))
     so.add('source/src%s.zip' % vf, data=open(arch, 'rb').read())
@@ -387,7 +387,7 @@ def main():
     so.add('update/COPYING.txt', T + '/src/dist/shared/COPYING')
     so.add('LIESMICH-README.txt', data=open(TEXTS + '/LIESMICH-README.txt').read().replace('@N@', num).encode())
     so.add('COPYING.txt', T + '/src/dist/shared/COPYING')
-    so.zip(OUT + '/DBGL-Extended-Edition-%s-update-source.zip' % v, top)
+    so.zip(OUT + '/source-dbgl-%s-update.zip' % v, top)
 
     name = 'DBGL-Extended-Edition-%s' % v
 

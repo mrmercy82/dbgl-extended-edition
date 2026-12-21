@@ -50,7 +50,8 @@ New
 - Size in the profile list: for a Windows 95/98 game only its own files
   count, not the folder with the Windows and its other games.
 - The AppImage is now named ...-linux-x86_64.AppImage, so it stands next to
-  the archive for Linux in the list of downloads.
+  the archive for Linux in the list of downloads. The package with source
+  and patch is named source-dbgl-...-update.zip, at the end of the list.
 - Windows 95/98 games: exchange drive (context menu of the profile). DBGL
   creates a second hard disk from a folder or ZIP, to bring files into the
   Windows of the game (a game that comes as a folder, savegames). New
