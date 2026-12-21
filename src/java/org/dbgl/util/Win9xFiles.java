@@ -174,6 +174,31 @@ public final class Win9xFiles {
 		return result;
 	}
 
+	/** how the path of a file on the exchange drive of a game starts (the other paths are of its hard disk file) */
+	public static final String EXCHANGE = "D:\\";
+
+	/**
+	 * The files on the exchange drive of a game (what Windows was told to put there, e.g. savegames, and what DBGL put
+	 * there), each with a path that starts with EXCHANGE; none if the game has no such drive or it cannot be read.
+	 */
+	public static List<Entry> exchange(File game) {
+		List<Entry> result = new ArrayList<>();
+		File image = Win9xExchange.of(game);
+		if (!image.isFile())
+			return result;
+		try {
+			BlockDevice disk = VhdDisk.open(image);
+			try {
+				walk(new FatFileSystem(disk).getRoot(), null, EXCHANGE.substring(0, 2), 0, "\u0000", result);
+			} finally {
+				disk.close();
+			}
+		} catch (IOException | RuntimeException e) {
+			result.clear();
+		}
+		return result;
+	}
+
 	/**
 	 * The start of a file in the hard disk file of a game.
 	 *
@@ -231,7 +256,7 @@ public final class Win9xFiles {
 	public static File target(File dir, String path) {
 		File f = dir;
 		for (String part: path.split("\\\\"))
-			f = new File(f, hostName(part));
+			f = new File(f, part.equals(EXCHANGE.substring(0, 2)) ? "D": hostName(part)); // those of the exchange drive in a folder "D"
 		return f;
 	}
 
@@ -259,14 +284,23 @@ public final class Win9xFiles {
 	 * @return the number of files copied (a file no longer in the image is left out)
 	 */
 	public static int copy(File game, List<Entry> files, File dir) throws IOException {
+		// first those of the hard disk file, then those of the exchange drive
+		List<Entry> onExchange = files.stream().filter(e -> e.path().startsWith(EXCHANGE)).toList();
+		int done = copy(game, files.stream().filter(e -> !e.path().startsWith(EXCHANGE)).toList(), dir, 0);
+		return onExchange.isEmpty() ? done: done + copy(Win9xExchange.of(game), onExchange, dir, EXCHANGE.length());
+	}
+
+	private static int copy(File image, List<Entry> files, File dir, int skip) throws IOException {
 		int done = 0;
-		BlockDevice disk = VhdDisk.open(game);
+		if (files.isEmpty())
+			return done;
+		BlockDevice disk = VhdDisk.open(image);
 		try {
 			FatLfnDirectory root = new FatFileSystem(disk).getRoot();
 			for (Entry entry: files) {
 				FatLfnDirectory at = root;
 				FatLfnDirectoryEntry found = null;
-				String[] parts = entry.path().split("\\\\");
+				String[] parts = entry.path().substring(skip).split("\\\\");
 				for (int i = 0; (i < parts.length) && (at != null); i++) {
 					found = null;
 					for (Iterator<FatLfnDirectoryEntry> it = at.iterator(); it.hasNext();) {

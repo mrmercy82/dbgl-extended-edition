@@ -7387,6 +7387,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		org.eclipse.swt.custom.BusyIndicator.showWhile(display_, () -> {
 			try {
 				files.addAll(org.dbgl.util.Win9xFiles.own(game));
+				files.addAll(org.dbgl.util.Win9xFiles.exchange(game)); // and what is on its exchange drive
 			} catch (IOException e) {
 				failed[0] = e;
 			}

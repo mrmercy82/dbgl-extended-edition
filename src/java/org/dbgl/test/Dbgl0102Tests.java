@@ -3949,7 +3949,16 @@ public class Dbgl0102Tests {
 			}
 			assertEquals(withFiles.length() + exchange.length(), org.dbgl.util.DiskUsage.win9xSize(withFiles));
 			assertTrue(org.dbgl.util.Win9xSetup.isFiles(host) && org.dbgl.util.Win9xSetup.isFiles(new File("a/Game.ZIP")) && !org.dbgl.util.Win9xSetup.isFiles(new File("a/game.cue")));
+			// the files on the exchange drive: listed with "D:\\" in front and copied into a folder "D"
+			List<org.dbgl.util.Win9xFiles.Entry> onD = org.dbgl.util.Win9xFiles.exchange(withFiles);
+			assertEquals(onD.toString(), 2, onD.size());
+			assertTrue(onD.stream().allMatch(e -> e.path().startsWith("D:\\Game\\") && e.added() && !e.inWindows()));
+			File outD = new File(moved, "outD");
+			assertEquals(2, org.dbgl.util.Win9xFiles.copy(withFiles, onD, outD));
+			assertEquals(5000, new File(outD, "D/Game/Data/level one.dat").length());
+			assertEquals(2, org.dbgl.util.Win9xFiles.state(outD, onD.get(0)));
 			org.dbgl.util.Win9xExchange.createEmpty(exchange);
+			assertTrue(org.dbgl.util.Win9xFiles.exchange(withFiles).isEmpty());
 			org.dbgl.util.fat.BlockDevice eDisk = org.dbgl.util.fat.VhdDisk.open(exchange);
 			try {
 				assertNull(org.dbgl.util.Win9x.find(new org.dbgl.util.fat.FatFileSystem(eDisk).getRoot(), "Game"));
