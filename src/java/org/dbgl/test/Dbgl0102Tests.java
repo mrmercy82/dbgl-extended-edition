@@ -4043,7 +4043,8 @@ public class Dbgl0102Tests {
 			String run = org.dbgl.util.Win9xStart.runScript(link);
 			// a program itself: started through a shortcut made for it, working in its folder
 			String runExe = org.dbgl.util.Win9xStart.runScript("C:\\GAMES\\My Game\\GO.EXE");
-			assertTrue(runExe, runExe.contains("l.TargetPath = \"C:\\GAMES\\My Game\\GO.EXE\"") && runExe.contains("l.WorkingDirectory = \"C:\\GAMES\\My Game\"") && runExe.contains("DBGLRUN.lnk"));
+			assertTrue(runExe, runExe.contains("l.TargetPath = \"C:\\GAMES\\My Game\\GO.EXE\"") && runExe.contains("l.WorkingDirectory = \"C:\\GAMES\\My Game\"") && runExe.contains("DBGLRUN.lnk")
+					&& runExe.contains("If Not f.FileExists(n) Then n = p") && runExe.contains("DBGLRUN.pif"));
 			assertTrue(org.dbgl.util.Win9xStart.runScript("C:\\GO.BAT").contains("l.WorkingDirectory = \"C:\\\""));
 			assertTrue(run, run.contains(".Run \"\"\"\" & \"C:\\WINDOWS\\Startmen\u00fc\\Programme\\Maker\\S&P \"\"Gold\"\".lnk\" & \"\"\"\", 1, False\r\n"));
 			String set = org.dbgl.util.Win9xStart.setupScript("Windows: beenden?", "Fertig.\n\"Windows beenden\" liegt auf dem Desktop.");

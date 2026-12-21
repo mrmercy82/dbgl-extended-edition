@@ -160,8 +160,11 @@ public final class Win9xStart {
 			// a program itself: through a shortcut made for it, for the folder it is in to be the one it works in
 			String folder = link.substring(0, link.lastIndexOf('\\'));
 			return String.join("\r\n", "' DBGL: starts the game of this profile. Written anew at each start.", "Set s = CreateObject(\"WScript.Shell\")",
-				"n = s.ExpandEnvironmentStrings(\"%WINDIR%\") & \"\\DBGLRUN.lnk\"", "Set l = s.CreateShortcut(n)", "l.TargetPath = " + vbs(link),
-				"l.WorkingDirectory = " + vbs(folder.length() == 2 ? folder + "\\": folder), "l.Save", "s.Run \"\"\"\" & n & \"\"\"\", 1, False", "");
+				"Set f = CreateObject(\"Scripting.FileSystemObject\")", "n = s.ExpandEnvironmentStrings(\"%WINDIR%\") & \"\\DBGLRUN.lnk\"",
+				// Windows keeps the shortcut to a program for DOS under another name (.pif): the one of this start is the one there
+				"p = s.ExpandEnvironmentStrings(\"%WINDIR%\") & \"\\DBGLRUN.pif\"", "If f.FileExists(n) Then f.DeleteFile n, True", "If f.FileExists(p) Then f.DeleteFile p, True",
+				"Set l = s.CreateShortcut(n)", "l.TargetPath = " + vbs(link), "l.WorkingDirectory = " + vbs(folder.length() == 2 ? folder + "\\": folder), "l.Save",
+				"If Not f.FileExists(n) Then n = p", "s.Run \"\"\"\" & n & \"\"\"\", 1, False", "");
 		}
 		return String.join("\r\n", "' DBGL: starts the game of this profile. Written anew at each start.", "CreateObject(\"WScript.Shell\").Run \"\"\"\" & " + vbs(link) + " & \"\"\"\", 1, False", "");
 	}
