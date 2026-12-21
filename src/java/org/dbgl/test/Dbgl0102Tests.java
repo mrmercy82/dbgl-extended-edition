@@ -3947,6 +3947,7 @@ public class Dbgl0102Tests {
 			} finally {
 				zDisk.close();
 			}
+			assertEquals(withFiles.length() + exchange.length(), org.dbgl.util.DiskUsage.win9xSize(withFiles));
 			assertTrue(org.dbgl.util.Win9xSetup.isFiles(host) && org.dbgl.util.Win9xSetup.isFiles(new File("a/Game.ZIP")) && !org.dbgl.util.Win9xSetup.isFiles(new File("a/game.cue")));
 			org.dbgl.util.Win9xExchange.createEmpty(exchange);
 			org.dbgl.util.fat.BlockDevice eDisk = org.dbgl.util.fat.VhdDisk.open(exchange);

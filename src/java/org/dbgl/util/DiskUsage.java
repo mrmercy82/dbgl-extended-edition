@@ -262,6 +262,11 @@ public final class DiskUsage {
 	 * @param cancelled asked between files; true ends it
 	 * @return the number of profiles whose size was found now
 	 */
+	/** alpha 58: what a game on a Windows 95/98 takes on the disk by itself */
+	public static long win9xSize(File game) {
+		return game.length() + Win9xStart.floppyOf(game).length() + Win9xExchange.of(game).length() + Win9xStart.notesOf(game).length();
+	}
+
 	public static int find(List<Profile> profiles, BooleanSupplier cancelled) {
 		load();
 		// first the folder of each profile: a folder with the folders of other games in it does not count those
@@ -278,7 +283,10 @@ public final class DiskUsage {
 				break;
 			Entry cached = CACHE.get(profile.getId());
 			// alpha 54 (TEST15): a size not known (no folder found, e.g. a game of ScummVM before alpha 52) is looked for again a day later
-			if ((cached != null) && ((cached.bytes() >= 0) || (System.currentTimeMillis() - cached.when() < 86_400_000L)))
+			// alpha 58: but a size found for a folder of Windows 95/98 as a whole (before the files of a game were counted alone)
+			boolean win9xFolder = (cached != null) && (cached.path().contains(File.separator + Win9xSetup.FOLDER + File.separator) || cached.path().endsWith(File.separator + Win9xSetup.FOLDER))
+					&& !cached.path().toLowerCase(Locale.ROOT).endsWith(".vhd");
+			if ((cached != null) && !win9xFolder && ((cached.bytes() >= 0) || (System.currentTimeMillis() - cached.when() < 86_400_000L)))
 				continue;
 			String[] where = {"", ""};
 			try {
@@ -298,6 +306,15 @@ public final class DiskUsage {
 							break;
 						CACHE.put(profile.getId(), new Entry(size, zip.getCanonicalPath(), System.currentTimeMillis()));
 					}
+					archives++;
+					continue;
+				}
+				// alpha 58: a game on a Windows 95/98: its own files (hard disk file, floppy disk, exchange drive, notes), not the
+				// folder with the Windows and its other games; the Windows itself: its hard disk file
+				File win9x = Win9xSetup.gameOf(copy), win9xBase = Win9xSetup.baseOf(copy);
+				if ((win9x != null) || (win9xBase != null)) {
+					File own = win9x != null ? win9x: win9xBase;
+					CACHE.put(profile.getId(), new Entry(win9x != null ? win9xSize(win9x): own.length(), own.getCanonicalPath(), System.currentTimeMillis()));
 					archives++;
 					continue;
 				}

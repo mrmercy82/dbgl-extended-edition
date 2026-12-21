@@ -3978,6 +3978,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
 								createWin9xExchange(win9xGame);
+								org.dbgl.util.DiskUsage.forget(prof.getId()); // its size is another one now
 							}
 						}).build();
 						MenuItem_.on(menu).pos(0).key("dialog.main.profile.win9xfiles").image(ImageService.IMG_FOLDER).listen(new SelectionAdapter() {
