@@ -174,6 +174,54 @@ public final class Win9xFiles {
 		return result;
 	}
 
+	/**
+	 * The start of a file in the hard disk file of a game.
+	 *
+	 * @param path as in Entry, without the drive
+	 * @return at most max bytes, null if there is no such file or it cannot be read
+	 */
+	public static byte[] head(File game, String path, int max) {
+		try {
+			BlockDevice disk = VhdDisk.open(game);
+			try {
+				FatLfnDirectory at = new FatFileSystem(disk).getRoot();
+				FatLfnDirectoryEntry found = null;
+				String[] parts = path.split("\\\\");
+				for (int i = 0; (i < parts.length) && (at != null); i++) {
+					found = null;
+					for (Iterator<FatLfnDirectoryEntry> it = at.iterator(); it.hasNext();) {
+						FatLfnDirectoryEntry e = it.next();
+						if (!e.isDeleted() && name(e).equalsIgnoreCase(parts[i])) {
+							found = e;
+							break;
+						}
+					}
+					at = ((found != null) && found.isDirectory() && (i < parts.length - 1)) ? found.getDirectory(): null;
+				}
+				if ((found == null) || !found.isFile())
+					return null;
+				java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+				try {
+					found.copyTo(new OutputStream() {
+						@Override
+						public void write(int b) throws IOException {
+							if (out.size() >= max)
+								throw new java.io.EOFException(); // enough
+							out.write(b);
+						}
+					});
+				} catch (java.io.EOFException e) {
+					// the start of it is there
+				}
+				return out.toByteArray();
+			} finally {
+				disk.close();
+			}
+		} catch (IOException | RuntimeException e) {
+			return null;
+		}
+	}
+
 	/** a name of the image as a name of the host: without what a host does not take in names */
 	public static String hostName(String name) {
 		String n = name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").replaceAll("[. ]+$", "");

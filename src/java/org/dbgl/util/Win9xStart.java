@@ -128,6 +128,33 @@ public final class Win9xStart {
 	}
 
 	/** a text as a string of VBScript, its lines joined by vbCrLf */
+	/**
+	 * Whether what is to be started is a program for DOS: a shortcut Windows keeps for such programs (.pif), a .com or .bat
+	 * file, or an .exe file without the header of a program for Windows.
+	 *
+	 * @param link as noted for the game ("C:\\GAMES\\GO.EXE", or a shortcut)
+	 */
+	public static boolean isDos(File game, String link) {
+		String lower = StringUtils.defaultString(link).toLowerCase(Locale.ROOT);
+		if (lower.endsWith(".pif") || lower.endsWith(".com") || lower.endsWith(".bat"))
+			return true;
+		if (!lower.endsWith(".exe") || (link.length() < 4) || (link.charAt(1) != ':'))
+			return false;
+		return isDosExe(Win9xFiles.head(game, link.substring(3), 4096));
+	}
+
+	public static boolean isDosExe(byte[] head) {
+		if ((head == null) || (head.length < 2) || (head[0] != 'M') || (head[1] != 'Z'))
+			return false; // not read or not a program: nothing to say
+		if (head.length < 0x40)
+			return true;
+		int next = (head[0x3C] & 0xFF) | ((head[0x3D] & 0xFF) << 8) | ((head[0x3E] & 0xFF) << 16) | ((head[0x3F] & 0xFF) << 24);
+		if ((next < 0x40) || (next + 2 > head.length))
+			return next < 0x40; // no further header: DOS; one too far in to be read here: taken as one for Windows
+		String sign = "" + (char)head[next] + (char)head[next + 1];
+		return !(sign.equals("PE") || sign.equals("NE") || sign.equals("LE") || sign.equals("LX"));
+	}
+
 	public static String plainQuotes(String text) {
 		return text.replaceAll("\u00AB[\u00A0\u202F]?|[\u00A0\u202F]?\u00BB|[\u201C\u201D\u201E\u201F\u300C\u300D]", "\"").replaceAll("[\u2018\u2019\u201A\u2039\u203A]", "\u0027");
 	}

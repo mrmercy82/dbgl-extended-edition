@@ -64,6 +64,14 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 		return text_.get("dialog.win9xstart.title") + " - " + title_;
 	}
 
+	private void store() throws IOException {
+		String link = links_.get(Math.max(0, list_.getSelectionIndex()));
+		Win9xStart.setAutostart(game_, link);
+		// a program for DOS goes another way in Windows: said once, when it is chosen
+		if (!link.isEmpty() && Win9xStart.isDos(game_, link))
+			Mess_.on(shell_).key("dialog.win9xstart.dos").display();
+	}
+
 	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(1, false));
@@ -121,7 +129,7 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
 				try {
-					Win9xStart.setAutostart(game_, links_.get(Math.max(0, list_.getSelectionIndex())));
+					store();
 					result_ = Boolean.TRUE;
 					shell_.close();
 				} catch (IOException e) {
@@ -131,7 +139,7 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 		});
 		list_.addListener(SWT.DefaultSelection, e -> {
 			try {
-				Win9xStart.setAutostart(game_, links_.get(Math.max(0, list_.getSelectionIndex())));
+				store();
 				result_ = Boolean.TRUE;
 				shell_.close();
 			} catch (IOException ex) {

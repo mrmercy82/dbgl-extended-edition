@@ -3957,6 +3957,22 @@ public class Dbgl0102Tests {
 				eDisk.close();
 			}
 			assertEquals("imgmount 3 \"WIN9X/W/game-x.img\" -t hdd -fs none -ide 1s", org.dbgl.util.Win9xExchange.mountLine("WIN9X/W/game-x.img"));
+			// a program for DOS or for Windows, by its header; the start of a file of the game
+			byte[] mz = new byte[0x80];
+			mz[0] = 'M';
+			mz[1] = 'Z';
+			assertTrue(org.dbgl.util.Win9xStart.isDosExe(mz));
+			mz[0x3C] = 0x40;
+			mz[0x40] = 'P';
+			mz[0x41] = 'E';
+			assertFalse(org.dbgl.util.Win9xStart.isDosExe(mz));
+			mz[0x40] = 'X';
+			assertTrue(org.dbgl.util.Win9xStart.isDosExe(mz));
+			assertFalse(org.dbgl.util.Win9xStart.isDosExe(null));
+			assertTrue(org.dbgl.util.Win9xStart.isDos(withFiles, "C:\\X\\GO.BAT") && org.dbgl.util.Win9xStart.isDos(withFiles, "C:\\WINDOWS\\Start Menu\\Go.pif"));
+			assertFalse(org.dbgl.util.Win9xStart.isDos(withFiles, "C:\\WINDOWS\\Start Menu\\Go.lnk"));
+			assertEquals("read", new String(org.dbgl.util.Win9xFiles.head(withFiles, addedFile.path(), 4), java.nio.charset.StandardCharsets.US_ASCII));
+			assertNull(org.dbgl.util.Win9xFiles.head(withFiles, "NO\\SUCH.EXE", 4));
 			// names of the image a host does not take, and the times of DOS
 			assertEquals("a_b_", org.dbgl.util.Win9xFiles.hostName("a:b?. "));
 			assertEquals("_", org.dbgl.util.Win9xFiles.hostName(".."));
