@@ -7348,16 +7348,25 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	/** alpha 58: the exchange drive of a Windows 95/98 game, created from a folder (Win9xExchange) */
 	private void createWin9xExchange(java.io.File game) {
 		String setup = text_.get("dialog.main.runprofilesetup").replace("&", ""), where = text_.get("dialog.win9xstart.where");
-		if (!Mess_.on(shell_).key("dialog.win9xexchange.info", new Object[] {setup, where}).confirm())
+		int choice = Mess_.on(shell_).txt(text_.get("dialog.win9xexchange.info", new Object[] {setup, where}) + "\n\n" + text_.get("dialog.win9xexchange.source"))
+				.choose(text_.get("dialog.main.profile.win9xexchange").replace("...", ""), text_.get("dialog.win9xexchange.folder"), text_.get("dialog.win9xexchange.zip"), text_.get("button.cancel"));
+		String dir;
+		if (choice == SWT.YES)
+			dir = new org.eclipse.swt.widgets.DirectoryDialog(shell_).open();
+		else if (choice == SWT.NO) {
+			org.eclipse.swt.widgets.FileDialog zip = new org.eclipse.swt.widgets.FileDialog(shell_, SWT.OPEN);
+			zip.setFilterExtensions(new String[] {"*.zip;*.ZIP", "*"});
+			dir = zip.open();
+		} else
 			return;
-		String dir = new org.eclipse.swt.widgets.DirectoryDialog(shell_).open();
 		if (dir == null)
 			return;
 		int[] files = {0};
 		IOException[] failed = {null};
 		org.eclipse.swt.custom.BusyIndicator.showWhile(display_, () -> {
 			try {
-				files[0] = org.dbgl.util.Win9xExchange.create(new java.io.File(dir), org.dbgl.util.Win9xExchange.of(game));
+				java.io.File from = new java.io.File(dir), image = org.dbgl.util.Win9xExchange.of(game);
+				files[0] = from.isDirectory() ? org.dbgl.util.Win9xExchange.create(from, image): org.dbgl.util.Win9xExchange.createFromZip(from, image);
 			} catch (IOException e) {
 				failed[0] = e;
 			}

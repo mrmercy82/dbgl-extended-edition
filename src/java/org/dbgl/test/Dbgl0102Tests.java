@@ -3921,6 +3921,32 @@ public class Dbgl0102Tests {
 			} finally {
 				xDisk.close();
 			}
+			// and of a ZIP file: unpacked for the moment, nothing of that left behind
+			File zipped = new File(moved, "files.zip");
+			try (java.util.zip.ZipOutputStream zos = new java.util.zip.ZipOutputStream(Files.newOutputStream(zipped.toPath()))) {
+				zos.putNextEntry(new java.util.zip.ZipEntry("Game/Data/level one.dat"));
+				zos.write(big, 0, 5000);
+				zos.closeEntry();
+				zos.putNextEntry(new java.util.zip.ZipEntry("Game/START.EXE"));
+				zos.write(1);
+				zos.closeEntry();
+			}
+			long tempBefore;
+			try (java.util.stream.Stream<java.nio.file.Path> t = Files.list(new File(System.getProperty("java.io.tmpdir")).toPath())) {
+				tempBefore = t.filter(p -> p.getFileName().toString().startsWith("dbgl-x")).count();
+			}
+			assertEquals(2, org.dbgl.util.Win9xExchange.createFromZip(zipped, exchange));
+			try (java.util.stream.Stream<java.nio.file.Path> t = Files.list(new File(System.getProperty("java.io.tmpdir")).toPath())) {
+				assertEquals(tempBefore, t.filter(p -> p.getFileName().toString().startsWith("dbgl-x")).count());
+			}
+			org.dbgl.util.fat.BlockDevice zDisk = org.dbgl.util.fat.VhdDisk.open(exchange);
+			try {
+				org.dbgl.util.fat.FatLfnDirectoryEntry g = org.dbgl.util.Win9x.find(new org.dbgl.util.fat.FatFileSystem(zDisk).getRoot(), "Game");
+				assertNotNull(org.dbgl.util.Win9x.find(g.getDirectory(), "START.EXE"));
+				assertEquals(5000, org.dbgl.util.Win9x.find(org.dbgl.util.Win9x.find(g.getDirectory(), "Data").getDirectory(), "level one.dat").getLength());
+			} finally {
+				zDisk.close();
+			}
 			assertEquals("imgmount 3 \"WIN9X/W/game-x.img\" -t hdd -fs none -ide 1s", org.dbgl.util.Win9xExchange.mountLine("WIN9X/W/game-x.img"));
 			// names of the image a host does not take, and the times of DOS
 			assertEquals("a_b_", org.dbgl.util.Win9xFiles.hostName("a:b?. "));

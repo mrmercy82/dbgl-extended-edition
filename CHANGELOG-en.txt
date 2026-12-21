@@ -47,7 +47,7 @@ New
   and copies the ticked ones with their folders into a folder of the
   computer. The hard disk file is only read.
 - Windows 95/98 games: exchange drive (context menu of the profile). DBGL
-  creates a second hard disk from a folder, to bring files into the
+  creates a second hard disk from a folder or ZIP, to bring files into the
   Windows of the game (a game that comes as a folder, savegames). It is
   attached only with "Run setup".
 - Save states of DOSBox SVN-Daum per game. Daum keeps its ten save states

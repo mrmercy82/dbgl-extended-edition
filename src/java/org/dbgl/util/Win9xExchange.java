@@ -374,6 +374,19 @@ public final class Win9xExchange {
 		return files(root);
 	}
 
+	/** {@link #create(File, File)} with the content of a ZIP file, unpacked for it into a folder for the moment */
+	public static int createFromZip(File zip, File image) throws IOException {
+		java.nio.file.Path temp = Files.createTempDirectory("dbgl-x");
+		try {
+			EditionUpdater.unzip(zip, temp.toFile());
+			return create(temp.toFile(), image);
+		} finally {
+			try (java.util.stream.Stream<java.nio.file.Path> all = Files.walk(temp)) {
+				all.sorted(java.util.Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
+			}
+		}
+	}
+
 	private static int files(Node dir) {
 		int n = 0;
 		for (Node c: dir.children)
