@@ -93,6 +93,14 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 				if (link.equalsIgnoreCase(chosen))
 					select = links_.size() - 1;
 			}
+		if (inside_ != null)
+			for (String program: inside_.programs()) { // the programs the game brought, for a game without shortcuts
+				int cut = program.lastIndexOf('\\');
+				new org.eclipse.swt.widgets.TableItem(list_, SWT.NONE).setText(new String[] {program.substring(cut + 1), program.substring(0, Math.max(cut, 3))});
+				links_.add(program);
+				if (program.equalsIgnoreCase(chosen))
+					select = links_.size() - 1;
+			}
 		if (!chosen.isEmpty() && (select == 0)) { // chosen before and no longer among the shortcuts: kept as it is
 			new org.eclipse.swt.widgets.TableItem(list_, SWT.NONE).setText(0, chosen);
 			links_.add(chosen);

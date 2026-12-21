@@ -4040,6 +4040,10 @@ public class Dbgl0102Tests {
 			// the scripts: quotes doubled, lines joined, the names as given
 			assertEquals("\"a \"\"b\"\"\" & vbCrLf & \"c\"", org.dbgl.util.Win9xStart.vbs("a \"b\"\nc"));
 			String run = org.dbgl.util.Win9xStart.runScript(link);
+			// a program itself: started through a shortcut made for it, working in its folder
+			String runExe = org.dbgl.util.Win9xStart.runScript("C:\\GAMES\\My Game\\GO.EXE");
+			assertTrue(runExe, runExe.contains("l.TargetPath = \"C:\\GAMES\\My Game\\GO.EXE\"") && runExe.contains("l.WorkingDirectory = \"C:\\GAMES\\My Game\"") && runExe.contains("DBGLRUN.lnk"));
+			assertTrue(org.dbgl.util.Win9xStart.runScript("C:\\GO.BAT").contains("l.WorkingDirectory = \"C:\\\""));
 			assertTrue(run, run.contains(".Run \"\"\"\" & \"C:\\WINDOWS\\Startmen\u00fc\\Programme\\Maker\\S&P \"\"Gold\"\".lnk\" & \"\"\"\", 1, False\r\n"));
 			String set = org.dbgl.util.Win9xStart.setupScript("Windows: beenden?", "Fertig.\n\"Windows beenden\" liegt auf dem Desktop.");
 			assertTrue(set, set.contains("CreateTextFile(w & \"\\DBGLGO.VBS\", True)"));

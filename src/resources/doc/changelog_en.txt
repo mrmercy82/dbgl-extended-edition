@@ -41,7 +41,8 @@ New
   install and to change settings. The program is chosen from the shortcuts
   the game created in its Windows (context menu: "Windows 95/98: program to
   start..."; DBGL asks at the first start). DBGL does not write into the
-  hard disk file for this.
+  hard disk file for this. A game that created no shortcut (one copied to
+  C:) offers its programs instead.
 - Windows 95/98 games: get files out (context menu of the profile). Shows
   the files the game created or changed in its Windows, such as savegames,
   and copies the ticked ones with their folders into a folder of the

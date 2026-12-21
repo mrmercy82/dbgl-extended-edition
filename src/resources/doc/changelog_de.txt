@@ -45,7 +45,8 @@ Neu
   Welches Programm, wählt man aus den Verknüpfungen, die das Spiel in
   seinem Windows angelegt hat (Kontextmenü: "Windows 95/98: Startprogramm
   wählen..."; DBGL fragt beim ersten Start danach). In die Festplattendatei
-  schreibt DBGL dabei nicht.
+  schreibt DBGL dabei nicht. Hat das Spiel keine Verknüpfung angelegt (ein
+  nach C: kopiertes Spiel), stehen seine Programme zur Wahl.
 - Windows-95/98-Spiele: Dateien herausholen (Kontextmenü des Profils). Zeigt
   die Dateien, die das Spiel in seinem Windows angelegt oder geändert hat,
   etwa Savegames, und kopiert die angekreuzten samt Ordnern in einen

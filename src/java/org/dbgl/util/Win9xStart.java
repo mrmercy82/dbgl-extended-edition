@@ -155,6 +155,14 @@ public final class Win9xStart {
 
 	/** the script that starts the shortcut (or program) of the game */
 	public static String runScript(String link) {
+		String lower = link.toLowerCase(Locale.ROOT);
+		if (!lower.endsWith(".lnk") && !lower.endsWith(".pif") && (link.lastIndexOf('\\') > 1)) {
+			// a program itself: through a shortcut made for it, for the folder it is in to be the one it works in
+			String folder = link.substring(0, link.lastIndexOf('\\'));
+			return String.join("\r\n", "' DBGL: starts the game of this profile. Written anew at each start.", "Set s = CreateObject(\"WScript.Shell\")",
+				"n = s.ExpandEnvironmentStrings(\"%WINDIR%\") & \"\\DBGLRUN.lnk\"", "Set l = s.CreateShortcut(n)", "l.TargetPath = " + vbs(link),
+				"l.WorkingDirectory = " + vbs(folder.length() == 2 ? folder + "\\": folder), "l.Save", "s.Run \"\"\"\" & n & \"\"\"\", 1, False", "");
+		}
 		return String.join("\r\n", "' DBGL: starts the game of this profile. Written anew at each start.", "CreateObject(\"WScript.Shell\").Run \"\"\"\" & " + vbs(link) + " & \"\"\"\", 1, False", "");
 	}
 
@@ -226,7 +234,7 @@ public final class Win9xStart {
 	}
 
 	/** what DBGL knows of the Windows of a game by looking into its hard disk file */
-	public record Inside(boolean setUp, String windir, List<Win9x.Shortcut> shortcuts) {
+	public record Inside(boolean setUp, String windir, List<Win9x.Shortcut> shortcuts, List<String> programs) {
 
 		/** a shortcut as Windows names its file */
 		public String link(Win9x.Shortcut s) {
@@ -268,6 +276,17 @@ public final class Win9xStart {
 		for (Win9x.Shortcut s: mine.shortcuts())
 			if (!s.startup() && !ofWindows.contains((s.folder() + '\\' + s.name()).toLowerCase(Locale.ROOT)) && !s.target().toLowerCase(Locale.ROOT).contains("rundll32"))
 				own.add(s);
-		return new Inside(setUp, windir, own);
+		// and the programs it added outside the folder of Windows: a game copied into its Windows has no shortcut
+		List<String> programs = new ArrayList<>();
+		try {
+			for (Win9xFiles.Entry e: Win9xFiles.own(game)) {
+				String lower = e.path().toLowerCase(Locale.ROOT);
+				if (e.added() && !e.inWindows() && (lower.endsWith(".exe") || lower.endsWith(".com") || lower.endsWith(".bat")) && (programs.size() < 300))
+					programs.add("C:\\" + e.path());
+			}
+		} catch (IOException | RuntimeException e) {
+			// then only the shortcuts
+		}
+		return new Inside(setUp, windir, own, programs);
 	}
 }

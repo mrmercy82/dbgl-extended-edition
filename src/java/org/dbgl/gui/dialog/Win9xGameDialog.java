@@ -400,7 +400,14 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 			update();
 			return;
 		}
-		Mess_.on(shell_).txt(text_.get("dialog.win9xgame.starting", new Object[] {result_.getTitle(), text_.get("dialog.win9xstart.floppypath")}) + "\n\n" + text_.get("dialog.win9xgame.drives")).display();
+		// what to do there depends on how the game comes; the CD drive is there only with a CD in it
+		List<File> sources = Win9xSetup.cdsOf(cd_.getText());
+		boolean fromFiles = sources.stream().anyMatch(Win9xSetup::isFiles), fromCd = sources.stream().anyMatch(f -> !Win9xSetup.isFiles(f));
+		String drives = text_.get("dialog.win9xgame.drives");
+		if (!fromCd && (drives.lastIndexOf("\n- ") > 0))
+			drives = drives.substring(0, drives.lastIndexOf("\n- "));
+		Mess_.on(shell_).txt(text_.get("dialog.win9xgame.starting", new Object[] {result_.getTitle(), text_.get("dialog.win9xstart.floppypath"),
+				text_.get(fromFiles ? "dialog.win9xgame.fromfiles": fromCd ? "dialog.win9xgame.fromcd": "dialog.win9xgame.fromnothing")}) + "\n\n" + drives).display();
 		try { // Windows from the new file, to install the game in it
 			ExecuteUtils.doRunProfile(ExecuteUtils.ProfileRunMode.NORMAL, result_, false, shell_.getDisplay());
 		} catch (IOException | RuntimeException e) {
