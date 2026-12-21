@@ -342,15 +342,34 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 			update();
 			return;
 		}
-		inBackground("VHDMAKE of DOSBox-X", text_.get("dialog.win9xgame.creating"), () -> ExecuteUtils.runDosboxWithConf(dv, conf, folder), () -> {
+		// with it its exchange drive: from the start the second hard disk (D), so that the CD drive is E for good - empty, or
+		// with the game on it if it comes as a folder or a ZIP file
+		File files = Win9xSetup.cdsOf(cd_.getText()).stream().filter(Win9xSetup::isFiles).findFirst().orElse(null);
+		File exchange = org.dbgl.util.Win9xExchange.of(file);
+		String tooMuch = text_.get("dialog.win9xexchange.toomuch");
+		inBackground("VHDMAKE of DOSBox-X", text_.get("dialog.win9xgame.creating"), () -> {
+			ExecuteUtils.runDosboxWithConf(dv, conf, folder);
+			try {
+				if (files == null)
+					org.dbgl.util.Win9xExchange.createEmpty(exchange);
+				else if (files.isDirectory())
+					org.dbgl.util.Win9xExchange.create(files, exchange);
+				else
+					org.dbgl.util.Win9xExchange.createFromZip(files, exchange);
+			} catch (IOException e) {
+				throw org.dbgl.util.Win9xExchange.isTooMuch(e) ? new IOException(tooMuch): e;
+			}
+		}, () -> {
 			conf.delete();
 			if (failed()) {
 				file.delete();
+				exchange.delete();
 				return;
 			}
 			if (!Win9xSetup.isDiffVhd(file)) {
 				Mess_.on(shell_).key("dialog.win9xgame.nodiff", new Object[] {file.getPath()}).warning();
 				file.delete();
+				exchange.delete();
 				lock(false);
 				update();
 				return;
@@ -370,25 +389,6 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 			org.dbgl.util.Win9xStart.writeFloppy(file, null, Win9xSetup.info(base())[1], org.dbgl.util.Win9xStart.texts());
 			p.getConfiguration().getAutoexec().addMount(
 				org.dbgl.util.Win9xStart.mountLine(FilesUtils.makeRelativeTo(FileLocationService.getInstance().getDosroot(), org.dbgl.util.Win9xStart.floppyOf(file)).getPath()));
-			// and its exchange drive, empty for now: from the start the second hard disk (D), so that the CD drive is E for good
-			// - or with the game on it, if it comes as a folder or a ZIP file
-			File files = Win9xSetup.cdsOf(cd_.getText()).stream().filter(Win9xSetup::isFiles).findFirst().orElse(null);
-			File exchange = org.dbgl.util.Win9xExchange.of(file);
-			IOException[] failed = {null};
-			org.eclipse.swt.custom.BusyIndicator.showWhile(shell_.getDisplay(), () -> {
-				try {
-					if (files == null)
-						org.dbgl.util.Win9xExchange.createEmpty(exchange);
-					else if (files.isDirectory())
-						org.dbgl.util.Win9xExchange.create(files, exchange);
-					else
-						org.dbgl.util.Win9xExchange.createFromZip(files, exchange);
-				} catch (IOException e) {
-					failed[0] = e;
-				}
-			});
-			if (failed[0] != null)
-				throw org.dbgl.util.Win9xExchange.isTooMuch(failed[0]) ? new IOException(text_.get("dialog.win9xexchange.toomuch")): failed[0];
 			Win9xSetup.applySettings(p);
 			result_ = new ProfileRepository().add(p);
 		} catch (Exception e) {
@@ -400,7 +400,7 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 			update();
 			return;
 		}
-		Mess_.on(shell_).txt(text_.get("dialog.win9xgame.starting", new Object[] {result_.getTitle(), text_.get("dialog.win9xstart.floppypath")}) + "\n- " + text_.get("dialog.win9xgame.drives")).display();
+		Mess_.on(shell_).txt(text_.get("dialog.win9xgame.starting", new Object[] {result_.getTitle(), text_.get("dialog.win9xstart.floppypath")}) + "\n\n" + text_.get("dialog.win9xgame.drives")).display();
 		try { // Windows from the new file, to install the game in it
 			ExecuteUtils.doRunProfile(ExecuteUtils.ProfileRunMode.NORMAL, result_, false, shell_.getDisplay());
 		} catch (IOException | RuntimeException e) {

@@ -457,7 +457,10 @@ public class ExecuteUtils {
 		// alpha 54: a ZIP mounted as a drive: DOSBox-X mounts it itself with an overlay for what the game writes, other versions
 		// get it unpacked by DBGL (ZipStart); both only in the copy for this start
 		boolean archives = (mode != ProfileRunMode.INSTALLER) && !prepareOnly && ZipStart.needsAdapting(prof, dosboxVersion);
-		boolean runFromCopy = (mode == ProfileRunMode.NORMAL) && !prepareOnly && (pc98Changed || mountsChanged || archives || needsShortNamesForStart(prof));
+		// alpha 58: so does the exchange drive of a game on a Windows 95/98, attached for each start (below)
+		File win9xGame = (mode == ProfileRunMode.NORMAL) || (mode == ProfileRunMode.SETUP) ? Win9xSetup.gameOf(prof): null;
+		boolean exchange = (win9xGame != null) && Win9xExchange.of(win9xGame).isFile();
+		boolean runFromCopy = (mode == ProfileRunMode.NORMAL) && !prepareOnly && (pc98Changed || mountsChanged || archives || exchange || needsShortNamesForStart(prof));
 		List<ZipStart.Unpacked> unpacked = new ArrayList<>();
 
 		if (mode != ProfileRunMode.NORMAL || prepareOnly || runFromCopy) {
@@ -490,13 +493,10 @@ public class ExecuteUtils {
 					&& !mapper.getParentFile().equals(preparedProfile.getConfigurationCanonicalFile().getParentFile()))
 				preparedProfile.getConfiguration().setValue("sdl", "mapperfile", mapper.getPath());
 			// alpha 58: a game on a Windows 95/98 with its exchange drive, if it has one, as the second hard disk (Win9xExchange)
-			if (((mode == ProfileRunMode.NORMAL) || (mode == ProfileRunMode.SETUP)) && (Win9xSetup.gameOf(prof) != null)) {
-				File exchange = Win9xExchange.of(Win9xSetup.gameOf(prof));
-				if (exchange.isFile()) {
-					String line = Win9xExchange.mountLine(FilesUtils.makeRelativeTo(FileLocationService.getInstance().getDosroot(), exchange).getPath());
-					String custom = preparedProfile.getConfiguration().getAutoexec().getCustomSection(1);
-					preparedProfile.getConfiguration().getAutoexec().setCustomSection(1, StringUtils.isBlank(custom) ? line: custom + SystemUtils.EOLN + line);
-				}
+			if (exchange) {
+				String line = Win9xExchange.mountLine(FilesUtils.makeRelativeTo(FileLocationService.getInstance().getDosroot(), Win9xExchange.of(win9xGame)).getPath());
+				String custom = preparedProfile.getConfiguration().getAutoexec().getCustomSection(1);
+				preparedProfile.getConfiguration().getAutoexec().setCustomSection(1, StringUtils.isBlank(custom) ? line: custom + SystemUtils.EOLN + line);
 			}
 			if (archives)
 				unpacked = ZipStart.prepare(preparedProfile, dosboxVersion, prof.getId());
