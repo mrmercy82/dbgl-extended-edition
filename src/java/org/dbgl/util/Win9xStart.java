@@ -188,23 +188,17 @@ public final class Win9xStart {
 	 */
 	private static final String[] ONCE = {"On Error Resume Next", "CreateObject(\"Scripting.FileSystemObject\").DeleteFile WScript.ScriptFullName, True", "On Error GoTo 0"};
 
-	/** the name (without ending) of the shortcut DBGL has made for a program in the folder of Windows: one for each program */
-	public static String shortcutName(String program) {
-		java.util.zip.CRC32 crc = new java.util.zip.CRC32();
-		crc.update(program.toLowerCase(Locale.ROOT).getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		return String.format(Locale.ROOT, "DB%06X", crc.getValue() & 0xFFFFFF);
-	}
-
 	public static String runScript(String link) {
 		String lower = link.toLowerCase(Locale.ROOT);
 		if (!lower.endsWith(".lnk") && !lower.endsWith(".pif") && (link.lastIndexOf('\\') > 1)) {
 			// a program itself: through a shortcut made for it, for the folder it is in to be the one it works in
 			String folder = link.substring(0, link.lastIndexOf('\\'));
+			String stem = link.lastIndexOf('.') > link.lastIndexOf('\\') ? link.substring(0, link.lastIndexOf('.')): link;
 			return String.join("\r\n", "' DBGL: starts the game of this profile. Written anew at each start.", ONCE[0], ONCE[1], ONCE[2], "Set s = CreateObject(\"WScript.Shell\")",
-				"Set f = CreateObject(\"Scripting.FileSystemObject\")", "n = s.ExpandEnvironmentStrings(\"%WINDIR%\") & \"\\" + shortcutName(link) + ".lnk\"",
-				// Windows keeps the shortcut to a program for DOS under another name (.pif), and in it what was set for the
-				// program (the MS-DOS mode it asked about): so the shortcut of a program is made once and then kept
-				"p = s.ExpandEnvironmentStrings(\"%WINDIR%\") & \"\\" + shortcutName(link) + ".pif\"", "If Not f.FileExists(n) And Not f.FileExists(p) Then",
+				// the shortcut is made next to the program and under its name, once, and then kept: that is where Windows itself
+				// keeps the shortcut of a program for DOS (as .pif) and in it what was set for the program - the MS-DOS mode it
+				// asked about. One Windows made before is used as it is
+				"Set f = CreateObject(\"Scripting.FileSystemObject\")", "n = " + vbs(stem + ".lnk"), "p = " + vbs(stem + ".pif"), "If Not f.FileExists(n) And Not f.FileExists(p) Then",
 				"Set l = s.CreateShortcut(n)", "l.TargetPath = " + vbs(link), "l.WorkingDirectory = " + vbs(folder.length() == 2 ? folder + "\\": folder), "l.Save", "End If",
 				"If Not f.FileExists(n) Then n = p", "s.Run \"\"\"\" & n & \"\"\"\", 1, False", "");
 		}
