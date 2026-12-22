@@ -4601,6 +4601,32 @@ public class Dbgl0102Tests {
 				assertEquals(o[0], o[5], s.title());
 				assertEquals(o[0], o[3], org.dbgl.util.Win9xSetup.country(s));
 			}
+			// Windows 95: its head names no edition, what follows the name in its line is what the file is (heads as on the CDs)
+			String[][] of95 = {
+					{"de", "SETUP.TXT", "windows-1252", "\t    Microsoft Windows 95 Informationsdatei f\u00fcr Setup\r\n\t\t\t       August 1996"},
+					{"fr", "INSTALL.TXT", "windows-1252", "                    Microsoft Windows 95 : Lisez-moi relatif \u00e0 Install\r\n                                   Ao\u00fbt 1996"},
+					{"it", "INSTALLA.TXT", "windows-1252", "      File Leggimi di Microsoft Windows 95 relativo all'installazione\r\n                               Agosto 1996"},
+					{"pt_BR", "SETUP.TXT", "windows-1252", "                    LEIAME do Microsoft Windows 95 para Instala\u00e7\u00e3o\r\n                               Agosto de 1996"},
+					{"pt", "CONFIG.TXT", "windows-1252", "          LEIA-ME do Microsoft Windows 95 para a Configura\u00e7\u00e3o\r\n                             Agosto de 1996"},
+					{"es", "INSTALAR.TXT", "windows-1252", "               Microsoft Windows 95 L\u00c9AME para Instalaci\u00f3n\r\n                            Agosto de 1996"},
+					{"da", "INSTALL.TXT", "windows-1252", "          Microsoft Windows 95 Vigtige oplysninger om installation\r\n                               August 1996"},
+					{"fi", "ASENNA.TXT", "windows-1252", "                    Microsoft Windows 95 Lueminut Asenna\r\n                             elokuu 1996"},
+					{"nl", "SETUP.TXT", "windows-1252", "                   Microsoft Windows 95 LEESMIJ voor Setup\r\n                               Augustus 1996"},
+					{"sv", "INSTALL.TXT", "windows-1252", "     Microsoft Windows 95 - viktig information om installationen\r\n                           augusti 1996"},
+					{"ja", "SETUP.TXT", "windows-31j", "                    Microsoft Windows 95 README\uff1a\u30bb\u30c3\u30c8\u30a2\u30c3\u30d7\r\n                                 1996 \u5e74 8 \u6708"},
+					{"zh", "SETUP.TXT", "GBK", "        \t      \tMicrosoft Windows 95 \u5173\u4e8e\u5b89\u88c5\u7684\u81ea\u8ff0\u6587\u4ef6\r\n                \t\t1997 \u5e74 2 \u6708"},
+					{"en", "SETUP.TXT", "windows-1252", "                    Microsoft Windows 95 README for Setup\r\n                               August 1995"}};
+			for (String[] o: of95) {
+				File lang = new File(dir, "95-" + o[0]);
+				lang.mkdirs();
+				for (String n: List.of("SETUP.EXE", "PRECOPY1.CAB", "WIN95_02.CAB"))
+					Files.write(new File(lang, n).toPath(), one);
+				Files.write(new File(lang, o[1]).toPath(), ("-----\r\n" + o[3] + "\r\n-----\r\n").getBytes(java.nio.charset.Charset.forName(o[2])));
+				s = org.dbgl.util.Win9xSetup.inspect(lang);
+				assertEquals(o[0], o[0], s.language());
+				assertEquals(o[0], org.dbgl.util.Win9xSetup.Edition.WINDOWS_95, s.edition());
+				assertEquals(o[0], "Microsoft Windows 95", s.title());
+			}
 			assertEquals("windows-1256", org.dbgl.util.Win9xStart.charset("ar").name());
 			assertEquals("windows-1255", org.dbgl.util.Win9xStart.charset("he").name());
 			assertEquals("windows-1250", org.dbgl.util.Win9xStart.charset("sl").name());
