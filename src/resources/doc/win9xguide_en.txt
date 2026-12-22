@@ -55,6 +55,10 @@ Windows CD as an image and your own product key.
   - Open the floppy disk A: once (My Computer, 3.5 Floppy A:) and
     double-click DBGLSET there. After that "Shut down Windows" is on the
     desktop.
+  - DBGLSET is a script for the Windows Scripting Host. Windows 98 comes
+    with it; where it is missing (Windows 95, or left out during setup),
+    DBGL does not start the game by itself: start the game in Windows by
+    hand then.
   - Shut Windows down with "Shut down Windows".
 
 

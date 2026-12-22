@@ -56,6 +56,10 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
     Dateien auf D:.
   - Einmal die Diskette A: öffnen (Arbeitsplatz, 3,5-Diskette A:) und dort
     DBGLSET doppelklicken. Danach liegt "Windows beenden" auf dem Desktop.
+  - DBGLSET ist ein Skript für den Windows Scripting Host. Windows 98
+    bringt ihn mit; fehlt er (Windows 95, oder bei der Einrichtung
+    abgewählt), startet DBGL das Spiel nicht von selbst: Dann das Spiel
+    in Windows von Hand starten.
   - Windows über "Windows beenden" herunterfahren.
 
 

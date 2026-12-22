@@ -48,7 +48,7 @@ import java.util.Set;
 public final class Win9xExchange {
 
 	public static final long MAX_BYTES = 1900L << 20;
-	private static final int SECTOR = 512, HIDDEN = 63, ROOT_ENTRIES = 512, MAX_DEPTH = 24;
+	private static final int SECTOR = 512, HIDDEN = 63, ROOT_ENTRIES = 512, MAX_ROOT_ENTRIES = 8192, MAX_DEPTH = 24;
 	private static final long MB = 1L << 20;
 
 	private Win9xExchange() {
@@ -232,8 +232,7 @@ public final class Win9xExchange {
 			}
 		}
 		if (root) {
-			if (entries > ROOT_ENTRIES)
-				dir.size = -1; // too many entries for the root folder
+			dir.size = entries; // of the root folder: how many entries it needs
 		} else {
 			dir.clusters = (entries * 32 + cluster - 1) / cluster;
 			used += dir.clusters;
@@ -293,7 +292,7 @@ public final class Win9xExchange {
 	 * left free (a quarter more, at least 16 MB).
 	 *
 	 * @return the number of files on it
-	 * @throws IOException if the folder cannot be read, holds too much (MAX_BYTES, or more than about 500 entries in itself)
+	 * @throws IOException if the folder cannot be read, holds too much (MAX_BYTES)
 	 *                     or the image cannot be written; an image that was there stays then
 	 */
 	public static int create(File folder, File image) throws IOException {
@@ -303,7 +302,7 @@ public final class Win9xExchange {
 		long used = 0, total = 0;
 		for (int c: new int[] {2048, 4096, 8192, 16384, 32768}) {
 			used = count(root, c, true);
-			if (root.size < 0)
+			if (root.size > MAX_ROOT_ENTRIES)
 				throw new IOException(tooMuch());
 			total = Math.max(32 * MB, ((used * c * 5 / 4 + 16 * MB) + MB - 1) / MB * MB);
 			if (total <= (long)c * 64000) {
@@ -316,7 +315,10 @@ public final class Win9xExchange {
 		int heads = total <= 500 * MB ? 16: 64, spt = 63;
 		long cylinders = Math.max(2, total / ((long)heads * spt * SECTOR));
 		long sectors = cylinders * heads * spt, volume = sectors - HIDDEN;
-		int perCluster = cluster / SECTOR, rootSectors = ROOT_ENTRIES * 32 / SECTOR, fatSectors = 1;
+		// the root folder is of a fixed size in FAT16: 512 entries as FORMAT makes it, more (in whole sectors) if the folder
+		// has more files or long names in itself than fit
+		int rootEntries = Math.max(ROOT_ENTRIES, (int)((root.size + 15) / 16 * 16));
+		int perCluster = cluster / SECTOR, rootSectors = rootEntries * 32 / SECTOR, fatSectors = 1;
 		long clusters;
 		while (true) {
 			clusters = (volume - 1 - rootSectors - 2L * fatSectors) / perCluster;
@@ -351,7 +353,7 @@ public final class Win9xExchange {
 			// the boot sector of the partition with its description
 			ByteBuffer bs = ByteBuffer.allocate(SECTOR).order(ByteOrder.LITTLE_ENDIAN);
 			bs.put(new byte[] {(byte)0xEB, 0x3C, (byte)0x90}).put("MSWIN4.1".getBytes(StandardCharsets.US_ASCII));
-			bs.putShort((short)SECTOR).put((byte)perCluster).putShort((short)1).put((byte)2).putShort((short)ROOT_ENTRIES);
+			bs.putShort((short)SECTOR).put((byte)perCluster).putShort((short)1).put((byte)2).putShort((short)rootEntries);
 			bs.putShort((short)(volume < 65536 ? volume: 0)).put((byte)0xF8).putShort((short)fatSectors).putShort((short)spt).putShort((short)heads);
 			bs.putInt(HIDDEN).putInt(volume < 65536 ? 0: (int)volume);
 			bs.put((byte)0x80).put((byte)0).put((byte)0x29).putInt((int)System.currentTimeMillis()).put("DBGL       ".getBytes(StandardCharsets.US_ASCII)).put("FAT16   ".getBytes(StandardCharsets.US_ASCII));

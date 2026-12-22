@@ -52,6 +52,8 @@ New
 - The AppImage is now named ...-linux-x86_64.AppImage, so it stands next to
   the archive for Linux in the list of downloads. The package with source
   and patch is named source-dbgl-...-update.zip, at the end of the list.
+- "Clean up database": the explanation as a list whose lines stay right of
+  the number when they wrap.
 - Windows 95/98 games: all else in the context menu of the profile under
   "Windows 95/98": program to start, get files out (also from the exchange
   drive), fill the exchange drive, check the Windows (its checksum against

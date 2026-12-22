@@ -100,16 +100,24 @@ public final class Win9xStart {
 	}
 
 	public static void setNote(File game, String key, String value) throws IOException {
-		setProperty(game, key, value);
+		setProperty(game, key, StringUtils.defaultString(value));
 	}
 
 	public static void setAutostart(File game, String link) throws IOException {
-		setProperty(game, AUTOSTART, link);
+		setProperty(game, AUTOSTART, StringUtils.defaultString(link));
+	}
+
+	/** the choice of what to start forgotten: DBGL asks again (the game was reset: nothing of it is in its Windows any more) */
+	public static void forgetAutostart(File game) throws IOException {
+		setProperty(game, AUTOSTART, null);
 	}
 
 	private static void setProperty(File game, String key, String link) throws IOException {
 		Properties p = notes(game);
-		p.setProperty(key, StringUtils.defaultString(link));
+		if (link == null)
+			p.remove(key);
+		else
+			p.setProperty(key, link);
 		try (java.io.Writer out = Files.newBufferedWriter(notesOf(game).toPath(), StandardCharsets.UTF_8)) {
 			p.store(out, null);
 		}
@@ -127,7 +135,6 @@ public final class Win9xStart {
 		}
 	}
 
-	/** a text as a string of VBScript, its lines joined by vbCrLf */
 	/**
 	 * Whether what is to be started is a program for DOS: a shortcut Windows keeps for such programs (.pif), a .com or .bat
 	 * file, or an .exe file without the header of a program for Windows.
@@ -159,6 +166,7 @@ public final class Win9xStart {
 		return text.replaceAll("\u00AB[\u00A0\u202F]?|[\u00A0\u202F]?\u00BB|[\u201C\u201D\u201E\u201F\u300C\u300D]", "\"").replaceAll("[\u2018\u2019\u201A\u2039\u203A]", "\u0027");
 	}
 
+	/** a text as a string of VBScript, its lines joined by vbCrLf */
 	public static String vbs(String text) {
 		return List.of(text.split("\\R", -1)).stream().map(l -> '"' + l.replace("\"", "\"\"") + '"').collect(Collectors.joining(" & vbCrLf & "));
 	}
@@ -180,7 +188,6 @@ public final class Win9xStart {
 			"l.Arguments = \"shell32.dll,SHExitWindowsEx 1\"", "l.IconLocation = \"shell32.dll,27\"", "l.Save", "MsgBox " + vbs(done) + ", 64, \"DBGL\"", "");
 	}
 
-	/** the script that starts the shortcut (or program) of the game */
 	/**
 	 * The first lines of the script that starts the game: it takes itself off the floppy disk, so that it runs once for each
 	 * start of the profile - a Windows that starts again in the same run (a game for the MS-DOS mode ends in a restart of
@@ -188,6 +195,7 @@ public final class Win9xStart {
 	 */
 	private static final String[] ONCE = {"On Error Resume Next", "CreateObject(\"Scripting.FileSystemObject\").DeleteFile WScript.ScriptFullName, True", "On Error GoTo 0"};
 
+	/** the script that starts the shortcut (or program) of the game */
 	public static String runScript(String link) {
 		String lower = link.toLowerCase(Locale.ROOT);
 		if (!lower.endsWith(".lnk") && !lower.endsWith(".pif") && (link.lastIndexOf('\\') > 1)) {
@@ -217,7 +225,9 @@ public final class Win9xStart {
 		Charset cs = charset(language);
 		// plain quotation marks: the message boxes of Windows 95/98 show the typographic ones as bars
 		String shutdown = plainQuotes(texts[0]), done = plainQuotes(texts[1]);
-		if (!cs.newEncoder().canEncode(shutdown) || !cs.newEncoder().canEncode(done)) {
+		// in English where the language of that Windows is not known (its characters may be others than those of DBGL's
+		// language) or cannot show one of the texts
+		if (StringUtils.isBlank(language) || !cs.newEncoder().canEncode(shutdown) || !cs.newEncoder().canEncode(done)) {
 			shutdown = "Shut down Windows";
 			done = "DBGL is set up in this Windows.\n\nFrom now on DBGL starts the game by itself.\nTo shut Windows down use \"" + shutdown + "\" on the desktop.";
 		}

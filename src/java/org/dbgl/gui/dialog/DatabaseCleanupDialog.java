@@ -53,8 +53,8 @@ public class DatabaseCleanupDialog extends SizeControlledButtonDialog<Boolean> {
 	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(1, false));
-		Label info = new Label(contents_, SWT.WRAP);
-		info.setText(text_.get("dialog.databasecleanup.info"));
+		// alpha 58: with its numbered points as a list (a line that wraps stays right of its number)
+		org.eclipse.swt.custom.StyledText info = org.dbgl.gui.controls.ListText.create(contents_, text_.get("dialog.databasecleanup.info"));
 		GridData infoData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
 		infoData.widthHint = 600;
 		info.setLayoutData(infoData);

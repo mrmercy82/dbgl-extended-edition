@@ -638,7 +638,7 @@ public final class Win9xSetup {
 		if (!aside.exists())
 			return false;
 		aside.delete();
-		Win9xStart.setAutostart(game, "");
+		Win9xStart.forgetAutostart(game);
 		return true;
 	}
 

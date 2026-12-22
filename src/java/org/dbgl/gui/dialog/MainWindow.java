@@ -7510,7 +7510,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		if ((game == null) || !org.dbgl.util.Win9xStart.mountsFloppy(prof, game) || (org.dbgl.util.Win9xStart.autostart(game) != null))
 			return;
 		org.dbgl.util.Win9xStart.Inside inside = org.dbgl.util.Win9xStart.inside(game);
-		if ((inside != null) && inside.setUp() && (!inside.shortcuts().isEmpty() || !inside.programs().isEmpty()))
+		// also where DBGLSET was not run yet: the window says so and how, which is what the user needs to know then
+		if ((inside != null) && (!inside.shortcuts().isEmpty() || !inside.programs().isEmpty()))
 			new Win9xStartDialog(shell_, prof.getTitle(), game, inside).open();
 	}
 

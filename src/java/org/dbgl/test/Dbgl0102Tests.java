@@ -3895,6 +3895,25 @@ public class Dbgl0102Tests {
 			File exchange = org.dbgl.util.Win9xExchange.of(withFiles);
 			assertEquals("game-x.img", exchange.getName());
 			assertEquals(4, org.dbgl.util.Win9xExchange.create(host, exchange));
+			// a folder with more files in itself than the usual root folder holds: a larger one, all files there
+			File many = new File(moved, "many");
+			assertTrue(many.mkdirs());
+			for (int i = 0; i < 400; i++)
+				Files.write(new File(many, "A file with a long name " + i + ".dat").toPath(), new byte[] {(byte)i});
+			File manyImage = new File(moved, "many-x.img");
+			assertEquals(400, org.dbgl.util.Win9xExchange.create(many, manyImage));
+			org.dbgl.util.fat.BlockDevice mDisk = org.dbgl.util.fat.VhdDisk.open(manyImage);
+			try {
+				org.dbgl.util.fat.FatLfnDirectory mRoot = new org.dbgl.util.fat.FatFileSystem(mDisk).getRoot();
+				int seenMany = 0;
+				for (java.util.Iterator<org.dbgl.util.fat.FatLfnDirectoryEntry> it = mRoot.iterator(); it.hasNext();)
+					if (it.next().isFile())
+						seenMany++;
+				assertEquals(400, seenMany);
+				assertEquals(1, org.dbgl.util.Win9x.find(mRoot, "A file with a long name 399.dat").getLength());
+			} finally {
+				mDisk.close();
+			}
 			assertTrue(exchange.length() >= (32L << 20) - (1 << 20));
 			assertFalse(new File(exchange.getPath() + ".part").exists());
 			org.dbgl.util.fat.BlockDevice xDisk = org.dbgl.util.fat.VhdDisk.open(exchange);

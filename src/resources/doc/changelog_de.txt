@@ -56,6 +56,8 @@ Neu
 - Das AppImage heißt jetzt ...-linux-x86_64.AppImage und steht damit in der
   Liste der Downloads neben dem Archiv für Linux. Das Paket mit Quelltext
   und Patch heißt source-dbgl-...-update.zip und steht am Ende der Liste.
+- "Datenbank aufräumen": die Erklärung als Liste, deren Zeilen beim Umbruch
+  rechts neben der Nummer bleiben.
 - Windows-95/98-Spiele: alles Weitere im Kontextmenü des Profils unter
   "Windows 95/98": Startprogramm wählen, Dateien herausholen (auch vom
   Austauschlaufwerk), Austauschlaufwerk füllen, das Windows prüfen (seine
