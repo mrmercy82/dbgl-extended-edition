@@ -4615,7 +4615,9 @@ public class Dbgl0102Tests {
 					{"sv", "INSTALL.TXT", "windows-1252", "     Microsoft Windows 95 - viktig information om installationen\r\n                           augusti 1996"},
 					{"ja", "SETUP.TXT", "windows-31j", "                    Microsoft Windows 95 README\uff1a\u30bb\u30c3\u30c8\u30a2\u30c3\u30d7\r\n                                 1996 \u5e74 8 \u6708"},
 					{"zh", "SETUP.TXT", "GBK", "        \t      \tMicrosoft Windows 95 \u5173\u4e8e\u5b89\u88c5\u7684\u81ea\u8ff0\u6587\u4ef6\r\n                \t\t1997 \u5e74 2 \u6708"},
-					{"en", "SETUP.TXT", "windows-1252", "                    Microsoft Windows 95 README for Setup\r\n                               August 1995"}};
+					{"en", "SETUP.TXT", "windows-1252", "                    Microsoft Windows 95 README for Setup\r\n                               August 1995"},
+					{"pl", "SETUP.TXT", "windows-1250", "      Microsoft Windows 95 - informacje na temat instalacji\r\n                      Sierpie\u0144 1995"},
+					{"ru", "SETUP.TXT", "windows-1251", "     Microsoft Windows 95 README - \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0430 \u043e\u043f\u0435\u0440\u0430\u0446\u0438\u043e\u043d\u043d\u043e\u0439 \u0441\u0438\u0441\u0442\u0435\u043c\u044b\r\n                         \u0410\u0432\u0433\u0443\u0441\u0442 1996"}};
 			for (String[] o: of95) {
 				File lang = new File(dir, "95-" + o[0]);
 				lang.mkdirs();
