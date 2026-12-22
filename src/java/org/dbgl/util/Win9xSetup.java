@@ -302,6 +302,11 @@ public final class Win9xSetup {
 						: ("Microsoft Windows " + m.group(2) + (rest.startsWith(",") ? "": " ") + rest);
 				title = title.replaceAll("\\s+", " ").strip();
 			}
+			// the number after the name of the edition ("Microsoft Windows m\u00e1sodik kiad\u00e1s 98" - Hungarian): the line as it is
+			java.util.regex.Matcher last = java.util.regex.Pattern.compile("(?im)^[ \\t]*((?:Microsoft\\s+)?Windows[ \\t]+\\D[^\\r\\n]*?[ \\t](?:95|98))[ \\t]*$")
+				.matcher(text.substring(0, Math.min(text.length(), 300)));
+			if (last.find() && (!m.find(0) || (last.start() <= m.start())))
+				title = last.group(1).replaceAll("\\s+", " ");
 			// the second edition has the cabinets of Windows 98: its name tells it (in the languages seen), or the year of its head
 			if (edition == Edition.WINDOWS_98) {
 				String head = lower.substring(0, Math.min(lower.length(), 500));

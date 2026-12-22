@@ -4567,8 +4567,8 @@ public class Dbgl0102Tests {
 				assertEquals(o[0], o[4], s.title());
 				assertEquals(o[0], o[2], org.dbgl.util.Win9xSetup.country(s));
 			}
-			// more languages: the file in the code page of its Windows (heads as on CDs of Windows 98 Second Edition; the
-			// Hungarian one after its README); the name of Windows may stand at the end of its line (Arabic, Greek, Slovenian)
+			// more languages: the file in the code page of its Windows (heads as on CDs of Windows 98 Second Edition);
+			// the name of Windows may stand at the end of its line (Arabic, Greek, Slovenian)
 			String[][] more = {
 					{"ar", "SETUP.TXT", "windows-1256", null, "  \u0627\u0644\u0625\u0635\u062f\u0627\u0631 \u0627\u0644\u062b\u0627\u0646\u064a \u0644\u0640 Microsoft Windows 98\r\n             \u0623\u0628\u0631\u064a\u0644 1999", "\u0627\u0644\u0625\u0635\u062f\u0627\u0631 \u0627\u0644\u062b\u0627\u0646\u064a \u0644\u0640 Microsoft Windows 98"},
 					{"zh", "SETUP.TXT", "GBK", null, "      Microsoft Windows 98 \u7b2c\u4e8c\u7248\u81ea\u8ff0\u6587\u4ef6\r\n                  1999 \u5e74 4 \u6708", "Microsoft Windows 98 \u7b2c\u4e8c\u7248"},
@@ -4588,7 +4588,7 @@ public class Dbgl0102Tests {
 					{"th", "SETUP.TXT", "x-windows-874", null, "  Microsoft Windows 98 Second Edition\r\n           README \u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e01\u0e32\u0e23\u0e15\u0e34\u0e14\u0e15\u0e31\u0e49\u0e07\r\n             \u0e40\u0e21\u0e29\u0e32\u0e22\u0e19 2542\r\n-----\r\n\r\n(c) Copyright Microsoft Corporation, 1999", "Microsoft Windows 98 Second Edition"},
 					{"cs", "SETUP.TXT", "windows-1250", null, "Soubor README syst\u00e9mu Microsoft Windows 98 Druh\u00e9 vyd\u00e1n\u00ed\r\n              s informacemi o instalaci\r\n                     Duben 1999", "Microsoft Windows 98 Druh\u00e9 vyd\u00e1n\u00ed"},
 					{"tr", "SETUP.TXT", "windows-1254", null, "  Microsoft Windows 98 \u0130kinci S\u00fcr\u00fcm\r\n          Kur i\u00e7in BEN\u0130OKU\r\n             Nisan 1999", "Microsoft Windows 98 \u0130kinci S\u00fcr\u00fcm"},
-					{"hu", "SETUP.TXT", "windows-1250", null, "  Microsoft Windows 98 M\u00e1sodik kiad\u00e1s\r\n     FONTOS f\u00e1jl\r\n   1999. \u00e1prilis", "Microsoft Windows 98 M\u00e1sodik kiad\u00e1s"}};
+					{"hu", "SETUP.TXT", "windows-1250", null, "  Microsoft Windows m\u00e1sodik kiad\u00e1s 98 \r\n      FONTOS f\u00e1jl a telep\u00edt\u00e9sr\u0151l \r\n             1999. \u00e1prilis", "Microsoft Windows m\u00e1sodik kiad\u00e1s 98"}};
 			for (String[] o: more) {
 				File lang = new File(dir, "more-" + o[0]);
 				lang.mkdirs();
