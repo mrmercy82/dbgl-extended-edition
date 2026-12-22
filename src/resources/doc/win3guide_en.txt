@@ -110,7 +110,7 @@ versions above.
 5. AFTERWARDS
 -------------
   - Start the profile. Windows runs in 1024 x 768 with sound.
-  - Right-click the profile, "Tools", "Drivers of Windows 3.x..." shows
+  - Right-click the profile, "Windows 3.x", "Drivers of Windows 3.x..." shows
     under "Extra programs", with ticks, what this Windows has. "Install
     what is missing..." adds the rest.
   - If Windows no longer starts: next to SYSTEM.INI is the file as it was
@@ -131,5 +131,5 @@ WHAT NEXT
   - Add games for Windows 3.x with "Profiles", "Import", "Game with a
     shared Windows 3.x...". Each game keeps its changes to itself then, and
     this Windows stays as it is.
-  - Right-click the profile, "View", "INI files of Windows 3.x..." shows
+  - Right-click the profile, "Windows 3.x", "INI files of Windows 3.x..." shows
     and changes WIN.INI and SYSTEM.INI.

@@ -282,6 +282,42 @@ public final class Win9xStart {
 		}
 	}
 
+	/**
+	 * Whether DBGLSET was run in the Windows of a hard disk file - that of a game, or the one games are built on (they
+	 * all have it then): its script is in the folder of Windows.
+	 */
+	public static boolean isSetUp(File image) {
+		try {
+			BlockDevice disk = VhdDisk.open(image);
+			try {
+				FatLfnDirectory root = new FatFileSystem(disk).getRoot();
+				FatLfnDirectoryEntry win = Win9x.find(root, Win9x.windowsDir(root));
+				return (win != null) && win.isDirectory() && (Win9x.find(win.getDirectory(), STUB) != null);
+			} finally {
+				disk.close();
+			}
+		} catch (IOException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/** the lines that put the floppy disk of a Windows itself into drive A, whatever was there (the floppy the CD started from) */
+	public static List<String> baseMountLines(String floppy) {
+		return List.of("imgmount -u a", mountLine(floppy));
+	}
+
+	/**
+	 * Lines put into the part of a profile of a Windows itself where it starts the hard disk: right after the label of the
+	 * lines of the installation (Win9xSetup.installLines) while it has them, else at the end.
+	 */
+	public static String afterHdLabel(String custom, String lines, String eol) {
+		String c = StringUtils.defaultString(custom), label = ":" + Win9xSetup.HD_LABEL;
+		int at = c.lastIndexOf(label);
+		if (at >= 0)
+			return c.substring(0, at + label.length()) + eol + lines + c.substring(at + label.length());
+		return StringUtils.isBlank(c) ? lines: c + eol + lines;
+	}
+
 	/** what DBGL knows of the Windows of a game by looking into its hard disk file */
 	public record Inside(boolean setUp, String windir, List<Win9x.Shortcut> shortcuts, List<String> programs) {
 

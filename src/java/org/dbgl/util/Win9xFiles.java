@@ -174,6 +174,55 @@ public final class Win9xFiles {
 		return result;
 	}
 
+	/** in the notes of a game: the paths of the files to back up before each start, with "|" between them */
+	static final String PICKED = "savegames";
+
+	/** the folder next to the hard disk file of a game that holds a copy of those files: what the savegame backup works on */
+	public static File mirrorOf(File game) {
+		String name = game.getName();
+		int dot = name.lastIndexOf('.');
+		return new File(game.getParentFile(), (dot > 0 ? name.substring(0, dot): name) + "-saves");
+	}
+
+	/** the paths of the files picked for the backup of a game, in small letters; none: empty */
+	public static java.util.Set<String> picked(File game) {
+		java.util.Set<String> paths = new java.util.HashSet<>();
+		String picked = Win9xStart.note(game, PICKED);
+		if (!org.apache.commons.lang3.StringUtils.isBlank(picked))
+			for (String path: picked.split("\\|"))
+				paths.add(path.toLowerCase(Locale.ROOT));
+		return paths;
+	}
+
+	/** that folder if files were picked for the game, else null */
+	public static File mirror(File game) {
+		return org.apache.commons.lang3.StringUtils.isBlank(Win9xStart.note(game, PICKED)) ? null: mirrorOf(game);
+	}
+
+	/** notes the files to back up before each start (none: the backup of the game is off again) and brings their copies up to date */
+	public static void pick(File game, List<Entry> files) throws IOException {
+		Win9xStart.setNote(game, PICKED, files.stream().map(Entry::path).distinct().collect(java.util.stream.Collectors.joining("|")));
+		refreshPicked(game);
+	}
+
+	/**
+	 * Copies the picked files of a game that are new or changed into its folder for the backup (see mirrorOf), from its hard
+	 * disk file and its exchange drive. Before a backup; a file that is gone from the game stays as it was copied last.
+	 *
+	 * @return the number of files copied
+	 */
+	public static int refreshPicked(File game) throws IOException {
+		java.util.Set<String> paths = picked(game);
+		if (paths.isEmpty())
+			return 0;
+		File dir = mirrorOf(game);
+		Files.createDirectories(dir.toPath());
+		List<Entry> all = new ArrayList<>(own(game));
+		all.addAll(exchange(game));
+		List<Entry> todo = all.stream().filter(e -> paths.contains(e.path().toLowerCase(Locale.ROOT)) && (state(dir, e) != 2)).toList();
+		return todo.isEmpty() ? 0: copy(game, todo, dir);
+	}
+
 	/** how the path of a file on the exchange drive of a game starts (the other paths are of its hard disk file) */
 	public static final String EXCHANGE = "D:\\";
 

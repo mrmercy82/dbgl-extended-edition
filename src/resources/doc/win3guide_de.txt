@@ -114,7 +114,7 @@ gelten für die Fassungen oben.
 5. DANACH
 ---------
   - Das Profil starten. Windows läuft in 1024 x 768 mit Sound.
-  - Rechtsklick auf das Profil, "Werkzeuge", "Treiber von Windows 3.x..."
+  - Rechtsklick auf das Profil, "Windows 3.x", "Treiber von Windows 3.x..."
     zeigt unter "Zusatzprogramme" mit Häkchen, was dieses Windows hat. Mit
     "Fehlendes nachinstallieren..." lässt sich der Rest nachholen.
   - Startet Windows nicht mehr: Neben SYSTEM.INI liegt die Datei, wie sie
@@ -136,5 +136,5 @@ WIE ES WEITERGEHT
   - Spiele für Windows 3.x fügen Sie mit "Profile", "Importieren", "Spiel
     mit gemeinsamem Windows 3.x..." hinzu. Jedes Spiel hält seine Änderungen
     dann für sich, und dieses Windows bleibt, wie es ist.
-  - Rechtsklick auf das Profil, "Anzeigen", "INI-Dateien von Windows
+  - Rechtsklick auf das Profil, "Windows 3.x", "INI-Dateien von Windows
     3.x..." zeigt und ändert WIN.INI und SYSTEM.INI.

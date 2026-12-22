@@ -212,6 +212,11 @@ public final class SavegameBackup {
 
 	/** the folder the patterns are in: that of drive C:, else the first folder mounted; null if there is none */
 	public static File gameDir(Profile p) {
+		// alpha 58: a game on a Windows 95/98 keeps its files in a hard disk file: the backup works on the copies of the files
+		// picked for it ("Get files out"), brought up to date before each backup
+		File win9x = Win9xSetup.gameOf(p);
+		if (win9x != null)
+			return existing(Win9xFiles.mirror(win9x));
 		DirMount first = null;
 		for (Mount m: p.getNettoMountingPoints()) {
 			// alpha 54: a game in a ZIP keeps what it writes in a folder of its own (ZipStart): its saved games are there
@@ -613,6 +618,9 @@ public final class SavegameBackup {
 
 	/** alpha 52: told about each file put into the backup (for a progress bar), may be null */
 	public static File backup(Profile p, String suffix, java.util.function.IntConsumer progress) throws IOException {
+		File win9x = Win9xSetup.gameOf(p);
+		if ((win9x != null) && !"before-restore".equals(suffix))
+			Win9xFiles.refreshPicked(win9x); // alpha 58: the picked files as they are in the game now
 		Config c = load(p);
 		File gameDir = gameDir(p);
 		Map<String, File> files = matching(gameDir, c.patterns());
@@ -747,6 +755,11 @@ public final class SavegameBackup {
 				n++;
 			}
 		}
+		// alpha 58: a game on a Windows 95/98: DBGL does not write into its hard disk file. The files go onto its exchange
+		// drive (D: in that Windows), under their folders, to be copied back from there in Windows
+		File win9x = Win9xSetup.gameOf(p);
+		if ((win9x != null) && (n > 0))
+			Win9xExchange.createAdding(win9x, gameDir);
 		return n;
 	}
 

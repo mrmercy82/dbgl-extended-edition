@@ -406,8 +406,13 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 		String drives = text_.get("dialog.win9xgame.drives");
 		if (!fromCd && (drives.lastIndexOf("\n- ") > 0))
 			drives = drives.substring(0, drives.lastIndexOf("\n- "));
-		Mess_.on(shell_).txt(text_.get("dialog.win9xgame.starting", new Object[] {result_.getTitle(), text_.get("dialog.win9xstart.floppypath"),
-				text_.get(fromFiles ? "dialog.win9xgame.fromfiles": fromCd ? "dialog.win9xgame.fromcd": "dialog.win9xgame.fromnothing")}) + "\n\n" + drives).display();
+		String starting = text_.get("dialog.win9xgame.starting", new Object[] {result_.getTitle(), text_.get("dialog.win9xstart.floppypath"),
+				text_.get(fromFiles ? "dialog.win9xgame.fromfiles": fromCd ? "dialog.win9xgame.fromcd": "dialog.win9xgame.fromnothing")});
+		// DBGLSET was run in the Windows the game is built on: not to be done again here (the point about it goes)
+		String[] points = starting.split("\n- ");
+		if ((points.length == 4) && org.dbgl.util.Win9xStart.isSetUp(bases_.get(Math.max(0, base_.getSelectionIndex()))))
+			starting = points[0] + "\n- " + points[1] + "\n- " + points[3];
+		Mess_.on(shell_).txt(starting + "\n\n" + drives).display();
 		try { // Windows from the new file, to install the game in it
 			ExecuteUtils.doRunProfile(ExecuteUtils.ProfileRunMode.NORMAL, result_, false, shell_.getDisplay());
 		} catch (IOException | RuntimeException e) {

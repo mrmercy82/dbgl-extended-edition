@@ -198,6 +198,13 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 										org.dbgl.util.Win9xStart.floppyOf(own).delete();
 										org.dbgl.util.Win9xStart.notesOf(own).delete();
 										org.dbgl.util.Win9xExchange.of(own).delete();
+										java.io.File copies = org.dbgl.util.Win9xFiles.mirrorOf(own);
+										if (copies.isDirectory())
+											try (java.util.stream.Stream<java.nio.file.Path> walk = java.nio.file.Files.walk(copies.toPath())) {
+												walk.sorted(java.util.Comparator.reverseOrder()).forEach(f -> f.toFile().delete());
+											} catch (java.io.IOException ex) {
+												// stays then
+											}
 									}
 								}
 							}

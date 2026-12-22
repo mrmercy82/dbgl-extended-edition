@@ -3698,28 +3698,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				doZipWriteBack();
 			}
 		}).build();
-		MenuItem_.on(tools).build();
-		// alpha 53: the programs in the groups of the Program Manager of a Windows 3.x as profiles of their own (TEST22: in the tools, between lines)
-		MenuItem win3Programs = MenuItem_.on(tools).key("dialog.main.profile.win3programs").image(ImageService.IMG_DUPLICATE).listen(new SelectionAdapter() {
-			@Override
-			public void widgetSelected(SelectionEvent event) {
-				doWin3Programs();
-			}
-		}).build();
-		// (alpha 55: the INI files of that Windows are under View now, below the configuration file of the profile)
-		// alpha 55 (W3-3): the drivers of that Windows next to DOSBox, SYSTEM.INI fitted to it, Windows Setup
-		MenuItem win3Drivers = MenuItem_.on(tools).key("dialog.main.profile.win3drivers").image(ImageService.IMG_TB_SETTINGS).listen(new SelectionAdapter() {
-			@Override
-			public void widgetSelected(SelectionEvent event) {
-				doWin3Drivers();
-			}
-		}).build();
-		// alpha 54: gray when the selected profile does not start Windows 3.x (read from a copy, the list stays as it is)
-		tools.addListener(SWT.Show, e -> {
-			boolean windows = startsWin3(profileTable_.getSelectionIndex());
-			win3Programs.setEnabled(windows);
-			win3Drivers.setEnabled(windows);
-		});
+		// (alpha 58: the entries for a Windows 3.x - its programs as profiles, its drivers, its INI files - are in a menu
+		// "Windows 3.x" of their own in the context menu of a profile that starts one)
 		MenuItem_.on(tools).build();
 		// alpha 53: as in the menu Profiles; alpha 54 (TEST9): right above Complete profiles, a line above the two
 		MenuItem_.on(tools).key("dialog.main.menu.learnknown").image(ImageService.IMG_IMPORT).listen(new SelectionAdapter() {
@@ -3979,6 +3959,45 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 							}
 						}).build();
 					}
+					java.io.File win9xBase = win9xGame(prof) == null ? win9xBaseOf(prof): null;
+					if (win9xBase != null) { // alpha 58: the profile of a Windows 95/98 itself: a game onto it, its checksum
+						Menu baseMenu = new Menu(menu);
+						MenuItem_.on(baseMenu).key("dialog.win9xbase.addgame").image(ImageService.IMG_NEW).listen(new SelectionAdapter() {
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								addWin9xGame(win9xBase);
+							}
+						}).build();
+						MenuItem_.on(baseMenu).txt(win9xLabel("dialog.main.profile.win9xverify")).image(ImageService.IMG_SETUP).listen(new SelectionAdapter() {
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								verifyWin9x(win9xBase);
+							}
+						}).build();
+						MenuItem_.on(menu).pos(0).txt("Windows 95/98").image(ImageService.IMG_SETUP).build().setMenu(baseMenu);
+					}
+					if (startsWin3(profileTable_.getSelectionIndex())) { // alpha 58: what there is for a Windows 3.x, in one place
+						Menu win3Menu = new Menu(menu);
+						MenuItem_.on(win3Menu).key("dialog.main.profile.win3programs").image(ImageService.IMG_DUPLICATE).listen(new SelectionAdapter() {
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								doWin3Programs();
+							}
+						}).build();
+						MenuItem_.on(win3Menu).key("dialog.main.profile.win3ini").image(ImageService.IMG_EDIT).listen(new SelectionAdapter() {
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								doWin3Ini();
+							}
+						}).build();
+						MenuItem_.on(win3Menu).key("dialog.main.profile.win3drivers").image(ImageService.IMG_TB_SETTINGS).listen(new SelectionAdapter() {
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								doWin3Drivers();
+							}
+						}).build();
+						MenuItem_.on(menu).pos(0).txt("Windows 3.x").image(ImageService.IMG_SETUP).build().setMenu(win3Menu);
+					}
 					java.io.File win9xGame = win9xGame(prof);
 					if (win9xGame != null) { // alpha 58: its Windows without the game, and which program DBGL starts in it
 						// one entry "Windows 95/98" with what there is to do with the game and its Windows
@@ -4035,14 +4054,6 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 							SystemUtils.openForEditing(prof.getConfigurationCanonicalFile(), getParent());
 						}
 					}).build();
-					// alpha 54: SYSTEM.INI, WIN.INI and the other INI files of the Windows 3.x of the profile, to edit them in DBGL;
-					// alpha 55: here, right below the configuration file (no line between), a line below; gray without Windows 3.x
-					MenuItem_.on(profileViewSubMenu).key("dialog.main.profile.win3ini").image(ImageService.IMG_EDIT).listen(new SelectionAdapter() {
-						@Override
-						public void widgetSelected(SelectionEvent evnt) {
-							doWin3Ini();
-						}
-					}).build().setEnabled(startsWin3(profileTable_.getSelectionIndex()));
 					// the output of the last start, when the profile saves it (DOSBox page of the profile)
 					File lastLog = org.dbgl.util.DosboxLog.latest(prof.getId());
 					boolean links = Stream.of(prof.getLinks()).anyMatch(l -> StringUtils.isNotBlank(l.getDestination()));
@@ -7364,6 +7375,19 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		return win9xAny_ && (prof != null) ? org.dbgl.util.Win9xSetup.gameOf(prof): null;
 	}
 
+	/** alpha 58: the hard disk file of the profile if it is that of a Windows 95/98 itself (games are built on it), else null */
+	private java.io.File win9xBaseOf(Profile prof) {
+		try {
+			if (org.dbgl.util.Win9xSetup.bases(FileLocationService.getInstance().getDosroot()).isEmpty())
+				return null;
+			Profile copy = org.dbgl.model.factory.ProfileFactory.create(prof);
+			copy.resetAndLoadConfiguration();
+			return org.dbgl.util.Win9xSetup.baseOf(copy);
+		} catch (IOException | RuntimeException e) {
+			return null;
+		}
+	}
+
 	/** the text of an entry without the "Windows 95/98: " it starts with, for the menu of that name */
 	private String win9xLabel(String key) {
 		String label = text_.get(key).replaceFirst("^Windows 95/98\\s*[:\uFF1A]\\s*", "");
@@ -7374,26 +7398,22 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	private boolean win9xAny_;
 
 	/** alpha 58: "Windows 95/98: program to start..." for the profile of a game on a Windows 95/98 */
-	/** alpha 58: whether the Windows of a game is still as it was frozen (its checksum; a while for 2 GB, so in the background) */
+	/** alpha 58: whether the Windows of a game is still as it was frozen (its checksum; a while for 2 GB, so with a progress bar) */
 	private void verifyWin9x(java.io.File base) {
 		Boolean[] same = {null};
 		IOException[] failed = {null};
-		Thread t = new Thread(() -> {
-			try {
-				same[0] = org.dbgl.util.Win9xSetup.verify(base);
-			} catch (IOException e) {
-				failed[0] = e;
-			}
-		}, "checksum of a Windows 95/98");
-		t.setDaemon(true);
-		t.start();
-		org.eclipse.swt.custom.BusyIndicator.showWhile(display_, () -> {
-			while (t.isAlive() && !shell_.isDisposed())
-				if (!display_.readAndDispatch())
-					display_.sleep();
-		});
-		if (shell_.isDisposed())
+		java.util.concurrent.atomic.AtomicInteger megabytes = new java.util.concurrent.atomic.AtomicInteger();
+		try {
+			// with a bar that fills as the file is read (2 GB take a while)
+			same[0] = org.dbgl.gui.controls.BusyTask.run(shell_, text_.get("dialog.win9xverify.running"), megabytes, (int)Math.max(1, base.length() >> 20),
+				() -> org.dbgl.util.Win9xSetup.verify(base, megabytes));
+		} catch (org.dbgl.gui.controls.BusyTask.Cancelled e) {
 			return;
+		} catch (IOException e) {
+			failed[0] = e;
+		} catch (Exception e) {
+			failed[0] = new IOException(e);
+		}
 		if (failed[0] != null)
 			Mess_.on(shell_).exception(failed[0]).warning();
 		else if (same[0] == null)
@@ -7429,7 +7449,10 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	/** alpha 58: the exchange drive of a Windows 95/98 game, created from a folder (Win9xExchange) */
 	private void createWin9xExchange(java.io.File game) {
 		String setup = text_.get("dialog.main.runprofilesetup").replace("&", ""), where = text_.get("dialog.win9xstart.where");
-		int choice = Mess_.on(shell_).txt(text_.get("dialog.win9xexchange.info", new Object[] {setup, where}) + "\n\n" + text_.get("dialog.win9xexchange.source"))
+		String info = text_.get("dialog.win9xexchange.info", new Object[] {setup, where});
+		if (info.lastIndexOf("\n- ") > 0)
+			info = info.substring(0, info.lastIndexOf("\n- "));
+		int choice = Mess_.on(shell_).txt(info + "\n\n" + text_.get("dialog.win9xexchange.source"))
 				.choose(text_.get("dialog.main.profile.win9xexchange").replace("...", ""), text_.get("dialog.win9xexchange.folder"), text_.get("dialog.win9xexchange.zip"), text_.get("button.cancel"));
 		String dir;
 		if (choice == SWT.YES)
@@ -7442,12 +7465,24 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			return;
 		if (dir == null)
 			return;
+		// with files on it already: to those, or in their place
+		int there = org.dbgl.util.Win9xFiles.exchange(game).size();
+		boolean adding = false;
+		if (there > 0) {
+			int what = Mess_.on(shell_).key("dialog.win9xexchange.existing", new Object[] {there}).choose(text_.get("dialog.main.profile.win9xexchange").replace("...", ""),
+				text_.get("dialog.win9xexchange.add"), text_.get("dialog.win9xexchange.replace"), text_.get("button.cancel"));
+			if ((what != SWT.YES) && (what != SWT.NO))
+				return;
+			adding = what == SWT.YES;
+		}
+		boolean add = adding;
 		int[] files = {0};
 		IOException[] failed = {null};
 		org.eclipse.swt.custom.BusyIndicator.showWhile(display_, () -> {
 			try {
 				java.io.File from = new java.io.File(dir), image = org.dbgl.util.Win9xExchange.of(game);
-				files[0] = from.isDirectory() ? org.dbgl.util.Win9xExchange.create(from, image): org.dbgl.util.Win9xExchange.createFromZip(from, image);
+				files[0] = add ? org.dbgl.util.Win9xExchange.createAdding(game, from)
+						: from.isDirectory() ? org.dbgl.util.Win9xExchange.create(from, image): org.dbgl.util.Win9xExchange.createFromZip(from, image);
 			} catch (IOException e) {
 				failed[0] = e;
 			}
@@ -7477,7 +7512,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		else if (files.isEmpty())
 			Mess_.on(shell_).key("dialog.win9xfiles.none").display();
 		else
-			new Win9xFilesDialog(shell_, prof.getTitle(), game, files).open();
+			new Win9xFilesDialog(shell_, prof, game, files).open();
 	}
 
 	private void chooseWin9xStart(Profile prof, java.io.File game) {

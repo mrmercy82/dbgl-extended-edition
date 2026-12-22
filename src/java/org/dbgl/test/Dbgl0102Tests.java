@@ -3992,6 +3992,41 @@ public class Dbgl0102Tests {
 			assertEquals(2, org.dbgl.util.Win9xFiles.state(outD, onD.get(0)));
 			org.dbgl.util.Win9xExchange.createEmpty(exchange);
 			assertTrue(org.dbgl.util.Win9xFiles.exchange(withFiles).isEmpty());
+			// to what is on the exchange drive: what is there stays, a file of the same name is replaced
+			File moreFiles = new File(moved, "more");
+			assertTrue(moreFiles.mkdirs());
+			Files.writeString(new File(moreFiles, "NEW.TXT").toPath(), "n");
+			assertEquals(4, org.dbgl.util.Win9xExchange.create(host, exchange));
+			assertEquals(5, org.dbgl.util.Win9xExchange.createAdding(withFiles, moreFiles));
+			Files.writeString(new File(moreFiles, "README.TXT").toPath(), "longer text");
+			assertEquals(5, org.dbgl.util.Win9xExchange.createAdding(withFiles, moreFiles));
+			List<org.dbgl.util.Win9xFiles.Entry> merged = org.dbgl.util.Win9xFiles.exchange(withFiles);
+			assertEquals(11, merged.stream().filter(e -> e.path().equalsIgnoreCase("D:\\README.TXT")).findFirst().orElseThrow().size());
+			assertTrue(merged.stream().anyMatch(e -> e.path().equals("D:\\Saved Games\\slot one\\quick.sav")));
+			// the files picked as the savegames of the game: copies of them next to its hard disk file, for the backup of the
+			// profile; brought up to date only where one is new or changed; none picked: no such folder to work on
+			assertNull(org.dbgl.util.Win9xFiles.mirror(withFiles));
+			org.dbgl.util.Win9xFiles.Entry onDrive = merged.stream().filter(e -> e.path().equals("D:\\NEW.TXT")).findFirst().orElseThrow();
+			org.dbgl.util.Win9xFiles.pick(withFiles, List.of(addedFile, onDrive));
+			File copies = org.dbgl.util.Win9xFiles.mirror(withFiles);
+			assertEquals("game-saves", copies.getName());
+			assertTrue(new File(copies, addedFile.path().replace('\\', File.separatorChar)).isFile() && new File(copies, "D/NEW.TXT").isFile());
+			assertEquals(0, org.dbgl.util.Win9xFiles.refreshPicked(withFiles));
+			assertEquals(2, org.dbgl.util.SavegameBackup.matching(copies, "**").size());
+			assertTrue(new File(copies, "D/NEW.TXT").delete());
+			assertEquals(1, org.dbgl.util.Win9xFiles.refreshPicked(withFiles));
+			org.dbgl.util.Win9xFiles.pick(withFiles, List.of());
+			assertNull(org.dbgl.util.Win9xFiles.mirror(withFiles));
+			// DBGLSET was not run in this Windows; the lines that put the floppy disk of a Windows itself into drive A
+			assertFalse(org.dbgl.util.Win9xStart.isSetUp(withFiles));
+			assertEquals(List.of("imgmount -u a", "imgmount a \"W/base-a.img\" -t floppy"), org.dbgl.util.Win9xStart.baseMountLines("W/base-a.img"));
+			assertEquals("base-a.img", org.dbgl.util.Win9xStart.floppyOf(new File(filesDir, "base.vhd")).getName());
+			String installing = String.join("\n", org.dbgl.util.Win9xSetup.installLines());
+			assertEquals(installing + "\nX\nY", org.dbgl.util.Win9xStart.afterHdLabel(installing, "X\nY", "\n")); // the label is their last line
+			assertTrue(installing.indexOf("boot a:") < org.dbgl.util.Win9xStart.afterHdLabel(installing, "X", "\n").indexOf("\nX"));
+			assertEquals("X", org.dbgl.util.Win9xStart.afterHdLabel("", "X", "\n"));
+			assertEquals("rem own\nX", org.dbgl.util.Win9xStart.afterHdLabel("rem own", "X", "\n"));
+			org.dbgl.util.Win9xExchange.createEmpty(exchange);
 			org.dbgl.util.fat.BlockDevice eDisk = org.dbgl.util.fat.VhdDisk.open(exchange);
 			try {
 				assertNull(org.dbgl.util.Win9x.find(new org.dbgl.util.fat.FatFileSystem(eDisk).getRoot(), "Game"));

@@ -377,6 +377,47 @@ public final class Win9xExchange {
 		return files(root);
 	}
 
+	/**
+	 * The exchange drive of a game created anew with what is on it now and, over that, a folder or a ZIP file: what was
+	 * there stays, files of the same name are replaced. (The image is written from scratch, DBGL does not write into one:
+	 * what is there is read out, the new put over it, and all of it written.)
+	 *
+	 * @return the number of files on it afterwards
+	 */
+	public static int createAdding(File game, File source) throws IOException {
+		java.nio.file.Path temp = Files.createTempDirectory("dbgl-x");
+		try {
+			File all = new File(temp.toFile(), "D");
+			Files.createDirectories(all.toPath());
+			List<Win9xFiles.Entry> there = Win9xFiles.exchange(game);
+			if (!there.isEmpty())
+				Win9xFiles.copy(game, there, temp.toFile()); // into the folder "D" (Win9xFiles.target)
+			if (source.isDirectory())
+				copyTree(source.toPath(), all.toPath());
+			else
+				EditionUpdater.unzip(source, all);
+			return create(all, of(game));
+		} finally {
+			try (java.util.stream.Stream<java.nio.file.Path> walk = Files.walk(temp)) {
+				walk.sorted(java.util.Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
+			}
+		}
+	}
+
+	private static void copyTree(java.nio.file.Path from, java.nio.file.Path to) throws IOException {
+		try (java.util.stream.Stream<java.nio.file.Path> walk = Files.walk(from)) {
+			for (java.nio.file.Path p: (Iterable<java.nio.file.Path>)walk::iterator) {
+				java.nio.file.Path target = to.resolve(from.relativize(p).toString());
+				if (Files.isDirectory(p))
+					Files.createDirectories(target);
+				else if (Files.isRegularFile(p)) {
+					Files.createDirectories(target.getParent());
+					Files.copy(p, target, StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.COPY_ATTRIBUTES);
+				}
+			}
+		}
+	}
+
 	/** an exchange drive with nothing on it yet (of the smallest size) */
 	public static void createEmpty(File image) throws IOException {
 		java.nio.file.Path temp = Files.createTempDirectory("dbgl-x");

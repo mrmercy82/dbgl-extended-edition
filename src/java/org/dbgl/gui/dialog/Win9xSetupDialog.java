@@ -414,7 +414,9 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		start_.setEnabled(false);
 		finish_.setEnabled(false);
 		cancel_.setEnabled(false);
-		say(text_.get("dialog.win9xsetup.steps"));
+		// and at the end DBGLSET from the floppy disk DBGL puts into drive A: once here, for all games on this Windows
+		say(text_.get("dialog.win9xsetup.steps") + "\n\n"
+				+ text_.get("dialog.win9xsetup.dbglset", new Object[] {text_.get("dialog.win9xstart.floppypath"), text_.get("dialog.win9xstart.shutdown")}));
 		watch();
 	}
 
@@ -445,6 +447,9 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 
 	/** Windows is set up: the profile starts the hard disk only from now on */
 	private void finish() {
+		if (!org.dbgl.util.Win9xStart.isSetUp(image_) && !Mess_.on(shell_)
+				.key("dialog.win9xsetup.nodbglset", new Object[] {text_.get("dialog.win9xstart.floppypath"), text_.get("dialog.win9xsetup.continue")}).confirm())
+			return;
 		try {
 			profile_.getConfiguration().getAutoexec().setCustomSection(1, StringUtils.EMPTY);
 			new ProfileRepository().update(profile_);

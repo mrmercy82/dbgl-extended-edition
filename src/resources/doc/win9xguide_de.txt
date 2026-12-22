@@ -35,6 +35,10 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
   - Die Einrichtung von Windows dauert etwa 30 bis 60 Minuten. Windows
     startet dabei mehrmals neu; DBGL wechselt von selbst zur Festplatte.
   - Schließt sich DOSBox-X zwischendurch: "Einrichtung fortsetzen".
+  - Wenn der Desktop von Windows da ist: einmal die Diskette A: öffnen
+    (Arbeitsplatz, 3,5-Diskette A:) und dort DBGLSET doppelklicken. Das
+    legt "Windows beenden" auf den Desktop und sorgt dafür, dass DBGL
+    später in jedem Spiel auf diesem Windows das Spiel von selbst startet.
   - Ist Windows fertig und heruntergefahren: "Windows ist eingerichtet".
   - Treiber und Einstellungen, die alle Spiele haben sollen, jetzt in
     diesem Windows vornehmen (über sein Profil starten).
@@ -54,8 +58,8 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
       - E: das CD-Laufwerk, wenn das Spiel eine CD hat
   - Das Spiel von Hand installieren: von der CD (E:) oder aus seinen
     Dateien auf D:.
-  - Einmal die Diskette A: öffnen (Arbeitsplatz, 3,5-Diskette A:) und dort
-    DBGLSET doppelklicken. Danach liegt "Windows beenden" auf dem Desktop.
+  - Nur wenn DBGLSET im Windows selbst nicht ausgeführt wurde (Schritt 2):
+    einmal die Diskette A: öffnen und dort DBGLSET doppelklicken.
   - DBGLSET ist ein Skript für den Windows Scripting Host. Windows 98
     bringt ihn mit; fehlt er (Windows 95, oder bei der Einrichtung
     abgewählt), startet DBGL das Spiel nicht von selbst: Dann das Spiel
@@ -79,11 +83,16 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
 5. DATEIEN HINEIN UND HERAUS
 ----------------------------
   - Hinein: Kontextmenü, "Windows 95/98", "Austauschlaufwerk...". DBGL füllt
-    Laufwerk D: neu aus einem Ordner oder einer ZIP-Datei. Was vorher darauf
-    lag, wird ersetzt.
+    Laufwerk D: aus einem Ordner oder einer ZIP-Datei. Liegt schon etwas
+    darauf, fragt DBGL: hinzufügen oder ersetzen.
   - Heraus: Kontextmenü, "Windows 95/98", "Dateien herausholen...". DBGL zeigt
     die Dateien, die das Spiel angelegt oder geändert hat, etwa Savegames,
     und die Dateien auf D:, und kopiert die angekreuzten in einen Ordner.
+  - Savegames sichern: beim Herausholen "Diese Dateien künftig vor jedem
+    Start sichern" ankreuzen. DBGL holt sie dann vor jedem Start heraus und
+    legt sie in die Savegame-Sicherung des Profils (Profil bearbeiten).
+    Eine Sicherung wiederherstellen legt die Dateien auf Laufwerk D:; von
+    dort in Windows an ihren Platz kopieren.
   - DBGL schreibt nie in die Festplattendatei eines Spiels. Der Weg hinein
     führt immer über D:.
 
@@ -95,6 +104,8 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
   - "Windows 95/98", "Spiel zurücksetzen...": legt die Festplattendatei des
     Spiels neu an. Installation und Savegames gehen verloren, das Profil
     bleibt.
+  - Am Profil des Windows selbst: Kontextmenü, "Windows 95/98" mit "Spiel
+    hinzufügen..." und "Windows prüfen...".
   - Das Windows selbst ändern: sein Profil starten, "Entsperren und starten".
     Danach passen die Spiele, die darauf aufbauen, womöglich nicht mehr.
   - Sichern: den ganzen Ordner des Windows kopieren. Das Windows, seine

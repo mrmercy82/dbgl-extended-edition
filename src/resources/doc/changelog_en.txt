@@ -52,6 +52,19 @@ New
 - The AppImage is now named ...-linux-x86_64.AppImage, so it stands next to
   the archive for Linux in the list of downloads. The package with source
   and patch is named source-dbgl-...-update.zip, at the end of the list.
+- Windows 95/98: DBGLSET is run once in the Windows itself, when it is set
+  up (DBGL puts a floppy disk into drive A for it). All games on that
+  Windows then start by themselves and have "Shut down Windows" on the
+  desktop; nothing is to be run in each game any more.
+- Windows 95/98 games: the exchange drive can be added to instead of only
+  replaced. Files got out can be noted as the savegames of the profile:
+  DBGL gets them out before each start and backs them up in the savegame
+  backup; restoring puts them on drive D:.
+- Windows 95/98: "Check the Windows" with a progress bar; the profile of a
+  Windows itself has a menu "Windows 95/98" (add a game, check).
+- Windows 3.x: programs as profiles, INI files and drivers are in the
+  context menu of the profile under "Windows 3.x" (under Tools and View
+  before).
 - "Clean up database": the explanation as a list whose lines stay right of
   the number when they wrap.
 - Windows 95/98 games: all else in the context menu of the profile under

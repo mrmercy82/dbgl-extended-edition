@@ -295,7 +295,7 @@ public final class Win9xSetup {
 	/** megabytes for IMGMAKE: 2000 as tried (2026-12-18/19, Windows 98 SE on it, ScanDisk without errors), 1000 as the small one */
 	public static final int[] SIZES = {2000, 1000};
 	/** in the profile: where the lines end that start the CD while Windows is not on the hard disk yet */
-	static final String HD_LABEL = "dbglhd";
+	public static final String HD_LABEL = "dbglhd";
 
 	/** "WIN98SE" and the like for the folder of a new Windows */
 	public static String folderName(Edition edition) {
@@ -589,11 +589,21 @@ public final class Win9xSetup {
 
 	/** the SHA-256 of a file, in small hexadecimal digits */
 	public static String checksum(File file) throws IOException {
+		return checksum(file, null);
+	}
+
+	/** @param megabytes counts up as the file is read (for a progress bar), may be null */
+	public static String checksum(File file, java.util.concurrent.atomic.AtomicInteger megabytes) throws IOException {
 		try (java.io.InputStream in = new java.io.BufferedInputStream(new java.io.FileInputStream(file), 1 << 20)) {
 			java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
 			byte[] buffer = new byte[1 << 20];
-			for (int n; (n = in.read(buffer)) > 0;)
+			long read = 0;
+			for (int n; (n = in.read(buffer)) > 0;) {
 				digest.update(buffer, 0, n);
+				read += n;
+				if (megabytes != null)
+					megabytes.set((int)(read >> 20));
+			}
 			return java.util.HexFormat.of().formatHex(digest.digest());
 		} catch (java.security.NoSuchAlgorithmException e) {
 			throw new IOException(e);
@@ -606,13 +616,17 @@ public final class Win9xSetup {
 	 * @return null if none is noted (not frozen), else whether they are the same
 	 */
 	public static Boolean verify(File base) throws IOException {
+		return verify(base, null);
+	}
+
+	public static Boolean verify(File base, java.util.concurrent.atomic.AtomicInteger megabytes) throws IOException {
 		File noted = new File(base.getParentFile(), CHECKSUM);
 		if (!noted.isFile())
 			return null;
 		String[] parts = new String(java.nio.file.Files.readAllBytes(noted.toPath()), StandardCharsets.US_ASCII).strip().split("\\s+");
 		if ((parts.length == 0) || (parts[0].length() != 64))
 			return null;
-		return parts[0].equalsIgnoreCase(checksum(base));
+		return parts[0].equalsIgnoreCase(checksum(base, megabytes));
 	}
 
 	/**

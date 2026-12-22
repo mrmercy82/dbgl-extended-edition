@@ -65,6 +65,15 @@ public class Win9xFilesDialog extends SizeControlledButtonDialog<Boolean> {
 	private Button windows_;
 	private Text target_;
 
+	private org.dbgl.model.aggregate.Profile profile_;
+	private Button keep_;
+
+	/** @param profile of the game, for its savegame backup; null: no such offer */
+	public Win9xFilesDialog(Shell parent, org.dbgl.model.aggregate.Profile profile, File game, List<Win9xFiles.Entry> files) {
+		this(parent, profile.getTitle(), game, files);
+		profile_ = profile;
+	}
+
 	public Win9xFilesDialog(Shell parent, String profileTitle, File game, List<Win9xFiles.Entry> files) {
 		super(parent, "win9xfilesdialog");
 		title_ = profileTitle;
@@ -85,6 +94,7 @@ public class Win9xFilesDialog extends SizeControlledButtonDialog<Boolean> {
 		tree_.setRedraw(false);
 		tree_.removeAll();
 		DateTimeFormatter when = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT);
+		java.util.Set<String> picked = (profile_ != null) ? Win9xFiles.picked(game_): java.util.Set.of();
 		Map<String, TreeItem> folders = new java.util.LinkedHashMap<>(); // in this order: a folder before the folders in it
 		for (Win9xFiles.Entry e: files_) {
 			if (e.inWindows() && !windows_.getSelection())
@@ -104,6 +114,7 @@ public class Win9xFilesDialog extends SizeControlledButtonDialog<Boolean> {
 			TreeItem item = (parent == null) ? new TreeItem(tree_, SWT.NONE): new TreeItem(parent, SWT.NONE);
 			item.setText(new String[] {e.name(), size(e.size()), e.time() == null ? "": when.format(e.time()), ""});
 			item.setData(e);
+			item.setChecked(picked.contains(e.path().toLowerCase())); // those backed up before each start already
 		}
 		for (TreeItem folder: folders.values())
 			folder.setExpanded(true);
@@ -192,6 +203,12 @@ public class Win9xFilesDialog extends SizeControlledButtonDialog<Boolean> {
 			if (dir != null)
 				target_.setText(dir);
 		});
+		if (profile_ != null) {
+			// the ticked files as the savegames of the profile: copied out and backed up before each start from now on
+			keep_ = new Button(contents_, SWT.CHECK);
+			keep_.setText(text_.get("dialog.win9xfiles.keep"));
+			keep_.setSelection(Win9xFiles.mirror(game_) != null);
+		}
 		fill();
 		target_.addModifyListener(e -> {
 			states(tree_.getItems());
@@ -204,6 +221,24 @@ public class Win9xFilesDialog extends SizeControlledButtonDialog<Boolean> {
 				List<Win9xFiles.Entry> chosen = new ArrayList<>();
 				collect(tree_.getItems(), chosen);
 				String dir = target_.getText().trim();
+				boolean keep = (keep_ != null) && keep_.getSelection();
+				// ticked, with files: these from now on; not ticked where it was: none any more; ticked without files: as it was
+				if ((keep_ != null) && ((keep && !chosen.isEmpty()) || (!keep && (Win9xFiles.mirror(game_) != null))))
+					try {
+						Win9xFiles.pick(game_, keep ? chosen: List.of());
+						if (keep && !chosen.isEmpty()) {
+							org.dbgl.util.SavegameBackup.Config c = org.dbgl.util.SavegameBackup.load(profile_);
+							org.dbgl.util.SavegameBackup.save(profile_, new org.dbgl.util.SavegameBackup.Config(true, "**", c.keep()));
+						}
+					} catch (IOException e) {
+						Mess_.on(shell_).exception(e).warning();
+						return;
+					}
+				if (keep && !chosen.isEmpty() && dir.isEmpty()) { // only the backup was wanted: done
+					result_ = Boolean.TRUE;
+					shell_.close();
+					return;
+				}
 				if (chosen.isEmpty() || dir.isEmpty()) {
 					Mess_.on(shell_).key("dialog.win9xfiles.notarget").display();
 					return;

@@ -34,6 +34,10 @@ Windows CD as an image and your own product key.
   - The setup of Windows takes about 30 to 60 minutes. Windows restarts
     several times; DBGL switches to the hard disk by itself.
   - If DOSBox-X closes in between: "Continue the setup".
+  - When the desktop of Windows is there: open the floppy disk A: once
+    (My Computer, 3.5 Floppy A:) and double-click DBGLSET there. This puts
+    "Shut down Windows" on the desktop and makes DBGL start the game by
+    itself later in every game on this Windows.
   - When Windows is ready and shut down: "Windows is set up".
   - Install drivers and change settings that all games are to have now, in
     this Windows (start it with its profile).
@@ -52,9 +56,8 @@ Windows CD as an image and your own product key.
       - D: the exchange drive, for files from this computer
       - E: the CD drive, if the game has a CD
   - Install the game by hand: from the CD (E:) or from its files on D:.
-  - Open the floppy disk A: once (My Computer, 3.5 Floppy A:) and
-    double-click DBGLSET there. After that "Shut down Windows" is on the
-    desktop.
+  - Only if DBGLSET was not run in the Windows itself (step 2): open the
+    floppy disk A: once and double-click DBGLSET there.
   - DBGLSET is a script for the Windows Scripting Host. Windows 98 comes
     with it; where it is missing (Windows 95, or left out during setup),
     DBGL does not start the game by itself: start the game in Windows by
@@ -78,10 +81,16 @@ Windows CD as an image and your own product key.
 5. FILES IN AND OUT
 -------------------
   - In: context menu, "Windows 95/98", "Exchange drive...". DBGL fills drive
-    D: anew from a folder or a ZIP file. What was on it before is replaced.
+    D: from a folder or a ZIP file. If there is something on it already,
+    DBGL asks: add or replace.
   - Out: context menu, "Windows 95/98", "Get files out...". DBGL shows the
     files the game created or changed, such as savegames, and the files on
     D:, and copies the ticked ones into a folder.
+  - Backing up savegames: tick "Back up these files before each start from
+    now on" when getting them out. DBGL then gets them out before each
+    start and puts them into the savegame backup of the profile (edit the
+    profile). Restoring a backup puts the files on drive D:; copy them to
+    their place in Windows from there.
   - DBGL never writes into the hard disk file of a game. The way in is
     always through D:.
 
@@ -92,6 +101,8 @@ Windows CD as an image and your own product key.
     frozen Windows with the one noted.
   - "Windows 95/98", "Reset the game...": creates the hard disk file of the
     game anew. Installation and savegames are lost, the profile stays.
+  - At the profile of the Windows itself: context menu, "Windows 95/98" with
+    "Add a game..." and "Check the Windows...".
   - Changing the Windows itself: start its profile, "Unlock and start".
     After that the games built on it may no longer fit.
   - Backing up: copy the whole folder of the Windows. The Windows, its
