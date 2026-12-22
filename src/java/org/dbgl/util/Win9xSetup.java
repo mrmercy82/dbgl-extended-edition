@@ -209,25 +209,58 @@ public final class Win9xSetup {
 	}
 
 	private static final Charset CP1252 = Charset.forName("windows-1252");
-	/** Arabic: the file is SETUP.TXT as in English, written in the Arabic code page of Windows (seen on a CD of Windows 98 Second Edition) */
-	private static final Charset CP1256 = Charset.forName("windows-1256");
-	/** "the edition" and "the setup program" in Arabic, as in the head of that file */
-	private static final List<String> ARABIC = List.of("\u0627\u0644\u0625\u0635\u062f\u0627\u0631", "\u0628\u0631\u0646\u0627\u0645\u062c \u0627\u0644\u0625\u0639\u062f\u0627\u062f");
+	/**
+	 * Languages told before those below: a language, the code page its Windows writes its text files in, and words of the head
+	 * of the file about the setup in it (small letters; seen on CDs of Windows 98 Second Edition, 2026-12-22). Letters of one
+	 * code page are other letters in another, so a word with such letters is found in its own language only.
+	 */
+	private static final String[][] TONGUES = {
+			{"ar", "windows-1256", "\u0627\u0644\u0625\u0635\u062f\u0627\u0631", "\u0628\u0631\u0646\u0627\u0645\u062c \u0627\u0644\u0625\u0639\u062f\u0627\u062f"},
+			{"he", "windows-1255", "\u05de\u05d4\u05d3\u05d5\u05e8\u05d4 \u05e9\u05e0\u05d9\u05d4", "\u05ea\u05d5\u05db\u05e0\u05d9\u05ea \u05d4\u05d4\u05ea\u05e7\u05e0\u05d4"},
+			{"el", "windows-1253", "\u03b1\u03c1\u03c7\u03b5\u03af\u03bf readme", "\u03ad\u03ba\u03b4\u03bf\u03c3\u03b7\u03c2"},
+			{"ru", "windows-1251", "\u0432\u0442\u043e\u0440\u043e\u0439 \u0432\u044b\u043f\u0443\u0441\u043a", "\u0441\u0432\u0435\u0434\u0435\u043d\u0438\u044f \u043e\u0431 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0435"},
+			{"th", "x-windows-874", "\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e01\u0e32\u0e23\u0e15\u0e34\u0e14\u0e15\u0e31\u0e49\u0e07"},
+			{"zh", "GBK", "\u7b2c\u4e8c\u7248", "\u81ea\u8ff0\u6587\u4ef6"},
+			{"ja", "windows-31j", "\u30bb\u30c3\u30c8\u30a2\u30c3\u30d7"},
+			{"ko", "x-windows-949", "\uc124\uce58\uc5d0 \ub300\ud55c", "\ucd94\uac00 \uc815\ubcf4"},
+			{"tr", "windows-1254", "kur i\u00e7in", "s\u00fcr\u00fcm"},
+			{"pl", "windows-1250", "wydanie drugie", "plik readme"},
+			{"cs", "windows-1250", "soubor readme", "druh\u00e9 vyd\u00e1n\u00ed"},
+			{"sk", "windows-1250", "s\u00fabor readme", "druh\u00e9 vydanie"},
+			{"sl", "windows-1250", "berime", "druga izdaja"},
+			{"hu", "windows-1250", "m\u00e1sodik kiad\u00e1s", "fontos f\u00e1jl"},
+			{"da", "windows-1252", "udgave", "vigtige oplysninger"},
+			{"fi", "windows-1252", "lueminut", "asennuksen"},
+			{"nl", "windows-1252", "leesmij", "tweede editie"},
+			{"no", "windows-1252", "viktig informasjon"},
+			{"sv", "windows-1252", "viktig information", "andra utg\u00e5van"}};
+
+	/** a character set by its name, null if this Java has none of that name (the extended ones are a module of their own) */
+	private static Charset charsetOrNull(String name) {
+		try {
+			return Charset.forName(name);
+		} catch (RuntimeException e) {
+			return null;
+		}
+	}
 
 	/**
 	 * The file about the setup next to SETUP.EXE, by language of the CD (seen on CDs of Windows 98 Second Edition: German and
-	 * English SETUP.TXT, French INSTALL.TXT, Spanish and Portuguese of Brazil INSTALAR.TXT, Italian INSTALLA.TXT, Portuguese of Portugal CONFIG.TXT)
+	 * English SETUP.TXT (so in most other languages), French, Danish, Norwegian and Swedish INSTALL.TXT, Finnish ASENNA.TXT, Spanish and Portuguese of Brazil INSTALAR.TXT, Italian INSTALLA.TXT, Portuguese of Portugal CONFIG.TXT)
 	 */
-	static final List<String> ABOUT = List.of("SETUP.TXT", "INSTALL.TXT", "INSTALAR.TXT", "INSTALLA.TXT", "CONFIG.TXT");
+	static final List<String> ABOUT = List.of("SETUP.TXT", "INSTALL.TXT", "INSTALAR.TXT", "INSTALLA.TXT", "CONFIG.TXT", "ASENNA.TXT");
 	/** a language and words of that file in it (small letters) */
 	private static final String[][] LANGUAGES = {{"de", "informationsdatei", "zweite ausgabe", "hinweise zur installation"}, {"fr", "lisez-moi", "deuxi\u00e8me \u00e9dition"},
 			{"es", "l\u00e9ame", "segunda edici\u00f3n"}, {"it", "leggimi", "seconda edizione"},
 			// Portuguese: the CD of Brazil keeps the English "Second Edition" in its name (so before English) and says "arquivo",
 			// the one of Portugal "Segunda edi\u00e7\u00e3o" and "ficheiro"
 			{"pt_BR", "arquivo"}, {"pt", "leiame", "leia-me", "segunda edi\u00e7\u00e3o", "ficheiro"}, {"en", "readme for", "setup information", "second edition", "release notes"}};
-	private static final List<String> SECOND = List.of("second edition", "zweite ausgabe", "deuxi\u00e8me \u00e9dition", "segunda edici\u00f3n", "seconda edizione", "segunda edi\u00e7\u00e3o");
+	private static final List<String> SECOND = List.of("second edition", "zweite ausgabe", "deuxi\u00e8me \u00e9dition", "segunda edici\u00f3n", "seconda edizione", "segunda edi\u00e7\u00e3o", "\u7b2c\u4e8c\u7248", "wydanie drugie", "druh\u00e9 vyd\u00e1n\u00ed", "druh\u00e9 vydanie", "tweede editie", "andra utg\u00e5van", "2. udgave", "\u0432\u0442\u043e\u0440\u043e\u0439 \u0432\u044b\u043f\u0443\u0441\u043a", "\u05de\u05d4\u05d3\u05d5\u05e8\u05d4 \u05e9\u05e0\u05d9\u05d4", "m\u00e1sodik kiad\u00e1s", "kinci s\u00fcr\u00fcm");
 	/** country and code page for [config] country of DOSBox-X, by language of the CD (the long names of folders are right with it) */
-	private static final java.util.Map<String, String> COUNTRY = java.util.Map.of("de", "49,850", "fr", "33,850", "es", "34,850", "it", "39,850", "pt_BR", "55,850", "pt", "351,850");
+	private static final java.util.Map<String, String> COUNTRY = java.util.Map.ofEntries(java.util.Map.entry("de", "49,850"), java.util.Map.entry("fr", "33,850"),
+		java.util.Map.entry("es", "34,850"), java.util.Map.entry("it", "39,850"), java.util.Map.entry("pt_BR", "55,850"), java.util.Map.entry("pt", "351,850"),
+		java.util.Map.entry("da", "45,850"), java.util.Map.entry("fi", "358,850"), java.util.Map.entry("nl", "31,850"), java.util.Map.entry("no", "47,850"),
+		java.util.Map.entry("sv", "46,850"));
 
 	/** what [config] country of DOSBox-X is to be while SETUP runs from its DOS, null: as it is (English, or a language not known) */
 	public static String country(Source source) {
@@ -238,33 +271,37 @@ public final class Win9xSetup {
 		String title = null, language = null;
 		if (setupTxt != null) {
 			String text = new String(setupTxt, CP1252);
-			// its head, between two lines of dashes: the name of Windows (alone in a line, or after "LÉAME de", "dans" ...),
-			// what the file is, the month
-			java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)(?:Microsoft\\s+)?Windows\\s+(95|98)\\b([^\\r\\n]*)").matcher(text.substring(0, Math.min(text.length(), 500)));
-			if (m.find()) {
-				// what follows the name of the edition in the same line is no part of it ("... Segunda edi\u00e7\u00e3o para o")
-				String rest = m.group(2).strip(), restLower = rest.toLowerCase(Locale.ROOT);
-				for (String second: SECOND) {
-					int at = restLower.indexOf(second);
-					if (at >= 0)
-						rest = rest.substring(0, at + second.length());
-				}
-				title = ("Microsoft Windows " + m.group(1) + " " + rest).replaceAll("\\s+", " ").strip();
-			}
 			String lower = text.toLowerCase(Locale.ROOT);
-			// Arabic first: its letters are other letters in the code page of the West, so no word of the list below is found,
-			// and the name of Windows stands at the end of its line ("the second edition of Microsoft Windows 98")
-			String arabic = new String(setupTxt, CP1256);
-			if (ARABIC.stream().anyMatch(arabic::contains)) {
-				language = "ar";
-				java.util.regex.Matcher a = java.util.regex.Pattern.compile("(?m)^[ \\t]*(\\S[^\\r\\n]*Windows\\s+(?:95|98)[^\\r\\n]*?)[ \\t]*$")
-					.matcher(arabic.substring(0, Math.min(arabic.length(), 500)));
-				if (a.find())
-					title = a.group(1).replaceAll("\\s+", " ");
+			for (String[] t: TONGUES) {
+				Charset cs = (language == null) ? charsetOrNull(t[1]): null;
+				if (cs == null)
+					continue;
+				String in = new String(setupTxt, cs), inLower = in.toLowerCase(Locale.ROOT);
+				if (java.util.Arrays.stream(t).skip(2).anyMatch(inLower::contains)) {
+					language = t[0];
+					text = in;
+				}
 			}
 			for (String[] l: LANGUAGES)
 				if ((language == null) && java.util.Arrays.stream(l).skip(1).anyMatch(lower::contains))
 					language = l[0];
+			// its head, between two lines of dashes: the name of Windows (alone in a line, or after "L\u00c9AME de", "dans" ...),
+			// what the file is, the month
+			java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?im)^([^\\r\\n]*?)(?:Microsoft\\s+)?Windows\\s+(95|98)\\b([^\\r\\n]*)$")
+				.matcher(text.substring(0, Math.min(text.length(), 500)));
+			if (m.find()) {
+				// what follows the name of the edition in the same line is no part of it ("... Segunda edi\u00e7\u00e3o para o")
+				String rest = m.group(3).strip(), restLower = rest.toLowerCase(Locale.ROOT);
+				for (String second: SECOND) {
+					int at = restLower.indexOf(second);
+					if (at >= 0)
+						rest = rest.substring(0, Math.min(rest.length(), at + second.length()));
+				}
+				// the edition before the name ("the second edition of Microsoft Windows 98" - Arabic, Greek, Slovenian): the line as it is
+				title = rest.isEmpty() && !m.group(1).isBlank() ? m.group().strip()
+						: ("Microsoft Windows " + m.group(2) + (rest.startsWith(",") ? "": " ") + rest);
+				title = title.replaceAll("\\s+", " ").strip();
+			}
 			// the second edition has the cabinets of Windows 98: its name tells it (in the languages seen), or the year of its head
 			if (edition == Edition.WINDOWS_98) {
 				String head = lower.substring(0, Math.min(lower.length(), 500));

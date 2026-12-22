@@ -4567,20 +4567,43 @@ public class Dbgl0102Tests {
 				assertEquals(o[0], o[4], s.title());
 				assertEquals(o[0], o[2], org.dbgl.util.Win9xSetup.country(s));
 			}
-			// Arabic: SETUP.TXT as in English, in the Arabic code page, the name of Windows at the end of its line
-			File ar = new File(dir, "ar");
-			ar.mkdirs();
-			for (String n: List.of("SETUP.EXE", "PRECOPY1.CAB", "WIN98_21.CAB"))
-				Files.write(new File(ar, n).toPath(), one);
-			String arTitle = "\u0627\u0644\u0625\u0635\u062f\u0627\u0631 \u0627\u0644\u062b\u0627\u0646\u064a \u0644\u0640 Microsoft Windows 98";
-			Files.write(new File(ar, "SETUP.TXT").toPath(),
-				("-----\r\n  " + arTitle + "\r\n             \u0623\u0628\u0631\u064a\u0644 1999\r\n-----\r\n").getBytes(java.nio.charset.Charset.forName("windows-1256")));
-			s = org.dbgl.util.Win9xSetup.inspect(ar);
-			assertEquals("ar", s.language());
-			assertEquals(org.dbgl.util.Win9xSetup.Edition.WINDOWS_98_SE, s.edition());
-			assertEquals(arTitle, s.title());
-			assertNull(org.dbgl.util.Win9xSetup.country(s));
+			// more languages: the file in the code page of its Windows (heads as on CDs of Windows 98 Second Edition; the
+			// Hungarian one after its README); the name of Windows may stand at the end of its line (Arabic, Greek, Slovenian)
+			String[][] more = {
+					{"ar", "SETUP.TXT", "windows-1256", null, "  \u0627\u0644\u0625\u0635\u062f\u0627\u0631 \u0627\u0644\u062b\u0627\u0646\u064a \u0644\u0640 Microsoft Windows 98\r\n             \u0623\u0628\u0631\u064a\u0644 1999", "\u0627\u0644\u0625\u0635\u062f\u0627\u0631 \u0627\u0644\u062b\u0627\u0646\u064a \u0644\u0640 Microsoft Windows 98"},
+					{"zh", "SETUP.TXT", "GBK", null, "      Microsoft Windows 98 \u7b2c\u4e8c\u7248\u81ea\u8ff0\u6587\u4ef6\r\n                  1999 \u5e74 4 \u6708", "Microsoft Windows 98 \u7b2c\u4e8c\u7248"},
+					{"da", "INSTALL.TXT", "windows-1252", "45,850", "         Microsoft Windows 98, 2. udgave\r\n  Vigtige oplysninger om installation\r\n             april 1999", "Microsoft Windows 98, 2. udgave"},
+					{"fi", "ASENNA.TXT", "windows-1252", "358,850", "  Microsoft Windows 98 Second Edition\r\n     Asennuksen LUEMINUT-tiedosto\r\n             Huhtikuu 1999", "Microsoft Windows 98 Second Edition"},
+					{"el", "SETUP.TXT", "windows-1253", null, "\u0391\u03c1\u03c7\u03b5\u03af\u03bf README \u03c4\u03b7\u03c2 \u0394\u03b5\u03cd\u03c4\u03b5\u03c1\u03b7\u03c2 \u0388\u03ba\u03b4\u03bf\u03c3\u03b7\u03c2 \u03c4\u03c9\u03bd Microsoft Windows 98\r\n                     \u03a3\u03b5\u03c0\u03c4\u03ad\u03bc\u03b2\u03c1\u03b9\u03bf\u03c2 1999", "\u0391\u03c1\u03c7\u03b5\u03af\u03bf README \u03c4\u03b7\u03c2 \u0394\u03b5\u03cd\u03c4\u03b5\u03c1\u03b7\u03c2 \u0388\u03ba\u03b4\u03bf\u03c3\u03b7\u03c2 \u03c4\u03c9\u03bd Microsoft Windows 98"},
+					{"he", "SETUP.TXT", "windows-1255", null, "\u05e7\u05d5\u05d1\u05e5 README \u05e9\u05dc Microsoft Windows 98 \u05de\u05d4\u05d3\u05d5\u05e8\u05d4 \u05e9\u05e0\u05d9\u05d4\r\n               \u05d0\u05e4\u05e8\u05d9\u05dc 1999", "Microsoft Windows 98 \u05de\u05d4\u05d3\u05d5\u05e8\u05d4 \u05e9\u05e0\u05d9\u05d4"},
+					{"ja", "SETUP.TXT", "windows-31j", null, "         Microsoft Windows 98 Second Edition README\uff1a\u30bb\u30c3\u30c8\u30a2\u30c3\u30d7\r\n                              1999 \u5e74 4 \u6708", "Microsoft Windows 98 Second Edition"},
+					{"ko", "SETUP.TXT", "x-windows-949", null, "   Microsoft Windows 98 Second Edition\r\n              \uc124\uce58\uc5d0 \ub300\ud55c \ucd94\uac00 \uc815\ubcf4\r\n                       1999\ub144 4\uc6d4", "Microsoft Windows 98 Second Edition"},
+					{"nl", "SETUP.TXT", "windows-1252", "31,850", "  Microsoft Windows 98 Tweede editie\r\n          LEESMIJ voor Setup\r\n             april 1999", "Microsoft Windows 98 Tweede editie"},
+					{"no", "INSTALL.TXT", "windows-1252", "47,850", "          Viktig informasjon om installasjon\r\n       for Microsoft Windows 98 Second Edition\r\n                      April 1999", "Microsoft Windows 98 Second Edition"},
+					{"pl", "SETUP.TXT", "windows-1250", null, "  Plik README dla Instalatora systemu\r\n       Windows 98 Wydanie drugie\r\n             Kwiecie\u0144 1999", "Microsoft Windows 98 Wydanie drugie"},
+					{"ru", "SETUP.TXT", "windows-1251", null, "            Microsoft Windows 98, \u0432\u0442\u043e\u0440\u043e\u0439 \u0432\u044b\u043f\u0443\u0441\u043a\r\n                  \u0421\u0432\u0435\u0434\u0435\u043d\u0438\u044f \u043e\u0431 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0435\r\n                       \u0410\u043f\u0440\u0435\u043b\u044c 1999", "Microsoft Windows 98, \u0432\u0442\u043e\u0440\u043e\u0439 \u0432\u044b\u043f\u0443\u0441\u043a"},
+					{"sv", "INSTALL.TXT", "windows-1252", "46,850", "    Viktig information om installation\r\n      f\u00f6r Windows 98, andra utg\u00e5van\r\n             April 1999", "Microsoft Windows 98, andra utg\u00e5van"},
+					{"sl", "SETUP.TXT", "windows-1250", null, "     Druga izdaja programa Microsoft Windows 98\r\n\t   BERIME za namestitev\r\n                   april 1999", "Druga izdaja programa Microsoft Windows 98"},
+					{"sk", "SETUP.TXT", "windows-1250", null, "     Microsoft Windows 98 Druh\u00e9 vydanie\r\n           S\u00fabor README in\u0161tal\u00e1cia\r\n               Apr\u00edl 1999", "Microsoft Windows 98 Druh\u00e9 vydanie"},
+					{"th", "SETUP.TXT", "x-windows-874", null, "  Microsoft Windows 98 Second Edition\r\n           README \u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e01\u0e32\u0e23\u0e15\u0e34\u0e14\u0e15\u0e31\u0e49\u0e07\r\n             \u0e40\u0e21\u0e29\u0e32\u0e22\u0e19 2542\r\n-----\r\n\r\n(c) Copyright Microsoft Corporation, 1999", "Microsoft Windows 98 Second Edition"},
+					{"cs", "SETUP.TXT", "windows-1250", null, "Soubor README syst\u00e9mu Microsoft Windows 98 Druh\u00e9 vyd\u00e1n\u00ed\r\n              s informacemi o instalaci\r\n                     Duben 1999", "Microsoft Windows 98 Druh\u00e9 vyd\u00e1n\u00ed"},
+					{"tr", "SETUP.TXT", "windows-1254", null, "  Microsoft Windows 98 \u0130kinci S\u00fcr\u00fcm\r\n          Kur i\u00e7in BEN\u0130OKU\r\n             Nisan 1999", "Microsoft Windows 98 \u0130kinci S\u00fcr\u00fcm"},
+					{"hu", "SETUP.TXT", "windows-1250", null, "  Microsoft Windows 98 M\u00e1sodik kiad\u00e1s\r\n     FONTOS f\u00e1jl\r\n   1999. \u00e1prilis", "Microsoft Windows 98 M\u00e1sodik kiad\u00e1s"}};
+			for (String[] o: more) {
+				File lang = new File(dir, "more-" + o[0]);
+				lang.mkdirs();
+				for (String n: List.of("SETUP.EXE", "PRECOPY1.CAB", "WIN98_21.CAB"))
+					Files.write(new File(lang, n).toPath(), one);
+				Files.write(new File(lang, o[1]).toPath(), ("-----\r\n" + o[4] + "\r\n-----\r\n").getBytes(java.nio.charset.Charset.forName(o[2])));
+				s = org.dbgl.util.Win9xSetup.inspect(lang);
+				assertEquals(o[0], o[0], s.language());
+				assertEquals(o[0], org.dbgl.util.Win9xSetup.Edition.WINDOWS_98_SE, s.edition());
+				assertEquals(o[0], o[5], s.title());
+				assertEquals(o[0], o[3], org.dbgl.util.Win9xSetup.country(s));
+			}
 			assertEquals("windows-1256", org.dbgl.util.Win9xStart.charset("ar").name());
+			assertEquals("windows-1255", org.dbgl.util.Win9xStart.charset("he").name());
+			assertEquals("windows-1250", org.dbgl.util.Win9xStart.charset("sl").name());
 			assertEquals("49,850", org.dbgl.util.Win9xSetup.country(org.dbgl.util.Win9xSetup.inspect(flat)));
 			assertNull(org.dbgl.util.Win9xSetup.country(org.dbgl.util.Win9xSetup.inspect(cd95)));
 
