@@ -186,7 +186,7 @@ public final class Win9xSetup {
 		File cab = byName.keySet().stream().filter(CABINET_95).findFirst().map(byName::get).orElse(null);
 		java.time.LocalDate day = (cab == null) ? null: java.time.Instant.ofEpochMilli(cab.lastModified()).atZone(java.time.ZoneId.systemDefault()).toLocalDate();
 		return described(Kind.FOLDER, dir, "", edition, text, null, byName.containsKey("MSBATCH.INF"), (time == null) ? -1: time.getHour() * 100 + time.getMinute(),
-			(day == null) ? 0: day.getYear() * 10000 + day.getMonthValue() * 100 + day.getDayOfMonth());
+			(day == null) ? 0: day.getYear() * 10000 + day.getMonthValue() * 100 + day.getDayOfMonth(), EXPLORER_4.stream().anyMatch(byName::containsKey));
 	}
 
 	private static Source cd(File image) throws IOException {
@@ -219,7 +219,8 @@ public final class Win9xSetup {
 			org.dbgl.util.iso.ISO9660FileEntry exe = PROGRAMS.stream().map(names::get).filter(java.util.Objects::nonNull).findFirst().orElse(null);
 			return described(Kind.CD, image, folder, editionOf(names.keySet()), text, bootable(image), names.containsKey("MSBATCH.INF"),
 				(exe == null) ? -1: exe.getHour() * 100 + exe.getMinute(),
-				names.keySet().stream().filter(CABINET_95).findFirst().map(cabinet -> names.get(cabinet).getDate()).orElse(0));
+				names.keySet().stream().filter(CABINET_95).findFirst().map(cabinet -> names.get(cabinet).getDate()).orElse(0),
+				EXPLORER_4.stream().anyMatch(names::containsKey));
 		}
 	}
 
@@ -313,9 +314,29 @@ public final class Win9xSetup {
 	 * @param cabinets year * 10000 + month * 100 + day of a cabinet with a number, 0 if not known
 	 */
 	public static String release95(int time, String head, int cabinets) {
+		return release95(time, head, cabinets, false);
+	}
+
+	/**
+	 * Files of Internet Explorer 4 next to the setup: only Windows 95 C (OSR 2.5) has them there (seen on a Spanish CD,
+	 * 2026-12-23, whose text is the one of OSR 2 - "Agosto de 1996" - and whose files had the time of a later copy)
+	 */
+	static final List<String> EXPLORER_4 = List.of("SETUPW95.CAB", "NSIE4.CAB", "R32MSIE4.EXE");
+
+	/**
+	 * As above, and Windows 95 C told where neither the time nor the text tells it.
+	 *
+	 * @param explorer4 files of Internet Explorer 4 are next to the setup
+	 */
+	public static String release95(int time, String head, int cabinets, boolean explorer4) {
 		String release = releaseByTime(time, head);
+		if (explorer4 && !RELEASE_TIMES.contains(time))
+			return "C (OSR 2.5)";
 		return release.isEmpty() && (cabinets == CABINETS_95_A) ? "A (OSR 1)": release;
 	}
+
+	/** the times that tell a release by themselves */
+	private static final java.util.Set<Integer> RELEASE_TIMES = java.util.Set.of(950, 1111, 1212, 1214, 1216);
 
 	private static String releaseByTime(int time, String head) {
 		switch (time) {
@@ -338,7 +359,7 @@ public final class Win9xSetup {
 		return head.contains("1996") ? "B (OSR 2 / 2.1)": "";
 	}
 
-	private static Source described(Kind kind, File file, String folder, Edition edition, byte[] setupTxt, Boolean bootable, boolean batch, int time, int cabinets) {
+	private static Source described(Kind kind, File file, String folder, Edition edition, byte[] setupTxt, Boolean bootable, boolean batch, int time, int cabinets, boolean explorer4) {
 		String title = null, language = null;
 		if (setupTxt != null) {
 			String text = new String(setupTxt, CP1252);
@@ -382,7 +403,7 @@ public final class Win9xSetup {
 			if (last.find() && (!m.find(0) || (last.start() <= m.start())))
 				title = last.group(1).replaceAll("\\s+", " ");
 			if ((edition == Edition.WINDOWS_95) && (title != null)) {
-				String release = release95(time, text.substring(0, Math.min(text.length(), 500)).toLowerCase(Locale.ROOT), cabinets);
+				String release = release95(time, text.substring(0, Math.min(text.length(), 500)).toLowerCase(Locale.ROOT), cabinets, explorer4);
 				if (!release.isEmpty())
 					title += " " + release;
 			}

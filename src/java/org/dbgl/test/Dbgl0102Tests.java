@@ -4667,6 +4667,14 @@ public class Dbgl0102Tests {
 			assertEquals(org.dbgl.util.Win9xSetup.Edition.WINDOWS_95, s.edition());
 			assertEquals("no", s.language());
 			assertEquals("Microsoft Windows 95 A (OSR 1)", s.title());
+			// Windows 95 C whose text is the one of OSR 2 and whose files have the time of a copy: told by Internet Explorer 4
+			assertEquals("C (OSR 2.5)", org.dbgl.util.Win9xSetup.release95(2149, "agosto de 1996", 20101205, true));
+			assertEquals("B (OSR 2.1)", org.dbgl.util.Win9xSetup.release95(1214, "agosto de 1996", 19970501, true));
+			assertEquals("B (OSR 2 / 2.1)", org.dbgl.util.Win9xSetup.release95(2149, "agosto de 1996", 20101205, false));
+			File c95 = new File(dir, "95-es");
+			Files.write(new File(c95, "NSIE4.CAB").toPath(), one);
+			assertTrue(new File(c95, "SETUP.EXE").setLastModified(java.time.LocalDateTime.of(2010, 12, 5, 21, 49).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()));
+			assertEquals("Microsoft Windows 95 C (OSR 2.5)", org.dbgl.util.Win9xSetup.inspect(c95).title());
 			File a95 = new File(dir, "95-en");
 			File cabA = new File(a95, "WIN95_02.CAB");
 			assertTrue(cabA.setLastModified(java.time.LocalDateTime.of(1995, 12, 31, 9, 50).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()));
