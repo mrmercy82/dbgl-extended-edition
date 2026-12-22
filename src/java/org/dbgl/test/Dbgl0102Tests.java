@@ -3973,6 +3973,12 @@ public class Dbgl0102Tests {
 			assertNull(org.dbgl.util.Win9xSetup.verify(sumBase));
 			org.dbgl.util.Win9xSetup.freeze(sumBase);
 			assertEquals(Boolean.TRUE, org.dbgl.util.Win9xSetup.verify(sumBase));
+			org.dbgl.util.Win9xSetup.Verified details = org.dbgl.util.Win9xSetup.verifyDetails(sumBase, null);
+			assertTrue(details.same() && details.noted().equals(details.now()) && (details.noted().length() == 64) && (details.frozenAt() > 0));
+			assertNull(org.dbgl.util.Win9xSetup.verifyDetails(new File(moved, "none/base.vhd"), null).same());
+			// a path a configuration file can name whatever its charset
+			assertTrue(org.dbgl.util.Win9xSetup.isPlainPath(new File("WIN9X/WIN98SE/base.vhd")) && org.dbgl.util.Win9xSetup.isPlainPath(new File("D:\\Games (old)\\w")));
+			assertFalse(org.dbgl.util.Win9xSetup.isPlainPath(new File("D:\\testwin\u00f6\\WIN98SE\\base.vhd")));
 			// a copy that lost the mark of the file is frozen all the same, by the checksum noted
 			assertTrue(sumBase.setWritable(true));
 			assertTrue(org.dbgl.util.Win9xSetup.isFrozen(sumBase));

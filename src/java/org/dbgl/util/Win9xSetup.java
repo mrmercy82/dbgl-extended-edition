@@ -630,6 +630,33 @@ public final class Win9xSetup {
 	}
 
 	/**
+	 * What checking a Windows found.
+	 *
+	 * @param same     null if no checksum is noted (not frozen), else whether the one of the file is the one noted
+	 * @param noted    the checksum noted when it was frozen, null if none
+	 * @param now      the checksum of the file, null if none is noted (not worked out then)
+	 * @param frozenAt when it was noted (milliseconds), 0 if not
+	 */
+	public record Verified(Boolean same, String noted, String now, long frozenAt) {
+	}
+
+	public static Verified verifyDetails(File base, java.util.concurrent.atomic.AtomicInteger megabytes) throws IOException {
+		File noted = new File(base.getParentFile(), CHECKSUM);
+		if (!noted.isFile())
+			return new Verified(null, null, null, 0);
+		String[] parts = new String(java.nio.file.Files.readAllBytes(noted.toPath()), StandardCharsets.US_ASCII).strip().split("\\s+");
+		if ((parts.length == 0) || (parts[0].length() != 64))
+			return new Verified(null, null, null, 0);
+		String now = checksum(base, megabytes);
+		return new Verified(parts[0].equalsIgnoreCase(now), parts[0].toLowerCase(Locale.ROOT), now, noted.lastModified());
+	}
+
+	/** whether a path has only characters every DOSBox reads the same in a configuration file, whatever its charset (ASCII) */
+	public static boolean isPlainPath(File f) {
+		return f.getPath().chars().allMatch(c -> (c >= 32) && (c < 127));
+	}
+
+	/**
 	 * A game as when it was added: its hard disk file created anew on its Windows (VHDMAKE of DOSBox-X, as when it was
 	 * added), what was noted of its Windows (the program to start) forgotten. The file there is put aside for it and comes
 	 * back if no new one came about.

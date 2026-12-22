@@ -147,9 +147,37 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 				all[pos - 1].setToolTipText(deleteWin9xGames.getToolTipText());
 		}
 
+		// and a Windows 95/98 itself (its base.vhd), where the profile of one is deleted: a choice of its own, not ticked. Asked
+		// about once more when games are still built on it (other than those deleted here with their files)
+		java.util.Map<Profile, java.io.File> win9xBases = new java.util.LinkedHashMap<>();
+		for (Profile prof: profilesToBeDeleted_) {
+			java.io.File base = org.dbgl.util.Win9xSetup.baseOf(prof);
+			if (base != null)
+				win9xBases.put(prof, base);
+		}
+		Button deleteWin9xBases = win9xBases.isEmpty() ? null: Chain.on(composite).lbl(l -> l.key("dialog.deleteprofiles.confirm.removewin9xbase")).but(b -> b.select(false)).button();
+		if (deleteWin9xBases != null) {
+			String paths = win9xBases.values().stream().limit(8).map(java.io.File::getPath).collect(java.util.stream.Collectors.joining("\n"));
+			deleteWin9xBases.setToolTipText(text_.get("dialog.deleteprofiles.confirm.removewin9xbase.tooltip", new Object[] {paths}));
+			org.eclipse.swt.widgets.Control[] all = composite.getChildren();
+			int pos = java.util.Arrays.asList(all).indexOf(deleteWin9xBases);
+			if (pos > 0)
+				all[pos - 1].setToolTipText(deleteWin9xBases.getToolTipText());
+		}
+
 		createOkCancelButtons(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
+				if ((deleteWin9xBases != null) && deleteWin9xBases.getSelection()) {
+					boolean gamesGo = (deleteWin9xGames != null) && deleteWin9xGames.getSelection();
+					java.util.List<String> left = new java.util.ArrayList<>();
+					for (java.io.File base: win9xBases.values())
+						for (java.io.File game: org.dbgl.util.Win9xSetup.games(base))
+							if (!(gamesGo && win9xGames.containsValue(game)))
+								left.add("- " + game.getName().replaceFirst("(?i)\\.vhd$", "") + "  (" + base.getParentFile().getName() + ")");
+					if (!left.isEmpty() && !Mess_.on(shell_).key("dialog.deleteprofiles.win9xbase.games", new Object[] {String.join("\n", left)}).confirm())
+						return;
+				}
 				if (deleteSavegames.getSelection() && !savegamesFirst())
 					return; // alpha 52: cancelled, or the ZIP file could not be made: nothing deleted, the dialog stays open
 				if (Mess_.on(shell_).key("dialog.deleteprofiles.confirm.removal", new Object[] {profilesToBeDeleted_.size()}).confirm()) {
@@ -189,6 +217,18 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 									} catch (java.io.IOException e) {
 										Mess_.on(shell_).exception(e).warning();
 									}
+							if ((deleteWin9xBases != null) && deleteWin9xBases.getSelection() && (win9xBases.get(prof) != null)) {
+								java.io.File base = win9xBases.get(prof), folder = base.getParentFile();
+								base.setWritable(true); // it is write-protected while frozen
+								if (!base.delete())
+									Mess_.on(shell_).exception(new java.io.IOException(base.getPath())).warning();
+								else { // with it what belongs to it alone; the folder too if nothing else is in it
+									new java.io.File(folder, org.dbgl.util.Win9xSetup.CHECKSUM).delete();
+									new java.io.File(folder, org.dbgl.util.Win9xSetup.INFO).delete();
+									org.dbgl.util.Win9xStart.floppyOf(base).delete();
+									folder.delete();
+								}
+							}
 							if ((deleteWin9xGames != null) && deleteWin9xGames.getSelection()) {
 								java.io.File own = win9xGames.get(prof);
 								if ((own != null) && !own.getName().equalsIgnoreCase(org.dbgl.util.Win9xSetup.BASE)) {

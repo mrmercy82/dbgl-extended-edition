@@ -7400,28 +7400,32 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	/** alpha 58: "Windows 95/98: program to start..." for the profile of a game on a Windows 95/98 */
 	/** alpha 58: whether the Windows of a game is still as it was frozen (its checksum; a while for 2 GB, so with a progress bar) */
 	private void verifyWin9x(java.io.File base) {
-		Boolean[] same = {null};
-		IOException[] failed = {null};
+		org.dbgl.util.Win9xSetup.Verified found;
 		java.util.concurrent.atomic.AtomicInteger megabytes = new java.util.concurrent.atomic.AtomicInteger();
 		try {
 			// with a bar that fills as the file is read (2 GB take a while)
-			same[0] = org.dbgl.gui.controls.BusyTask.run(shell_, text_.get("dialog.win9xverify.running"), megabytes, (int)Math.max(1, base.length() >> 20),
-				() -> org.dbgl.util.Win9xSetup.verify(base, megabytes));
+			found = org.dbgl.gui.controls.BusyTask.run(shell_, text_.get("dialog.win9xverify.running"), megabytes, (int)Math.max(1, base.length() >> 20),
+				() -> org.dbgl.util.Win9xSetup.verifyDetails(base, megabytes));
 		} catch (org.dbgl.gui.controls.BusyTask.Cancelled e) {
 			return;
-		} catch (IOException e) {
-			failed[0] = e;
 		} catch (Exception e) {
-			failed[0] = new IOException(e);
+			Mess_.on(shell_).exception(e).warning();
+			return;
 		}
-		if (failed[0] != null)
-			Mess_.on(shell_).exception(failed[0]).warning();
-		else if (same[0] == null)
+		if (found.same() == null) {
 			Mess_.on(shell_).key("dialog.win9xverify.none").display();
-		else if (same[0])
-			Mess_.on(shell_).key("dialog.win9xverify.ok").display();
+			return;
+		}
+		// with the day it was frozen and the checksum (both, where they differ): as a list, which also makes the window wide
+		// enough for its title
+		String frozen = java.time.format.DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM, java.time.format.FormatStyle.SHORT)
+				.format(java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(found.frozenAt()), java.time.ZoneId.systemDefault()));
+		String facts = "\n\n- " + text_.get("dialog.win9xverify.frozen") + ": " + frozen;
+		if (found.same())
+			Mess_.on(shell_).txt(text_.get("dialog.win9xverify.ok") + facts + "\n- SHA-256: " + found.now()).display();
 		else
-			Mess_.on(shell_).key("dialog.win9xverify.changed", new Object[] {base.getPath()}).warning();
+			Mess_.on(shell_).txt(text_.get("dialog.win9xverify.changed", new Object[] {base.getPath()}) + facts + "\n- SHA-256 (" + text_.get("dialog.win9xverify.noted") + "): "
+					+ found.noted() + "\n- SHA-256 (" + text_.get("dialog.win9xverify.now") + "): " + found.now()).warning();
 	}
 
 	/** alpha 58: the hard disk file of a Windows 95/98 game created anew, after a question */

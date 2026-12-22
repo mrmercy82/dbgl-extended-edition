@@ -52,6 +52,11 @@ New
 - The AppImage is now named ...-linux-x86_64.AppImage, so it stands next to
   the archive for Linux in the list of downloads. The package with source
   and patch is named source-dbgl-...-update.zip, at the end of the list.
+- Windows 95/98: "Check the Windows" tells the day it was frozen and the
+  checksum (SHA-256). Deleting the profile of a Windows can delete the
+  Windows itself too; if games are still built on it, DBGL names them
+  first. A folder for Windows 95/98 with accented or other special
+  characters is refused (DOSBox-X did not find the image there).
 - Windows 95/98: DBGLSET is run once in the Windows itself, when it is set
   up (DBGL puts a floppy disk into drive A for it). All games on that
   Windows then start by themselves and have "Shut down Windows" on the

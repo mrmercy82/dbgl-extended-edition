@@ -145,6 +145,10 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 			String dir = d.open();
 			if (dir == null)
 				return;
+			if (!Win9xSetup.isPlainPath(org.dbgl.util.FilesUtils.makeRelativeTo(dosroot(), new File(dir)))) { // DOSBox-X would not find the image
+				Mess_.on(shell_).key("dialog.win9xsetup.asciifolder", new Object[] {dir}).warning();
+				return;
+			}
 			// the folder in dosroot is the setting left empty, so that a DBGL that is moved takes it along
 			boolean standard = new File(dir).getAbsoluteFile().equals(new File(dosroot(), Win9xSetup.FOLDER).getAbsoluteFile());
 			settings_.setValue(Win9xSetup.SETTING_SECTION, Win9xSetup.SETTING_FOLDER, standard ? StringUtils.EMPTY: dir);
@@ -264,7 +268,7 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		}
 		Win9xSetup.Source source = found_;
 		String state;
-		boolean ok = false;
+		boolean ok = false, plain = true;
 		if ((source.kind() != Win9xSetup.Kind.CD) || (source.edition() == null))
 			state = text_.get("dialog.win9xsetup.nosource");
 		else if (!source.supported())
@@ -285,6 +289,11 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 					: text_.get("dialog.win3setup.foundwindowslang", new Object[] {name(source), language});
 			File image = new File(Win9xSetup.freeFolder(dosroot(), Win9xSetup.folderName(source.edition())), Win9xSetup.BASE);
 			state += "\n" + text_.get("dialog.win9xsetup.target", new Object[] {image.getPath()});
+			// by the path the profile will name it with (inside dosroot that is one from there, whatever dosroot is called)
+			if (!Win9xSetup.isPlainPath(org.dbgl.util.FilesUtils.makeRelativeTo(dosroot(), image))) { // a folder chosen before this was checked
+				state += "\n\n" + text_.get("dialog.win9xsetup.asciifolder", new Object[] {image.getParentFile().getParent()});
+				plain = false;
+			}
 			File root = Win9xSetup.root(dosroot()), there = root;
 			while ((there != null) && !there.exists())
 				there = there.getParentFile(); // the folder may not be there yet: the room of the disk it will be on
@@ -295,7 +304,7 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 			else
 				ok = StringUtils.isNotBlank(title_.getText());
 		}
-		start_.setEnabled(ok);
+		start_.setEnabled(ok && plain);
 		say(state);
 	}
 
