@@ -4617,7 +4617,11 @@ public class Dbgl0102Tests {
 					{"zh", "SETUP.TXT", "GBK", "        \t      \tMicrosoft Windows 95 \u5173\u4e8e\u5b89\u88c5\u7684\u81ea\u8ff0\u6587\u4ef6\r\n                \t\t1997 \u5e74 2 \u6708"},
 					{"en", "SETUP.TXT", "windows-1252", "                    Microsoft Windows 95 README for Setup\r\n                               August 1995"},
 					{"pl", "SETUP.TXT", "windows-1250", "      Microsoft Windows 95 - informacje na temat instalacji\r\n                      Sierpie\u0144 1995"},
-					{"ru", "SETUP.TXT", "windows-1251", "     Microsoft Windows 95 README - \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0430 \u043e\u043f\u0435\u0440\u0430\u0446\u0438\u043e\u043d\u043d\u043e\u0439 \u0441\u0438\u0441\u0442\u0435\u043c\u044b\r\n                         \u0410\u0432\u0433\u0443\u0441\u0442 1996"}};
+					{"ru", "SETUP.TXT", "windows-1251", "     Microsoft Windows 95 README - \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0430 \u043e\u043f\u0435\u0440\u0430\u0446\u0438\u043e\u043d\u043d\u043e\u0439 \u0441\u0438\u0441\u0442\u0435\u043c\u044b\r\n                         \u0410\u0432\u0433\u0443\u0441\u0442 1996"},
+					{"el", "SETUP.TXT", "windows-1253", "            README \u03b3\u03b9\u03b1 \u03c4\u03b7\u03bd \u0395\u03b3\u03ba\u03b1\u03c4\u03ac\u03c3\u03c4\u03b1\u03c3\u03b7 \u03c4\u03c9\u03bd Microsoft Windows 95\r\n                            \u0391\u03cd\u03b3\u03bf\u03c5\u03c3\u03c4\u03bf\u03c2 1996"},
+					{"cs", "SETUP.TXT", "windows-1250", "                Microsoft Windows 95 README pro instalaci\r\n                               Srpen 1996"},
+					{"hu", "SETUP.TXT", "windows-1250", "             Microsoft Windows 95 FONTOS f\u00e1jl a telep\u00edt\u00e9shez\r\n                            1996. augusztus"},
+					{"sl", "SETUP.TXT", "windows-1250", "        Microsoft Windows 95, datoteka BERIME za name\u0161\u010danje\r\n                            Avgust 1996"}};
 			for (String[] o: of95) {
 				File lang = new File(dir, "95-" + o[0]);
 				lang.mkdirs();
@@ -4638,6 +4642,7 @@ public class Dbgl0102Tests {
 			}
 			assertEquals("", org.dbgl.util.Win9xSetup.release95(950, "august 1996"));
 			assertEquals("B (OSR 2)", org.dbgl.util.Win9xSetup.release95(1111, ""));
+			assertEquals("B (OSR 2)", org.dbgl.util.Win9xSetup.release95(1212, "august 1996"));
 			assertEquals("C (OSR 2.5)", org.dbgl.util.Win9xSetup.release95(1216, ""));
 			assertEquals("C (OSR 2.5)", org.dbgl.util.Win9xSetup.release95(612, "november 1997\r\n(c) copyright microsoft corporation, 1997"));
 			assertEquals("C (OSR 2.5)", org.dbgl.util.Win9xSetup.release95(2106, "1997 \u5e74 12 \u6708"));

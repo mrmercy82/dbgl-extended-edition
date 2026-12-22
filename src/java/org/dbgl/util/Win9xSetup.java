@@ -232,7 +232,7 @@ public final class Win9xSetup {
 	private static final String[][] TONGUES = {
 			{"ar", "windows-1256", "\u0627\u0644\u0625\u0635\u062f\u0627\u0631", "\u0628\u0631\u0646\u0627\u0645\u062c \u0627\u0644\u0625\u0639\u062f\u0627\u062f"},
 			{"he", "windows-1255", "\u05de\u05d4\u05d3\u05d5\u05e8\u05d4 \u05e9\u05e0\u05d9\u05d4", "\u05ea\u05d5\u05db\u05e0\u05d9\u05ea \u05d4\u05d4\u05ea\u05e7\u05e0\u05d4"},
-			{"el", "windows-1253", "\u03b1\u03c1\u03c7\u03b5\u03af\u03bf readme", "\u03ad\u03ba\u03b4\u03bf\u03c3\u03b7\u03c2"},
+			{"el", "windows-1253", "\u03b1\u03c1\u03c7\u03b5\u03af\u03bf readme", "\u03ad\u03ba\u03b4\u03bf\u03c3\u03b7\u03c2", "\u03b5\u03b3\u03ba\u03b1\u03c4\u03ac\u03c3\u03c4\u03b1\u03c3\u03b7"},
 			{"ru", "windows-1251", "\u0432\u0442\u043e\u0440\u043e\u0439 \u0432\u044b\u043f\u0443\u0441\u043a", "\u0441\u0432\u0435\u0434\u0435\u043d\u0438\u044f \u043e\u0431 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0435", "\u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0430 \u043e\u043f\u0435\u0440\u0430\u0446\u0438\u043e\u043d\u043d\u043e\u0439"},
 			{"th", "x-windows-874", "\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e01\u0e32\u0e23\u0e15\u0e34\u0e14\u0e15\u0e31\u0e49\u0e07"},
 			{"zh", "GBK", "\u7b2c\u4e8c\u7248", "\u81ea\u8ff0\u6587\u4ef6"},
@@ -240,7 +240,7 @@ public final class Win9xSetup {
 			{"ko", "x-windows-949", "\uc124\uce58", "\ucd94\uac00 \uc815\ubcf4"},
 			{"tr", "windows-1254", "kur i\u00e7in", "s\u00fcr\u00fcm"},
 			{"pl", "windows-1250", "wydanie drugie", "plik readme", "informacje na temat"},
-			{"cs", "windows-1250", "soubor readme", "druh\u00e9 vyd\u00e1n\u00ed"},
+			{"cs", "windows-1250", "soubor readme", "druh\u00e9 vyd\u00e1n\u00ed", "pro instalaci"},
 			{"sk", "windows-1250", "s\u00fabor readme", "druh\u00e9 vydanie"},
 			{"sl", "windows-1250", "berime", "druga izdaja"},
 			{"hu", "windows-1250", "m\u00e1sodik kiad\u00e1s", "fontos f\u00e1jl"},
@@ -321,7 +321,8 @@ public final class Win9xSetup {
 		switch (time) {
 			case 950:
 				return "";
-			case 1111:
+			case 1111, 1212:
+				// 12:12 on the CDs of OSR 2 in Czech, Greek, Hungarian and for all of Europe ("Pan European"), of November 1996
 				return "B (OSR 2)";
 			case 1214:
 				return "B (OSR 2.1)";
