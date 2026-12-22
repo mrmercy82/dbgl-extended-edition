@@ -222,7 +222,7 @@ public final class Win9xSetup {
 			{"th", "x-windows-874", "\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e01\u0e32\u0e23\u0e15\u0e34\u0e14\u0e15\u0e31\u0e49\u0e07"},
 			{"zh", "GBK", "\u7b2c\u4e8c\u7248", "\u81ea\u8ff0\u6587\u4ef6"},
 			{"ja", "windows-31j", "\u30bb\u30c3\u30c8\u30a2\u30c3\u30d7"},
-			{"ko", "x-windows-949", "\uc124\uce58\uc5d0 \ub300\ud55c", "\ucd94\uac00 \uc815\ubcf4"},
+			{"ko", "x-windows-949", "\uc124\uce58", "\ucd94\uac00 \uc815\ubcf4"},
 			{"tr", "windows-1254", "kur i\u00e7in", "s\u00fcr\u00fcm"},
 			{"pl", "windows-1250", "wydanie drugie", "plik readme", "informacje na temat"},
 			{"cs", "windows-1250", "soubor readme", "druh\u00e9 vyd\u00e1n\u00ed"},
@@ -252,10 +252,13 @@ public final class Win9xSetup {
 	/** a language and words of that file in it (small letters) */
 	private static final String[][] LANGUAGES = {{"de", "informationsdatei", "zweite ausgabe", "hinweise zur installation"}, {"fr", "lisez-moi", "deuxi\u00e8me \u00e9dition"},
 			{"es", "l\u00e9ame", "segunda edici\u00f3n"}, {"it", "leggimi", "seconda edizione"},
-			// Portuguese: the CD of Brazil keeps the English "Second Edition" in its name (so before English) and says "arquivo",
-			// the one of Portugal "Segunda edi\u00e7\u00e3o" and "ficheiro"
-			{"pt_BR", "arquivo", "leiame"}, {"pt", "leia-me", "segunda edi\u00e7\u00e3o", "ficheiro"}, {"en", "readme for", "setup information", "second edition", "release notes"}};
+			// Portuguese: the CD of Brazil keeps the English "Second Edition" in its name (so before English) and says "arquivo"
+			// and "LEIAME"; the one of Portugal "Segunda edi\u00e7\u00e3o", "ficheiro" and "Programa de Configura\u00e7\u00e3o" (and, of
+			// Windows 98, "LEIAME" too - so Portugal first)
+			{"pt", "ficheiro", "programa de configura", "leia-me", "segunda edi\u00e7\u00e3o"}, {"pt_BR", "arquivo", "leiame"}, {"en", "readme for", "setup information", "second edition", "release notes"}};
 	private static final List<String> SECOND = List.of("second edition", "zweite ausgabe", "deuxi\u00e8me \u00e9dition", "segunda edici\u00f3n", "seconda edizione", "segunda edi\u00e7\u00e3o", "\u7b2c\u4e8c\u7248", "wydanie drugie", "druh\u00e9 vyd\u00e1n\u00ed", "druh\u00e9 vydanie", "tweede editie", "andra utg\u00e5van", "2. udgave", "\u0432\u0442\u043e\u0440\u043e\u0439 \u0432\u044b\u043f\u0443\u0441\u043a", "\u05de\u05d4\u05d3\u05d5\u05e8\u05d4 \u05e9\u05e0\u05d9\u05d4", "m\u00e1sodik kiad\u00e1s", "kinci s\u00fcr\u00fcm");
+	/** the name of the second edition where it stands before the name of Windows (Arabic, Greek, Slovenian) */
+	private static final List<String> EDITION_FIRST = List.of("\u0627\u0644\u0625\u0635\u062f\u0627\u0631 \u0627\u0644\u062b\u0627\u0646\u064a", "\u03b4\u03b5\u03cd\u03c4\u03b5\u03c1\u03b7\u03c2 \u03ad\u03ba\u03b4\u03bf\u03c3\u03b7\u03c2", "druga izdaja");
 	/** country and code page for [config] country of DOSBox-X, by language of the CD (the long names of folders are right with it) */
 	private static final java.util.Map<String, String> COUNTRY = java.util.Map.ofEntries(java.util.Map.entry("de", "49,850"), java.util.Map.entry("fr", "33,850"),
 		java.util.Map.entry("es", "34,850"), java.util.Map.entry("it", "39,850"), java.util.Map.entry("pt_BR", "55,850"), java.util.Map.entry("pt", "351,850"),
@@ -300,7 +303,8 @@ public final class Win9xSetup {
 						rest = all.substring(0, Math.min(all.length(), at + second.length()));
 				}
 				// the edition before the name ("the second edition of Microsoft Windows 98" - Arabic, Greek, Slovenian): the line as it is
-				title = all.isEmpty() && !m.group(1).isBlank() && "98".equals(m.group(2)) ? m.group().strip()
+				String line = m.group().toLowerCase(Locale.ROOT);
+				title = all.isEmpty() && EDITION_FIRST.stream().anyMatch(line::contains) ? m.group().strip()
 						: ("Microsoft Windows " + m.group(2) + (rest.startsWith(",") ? "": " ") + rest);
 				title = title.replaceAll("\\s+", " ").strip();
 			}

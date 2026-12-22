@@ -4629,6 +4629,30 @@ public class Dbgl0102Tests {
 				assertEquals(o[0], org.dbgl.util.Win9xSetup.Edition.WINDOWS_95, s.edition());
 				assertEquals(o[0], "Microsoft Windows 95", s.title());
 			}
+			// the first edition of Windows 98 (and one more of Windows 95): no name of an edition, the year 1998; the name of
+			// Windows may end its line without an edition before it (French, Russian)
+			String[][] first = {
+					{"en", "SETUP.TXT", "windows-1252", "98", "  Microsoft Windows 98 README for Setup\r\n             April 1998"},
+					{"de", "SETUP.TXT", "windows-1252", "98", "   Microsoft Windows 98 Informationsdatei\r\n            f\u00fcr die Installation\r\n                 April 1998"},
+					{"fr", "INSTALL.TXT", "windows-1252", "98", "            LISEZ-MOI \u00e0 propos de l'installation\r\n\t\t\tdans Microsoft Windows 98\r\n                         Avril 1998"},
+					{"pt_BR", "INSTALAR.TXT", "windows-1252", "98", "  LEIAME do Microsoft Windows 98 para Instala\u00e7\u00e3o\r\n             Abril de 1998"},
+					{"pt", "CONFIG.TXT", "windows-1252", "98", "  LEIAME do Microsoft Windows 98 para o\r\n          Programa de Configura\u00e7\u00e3o\r\n             Abril 1998"},
+					{"ru", "SETUP.TXT", "windows-1251", "98", "\u0421\u0432\u0435\u0434\u0435\u043d\u0438\u044f \u043e\u0431 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0435 Microsoft Windows 98\r\n\t\t \u0410\u043f\u0440\u0435\u043b\u044c 1998"},
+					{"ja", "SETUP.TXT", "windows-31j", "98", "                    Microsoft Windows 98 README\uff1a\u30bb\u30c3\u30c8\u30a2\u30c3\u30d7\r\n                                 1998 \u5e74 6 \u6708"},
+					{"ko", "SETUP.TXT", "x-windows-949", "98", "          Microsoft Windows 98 README\r\n                     - \uc124\uce58\r\n                   1998\ub144 4\uc6d4"},
+					{"tr", "SETUP.TXT", "windows-1254", "98", "  Microsoft Windows 98 Kur i\u00e7in BEN\u0130OKU\r\n             Nisan 1998"},
+					{"tr", "SETUP.TXT", "windows-1254", "95", "                    Kur i\u00e7in Microsoft Windows 95 BEN\u0130OKU\r\n                               A\u011fustos 1996"}};
+			for (String[] o: first) {
+				File lang = new File(dir, "first-" + o[3] + o[0]);
+				lang.mkdirs();
+				for (String n: List.of("SETUP.EXE", "PRECOPY1.CAB", "95".equals(o[3]) ? "WIN95_02.CAB": "WIN98_21.CAB"))
+					Files.write(new File(lang, n).toPath(), one);
+				Files.write(new File(lang, o[1]).toPath(), ("-----\r\n" + o[4] + "\r\n-----\r\n").getBytes(java.nio.charset.Charset.forName(o[2])));
+				s = org.dbgl.util.Win9xSetup.inspect(lang);
+				assertEquals(o[0] + o[3], o[0], s.language());
+				assertEquals(o[0] + o[3], "95".equals(o[3]) ? org.dbgl.util.Win9xSetup.Edition.WINDOWS_95: org.dbgl.util.Win9xSetup.Edition.WINDOWS_98, s.edition());
+				assertEquals(o[0] + o[3], "Microsoft Windows " + o[3], s.title());
+			}
 			assertEquals("windows-1256", org.dbgl.util.Win9xStart.charset("ar").name());
 			assertEquals("windows-1255", org.dbgl.util.Win9xStart.charset("he").name());
 			assertEquals("windows-1250", org.dbgl.util.Win9xStart.charset("sl").name());
