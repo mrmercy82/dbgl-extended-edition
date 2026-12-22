@@ -209,6 +209,10 @@ public final class Win9xSetup {
 	}
 
 	private static final Charset CP1252 = Charset.forName("windows-1252");
+	/** Arabic: the file is SETUP.TXT as in English, written in the Arabic code page of Windows (seen on a CD of Windows 98 Second Edition) */
+	private static final Charset CP1256 = Charset.forName("windows-1256");
+	/** "the edition" and "the setup program" in Arabic, as in the head of that file */
+	private static final List<String> ARABIC = List.of("\u0627\u0644\u0625\u0635\u062f\u0627\u0631", "\u0628\u0631\u0646\u0627\u0645\u062c \u0627\u0644\u0625\u0639\u062f\u0627\u062f");
 
 	/**
 	 * The file about the setup next to SETUP.EXE, by language of the CD (seen on CDs of Windows 98 Second Edition: German and
@@ -248,6 +252,16 @@ public final class Win9xSetup {
 				title = ("Microsoft Windows " + m.group(1) + " " + rest).replaceAll("\\s+", " ").strip();
 			}
 			String lower = text.toLowerCase(Locale.ROOT);
+			// Arabic first: its letters are other letters in the code page of the West, so no word of the list below is found,
+			// and the name of Windows stands at the end of its line ("the second edition of Microsoft Windows 98")
+			String arabic = new String(setupTxt, CP1256);
+			if (ARABIC.stream().anyMatch(arabic::contains)) {
+				language = "ar";
+				java.util.regex.Matcher a = java.util.regex.Pattern.compile("(?m)^[ \\t]*(\\S[^\\r\\n]*Windows\\s+(?:95|98)[^\\r\\n]*?)[ \\t]*$")
+					.matcher(arabic.substring(0, Math.min(arabic.length(), 500)));
+				if (a.find())
+					title = a.group(1).replaceAll("\\s+", " ");
+			}
 			for (String[] l: LANGUAGES)
 				if ((language == null) && java.util.Arrays.stream(l).skip(1).anyMatch(lower::contains))
 					language = l[0];

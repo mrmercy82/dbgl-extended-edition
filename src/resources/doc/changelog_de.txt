@@ -15,10 +15,11 @@ Neu
   erzeugt das Abbild (2 GB oder 1 GB). Das Profil startet die CD, bis
   Windows auf der Festplatte ist, danach die Festplatte, auch nach den
   Neustarts der Einrichtung. Das Fenster zeigt vorab, welches Windows in
-  welcher Sprache die CD enthält. Die CD muss den Computer selbst starten
-  können; andere werden erkannt und abgelehnt (von einer solchen
-  eingerichtet, fehlte einem deutschen Windows 98 das Zubehör). Ist kein
-  DOSBox-X eingetragen, bietet DBGL den Download an.
+  welcher Sprache die CD enthält (erkannt: Deutsch, Englisch, Französisch,
+  Spanisch, Italienisch, Portugiesisch, Arabisch). Die CD muss den Computer
+  selbst starten können; andere werden erkannt und abgelehnt (von einer
+  solchen eingerichtet, fehlte einem deutschen Windows 98 das Zubehör). Ist
+  kein DOSBox-X eingetragen, bietet DBGL den Download an.
 - Windows-95/98-Spiel hinzufügen (Profile, Importieren): legt für ein Spiel
   auf einem so eingerichteten Windows eine eigene Festplattendatei an, die
   nur die Unterschiede zum Windows enthält (VHDMAKE von DOSBox-X), dazu das

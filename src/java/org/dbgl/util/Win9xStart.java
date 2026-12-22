@@ -127,7 +127,7 @@ public final class Win9xStart {
 	public static Charset charset(String language) {
 		String l = StringUtils.defaultString(language).toLowerCase(Locale.ROOT);
 		String name = Set.of("pl", "cs", "sk", "sl", "hu", "hr", "ro").contains(l) ? "windows-1250"
-				: Set.of("ru", "uk", "bg").contains(l) ? "windows-1251": l.equals("el") ? "windows-1253": l.equals("tr") ? "windows-1254": "windows-1252";
+				: Set.of("ru", "uk", "bg").contains(l) ? "windows-1251": l.equals("el") ? "windows-1253": l.equals("tr") ? "windows-1254": l.equals("ar") ? "windows-1256": "windows-1252";
 		try {
 			return Charset.forName(name);
 		} catch (RuntimeException e) {

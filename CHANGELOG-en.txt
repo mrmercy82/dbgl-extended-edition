@@ -15,9 +15,10 @@ New
   (2 GB or 1 GB). The profile starts the CD until Windows is on the hard
   disk and the hard disk from then on, also after the restarts of the
   setup. The window tells beforehand which Windows in which language the CD
-  holds. The CD has to start the computer by itself; others are recognised
-  and refused (set up from such a CD, a German Windows 98 lacked its
-  accessories). Without a DOSBox-X in the list DBGL offers the download.
+  holds (recognised: German, English, French, Spanish, Italian, Portuguese,
+  Arabic). The CD has to start the computer by itself; others are
+  recognised and refused (set up from such a CD, a German Windows 98 lacked
+  its accessories). Without a DOSBox-X in the list DBGL offers the download.
 - Add Windows 95/98 game (Profiles, Import): creates a hard disk file of its
   own for a game on a Windows set up this way, holding only the differences
   to that Windows (VHDMAKE of DOSBox-X), and the profile with the CD of the

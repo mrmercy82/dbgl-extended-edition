@@ -4567,6 +4567,20 @@ public class Dbgl0102Tests {
 				assertEquals(o[0], o[4], s.title());
 				assertEquals(o[0], o[2], org.dbgl.util.Win9xSetup.country(s));
 			}
+			// Arabic: SETUP.TXT as in English, in the Arabic code page, the name of Windows at the end of its line
+			File ar = new File(dir, "ar");
+			ar.mkdirs();
+			for (String n: List.of("SETUP.EXE", "PRECOPY1.CAB", "WIN98_21.CAB"))
+				Files.write(new File(ar, n).toPath(), one);
+			String arTitle = "\u0627\u0644\u0625\u0635\u062f\u0627\u0631 \u0627\u0644\u062b\u0627\u0646\u064a \u0644\u0640 Microsoft Windows 98";
+			Files.write(new File(ar, "SETUP.TXT").toPath(),
+				("-----\r\n  " + arTitle + "\r\n             \u0623\u0628\u0631\u064a\u0644 1999\r\n-----\r\n").getBytes(java.nio.charset.Charset.forName("windows-1256")));
+			s = org.dbgl.util.Win9xSetup.inspect(ar);
+			assertEquals("ar", s.language());
+			assertEquals(org.dbgl.util.Win9xSetup.Edition.WINDOWS_98_SE, s.edition());
+			assertEquals(arTitle, s.title());
+			assertNull(org.dbgl.util.Win9xSetup.country(s));
+			assertEquals("windows-1256", org.dbgl.util.Win9xStart.charset("ar").name());
 			assertEquals("49,850", org.dbgl.util.Win9xSetup.country(org.dbgl.util.Win9xSetup.inspect(flat)));
 			assertNull(org.dbgl.util.Win9xSetup.country(org.dbgl.util.Win9xSetup.inspect(cd95)));
 
