@@ -4649,6 +4649,19 @@ public class Dbgl0102Tests {
 			assertEquals("A (OSR 1)", org.dbgl.util.Win9xSetup.release95(1750, "august 1995", 19951231));
 			assertEquals("", org.dbgl.util.Win9xSetup.release95(950, "august 1995", 19951002));
 			assertEquals("B (OSR 2)", org.dbgl.util.Win9xSetup.release95(1111, "august 1996", 19951231));
+			// a Norwegian CD of Windows 95 A: the program of the setup is INSTALL.EXE, and its head has other words
+			File no95 = new File(dir, "95-no");
+			no95.mkdirs();
+			for (String n: List.of("INSTALL.EXE", "OEMSETUP.EXE", "PRECOPY1.CAB", "WIN95_02.CAB")) {
+				Files.write(new File(no95, n).toPath(), one);
+				assertTrue(new File(no95, n).setLastModified(java.time.LocalDateTime.of(1995, 12, 31, 9, 50).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()));
+			}
+			Files.write(new File(no95, "INSTALL.TXT").toPath(),
+				"-----\r\n                    Microsoft Windows 95 VIKTIG for installering\r\n                               August 1995\r\n-----\r\n".getBytes(StandardCharsets.ISO_8859_1));
+			s = org.dbgl.util.Win9xSetup.inspect(no95);
+			assertEquals(org.dbgl.util.Win9xSetup.Edition.WINDOWS_95, s.edition());
+			assertEquals("no", s.language());
+			assertEquals("Microsoft Windows 95 A (OSR 1)", s.title());
 			File a95 = new File(dir, "95-en");
 			File cabA = new File(a95, "WIN95_02.CAB");
 			assertTrue(cabA.setLastModified(java.time.LocalDateTime.of(1995, 12, 31, 9, 50).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()));

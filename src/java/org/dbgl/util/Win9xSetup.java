@@ -144,9 +144,16 @@ public final class Win9xSetup {
 		return FilesUtils.isCdImageFile(name) || n.endsWith(".toast") || n.endsWith(".cdr");
 	}
 
+	/**
+	 * The program of the setup by language of the CD (seen: INSTALL.EXE on a Norwegian CD of Windows 95 A, 2026-12-22; the
+	 * others after the names of the text files), and last the one of the OEM setup, which every CD seen has: the time of the
+	 * first one found tells the release.
+	 */
+	static final List<String> PROGRAMS = List.of("SETUP.EXE", "INSTALL.EXE", "INSTALAR.EXE", "INSTALLA.EXE", "CONFIG.EXE", "ASENNA.EXE", "OEMSETUP.EXE");
+
 	/** which Windows the names (in capitals) of one folder are the setup of, null: none */
 	static Edition editionOf(java.util.Collection<String> names) {
-		if (!names.contains("SETUP.EXE") || !names.contains("PRECOPY1.CAB"))
+		if (PROGRAMS.stream().noneMatch(names::contains) || !names.contains("PRECOPY1.CAB"))
 			return null;
 		if (names.stream().anyMatch(n -> n.matches("WIN98_\\d+\\.CAB")))
 			return Edition.WINDOWS_98;
@@ -174,7 +181,7 @@ public final class Win9xSetup {
 				text = in.readNBytes(TEXT_BYTES);
 			}
 		}
-		File exe = byName.get("SETUP.EXE");
+		File exe = PROGRAMS.stream().map(byName::get).filter(java.util.Objects::nonNull).findFirst().orElse(null);
 		java.time.LocalTime time = (exe == null) ? null: java.time.Instant.ofEpochMilli(exe.lastModified()).atZone(java.time.ZoneId.systemDefault()).toLocalTime();
 		File cab = byName.keySet().stream().filter(CABINET_95).findFirst().map(byName::get).orElse(null);
 		java.time.LocalDate day = (cab == null) ? null: java.time.Instant.ofEpochMilli(cab.lastModified()).atZone(java.time.ZoneId.systemDefault()).toLocalDate();
@@ -209,7 +216,7 @@ public final class Win9xSetup {
 			// asking for 2000 bytes at most returned nothing: no name, no language - seen 2026-12-19)
 			byte[] all = (txt == null) ? null: iso.read(txt, MAX_TEXT_FILE);
 			byte[] text = (all == null) ? null: java.util.Arrays.copyOf(all, Math.min(all.length, TEXT_BYTES));
-			org.dbgl.util.iso.ISO9660FileEntry exe = names.get("SETUP.EXE");
+			org.dbgl.util.iso.ISO9660FileEntry exe = PROGRAMS.stream().map(names::get).filter(java.util.Objects::nonNull).findFirst().orElse(null);
 			return described(Kind.CD, image, folder, editionOf(names.keySet()), text, bootable(image), names.containsKey("MSBATCH.INF"),
 				(exe == null) ? -1: exe.getHour() * 100 + exe.getMinute(),
 				names.keySet().stream().filter(CABINET_95).findFirst().map(cabinet -> names.get(cabinet).getDate()).orElse(0));
@@ -240,7 +247,7 @@ public final class Win9xSetup {
 			{"da", "windows-1252", "udgave", "vigtige oplysninger"},
 			{"fi", "windows-1252", "lueminut", "asennuksen"},
 			{"nl", "windows-1252", "leesmij", "tweede editie"},
-			{"no", "windows-1252", "viktig informasjon"},
+			{"no", "windows-1252", "viktig informasjon", "installering"},
 			{"sv", "windows-1252", "viktig information", "andra utg\u00e5van"}};
 
 	/** a character set by its name, null if this Java has none of that name (the extended ones are a module of their own) */
