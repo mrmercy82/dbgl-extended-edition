@@ -17,8 +17,10 @@ Neu
   Neustarts der Einrichtung. Das Fenster zeigt vorab, welches Windows in
   welcher Sprache die CD enthält (erkannt: 25 Sprachen, darunter Arabisch,
   Chinesisch, Griechisch, Hebräisch, Japanisch, Koreanisch, Russisch und
-  Thai, jeweils in ihrer Zeichentabelle). Die CD muss den Computer selbst
-  starten können; andere werden erkannt und abgelehnt (von einer
+  Thai, jeweils in ihrer Zeichentabelle). Bei Windows 95 nennt es auch die
+  Unterausgabe, etwa "Microsoft Windows 95 B (OSR 2.1)": abgelesen an der
+  Uhrzeit von SETUP.EXE (11:11, 12:14, 12:16), sonst gröber am Jahr der
+  Textdatei. Die CD muss den Computer selbst starten können; andere werden erkannt und abgelehnt (von einer
   solchen eingerichtet, fehlte einem deutschen Windows 98 das Zubehör). Ist
   kein DOSBox-X eingetragen, bietet DBGL den Download an.
 - Windows-95/98-Spiel hinzufügen (Profile, Importieren): legt für ein Spiel

@@ -4624,11 +4624,26 @@ public class Dbgl0102Tests {
 				for (String n: List.of("SETUP.EXE", "PRECOPY1.CAB", "WIN95_02.CAB"))
 					Files.write(new File(lang, n).toPath(), one);
 				Files.write(new File(lang, o[1]).toPath(), ("-----\r\n" + o[3] + "\r\n-----\r\n").getBytes(java.nio.charset.Charset.forName(o[2])));
+				// a time of SETUP.EXE that is the one of no release: the year of the head tells which Windows 95 it is
+				File exe95 = new File(lang, "SETUP.EXE");
+				java.time.ZonedDateTime at = java.time.LocalDateTime.of(1996, 10, 18, 3, 0).atZone(java.time.ZoneId.systemDefault());
+				assertTrue(exe95.setLastModified(at.toInstant().toEpochMilli()));
 				s = org.dbgl.util.Win9xSetup.inspect(lang);
 				assertEquals(o[0], o[0], s.language());
 				assertEquals(o[0], org.dbgl.util.Win9xSetup.Edition.WINDOWS_95, s.edition());
-				assertEquals(o[0], "Microsoft Windows 95", s.title());
+				assertEquals(o[0], "Microsoft Windows 95" + (o[3].contains("1995") ? "": " B (OSR 2 / 2.1)"), s.title());
+				// and the time of a release tells it exactly, whatever the head says
+				assertTrue(exe95.setLastModified(at.withHour(12).withMinute(14).toInstant().toEpochMilli()));
+				assertEquals(o[0], "Microsoft Windows 95 B (OSR 2.1)", org.dbgl.util.Win9xSetup.inspect(lang).title());
 			}
+			assertEquals("", org.dbgl.util.Win9xSetup.release95(950, "august 1996"));
+			assertEquals("B (OSR 2)", org.dbgl.util.Win9xSetup.release95(1111, ""));
+			assertEquals("C (OSR 2.5)", org.dbgl.util.Win9xSetup.release95(1216, ""));
+			assertEquals("C (OSR 2.5)", org.dbgl.util.Win9xSetup.release95(612, "november 1997\r\n(c) copyright microsoft corporation, 1997"));
+			assertEquals("C (OSR 2.5)", org.dbgl.util.Win9xSetup.release95(2106, "1997 \u5e74 12 \u6708"));
+			assertEquals("B (OSR 2 / 2.1)", org.dbgl.util.Win9xSetup.release95(-1, "1997 \u5e74 2 \u6708"));
+			assertEquals("", org.dbgl.util.Win9xSetup.release95(-1, "august 1995"));
+			assertEquals("", org.dbgl.util.Win9xSetup.release95(1750, ""));
 			// the first edition of Windows 98 (and one more of Windows 95): no name of an edition, the year 1998; the name of
 			// Windows may end its line without an edition before it (French, Russian)
 			String[][] first = {
@@ -4651,7 +4666,8 @@ public class Dbgl0102Tests {
 				s = org.dbgl.util.Win9xSetup.inspect(lang);
 				assertEquals(o[0] + o[3], o[0], s.language());
 				assertEquals(o[0] + o[3], "95".equals(o[3]) ? org.dbgl.util.Win9xSetup.Edition.WINDOWS_95: org.dbgl.util.Win9xSetup.Edition.WINDOWS_98, s.edition());
-				assertEquals(o[0] + o[3], "Microsoft Windows " + o[3], s.title());
+				assertTrue(o[0] + o[3], s.title().startsWith("Microsoft Windows " + o[3]));
+				assertEquals(o[0] + o[3], "98".equals(o[3]), s.title().equals("Microsoft Windows 98"));
 			}
 			assertEquals("windows-1256", org.dbgl.util.Win9xStart.charset("ar").name());
 			assertEquals("windows-1255", org.dbgl.util.Win9xStart.charset("he").name());

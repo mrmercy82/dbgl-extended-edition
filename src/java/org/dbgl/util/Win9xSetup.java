@@ -174,7 +174,9 @@ public final class Win9xSetup {
 				text = in.readNBytes(TEXT_BYTES);
 			}
 		}
-		return described(Kind.FOLDER, dir, "", edition, text, null, byName.containsKey("MSBATCH.INF"));
+		File exe = byName.get("SETUP.EXE");
+		java.time.LocalTime time = (exe == null) ? null: java.time.Instant.ofEpochMilli(exe.lastModified()).atZone(java.time.ZoneId.systemDefault()).toLocalTime();
+		return described(Kind.FOLDER, dir, "", edition, text, null, byName.containsKey("MSBATCH.INF"), (time == null) ? -1: time.getHour() * 100 + time.getMinute());
 	}
 
 	private static Source cd(File image) throws IOException {
@@ -204,7 +206,9 @@ public final class Win9xSetup {
 			// asking for 2000 bytes at most returned nothing: no name, no language - seen 2026-12-19)
 			byte[] all = (txt == null) ? null: iso.read(txt, MAX_TEXT_FILE);
 			byte[] text = (all == null) ? null: java.util.Arrays.copyOf(all, Math.min(all.length, TEXT_BYTES));
-			return described(Kind.CD, image, folder, editionOf(names.keySet()), text, bootable(image), names.containsKey("MSBATCH.INF"));
+			org.dbgl.util.iso.ISO9660FileEntry exe = names.get("SETUP.EXE");
+			return described(Kind.CD, image, folder, editionOf(names.keySet()), text, bootable(image), names.containsKey("MSBATCH.INF"),
+				(exe == null) ? -1: exe.getHour() * 100 + exe.getMinute());
 		}
 	}
 
@@ -270,7 +274,37 @@ public final class Win9xSetup {
 		return (source == null) || (source.language() == null) ? null: COUNTRY.get(source.language());
 	}
 
-	private static Source described(Kind kind, File file, String folder, Edition edition, byte[] setupTxt, Boolean bootable, boolean batch) {
+	/**
+	 * Which Windows 95 it is: Microsoft stamped the files of a release with the time of its build (9:50 for 4.00.950, 11:11,
+	 * 12:14, 12:16 - seen in the lists of eleven CDs, 2026-12-22), and where a CD has another time (five of them had), the
+	 * year and the month in the head of the file about the setup tell it less exactly: the texts of OSR 2.1 are those of
+	 * OSR 2 ("August 1996"), those of OSR 2.5 are of the end of 1997.
+	 *
+	 * @param time hour * 100 + minute of SETUP.EXE, -1 if not known
+	 * @param head the first lines of the file about the setup, small letters, may be empty
+	 * @return what follows "Windows 95" in the name, "" for the first release (and where nothing tells)
+	 */
+	public static String release95(int time, String head) {
+		switch (time) {
+			case 950:
+				return "";
+			case 1111:
+				return "B (OSR 2)";
+			case 1214:
+				return "B (OSR 2.1)";
+			case 1216:
+				return "C (OSR 2.5)";
+			default:
+		}
+		if (head.contains("1997")) {
+			// the month as a number where it is written so (Chinese: OSR 2.1 of the 2nd month, OSR 2.5 of the 12th)
+			java.util.regex.Matcher month = java.util.regex.Pattern.compile("1997\\s*\u5e74\\s*(\\d{1,2})\\s*\u6708").matcher(head);
+			return month.find() && (Integer.parseInt(month.group(1)) < 11) ? "B (OSR 2 / 2.1)": "C (OSR 2.5)";
+		}
+		return head.contains("1996") ? "B (OSR 2 / 2.1)": "";
+	}
+
+	private static Source described(Kind kind, File file, String folder, Edition edition, byte[] setupTxt, Boolean bootable, boolean batch, int time) {
 		String title = null, language = null;
 		if (setupTxt != null) {
 			String text = new String(setupTxt, CP1252);
@@ -313,6 +347,11 @@ public final class Win9xSetup {
 				.matcher(text.substring(0, Math.min(text.length(), 300)));
 			if (last.find() && (!m.find(0) || (last.start() <= m.start())))
 				title = last.group(1).replaceAll("\\s+", " ");
+			if ((edition == Edition.WINDOWS_95) && (title != null)) {
+				String release = release95(time, text.substring(0, Math.min(text.length(), 500)).toLowerCase(Locale.ROOT));
+				if (!release.isEmpty())
+					title += " " + release;
+			}
 			// the second edition has the cabinets of Windows 98: its name tells it (in the languages seen), or the year of its head
 			if (edition == Edition.WINDOWS_98) {
 				String head = lower.substring(0, Math.min(lower.length(), 500));
