@@ -137,6 +137,7 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		Text folder = new Text(contents_, SWT.BORDER | SWT.READ_ONLY);
 		folder.setText(Win9xSetup.root(dosroot()).getPath());
 		folder.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+		folder.setBackground(title_.getBackground()); // as the fields to type in (a field that is not, is gray by itself)
 		Button folderBrowse = new Button(contents_, SWT.PUSH);
 		folderBrowse.setText(text_.get("button.browse"));
 		folderBrowse.addListener(SWT.Selection, e -> {
