@@ -4644,6 +4644,16 @@ public class Dbgl0102Tests {
 			assertEquals("B (OSR 2 / 2.1)", org.dbgl.util.Win9xSetup.release95(-1, "1997 \u5e74 2 \u6708"));
 			assertEquals("", org.dbgl.util.Win9xSetup.release95(-1, "august 1995"));
 			assertEquals("", org.dbgl.util.Win9xSetup.release95(1750, ""));
+			// Windows 95 A: text and time of the first release, its cabinets of the last day of 1995
+			assertEquals("A (OSR 1)", org.dbgl.util.Win9xSetup.release95(950, "august 1995", 19951231));
+			assertEquals("A (OSR 1)", org.dbgl.util.Win9xSetup.release95(1750, "august 1995", 19951231));
+			assertEquals("", org.dbgl.util.Win9xSetup.release95(950, "august 1995", 19951002));
+			assertEquals("B (OSR 2)", org.dbgl.util.Win9xSetup.release95(1111, "august 1996", 19951231));
+			File a95 = new File(dir, "95-en");
+			File cabA = new File(a95, "WIN95_02.CAB");
+			assertTrue(cabA.setLastModified(java.time.LocalDateTime.of(1995, 12, 31, 9, 50).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()));
+			assertTrue(new File(a95, "SETUP.EXE").setLastModified(cabA.lastModified()));
+			assertEquals("Microsoft Windows 95 A (OSR 1)", org.dbgl.util.Win9xSetup.inspect(a95).title());
 			// the first edition of Windows 98 (and one more of Windows 95): no name of an edition, the year 1998; the name of
 			// Windows may end its line without an edition before it (French, Russian)
 			String[][] first = {

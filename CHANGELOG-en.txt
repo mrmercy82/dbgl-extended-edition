@@ -19,8 +19,8 @@ New
   Hebrew, Japanese, Korean, Russian and Thai, each in its code page). Of
   Windows 95 it tells the release too, as in "Microsoft Windows 95 B (OSR
   2.1)": read from the time of SETUP.EXE (11:11, 12:14, 12:16), else less
-  exactly from the year of the text file. The CD has to start the computer
-  by itself; others are
+  exactly from the year of the text file; Windows 95 A (OSR 1) from the day
+  of its cabinets. The CD has to start the computer by itself; others are
   recognised and refused (set up from such a CD, a German Windows 98 lacked
   its accessories). Without a DOSBox-X in the list DBGL offers the download.
 - Add Windows 95/98 game (Profiles, Import): creates a hard disk file of its

@@ -176,7 +176,10 @@ public final class Win9xSetup {
 		}
 		File exe = byName.get("SETUP.EXE");
 		java.time.LocalTime time = (exe == null) ? null: java.time.Instant.ofEpochMilli(exe.lastModified()).atZone(java.time.ZoneId.systemDefault()).toLocalTime();
-		return described(Kind.FOLDER, dir, "", edition, text, null, byName.containsKey("MSBATCH.INF"), (time == null) ? -1: time.getHour() * 100 + time.getMinute());
+		File cab = byName.keySet().stream().filter(CABINET_95).findFirst().map(byName::get).orElse(null);
+		java.time.LocalDate day = (cab == null) ? null: java.time.Instant.ofEpochMilli(cab.lastModified()).atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+		return described(Kind.FOLDER, dir, "", edition, text, null, byName.containsKey("MSBATCH.INF"), (time == null) ? -1: time.getHour() * 100 + time.getMinute(),
+			(day == null) ? 0: day.getYear() * 10000 + day.getMonthValue() * 100 + day.getDayOfMonth());
 	}
 
 	private static Source cd(File image) throws IOException {
@@ -208,7 +211,8 @@ public final class Win9xSetup {
 			byte[] text = (all == null) ? null: java.util.Arrays.copyOf(all, Math.min(all.length, TEXT_BYTES));
 			org.dbgl.util.iso.ISO9660FileEntry exe = names.get("SETUP.EXE");
 			return described(Kind.CD, image, folder, editionOf(names.keySet()), text, bootable(image), names.containsKey("MSBATCH.INF"),
-				(exe == null) ? -1: exe.getHour() * 100 + exe.getMinute());
+				(exe == null) ? -1: exe.getHour() * 100 + exe.getMinute(),
+				names.keySet().stream().filter(CABINET_95).findFirst().map(cabinet -> names.get(cabinet).getDate()).orElse(0));
 		}
 	}
 
@@ -285,6 +289,28 @@ public final class Win9xSetup {
 	 * @return what follows "Windows 95" in the name, "" for the first release (and where nothing tells)
 	 */
 	public static String release95(int time, String head) {
+		return release95(time, head, 0);
+	}
+
+	/** a cabinet of Windows 95 with a number ("WIN95_02.CAB") */
+	private static final java.util.function.Predicate<String> CABINET_95 = java.util.regex.Pattern.compile("WIN95_\\d\\d\\.CAB").asMatchPredicate();
+
+	/** the day of the cabinets of Windows 95 A (OSR 1), seen on an English and on a German CD (2026-12-22): the last of 1995 */
+	private static final int CABINETS_95_A = 19951231;
+
+	/**
+	 * As above, and Windows 95 A (OSR 1) told from the first release: its text and the time of its files are those of the
+	 * first release, its cabinets are of the last day of 1995 (on the German CD the files of the setup kept their day of
+	 * August, on the English one they have the one of the cabinets too).
+	 *
+	 * @param cabinets year * 10000 + month * 100 + day of a cabinet with a number, 0 if not known
+	 */
+	public static String release95(int time, String head, int cabinets) {
+		String release = releaseByTime(time, head);
+		return release.isEmpty() && (cabinets == CABINETS_95_A) ? "A (OSR 1)": release;
+	}
+
+	private static String releaseByTime(int time, String head) {
 		switch (time) {
 			case 950:
 				return "";
@@ -304,7 +330,7 @@ public final class Win9xSetup {
 		return head.contains("1996") ? "B (OSR 2 / 2.1)": "";
 	}
 
-	private static Source described(Kind kind, File file, String folder, Edition edition, byte[] setupTxt, Boolean bootable, boolean batch, int time) {
+	private static Source described(Kind kind, File file, String folder, Edition edition, byte[] setupTxt, Boolean bootable, boolean batch, int time, int cabinets) {
 		String title = null, language = null;
 		if (setupTxt != null) {
 			String text = new String(setupTxt, CP1252);
@@ -348,7 +374,7 @@ public final class Win9xSetup {
 			if (last.find() && (!m.find(0) || (last.start() <= m.start())))
 				title = last.group(1).replaceAll("\\s+", " ");
 			if ((edition == Edition.WINDOWS_95) && (title != null)) {
-				String release = release95(time, text.substring(0, Math.min(text.length(), 500)).toLowerCase(Locale.ROOT));
+				String release = release95(time, text.substring(0, Math.min(text.length(), 500)).toLowerCase(Locale.ROOT), cabinets);
 				if (!release.isEmpty())
 					title += " " + release;
 			}

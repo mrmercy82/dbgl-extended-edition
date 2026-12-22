@@ -30,7 +30,7 @@ public class ISO9660FileEntry {
 	private final int dataLength_;
 	private final int flags_;
 	private final String identifier_;
-	private final int year_, hour_, minute_; // EE alpha 57: of the recording date (alpha 58: the hour)
+	private final int year_, month_, day_, hour_, minute_; // EE alpha 57: of the recording date (alpha 58: month, day, hour)
 
 	private final ISO9660FileSystem fileSystem_;
 	private final String parentPath_;
@@ -57,6 +57,8 @@ public class ISO9660FileEntry {
 		dataLength_ = (int)Util.getUInt32(block, offset + 10);
 		flags_ = Util.getUInt8(block, offset + 25);
 		year_ = 1900 + Util.getUInt8(block, offset + 18);
+		month_ = Util.getUInt8(block, offset + 19);
+		day_ = Util.getUInt8(block, offset + 20);
 		hour_ = Util.getUInt8(block, offset + 21);
 		minute_ = Util.getUInt8(block, offset + 22);
 		identifier_ = getFileIdentifier(block, offset, isDirectory());
@@ -101,6 +103,11 @@ public class ISO9660FileEntry {
 	/** EE alpha 57: the year of the recording date of this entry */
 	public int getYear() {
 		return year_;
+	}
+
+	/** EE alpha 58: the recording date of this entry as recorded, year * 10000 + month * 100 + day */
+	public int getDate() {
+		return year_ * 10000 + month_ * 100 + day_;
 	}
 
 	/** EE alpha 58: the hour of the recording date of this entry, as recorded (the offset from GMT next to it not applied) */
