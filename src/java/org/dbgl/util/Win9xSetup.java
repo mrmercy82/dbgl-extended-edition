@@ -77,7 +77,7 @@ public final class Win9xSetup {
 	 * @param folder   in a CD image the start of the paths of the files of the setup ("" at the top, "WIN98/"), else ""
 	 * @param edition  which Windows, null if not told
 	 * @param title    how the CD names it in its own language (head of SETUP.TXT or what it is called there), null if not found
-	 * @param language "de", "en", "fr", "es", "it", "pt" or "pt_BR" if that file is in that language, else null
+	 * @param language the language that file is in ("de", "en", "pt_BR", "zh" ... - 26 are told), else null
 	 * @param bootable a CD image that starts by itself (El Torito); null: not known (a folder, an image that is not plain ISO)
 	 * @param batch    MSBATCH.INF is there (may hold a product key: never read by DBGL)
 	 */
@@ -146,14 +146,16 @@ public final class Win9xSetup {
 
 	/**
 	 * The program of the setup by language of the CD (seen: INSTALL.EXE on a Norwegian CD of Windows 95 A, 2026-12-22; the
-	 * others after the names of the text files), and last the one of the OEM setup, which every CD seen has: the time of the
-	 * first one found tells the release.
+	 * Spanish INSTALAR.EXE on three CDs; the others after the names of the text files), then the one of the OEM setup, which
+	 * every CD seen has, and last the first cabinet, which has the time of the others on the CDs seen: the time of the first
+	 * one found tells the release. None of the programs is asked for: a name not thought of would hide the CD, as SETUP.EXE
+	 * alone hid the Norwegian one, and the cabinets tell the setup well enough.
 	 */
-	static final List<String> PROGRAMS = List.of("SETUP.EXE", "INSTALL.EXE", "INSTALAR.EXE", "INSTALLA.EXE", "CONFIG.EXE", "ASENNA.EXE", "OEMSETUP.EXE");
+	static final List<String> PROGRAMS = List.of("SETUP.EXE", "INSTALL.EXE", "INSTALAR.EXE", "INSTALLA.EXE", "CONFIG.EXE", "ASENNA.EXE", "OEMSETUP.EXE", "PRECOPY1.CAB");
 
 	/** which Windows the names (in capitals) of one folder are the setup of, null: none */
 	static Edition editionOf(java.util.Collection<String> names) {
-		if (PROGRAMS.stream().noneMatch(names::contains) || !names.contains("PRECOPY1.CAB"))
+		if (!names.contains("PRECOPY1.CAB"))
 			return null;
 		if (names.stream().anyMatch(n -> n.matches("WIN98_\\d+\\.CAB")))
 			return Edition.WINDOWS_98;
@@ -396,6 +398,9 @@ public final class Win9xSetup {
 				title = all.isEmpty() && EDITION_FIRST.stream().anyMatch(line::contains) ? m.group().strip()
 						: ("Microsoft Windows " + m.group(2) + (rest.startsWith(",") ? "": " ") + rest);
 				title = title.replaceAll("\\s+", " ").strip();
+				// Greek: the line is "the README file of the second edition of Microsoft Windows 98" - the name without the file
+				if ("el".equals(language) && all.isEmpty() && line.contains(EDITION_FIRST.get(1)))
+					title = "Microsoft Windows 98 \u0394\u03b5\u03cd\u03c4\u03b5\u03c1\u03b7 \u0388\u03ba\u03b4\u03bf\u03c3\u03b7";
 			}
 			// the number after the name of the edition ("Microsoft Windows m\u00e1sodik kiad\u00e1s 98" - Hungarian): the line as it is
 			java.util.regex.Matcher last = java.util.regex.Pattern.compile("(?im)^[ \\t]*((?:Microsoft\\s+)?Windows[ \\t]+\\D[^\\r\\n]*?[ \\t](?:95|98))[ \\t]*$")
@@ -409,10 +414,17 @@ public final class Win9xSetup {
 			}
 			// the second edition has the cabinets of Windows 98: its name tells it (in the languages seen), or the year of its head
 			if (edition == Edition.WINDOWS_98) {
-				String head = lower.substring(0, Math.min(lower.length(), 500));
+				// the head as the West reads it (years, English names) and in the code page of its language (its own name of the edition)
+				String head = lower.substring(0, Math.min(lower.length(), 500)) + '\n' + text.substring(0, Math.min(text.length(), 500)).toLowerCase(Locale.ROOT);
 				if (SECOND.stream().anyMatch(head::contains) || (head.contains("1999") && !head.contains("1998")))
 					edition = Edition.WINDOWS_98_SE;
 			}
+		}
+		// no file about the setup: the time and the files still tell which Windows 95 it is
+		if ((edition == Edition.WINDOWS_95) && (title == null)) {
+			String release = release95(time, "", cabinets, explorer4);
+			if (!release.isEmpty())
+				title = "Microsoft Windows 95 " + release;
 		}
 		return new Source(kind, file, folder, edition, title, language, bootable, batch);
 	}

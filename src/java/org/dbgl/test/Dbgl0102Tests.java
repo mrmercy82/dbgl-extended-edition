@@ -4574,7 +4574,7 @@ public class Dbgl0102Tests {
 					{"zh", "SETUP.TXT", "GBK", null, "      Microsoft Windows 98 \u7b2c\u4e8c\u7248\u81ea\u8ff0\u6587\u4ef6\r\n                  1999 \u5e74 4 \u6708", "Microsoft Windows 98 \u7b2c\u4e8c\u7248"},
 					{"da", "INSTALL.TXT", "windows-1252", "45,850", "         Microsoft Windows 98, 2. udgave\r\n  Vigtige oplysninger om installation\r\n             april 1999", "Microsoft Windows 98, 2. udgave"},
 					{"fi", "ASENNA.TXT", "windows-1252", "358,850", "  Microsoft Windows 98 Second Edition\r\n     Asennuksen LUEMINUT-tiedosto\r\n             Huhtikuu 1999", "Microsoft Windows 98 Second Edition"},
-					{"el", "SETUP.TXT", "windows-1253", null, "\u0391\u03c1\u03c7\u03b5\u03af\u03bf README \u03c4\u03b7\u03c2 \u0394\u03b5\u03cd\u03c4\u03b5\u03c1\u03b7\u03c2 \u0388\u03ba\u03b4\u03bf\u03c3\u03b7\u03c2 \u03c4\u03c9\u03bd Microsoft Windows 98\r\n                     \u03a3\u03b5\u03c0\u03c4\u03ad\u03bc\u03b2\u03c1\u03b9\u03bf\u03c2 1999", "\u0391\u03c1\u03c7\u03b5\u03af\u03bf README \u03c4\u03b7\u03c2 \u0394\u03b5\u03cd\u03c4\u03b5\u03c1\u03b7\u03c2 \u0388\u03ba\u03b4\u03bf\u03c3\u03b7\u03c2 \u03c4\u03c9\u03bd Microsoft Windows 98"},
+					{"el", "SETUP.TXT", "windows-1253", null, "\u0391\u03c1\u03c7\u03b5\u03af\u03bf README \u03c4\u03b7\u03c2 \u0394\u03b5\u03cd\u03c4\u03b5\u03c1\u03b7\u03c2 \u0388\u03ba\u03b4\u03bf\u03c3\u03b7\u03c2 \u03c4\u03c9\u03bd Microsoft Windows 98\r\n                     \u03a3\u03b5\u03c0\u03c4\u03ad\u03bc\u03b2\u03c1\u03b9\u03bf\u03c2 1999", "Microsoft Windows 98 \u0394\u03b5\u03cd\u03c4\u03b5\u03c1\u03b7 \u0388\u03ba\u03b4\u03bf\u03c3\u03b7"},
 					{"he", "SETUP.TXT", "windows-1255", null, "\u05e7\u05d5\u05d1\u05e5 README \u05e9\u05dc Microsoft Windows 98 \u05de\u05d4\u05d3\u05d5\u05e8\u05d4 \u05e9\u05e0\u05d9\u05d4\r\n               \u05d0\u05e4\u05e8\u05d9\u05dc 1999", "Microsoft Windows 98 \u05de\u05d4\u05d3\u05d5\u05e8\u05d4 \u05e9\u05e0\u05d9\u05d4"},
 					{"ja", "SETUP.TXT", "windows-31j", null, "         Microsoft Windows 98 Second Edition README\uff1a\u30bb\u30c3\u30c8\u30a2\u30c3\u30d7\r\n                              1999 \u5e74 4 \u6708", "Microsoft Windows 98 Second Edition"},
 					{"ko", "SETUP.TXT", "x-windows-949", null, "   Microsoft Windows 98 Second Edition\r\n              \uc124\uce58\uc5d0 \ub300\ud55c \ucd94\uac00 \uc815\ubcf4\r\n                       1999\ub144 4\uc6d4", "Microsoft Windows 98 Second Edition"},
@@ -4675,6 +4675,17 @@ public class Dbgl0102Tests {
 			Files.write(new File(c95, "NSIE4.CAB").toPath(), one);
 			assertTrue(new File(c95, "SETUP.EXE").setLastModified(java.time.LocalDateTime.of(2010, 12, 5, 21, 49).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()));
 			assertEquals("Microsoft Windows 95 C (OSR 2.5)", org.dbgl.util.Win9xSetup.inspect(c95).title());
+			// no file about the setup, a setup program of a name not thought of: the cabinets tell the Windows, their time the release
+			File bare = new File(dir, "95-bare");
+			bare.mkdirs();
+			for (String n: List.of("PRECOPY1.CAB", "WIN95_02.CAB")) {
+				Files.write(new File(bare, n).toPath(), one);
+				assertTrue(new File(bare, n).setLastModified(java.time.LocalDateTime.of(1997, 5, 1, 12, 14).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()));
+			}
+			s = org.dbgl.util.Win9xSetup.inspect(bare);
+			assertEquals(org.dbgl.util.Win9xSetup.Edition.WINDOWS_95, s.edition());
+			assertNull(s.language());
+			assertEquals("Microsoft Windows 95 B (OSR 2.1)", s.title());
 			File a95 = new File(dir, "95-en");
 			File cabA = new File(a95, "WIN95_02.CAB");
 			assertTrue(cabA.setLastModified(java.time.LocalDateTime.of(1995, 12, 31, 9, 50).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()));
