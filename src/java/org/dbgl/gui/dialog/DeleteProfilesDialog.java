@@ -165,6 +165,23 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 				all[pos - 1].setToolTipText(deleteWin9xBases.getToolTipText());
 		}
 
+		// alpha 58: after each choice that gives room back, how much (the screenshots, the backups, the save states, the
+		// folders for changes and the hard disk files, each with what goes with it)
+		java.util.Set<String> captureDirs = new java.util.TreeSet<>();
+		for (Profile prof: profilesToBeDeleted_)
+			if (!org.dbgl.service.FileLocationService.getInstance().isCapturesDir(prof.getCanonicalCaptures()))
+				captureDirs.add(prof.getCanonicalCaptures().getPath());
+		room(composite, deleteCaptures, captureDirs.stream().mapToLong(d -> sizeOf(new java.io.File(d))).sum());
+		room(composite, deleteSavegames, org.dbgl.util.SavegameBackup.withBackups(profilesToBeDeleted_).size());
+		room(composite, deleteSavestates, withStates.values().stream().mapToLong(Long::longValue).sum());
+		room(composite, deleteOverlays, overlays.values().stream().flatMap(List::stream).mapToLong(DeleteProfilesDialog::sizeOf).sum());
+		room(composite, deleteWin9xGames, win9xGames.values().stream().filter(g -> !g.getName().equalsIgnoreCase(org.dbgl.util.Win9xSetup.BASE))
+			.mapToLong(g -> sizeOf(g) + sizeOf(org.dbgl.util.Win9xStart.floppyOf(g)) + sizeOf(org.dbgl.util.Win9xStart.notesOf(g)) + sizeOf(org.dbgl.util.Win9xExchange.of(g))
+					+ sizeOf(org.dbgl.util.Win9xFiles.mirrorOf(g)))
+			.sum());
+		room(composite, deleteWin9xBases, win9xBases.values().stream().mapToLong(b -> sizeOf(b) + sizeOf(new java.io.File(b.getParentFile(), org.dbgl.util.Win9xSetup.CHECKSUM))
+				+ sizeOf(new java.io.File(b.getParentFile(), org.dbgl.util.Win9xSetup.INFO)) + sizeOf(org.dbgl.util.Win9xStart.floppyOf(b))).sum());
+
 		createOkCancelButtons(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
@@ -271,6 +288,29 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 		org.eclipse.swt.graphics.Rectangle screen = shell_.getDisplay().getPrimaryMonitor().getClientArea();
 		if ((need.x > now.x) || (need.y > now.y))
 			shell_.setSize(Math.min(screen.width, Math.max(now.x, need.x)), Math.min(screen.height, Math.max(now.y, need.y)));
+	}
+
+	/** alpha 58: the size of a file, or of all files in a folder; 0 if it is not there or cannot be read */
+	private static long sizeOf(java.io.File file) {
+		if ((file == null) || !file.exists())
+			return 0;
+		if (file.isFile())
+			return file.length();
+		try (java.util.stream.Stream<java.nio.file.Path> walk = java.nio.file.Files.walk(file.toPath())) {
+			return walk.map(java.nio.file.Path::toFile).filter(java.io.File::isFile).mapToLong(java.io.File::length).sum();
+		} catch (java.io.IOException | RuntimeException e) {
+			return 0;
+		}
+	}
+
+	/** alpha 58: the room on the disk a choice gives back, behind its label ("... (1,2 GB)"); nothing where there is nothing to delete */
+	private static void room(Composite composite, Button choice, long bytes) {
+		if ((choice == null) || (bytes <= 0))
+			return;
+		org.eclipse.swt.widgets.Control[] all = composite.getChildren();
+		int at = java.util.Arrays.asList(all).indexOf(choice);
+		if ((at > 0) && (all[at - 1] instanceof org.eclipse.swt.widgets.Label label))
+			label.setText(label.getText() + "  (" + org.dbgl.util.DiskUsage.format(bytes, org.dbgl.util.DiskUsage.uiLocale()) + ")");
 	}
 
 	/**

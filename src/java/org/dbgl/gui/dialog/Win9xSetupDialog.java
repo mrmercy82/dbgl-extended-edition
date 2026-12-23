@@ -69,7 +69,9 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 	private Text source_, title_;
 	private Combo size_, dosbox_;
 	private org.eclipse.swt.custom.StyledText state_;
-	private Label foundLabel_;
+	private Label foundLabel_, foundSpacer_;
+	/** what stands in the field of the folder for the Windows is a full path */
+	private boolean folderOk_ = true;
 	private Button start_, finish_, cancel_, browse_;
 	private Win9xSetup.Source found_ = Win9xSetup.inspect(null);
 	private String peeked_, suggestedTitle_ = StringUtils.EMPTY;
@@ -123,7 +125,8 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		source_.setText(StringUtils.defaultString(settings_.getValue("gui", SETTING)));
 
 		// what was found there, right below the field it was chosen in: which Windows, and its language if the CD tells it
-		new Label(contents_, SWT.NONE);
+		foundSpacer_ = new Label(contents_, SWT.NONE);
+		foundSpacer_.setLayoutData(new GridData());
 		foundLabel_ = new Label(contents_, SWT.WRAP);
 		foundLabel_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
 
@@ -140,10 +143,29 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 
 		// where the Windows go: dosroot/WIN9X, or a folder of the user's choice (kept as a setting)
 		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win9xsetup.folder"));
-		Text folder = new Text(contents_, SWT.BORDER | SWT.READ_ONLY);
+		// typed into as well as chosen: a full path is taken at once (checked as a chosen one is, below), anything else is not
+		// and comes back as it was when the field is left
+		Text folder = new Text(contents_, SWT.BORDER);
 		folder.setText(Win9xSetup.root(dosroot()).getPath());
 		folder.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-		folder.setBackground(title_.getBackground()); // as the fields to type in (a field that is not, is gray by itself)
+		folder.addModifyListener(e -> {
+			String typed = folder.getText().strip();
+			folderOk_ = !typed.isEmpty() && new File(typed).isAbsolute();
+			if (folderOk_) {
+				boolean standard = new File(typed).getAbsoluteFile().equals(new File(dosroot(), Win9xSetup.FOLDER).getAbsoluteFile());
+				settings_.setValue(Win9xSetup.SETTING_SECTION, Win9xSetup.SETTING_FOLDER, standard ? StringUtils.EMPTY: typed);
+			}
+			update();
+		});
+		folder.addListener(SWT.FocusOut, e -> {
+			if (!folderOk_)
+				folder.setText(Win9xSetup.root(dosroot()).getPath());
+			try {
+				settings_.save();
+			} catch (java.io.IOException ex) {
+				Mess_.on(shell_).exception(ex).warning();
+			}
+		});
 		Button folderBrowse = new Button(contents_, SWT.PUSH);
 		folderBrowse.setText(text_.get("button.browse"));
 		folderBrowse.addListener(SWT.Selection, e -> {
@@ -224,6 +246,15 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		DarkTheme.apply(shell_);
 	}
 
+	/** what was found, below the field of the source; with nothing to say its line takes no room */
+	private void showFound(String found) {
+		foundLabel_.setText(found);
+		for (Label l: new Label[] {foundSpacer_, foundLabel_}) {
+			((GridData)l.getLayoutData()).exclude = found.isEmpty();
+			l.setVisible(!found.isEmpty());
+		}
+	}
+
 	/** all of the window visible: it grows when its text does, never beyond the screen */
 	private void fit() {
 		org.eclipse.swt.graphics.Point size = shell_.getSize();
@@ -282,7 +313,7 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		String state;
 		boolean ok = false, plain = true;
 		String foundLanguage = language(source.language());
-		foundLabel_.setText(source.edition() == null ? StringUtils.EMPTY: foundLanguage.isEmpty() ? text_.get("dialog.win3setup.foundwindowsonly", new Object[] {name(source)})
+		showFound(source.edition() == null ? StringUtils.EMPTY: foundLanguage.isEmpty() ? text_.get("dialog.win3setup.foundwindowsonly", new Object[] {name(source)})
 				: text_.get("dialog.win3setup.foundwindowslang", new Object[] {name(source), foundLanguage}));
 		if ((source.kind() != Win9xSetup.Kind.CD) || (source.edition() == null))
 			state = text_.get("dialog.win9xsetup.nosource");
@@ -316,7 +347,7 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 			else
 				ok = StringUtils.isNotBlank(title_.getText());
 		}
-		start_.setEnabled(ok && plain);
+		start_.setEnabled(ok && plain && folderOk_);
 		say(state);
 	}
 
@@ -333,6 +364,12 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 	private void setUp() {
 		Win9xSetup.Source source = found_;
 		if (!source.supported() || (source.kind() != Win9xSetup.Kind.CD))
+			return;
+		// what comes now, before DOSBox-X covers DBGL (in full screen its steps could not be read any more): the window
+		// that stays black while the image is written, then the steps of the setup
+		String steps = text_.get("dialog.win9xsetup.steps");
+		int list = steps.indexOf("\n\n");
+		if (!Mess_.on(shell_).txt(text_.get("dialog.win9xsetup.before") + (list < 0 ? "\n\n" + steps: steps.substring(list))).okCancel())
 			return;
 		File folder = Win9xSetup.freeFolder(dosroot(), Win9xSetup.folderName(source.edition()));
 		int megabytes = megabytes();

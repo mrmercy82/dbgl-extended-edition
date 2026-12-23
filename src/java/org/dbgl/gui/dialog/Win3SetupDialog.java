@@ -77,6 +77,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 	private Runnable after_; // what follows when DOSBox has closed
 	private boolean soundSet_, displaySet_, manual_;
 	private Combo dosbox_;
+	private Label foundLabel_, foundSpacer_;
 	private org.eclipse.swt.custom.StyledText state_; // alpha 58: its steps are a list that keeps its shape when a line wraps
 	private Button start_, cancel_, browse_, noSounds_;
 	private Profile profile_;
@@ -150,6 +151,12 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			sourceMenu.setVisible(true);
 		});
 		source_.setText(StringUtils.defaultString(settings_.getValue("gui", SETTING)));
+
+		// alpha 58: which Windows was found there, right below the field it was chosen in (as for Windows 95/98)
+		foundSpacer_ = new Label(contents_, SWT.NONE);
+		foundSpacer_.setLayoutData(new GridData());
+		foundLabel_ = new Label(contents_, SWT.WRAP);
+		foundLabel_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
 
 		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win3shared.gametitle"));
 		title_ = new Text(contents_, SWT.BORDER);
@@ -379,6 +386,15 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		return kind == Win3Extras.Kind.JOYSTICK ? text_.get("dialog.win3setup.joystick"): Win3Extras.title(kind);
 	}
 
+	/** what was found, below the field of the source; with nothing to say its line takes no room */
+	private void showFound(String found) {
+		foundLabel_.setText(found);
+		for (Label l: new Label[] {foundSpacer_, foundLabel_}) {
+			((GridData)l.getLayoutData()).exclude = found.isEmpty();
+			l.setVisible(!found.isEmpty());
+		}
+	}
+
 	/** "Found: Windows 3.11, language: German." - the version only where the name does not say it, the language if known */
 	private String found(Win3Setup.Windows w) {
 		String version = w.shortVersion(), language = language(w.language());
@@ -473,6 +489,8 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		File target = target();
 		String state;
 		boolean ok = false;
+		boolean told = (source.kind() != Win3Setup.Kind.NONE) && (peekedWindows_ != null);
+		showFound(told ? found(peekedWindows_): StringUtils.EMPTY);
 		if (source.kind() == Win3Setup.Kind.NONE)
 			state = text_.get("dialog.win3setup.nosource");
 		else if ((target == null) || target.exists())
@@ -481,10 +499,12 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			state = planError_;
 		else {
 			// which Windows, its version and its language, for files in a folder as for disk images
-			state = peekedWindows_ != null ? found(peekedWindows_)
+			// (which Windows stands below the field of the source; here only where it could not be told)
+			state = peekedWindows_ != null ? StringUtils.EMPTY
 					: (source.kind() == Win3Setup.Kind.FILES) || (source.kind() == Win3Setup.Kind.CD) ? text_.get("dialog.win3setup.found"): text_.get("dialog.win3setup.foundimages", new Object[] {source.parts().size()});
 			// the drivers and programs found, each with whether DBGL knows its archive; none of them is for Windows 3.0
 			state += (peekedWindows_ != null) && !peekedWindows_.unattended() ? "\n" + text_.get("dialog.win3setup.only30", new Object[] {peekedWindows_.name()}): foundLines();
+			state = state.strip();
 			ok = StringUtils.isNotBlank(title_.getText());
 		}
 		org.dbgl.gui.controls.ListText.setText(state_, state);
