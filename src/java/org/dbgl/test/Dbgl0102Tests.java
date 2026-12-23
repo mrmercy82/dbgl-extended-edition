@@ -4187,6 +4187,10 @@ public class Dbgl0102Tests {
 			assertTrue(setBat, setBat.contains("if exist %windir%\\wscript.exe goto wsh\r\n") && setBat.contains(":wsh\r\nstart a:\\dbglset.vbs\r\n:end\r\n"));
 			assertTrue(setBat, setBat.contains("echo if not exist a:\\dbglrun.bat goto end>> %windir%\\DBGLGO.BAT\r\n"));
 			assertTrue(setBat, setBat.contains("echo \"DBGL\"=\"start /m command.com /c dbglgo.bat\">> %windir%\\dbgl.reg\r\nregedit /s %windir%\\dbgl.reg\r\n"));
+			// and a batch file on the desktop that shuts Windows down, where the folder of the desktop is one DBGL knows
+			assertTrue(setBat, setBat.contains("echo @rundll32.exe user.exe,ExitWindows> %windir%\\dbglend.bat\r\nif exist %windir%\\Desktop\\nul copy %windir%\\dbglend.bat \"%windir%\\Desktop\\Windows beenden.bat\" > nul\r\n"));
+			assertTrue(setBat, setBat.contains("echo Fertig: \"Windows beenden\" liegt auf dem Desktop.\r\n")); // (one line: said in any case)
+			assertFalse(org.dbgl.util.Win9xStart.setupBatch("Done.").contains("ExitWindows"));
 			assertTrue(setBat, setBat.contains("echo [HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Run]>> %windir%\\dbgl.reg"));
 			// the batch file that starts the game: the short names where the hard disk file tells them, else the long ones in quotes
 			assertEquals("@echo off\r\nrem DBGL: starts the game of this profile. Written anew at each start.\r\nstart C:\\WINDOWS\\STARTM~1\\GAME.LNK\r\n",
@@ -4206,7 +4210,7 @@ public class Dbgl0102Tests {
 			org.dbgl.util.Win9xStart.writeFloppy(game, null, "de", new String[] {"\u30b7\u30e3\u30c3\u30c8\u30c0\u30a6\u30f3", "\u5b8c\u4e86"});
 			org.dbgl.util.FloppyImage english = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
 			assertTrue(new String(english.read(english.files().get(1)), "windows-1252").contains("\"Shut down Windows\" & \".lnk\""));
-			assertTrue(new String(english.read(english.files().get(0)), "IBM850").contains("echo DBGL is set up in this Windows.\r\necho.\r\necho From now on DBGL starts the game by itself.\r\necho.\r\npause\r\n"));
+			assertTrue(new String(english.read(english.files().get(0)), "IBM850").contains("echo DBGL is set up in this Windows.\r\necho.\r\necho From now on DBGL starts the game by itself.\r\nif exist %windir%\\Desktop\\nul echo To shut Windows down use \"Shut down Windows\" on the desktop.\r\n"));
 			assertEquals("windows-1250", org.dbgl.util.Win9xStart.charset("pl").name());
 			assertEquals("windows-1251", org.dbgl.util.Win9xStart.charset("ru").name());
 			assertEquals("windows-1252", org.dbgl.util.Win9xStart.charset("pt_BR").name());

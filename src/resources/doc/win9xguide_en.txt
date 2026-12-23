@@ -66,7 +66,8 @@ Windows CD as an image and your own product key.
     (Windows 98). Where it is missing (Windows 95, or a Windows 98
     without its accessories), DBGLSET sets up the same with batch files:
     a DOS window then shows up briefly at each start of Windows, and
-    there is no shortcut "Shut down Windows" on the desktop.
+    "Shut down Windows" on the desktop is a batch file instead of a
+    shortcut.
   - Shut Windows down with "Shut down Windows".
 
 

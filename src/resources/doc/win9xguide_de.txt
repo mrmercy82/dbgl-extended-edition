@@ -67,8 +67,9 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
   - DBGLSET nutzt den Windows Scripting Host, wo Windows ihn hat
     (Windows 98). Fehlt er (Windows 95, oder ein Windows 98 ohne
     Zubehör), richtet DBGLSET dasselbe mit Stapeldateien ein: Dann
-    blitzt bei jedem Start von Windows kurz ein DOS-Fenster auf, und die
-    Verknüpfung "Windows beenden" auf dem Desktop gibt es nicht.
+    blitzt bei jedem Start von Windows kurz ein DOS-Fenster auf, und
+    "Windows beenden" auf dem Desktop ist eine Stapeldatei statt einer
+    Verknüpfung.
   - Windows über "Windows beenden" herunterfahren.
 
 

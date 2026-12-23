@@ -224,14 +224,43 @@ public final class Win9xStart {
 	 * @param done what it says at its end, lines
 	 */
 	public static String setupBatch(String done) {
+		return setupBatch(done, null, null);
+	}
+
+	/**
+	 * The folder of the desktop below the folder of Windows, as some languages name it (German and English for sure - the
+	 * others from memory, not seen; names with a space or letters of a code page are left out, a batch file tests them
+	 * badly). A batch file cannot ask Windows for the folder as the script does.
+	 */
+	static final List<String> DESKTOPS = List.of("Desktop", "Bureau", "Escritorio", "Bureaublad", "Skrivbord", "Skrivebord", "Pulpit", "Plocha", "Asztal");
+
+	/**
+	 * As above, and the way to shut Windows down from the desktop: no shortcut, which a batch file cannot make (and one
+	 * brought along would name the folder of another Windows), but a batch file of one line with the same name, copied to
+	 * the desktop where its folder is one of {@link #DESKTOPS}.
+	 *
+	 * @param shutdown the name of that file on the desktop, null for none
+	 * @param told     what the batch file says about it where it put it there (a line), null for nothing
+	 */
+	public static String setupBatch(String done, String shutdown, String told) {
 		String go = "%windir%\\" + STUB_BAT, reg = "%windir%\\dbgl.reg", run = "%windir%\\dbglrun1.bat";
 		List<String> lines = new ArrayList<>(List.of("@echo off", "rem DBGL: sets up this Windows for games started from DBGL. To be run once in this Windows.",
 			"if exist %windir%\\wscript.exe goto wsh", "echo @echo off> " + go, "echo if not exist a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + " goto end>> " + go,
 			"echo copy a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + " " + run + ">> " + go, "echo del a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + ">> " + go, "echo call " + run + ">> " + go,
 			"echo :end>> " + go, "echo REGEDIT4> " + reg, "echo.>> " + reg, "echo [HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Run]>> " + reg,
 			"echo \"DBGL\"=\"start /m command.com /c " + STUB_BAT.toLowerCase(Locale.ROOT) + "\">> " + reg, "regedit /s " + reg, "echo."));
+		String name = (shutdown == null) ? "": shutdown.replaceAll("[\\\\/:*?\"<>|%&^]", " ").strip();
+		if (!name.isEmpty()) {
+			String end = "%windir%\\dbglend.bat";
+			lines.add("echo @rundll32.exe user.exe,ExitWindows> " + end);
+			for (String desktop: DESKTOPS)
+				lines.add("if exist %windir%\\" + desktop + "\\nul copy " + end + " \"%windir%\\" + desktop + "\\" + name + ".bat\" > nul");
+		}
 		for (String line: done.split("\\R"))
 			lines.add(echo(line));
+		if (!name.isEmpty() && StringUtils.isNotBlank(told))
+			for (String desktop: DESKTOPS)
+				lines.add("if exist %windir%\\" + desktop + "\\nul " + echo(told));
 		lines.addAll(List.of("echo.", "pause", "goto end", ":wsh", "start a:\\" + SET.toLowerCase(Locale.ROOT), ":end", ""));
 		return String.join("\r\n", lines);
 	}
@@ -334,11 +363,16 @@ public final class Win9xStart {
 		// the same for the batch file, in the characters of the DOS of that Windows: what it says is the text above without
 		// its last line (the shortcut on the desktop, which a batch file cannot make)
 		Charset oem = oemCharset(language);
-		String said = done.contains("\n") ? done.substring(0, done.lastIndexOf('\n')).strip(): done;
-		if (StringUtils.isBlank(language) || !oem.newEncoder().canEncode(said))
+		// (the way to shut Windows down is told there only where the batch file could put it onto the desktop)
+		String said = done.contains("\n") ? done.substring(0, done.lastIndexOf('\n')).strip(): done, told = done.contains("\n") ? done.substring(done.lastIndexOf('\n') + 1).strip(): null;
+		String end = shutdown;
+		if (StringUtils.isBlank(language) || !oem.newEncoder().canEncode(done) || !oem.newEncoder().canEncode(shutdown)) {
 			said = "DBGL is set up in this Windows.\n\nFrom now on DBGL starts the game by itself.";
+			end = "Shut down Windows";
+			told = "To shut Windows down use \"" + end + "\" on the desktop.";
+		}
 		Map<String, byte[]> files = new LinkedHashMap<>();
-		files.put(SET_BAT, setupBatch(said).getBytes(oem));
+		files.put(SET_BAT, setupBatch(said, end, told).getBytes(oem));
 		files.put(SET, setupScript(shutdown, done).getBytes(cs));
 		if (StringUtils.isNotBlank(link)) {
 			files.put(RUN, runScript(link).getBytes(cs));
