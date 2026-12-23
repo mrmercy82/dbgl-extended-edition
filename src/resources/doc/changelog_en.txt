@@ -27,6 +27,10 @@ New
   that DOS). Either way DOSBox-X first copies the files of the CD to the
   hard disk.
   Without a DOSBox-X in the list DBGL offers the download.
+- Windows 95/98, DBGLSET: now runs without the Windows Scripting Host too
+  (Windows 95, or a Windows 98 without its accessories) and sets up the
+  start of the games there with batch files. For that the floppy disk shows
+  a single "DBGLSET".
 - Add Windows 95/98 game (Profiles, Import): creates a hard disk file of its
   own for a game on a Windows set up this way, holding only the differences
   to that Windows (VHDMAKE of DOSBox-X), and the profile with the CD of the

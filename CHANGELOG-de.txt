@@ -27,6 +27,10 @@ Neu
   Ordner wurde aus diesem DOS fehlerhaft angelegt). In beiden Fällen
   kopiert DOSBox-X die Dateien der CD zuerst auf die Festplatte. Ist kein
   DOSBox-X eingetragen, bietet DBGL den Download an.
+- Windows 95/98, DBGLSET: läuft jetzt auch ohne den Windows Scripting Host
+  (Windows 95, oder ein Windows 98 ohne Zubehör) und richtet den Start der
+  Spiele dort mit Stapeldateien ein. Auf der Diskette steht dafür nur noch
+  ein "DBGLSET".
 - Windows-95/98-Spiel hinzufügen (Profile, Importieren): legt für ein Spiel
   auf einem so eingerichteten Windows eine eigene Festplattendatei an, die
   nur die Unterschiede zum Windows enthält (VHDMAKE von DOSBox-X), dazu das

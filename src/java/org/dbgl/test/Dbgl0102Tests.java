@@ -4025,6 +4025,15 @@ public class Dbgl0102Tests {
 			assertNull(org.dbgl.util.Win9xFiles.mirror(withFiles));
 			// DBGLSET was not run in this Windows; the lines that put the floppy disk of a Windows itself into drive A
 			assertFalse(org.dbgl.util.Win9xStart.isSetUp(withFiles));
+			// the short names of a path in that Windows, for its batch files
+			assertNull(org.dbgl.util.Win9xStart.shortPath(withFiles, "D:\\NEW.TXT"));
+			assertNull(org.dbgl.util.Win9xStart.shortPath(withFiles, "C:\\NOT\\THERE.EXE"));
+			org.dbgl.util.Win9xFiles.Entry spaced = org.dbgl.util.Win9xFiles.own(withFiles).stream().filter(e -> e.path().contains("\\") && e.path().contains(" ")).findFirst().orElse(null);
+			if (spaced != null) {
+				String shortened = org.dbgl.util.Win9xStart.shortPath(withFiles, "C:\\" + spaced.path());
+				assertNotNull(spaced.path(), shortened);
+				assertTrue(shortened, shortened.startsWith("C:\\") && !shortened.contains(" ") && shortened.equals(shortened.toUpperCase(java.util.Locale.ROOT)));
+			}
 			assertEquals(List.of("imgmount -u a", "imgmount a \"W/base-a.img\" -t floppy"), org.dbgl.util.Win9xStart.baseMountLines("W/base-a.img"));
 			assertEquals("base-a.img", org.dbgl.util.Win9xStart.floppyOf(new File(filesDir, "base.vhd")).getName());
 			String installing = String.join("\n", org.dbgl.util.Win9xSetup.installLines());
@@ -4161,17 +4170,43 @@ public class Dbgl0102Tests {
 			String[] texts = {"Windows beenden", "Fertig: \u201eWindows beenden\u201c liegt auf dem Desktop."};
 			org.dbgl.util.Win9xStart.writeFloppy(game, link, "de", texts);
 			org.dbgl.util.FloppyImage withStart = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
-			assertEquals(List.of("DBGLSET.VBS", "DBGLRUN.VBS"), withStart.files().stream().map(e -> e.path()).toList());
-			String onDisk = new String(withStart.read(withStart.files().get(1)), "windows-1252");
+			// (and each as a batch file, for a Windows without the Script Host: Windows 95, a Windows 98 without its accessories)
+			assertEquals(List.of("DBGLSET.BAT", "DBGLSET.VBS", "DBGLRUN.VBS", "DBGLRUN.BAT"), withStart.files().stream().map(e -> e.path()).toList());
+			String onDisk = new String(withStart.read(withStart.files().get(2)), "windows-1252");
 			assertTrue(onDisk, onDisk.contains("Startmen\u00fc"));
-			assertTrue(new String(withStart.read(withStart.files().get(0)), "windows-1252").contains("Fertig: \"\"Windows beenden\"\" liegt"));
+			assertTrue(new String(withStart.read(withStart.files().get(1)), "windows-1252").contains("Fertig: \"\"Windows beenden\"\" liegt"));
+			// the script is a hidden file: "DBGLSET" on the disk is the batch file, which starts the script where Windows can run it
+			byte[] raw = Files.readAllBytes(org.dbgl.util.Win9xStart.floppyOf(game).toPath());
+			int rootAt = 19 * 512;
+			assertEquals("DBGLSET BAT", new String(raw, rootAt + 32, 11, StandardCharsets.US_ASCII));
+			assertEquals(0x20, raw[rootAt + 32 + 11]);
+			assertEquals("DBGLSET VBS", new String(raw, rootAt + 64, 11, StandardCharsets.US_ASCII));
+			assertEquals(0x22, raw[rootAt + 64 + 11]);
+			String setBat = new String(withStart.read(withStart.files().get(0)), "IBM850");
+			assertTrue(setBat, setBat.startsWith("@echo off\r\n"));
+			assertTrue(setBat, setBat.contains("if exist %windir%\\wscript.exe goto wsh\r\n") && setBat.contains(":wsh\r\nstart a:\\dbglset.vbs\r\n:end\r\n"));
+			assertTrue(setBat, setBat.contains("echo if not exist a:\\dbglrun.bat goto end>> %windir%\\DBGLGO.BAT\r\n"));
+			assertTrue(setBat, setBat.contains("echo \"DBGL\"=\"start /m command.com /c dbglgo.bat\">> %windir%\\dbgl.reg\r\nregedit /s %windir%\\dbgl.reg\r\n"));
+			assertTrue(setBat, setBat.contains("echo [HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Run]>> %windir%\\dbgl.reg"));
+			// the batch file that starts the game: the short names where the hard disk file tells them, else the long ones in quotes
+			assertEquals("@echo off\r\nrem DBGL: starts the game of this profile. Written anew at each start.\r\nstart C:\\WINDOWS\\STARTM~1\\GAME.LNK\r\n",
+				org.dbgl.util.Win9xStart.runBatch("C:\\WINDOWS\\Startmen\u00fc\\Game.lnk", "C:\\WINDOWS\\STARTM~1\\GAME.LNK"));
+			assertTrue(org.dbgl.util.Win9xStart.runBatch("C:\\WINDOWS\\Startmen\u00fc\\My Game.lnk", null).endsWith("\r\nstart \"C:\\WINDOWS\\Startmen\u00fc\\My Game.lnk\"\r\n"));
+			assertTrue(org.dbgl.util.Win9xStart.runBatch("C:\\GAMES\\My Game\\GO.EXE", "C:\\GAMES\\MYGAME~1\\GO.EXE").endsWith("\r\nC:\r\ncd \\GAMES\\MYGAME~1\r\nstart GO.EXE\r\n"));
+			assertTrue(org.dbgl.util.Win9xStart.runBatch("C:\\GO.BAT", "C:\\GO.BAT").endsWith("\r\nC:\r\ncd \\\r\nstart GO.BAT\r\n"));
+			assertTrue(org.dbgl.util.Win9xStart.runBatch("C:\\GAMES\\My Game\\GO.EXE", null).endsWith("\r\nC:\r\ncd \"\\GAMES\\My Game\"\r\nstart \"GO.EXE\"\r\n"));
+			assertNull(org.dbgl.util.Win9xStart.shortPath(null, "C:\\X"));
+			assertEquals("IBM850", org.dbgl.util.Win9xStart.oemCharset("de").name());
+			assertEquals("IBM852", org.dbgl.util.Win9xStart.oemCharset("pl").name());
+			assertEquals("IBM866", org.dbgl.util.Win9xStart.oemCharset("ru").name());
 			org.dbgl.util.Win9xStart.writeFloppy(game, "", "de", texts);
-			assertEquals(List.of("DBGLSET.VBS"), org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game)).files().stream().map(e -> e.path()).toList());
+			assertEquals(List.of("DBGLSET.BAT", "DBGLSET.VBS"), org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game)).files().stream().map(e -> e.path()).toList());
 			assertFalse(new File(org.dbgl.util.Win9xStart.floppyOf(game).getPath() + ".part").exists());
 			// texts a Windows of that language cannot show: English instead
 			org.dbgl.util.Win9xStart.writeFloppy(game, null, "de", new String[] {"\u30b7\u30e3\u30c3\u30c8\u30c0\u30a6\u30f3", "\u5b8c\u4e86"});
 			org.dbgl.util.FloppyImage english = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
-			assertTrue(new String(english.read(english.files().get(0)), "windows-1252").contains("\"Shut down Windows\" & \".lnk\""));
+			assertTrue(new String(english.read(english.files().get(1)), "windows-1252").contains("\"Shut down Windows\" & \".lnk\""));
+			assertTrue(new String(english.read(english.files().get(0)), "IBM850").contains("echo DBGL is set up in this Windows.\r\necho.\r\necho From now on DBGL starts the game by itself.\r\necho.\r\npause\r\n"));
 			assertEquals("windows-1250", org.dbgl.util.Win9xStart.charset("pl").name());
 			assertEquals("windows-1251", org.dbgl.util.Win9xStart.charset("ru").name());
 			assertEquals("windows-1252", org.dbgl.util.Win9xStart.charset("pt_BR").name());

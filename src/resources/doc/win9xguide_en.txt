@@ -62,10 +62,11 @@ Windows CD as an image and your own product key.
   - Install the game by hand: from the CD (E:) or from its files on D:.
   - Only if DBGLSET was not run in the Windows itself (step 2): open the
     floppy disk A: once and double-click DBGLSET there.
-  - DBGLSET is a script for the Windows Scripting Host. Windows 98 comes
-    with it; where it is missing (Windows 95, or left out during setup),
-    DBGL does not start the game by itself: start the game in Windows by
-    hand then.
+  - DBGLSET uses the Windows Scripting Host where Windows has it
+    (Windows 98). Where it is missing (Windows 95, or a Windows 98
+    without its accessories), DBGLSET sets up the same with batch files:
+    a DOS window then shows up briefly at each start of Windows, and
+    there is no shortcut "Shut down Windows" on the desktop.
   - Shut Windows down with "Shut down Windows".
 
 

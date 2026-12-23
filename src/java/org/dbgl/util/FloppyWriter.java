@@ -50,6 +50,14 @@ public final class FloppyWriter {
 	 * @return the image, 1474560 bytes
 	 */
 	public static byte[] fat12(Map<String, byte[]> files, String label) {
+		return fat12(files, label, java.util.Set.of());
+	}
+
+	/**
+	 * @param hidden the names among the files that are hidden ones: there for programs that open them by name, not shown in
+	 *               the window of the drive (and not found by "if exist" or COPY of a batch file)
+	 */
+	public static byte[] fat12(Map<String, byte[]> files, String label, java.util.Set<String> hidden) {
 		String volume = String.format(Locale.ROOT, "%-11s", label == null ? "": label.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9 ]", "")).substring(0, 11);
 		byte[] image = new byte[SECTORS * SECTOR];
 		ByteBuffer b = ByteBuffer.wrap(image).order(ByteOrder.LITTLE_ENDIAN);
@@ -83,7 +91,7 @@ public final class FloppyWriter {
 			int dot = name.indexOf('.');
 			String field = String.format(Locale.ROOT, "%-8s%-3s", name.substring(0, dot), name.substring(dot + 1));
 			System.arraycopy(field.getBytes(StandardCharsets.US_ASCII), 0, image, entry, 11);
-			image[entry + 11] = 0x20;
+			image[entry + 11] = (byte)(hidden.contains(name) ? 0x22: 0x20);
 			stamp(b, entry);
 			b.putShort(entry + 26, (short)(clusters == 0 ? 0: cluster)).putInt(entry + 28, content.length);
 			System.arraycopy(content, 0, image, (DATA_AT + cluster - 2) * SECTOR, content.length);

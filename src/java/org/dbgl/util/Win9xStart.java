@@ -56,6 +56,14 @@ import org.dbgl.util.fat.VhdDisk;
 public final class Win9xStart {
 
 	public static final String RUN = "DBGLRUN.VBS", SET = "DBGLSET.VBS", STUB = "DBGLGO.VBS";
+	/**
+	 * The same for a Windows without the Windows Script Host - Windows 95, and a Windows 98 set up without its accessories:
+	 * batch files. DBGLSET.BAT is the file the user runs in any case ("DBGLSET" on the disk; the script of the same name is
+	 * a hidden file): where Windows has the Script Host it starts that script, else it writes DBGLGO.BAT into the folder of
+	 * Windows and has Windows run it at each start (the registry, as the startup folder has another name in each language);
+	 * DBGLGO.BAT takes DBGLRUN.BAT off the disk and runs it.
+	 */
+	public static final String RUN_BAT = "DBGLRUN.BAT", SET_BAT = "DBGLSET.BAT", STUB_BAT = "DBGLGO.BAT";
 	/** in the notes of a game: the shortcut to start, as Windows names it ("C:\WINDOWS\...\Game.lnk"); empty: none */
 	static final String AUTOSTART = "autostart";
 
@@ -189,6 +197,97 @@ public final class Win9xStart {
 			"l.Arguments = \"shell32.dll,SHExitWindowsEx 1\"", "l.IconLocation = \"shell32.dll,27\"", "l.Save", "MsgBox " + vbs(done) + ", 64, \"DBGL\"", "");
 	}
 
+	/** the character set the DOS of a Windows 95/98 of a language reads its batch files in (its OEM code page) */
+	public static Charset oemCharset(String language) {
+		String l = StringUtils.defaultString(language).toLowerCase(Locale.ROOT);
+		String name = Set.of("pl", "cs", "sk", "sl", "hu", "hr", "ro").contains(l) ? "IBM852": Set.of("ru", "uk", "bg").contains(l) ? "IBM866": l.equals("el") ? "x-IBM737"
+				: l.equals("tr") ? "IBM857": l.equals("he") ? "IBM862": l.equals("th") ? "x-IBM874": l.equals("ja") ? "windows-31j": l.equals("ko") ? "x-windows-949"
+						: l.equals("zh") ? "GBK": l.equals("ar") ? "US-ASCII": "IBM850";
+		try {
+			return Charset.forName(name);
+		} catch (RuntimeException e) {
+			return StandardCharsets.US_ASCII;
+		}
+	}
+
+	/** a line of text for ECHO of a batch file: without the characters that mean something there */
+	private static String echo(String line) {
+		String plain = line.replaceAll("[%<>|&^]", " ").strip();
+		return plain.isEmpty() ? "echo.": "echo " + plain;
+	}
+
+	/**
+	 * The batch file the user runs once in a Windows (see {@link #SET_BAT}). What it writes: DBGLGO.BAT in the folder of
+	 * Windows, and for the registry the line that has Windows start it - minimized, and through COMMAND.COM, whose window
+	 * closes when it is done (the window of a batch file started by itself stays). Not tried on a Windows yet (2026-12-23).
+	 *
+	 * @param done what it says at its end, lines
+	 */
+	public static String setupBatch(String done) {
+		String go = "%windir%\\" + STUB_BAT, reg = "%windir%\\dbgl.reg", run = "%windir%\\dbglrun1.bat";
+		List<String> lines = new ArrayList<>(List.of("@echo off", "rem DBGL: sets up this Windows for games started from DBGL. To be run once in this Windows.",
+			"if exist %windir%\\wscript.exe goto wsh", "echo @echo off> " + go, "echo if not exist a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + " goto end>> " + go,
+			"echo copy a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + " " + run + ">> " + go, "echo del a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + ">> " + go, "echo call " + run + ">> " + go,
+			"echo :end>> " + go, "echo REGEDIT4> " + reg, "echo.>> " + reg, "echo [HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Run]>> " + reg,
+			"echo \"DBGL\"=\"start /m command.com /c " + STUB_BAT.toLowerCase(Locale.ROOT) + "\">> " + reg, "regedit /s " + reg, "echo."));
+		for (String line: done.split("\\R"))
+			lines.add(echo(line));
+		lines.addAll(List.of("echo.", "pause", "goto end", ":wsh", "start a:\\" + SET.toLowerCase(Locale.ROOT), ":end", ""));
+		return String.join("\r\n", lines);
+	}
+
+	/**
+	 * The batch file that starts the shortcut (or program) of the game, by START of Windows as a double click does.
+	 *
+	 * @param link      as noted for the game
+	 * @param shortPath the same with the short names of its folders ("C:\\WINDOWS\\STARTM~1\\..."), which need no quotes and no
+	 *                  letters of a code page; null if not known: the long names in quotes then
+	 */
+	public static String runBatch(String link, String shortPath) {
+		String path = StringUtils.defaultIfBlank(shortPath, link), lower = link.toLowerCase(Locale.ROOT);
+		boolean quote = (shortPath == null) && !path.matches("[A-Za-z0-9_:.~\\\\-]+");
+		List<String> lines = new ArrayList<>(List.of("@echo off", "rem DBGL: starts the game of this profile. Written anew at each start."));
+		int slash = path.lastIndexOf('\\');
+		if (!lower.endsWith(".lnk") && !lower.endsWith(".pif") && (slash > 1)) {
+			// a program itself: from its folder
+			String folder = path.substring(0, slash);
+			lines.addAll(List.of(folder.substring(0, 2), "cd " + (quote ? "\"": "") + (folder.length() == 2 ? "\\": folder.substring(2)) + (quote ? "\"": ""),
+				"start " + (quote ? "\"": "") + path.substring(slash + 1) + (quote ? "\"": "")));
+		} else
+			lines.add("start " + (quote ? "\"": "") + path + (quote ? "\"": ""));
+		lines.add("");
+		return String.join("\r\n", lines);
+	}
+
+	/**
+	 * A path in the Windows of a game with the short names of its folders and file, as DOS names them; null if the path
+	 * is not on drive C of that hard disk file or cannot be followed.
+	 */
+	public static String shortPath(File game, String path) {
+		if ((game == null) || (path == null) || (path.length() < 4) || !path.substring(0, 3).equalsIgnoreCase("C:\\"))
+			return null;
+		try {
+			BlockDevice disk = VhdDisk.open(game);
+			try {
+				FatLfnDirectory dir = new FatFileSystem(disk).getRoot();
+				StringBuilder shortened = new StringBuilder("C:");
+				String[] parts = path.substring(3).split("\\\\");
+				for (int i = 0; i < parts.length; i++) {
+					FatLfnDirectoryEntry e = (dir == null) ? null: Win9x.find(dir, parts[i]);
+					if (e == null)
+						return null;
+					shortened.append('\\').append(e.getShortNameAsString().toUpperCase(Locale.ROOT));
+					dir = (i < parts.length - 1) && e.isDirectory() ? e.getDirectory(): null;
+				}
+				return shortened.toString().matches("[A-Z0-9_:.~!#$&'()@^`{}\\\\-]+") ? shortened.toString(): null;
+			} finally {
+				disk.close();
+			}
+		} catch (IOException | RuntimeException e) {
+			return null;
+		}
+	}
+
 	/**
 	 * The first lines of the script that starts the game: it takes itself off the floppy disk, so that it runs once for each
 	 * start of the profile - a Windows that starts again in the same run (a game for the MS-DOS mode ends in a restart of
@@ -232,12 +331,23 @@ public final class Win9xStart {
 			shutdown = "Shut down Windows";
 			done = "DBGL is set up in this Windows.\n\nFrom now on DBGL starts the game by itself.\nTo shut Windows down use \"" + shutdown + "\" on the desktop.";
 		}
+		// the same for the batch file, in the characters of the DOS of that Windows: what it says is the text above without
+		// its last line (the shortcut on the desktop, which a batch file cannot make)
+		Charset oem = oemCharset(language);
+		String said = done.contains("\n") ? done.substring(0, done.lastIndexOf('\n')).strip(): done;
+		if (StringUtils.isBlank(language) || !oem.newEncoder().canEncode(said))
+			said = "DBGL is set up in this Windows.\n\nFrom now on DBGL starts the game by itself.";
 		Map<String, byte[]> files = new LinkedHashMap<>();
+		files.put(SET_BAT, setupBatch(said).getBytes(oem));
 		files.put(SET, setupScript(shutdown, done).getBytes(cs));
-		if (StringUtils.isNotBlank(link))
+		if (StringUtils.isNotBlank(link)) {
 			files.put(RUN, runScript(link).getBytes(cs));
+			String shortPath = shortPath(game, link);
+			String batch = runBatch(link, shortPath);
+			files.put(RUN_BAT, batch.getBytes(oem.newEncoder().canEncode(batch) ? oem: StandardCharsets.ISO_8859_1));
+		}
 		File floppy = floppyOf(game), part = new File(floppy.getPath() + ".part");
-		Files.write(part.toPath(), FloppyWriter.fat12(files, "DBGL"));
+		Files.write(part.toPath(), FloppyWriter.fat12(files, "DBGL", Set.of(SET)));
 		Files.move(part.toPath(), floppy.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
 	}
 
@@ -293,7 +403,7 @@ public final class Win9xStart {
 			try {
 				FatLfnDirectory root = new FatFileSystem(disk).getRoot();
 				FatLfnDirectoryEntry win = Win9x.find(root, Win9x.windowsDir(root));
-				return (win != null) && win.isDirectory() && (Win9x.find(win.getDirectory(), STUB) != null);
+				return (win != null) && win.isDirectory() && ((Win9x.find(win.getDirectory(), STUB) != null) || (Win9x.find(win.getDirectory(), STUB_BAT) != null));
 			} finally {
 				disk.close();
 			}
@@ -346,7 +456,7 @@ public final class Win9xStart {
 				FatLfnDirectory root = new FatFileSystem(disk).getRoot();
 				windir = Win9x.windowsDir(root);
 				FatLfnDirectoryEntry win = Win9x.find(root, windir);
-				setUp = (win != null) && win.isDirectory() && (Win9x.find(win.getDirectory(), STUB) != null);
+				setUp = (win != null) && win.isDirectory() && ((Win9x.find(win.getDirectory(), STUB) != null) || (Win9x.find(win.getDirectory(), STUB_BAT) != null));
 			} finally {
 				disk.close();
 			}
