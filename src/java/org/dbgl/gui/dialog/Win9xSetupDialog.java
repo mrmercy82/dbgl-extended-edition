@@ -69,6 +69,7 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 	private Text source_, title_;
 	private Combo size_, dosbox_;
 	private org.eclipse.swt.custom.StyledText state_;
+	private Label foundLabel_;
 	private Button start_, finish_, cancel_, browse_;
 	private Win9xSetup.Source found_ = Win9xSetup.inspect(null);
 	private String peeked_, suggestedTitle_ = StringUtils.EMPTY;
@@ -120,6 +121,11 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 				source_.setText(file);
 		});
 		source_.setText(StringUtils.defaultString(settings_.getValue("gui", SETTING)));
+
+		// what was found there, right below the field it was chosen in: which Windows, and its language if the CD tells it
+		new Label(contents_, SWT.NONE);
+		foundLabel_ = new Label(contents_, SWT.WRAP);
+		foundLabel_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
 
 		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win3shared.gametitle"));
 		title_ = new Text(contents_, SWT.BORDER);
@@ -266,10 +272,18 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		if (!key.equals(peeked_)) {
 			peeked_ = key;
 			found_ = Win9xSetup.inspect(chosen);
+			// another source: the title of the one before goes, the one of this Windows is suggested below
+			suggesting_ = true;
+			title_.setText(StringUtils.EMPTY);
+			suggestedTitle_ = null;
+			suggesting_ = false;
 		}
 		Win9xSetup.Source source = found_;
 		String state;
 		boolean ok = false, plain = true;
+		String foundLanguage = language(source.language());
+		foundLabel_.setText(source.edition() == null ? StringUtils.EMPTY: foundLanguage.isEmpty() ? text_.get("dialog.win3setup.foundwindowsonly", new Object[] {name(source)})
+				: text_.get("dialog.win3setup.foundwindowslang", new Object[] {name(source), foundLanguage}));
 		if ((source.kind() != Win9xSetup.Kind.CD) || (source.edition() == null))
 			state = text_.get("dialog.win9xsetup.nosource");
 		else if (!source.supported())
@@ -285,11 +299,8 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 				title_.setText(suggestedTitle_);
 				suggesting_ = false;
 			}
-			String language = language(source.language());
-			state = language.isEmpty() ? text_.get("dialog.win3setup.foundwindowsonly", new Object[] {name(source)})
-					: text_.get("dialog.win3setup.foundwindowslang", new Object[] {name(source), language});
 			File image = new File(Win9xSetup.freeFolder(dosroot(), Win9xSetup.folderName(source.edition())), Win9xSetup.BASE);
-			state += "\n" + text_.get("dialog.win9xsetup.target", new Object[] {image.getPath()});
+			state = text_.get("dialog.win9xsetup.target", new Object[] {image.getPath()});
 			// by the path the profile will name it with (inside dosroot that is one from there, whatever dosroot is called)
 			if (!Win9xSetup.isPlainPath(org.dbgl.util.FilesUtils.makeRelativeTo(dosroot(), image))) { // a folder chosen before this was checked
 				state += "\n\n" + text_.get("dialog.win9xsetup.asciifolder", new Object[] {image.getParentFile().getParent()});
