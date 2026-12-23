@@ -590,6 +590,7 @@ public final class Win9xSetup {
 	private static final String COPIED_LABEL = "dbglcopied";
 	/** the script DBGL has DOSBox-X write for the setup started from its DOS (not MSBATCH.INF: that name is the one of the CD) */
 	private static final String SCRIPT = "dbgl.inf";
+	private static final List<String> SCRIPT_LINES = List.of("Express=1", "InstallType=0", "EBD=0", "ChangeDir=0", "PenWinWarning=0", "Uninstall=0", "ShowEula=0", "[Network]", "Display=0");
 
 	/**
 	 * {@link #installLines()} for a CD that does not start the computer by itself. In both ways DOSBox-X first copies the files
@@ -614,9 +615,14 @@ public final class Win9xSetup {
 			// a script for the setup, written by DOSBox-X next to the files: the compact installation, which has none of the
 			// accessories. Their folder is the one the DOS of DOSBox-X writes wrongly ("Zubeh\u00f6r": there, not to be opened
 			// until ScanDisk has mended it, its programs put into another folder - a German Windows 95 C, 2026-12-23); added in
-			// Windows afterwards they were right. All the setup is not told here, it goes on asking
+			// Windows afterwards they were right. With "Express" the setup asks as little as it can: no choice of the type and
+			// of the folder, no startup disk, no pages for the network. The name and the product key it goes on asking for
+			// (a key is nothing DBGL holds); entries a Windows does not know it leaves out
 			String script = disk + "\\" + SCRIPT;
-			lines.addAll(List.of("echo [Setup]> " + script, "echo InstallType=0>> " + script, "c:", "cd \\" + diskFolder(source).toLowerCase(Locale.ROOT),
+			lines.add("echo [Setup]> " + script);
+			for (String entry: SCRIPT_LINES)
+				lines.add("echo " + entry + ">> " + script);
+			lines.addAll(List.of("c:", "cd \\" + diskFolder(source).toLowerCase(Locale.ROOT),
 				org.apache.commons.lang3.StringUtils.defaultIfBlank(source.program(), "SETUP.EXE").toLowerCase(Locale.ROOT).replace(".exe", "") + " /is " + script));
 		}
 		lines.add(":" + HD_LABEL);

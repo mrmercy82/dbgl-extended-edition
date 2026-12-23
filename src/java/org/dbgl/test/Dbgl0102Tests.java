@@ -4783,7 +4783,9 @@ public class Dbgl0102Tests {
 			assertEquals(List.of("if exist c:\\command.com goto dbglhd", "if exist c:\\io.sys goto dbglhd", "if exist c:\\windows\\win.com goto dbglhd", "if exist c:\\win98\\precopy1.cab goto dbglcopied",
 				"md c:\\win98", "copy d:\\win98\\*.* c:\\win98", ":dbglcopied", "imgmount a \"" + boot.getAbsolutePath() + "\" -t floppy", "boot a:", ":dbglhd"), byFloppy);
 			List<String> byDos = org.dbgl.util.Win9xSetup.installLines(nb, null);
-			assertEquals(List.of("echo [Setup]> c:\\win98\\dbgl.inf", "echo InstallType=0>> c:\\win98\\dbgl.inf", "c:", "cd \\win98", "setup /is c:\\win98\\dbgl.inf", ":dbglhd"),
+			assertEquals(List.of("echo [Setup]> c:\\win98\\dbgl.inf", "echo Express=1>> c:\\win98\\dbgl.inf", "echo InstallType=0>> c:\\win98\\dbgl.inf", "echo EBD=0>> c:\\win98\\dbgl.inf",
+				"echo ChangeDir=0>> c:\\win98\\dbgl.inf", "echo PenWinWarning=0>> c:\\win98\\dbgl.inf", "echo Uninstall=0>> c:\\win98\\dbgl.inf", "echo ShowEula=0>> c:\\win98\\dbgl.inf",
+				"echo [Network]>> c:\\win98\\dbgl.inf", "echo Display=0>> c:\\win98\\dbgl.inf", "c:", "cd \\win98", "setup /is c:\\win98\\dbgl.inf", ":dbglhd"),
 				byDos.subList(7, byDos.size()));
 			assertEquals(byFloppy.subList(0, 7), byDos.subList(0, 7));
 			// a Spanish Windows 95, its files at the top of the CD: its own name of the setup, its own folder on drive C
