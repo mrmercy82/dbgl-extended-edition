@@ -588,6 +588,8 @@ public final class Win9xSetup {
 	}
 
 	private static final String COPIED_LABEL = "dbglcopied";
+	/** the script DBGL has DOSBox-X write for the setup started from its DOS (not MSBATCH.INF: that name is the one of the CD) */
+	private static final String SCRIPT = "dbgl.inf";
 
 	/**
 	 * {@link #installLines()} for a CD that does not start the computer by itself. In both ways DOSBox-X first copies the files
@@ -598,8 +600,7 @@ public final class Win9xSetup {
 	 * @param source     the CD
 	 * @param bootFloppy the image of a boot floppy of the user: it starts the computer, the user starts the setup at its prompt
 	 *                   ({@link #setupCommand}); null: the setup is started from the DOS of DOSBox-X (skipping its ScanDisk, which
-	 *                   does not run there) - set up that way twice in December 2026, a German Windows 98 lacked its accessories;
-	 *                   not yet tried with the country of the CD set ({@link #applyDosSetup})
+	 *                   does not run there), as a compact installation - see below
 	 */
 	public static List<String> installLines(Source source, File bootFloppy) {
 		if (!Boolean.FALSE.equals(source.bootable()))
@@ -609,9 +610,15 @@ public final class Win9xSetup {
 			"if exist " + disk + "\\precopy1.cab goto " + COPIED_LABEL, "md " + disk, "copy " + from + "*.* " + disk, ":" + COPIED_LABEL));
 		if (bootFloppy != null)
 			lines.addAll(List.of("imgmount a \"" + bootFloppy.getAbsolutePath() + "\" -t floppy", "boot a:"));
-		else
-			lines.addAll(List.of("c:", "cd \\" + diskFolder(source).toLowerCase(Locale.ROOT),
-				org.apache.commons.lang3.StringUtils.defaultIfBlank(source.program(), "SETUP.EXE").toLowerCase(Locale.ROOT).replace(".exe", "") + " /is"));
+		else {
+			// a script for the setup, written by DOSBox-X next to the files: the compact installation, which has none of the
+			// accessories. Their folder is the one the DOS of DOSBox-X writes wrongly ("Zubeh\u00f6r": there, not to be opened
+			// until ScanDisk has mended it, its programs put into another folder - a German Windows 95 C, 2026-12-23); added in
+			// Windows afterwards they were right. All the setup is not told here, it goes on asking
+			String script = disk + "\\" + SCRIPT;
+			lines.addAll(List.of("echo [Setup]> " + script, "echo InstallType=0>> " + script, "c:", "cd \\" + diskFolder(source).toLowerCase(Locale.ROOT),
+				org.apache.commons.lang3.StringUtils.defaultIfBlank(source.program(), "SETUP.EXE").toLowerCase(Locale.ROOT).replace(".exe", "") + " /is " + script));
+		}
 		lines.add(":" + HD_LABEL);
 		return lines;
 	}

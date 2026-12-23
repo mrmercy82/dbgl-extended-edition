@@ -18,7 +18,9 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
   - Ein Abbild der Windows-CD (ISO oder CUE/BIN). Lässt sich von der CD
     nicht starten, fragt DBGL nach dem Abbild einer Startdiskette von
     Windows 95 oder 98 (1,44 MB). Ohne Startdiskette startet DBGL das
-    Setup aus dem DOS von DOSBox-X; das ist wenig erprobt.
+    Setup aus dem DOS von DOSBox-X: Es richtet dann nur das Nötigste ein,
+    das Zubehör wird danach in Windows hinzugefügt (Systemsteuerung,
+    Software, Windows-Setup).
   - Den Produktschlüssel der CD. Windows fragt bei der Einrichtung danach;
     DBGL liest, speichert und überträgt ihn nicht.
   - Etwa 2 GB freien Platz für das Windows, dazu den Platz der Spiele.

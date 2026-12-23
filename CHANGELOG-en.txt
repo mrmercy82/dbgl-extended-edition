@@ -22,8 +22,10 @@ New
   exactly from the year of the text file; Windows 95 A (OSR 1) from the day
   of its cabinets. If the CD does not start the computer by itself, the
   window asks for the image of a boot floppy; without one DBGL starts the
-  setup from the DOS of DOSBox-X, in the country of the CD (hardly tried).
-  Either way DOSBox-X first copies the files of the CD to the hard disk.
+  setup from the DOS of DOSBox-X, as a compact installation (the accessories
+  are added in Windows afterwards: their folder was written wrongly from
+  that DOS). Either way DOSBox-X first copies the files of the CD to the
+  hard disk.
   Without a DOSBox-X in the list DBGL offers the download.
 - Add Windows 95/98 game (Profiles, Import): creates a hard disk file of its
   own for a game on a Windows set up this way, holding only the differences

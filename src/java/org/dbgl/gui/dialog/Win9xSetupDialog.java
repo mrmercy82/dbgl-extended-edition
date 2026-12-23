@@ -285,7 +285,9 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 			return steps;
 		String first = bootFloppy() != null ? text_.get("dialog.win9xsetup.step1.floppy", new Object[] {Win9xSetup.setupCommand(found_)}): text_.get("dialog.win9xsetup.step1.dos");
 		int at = steps.indexOf("\n1. "), end = at < 0 ? -1: steps.indexOf('\n', at + 1);
-		return (at < 0) || (end < 0) ? steps: steps.substring(0, at + 1) + first + steps.substring(end);
+		steps = (at < 0) || (end < 0) ? steps: steps.substring(0, at + 1) + first + steps.substring(end);
+		// from the DOS of DOSBox-X only the compact installation: what is to be added in Windows afterwards
+		return bootFloppy() != null ? steps: steps.stripTrailing() + "\n\n" + text_.get("dialog.win9xsetup.dos.later");
 	}
 
 	/** what was found, below the field of the source; with nothing to say its line takes no room */

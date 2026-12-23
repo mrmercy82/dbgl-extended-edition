@@ -23,9 +23,10 @@ Neu
   Textdatei; Windows 95 A (OSR 1) am Datum seiner Archive. Startet die
   CD den Computer nicht selbst, fragt das Fenster nach dem Abbild einer
   Startdiskette; ohne eine startet DBGL das Setup aus dem DOS von DOSBox-X,
-  im Land der CD (wenig erprobt). In beiden Fällen kopiert DOSBox-X die
-  Dateien der CD zuerst auf die Festplatte. Ist kein DOSBox-X eingetragen,
-  bietet DBGL den Download an.
+  als Minimal-Installation (das Zubehör kommt danach in Windows dazu: sein
+  Ordner wurde aus diesem DOS fehlerhaft angelegt). In beiden Fällen
+  kopiert DOSBox-X die Dateien der CD zuerst auf die Festplatte. Ist kein
+  DOSBox-X eingetragen, bietet DBGL den Download an.
 - Windows-95/98-Spiel hinzufügen (Profile, Importieren): legt für ein Spiel
   auf einem so eingerichteten Windows eine eigene Festplattendatei an, die
   nur die Unterschiede zum Windows enthält (VHDMAKE von DOSBox-X), dazu das
