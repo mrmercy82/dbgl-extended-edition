@@ -20,7 +20,7 @@ package org.dbgl.gui.dialog;
 import java.sql.SQLException;
 import java.util.List;
 
-import org.dbgl.gui.abstractdialog.SizeControlledTabbedDialog;
+import org.dbgl.gui.abstractdialog.SizeControlledButtonDialog;
 import org.dbgl.gui.controls.Chain;
 import org.dbgl.gui.controls.Mess_;
 import org.dbgl.model.aggregate.Profile;
@@ -32,7 +32,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Shell;
 
 
-public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profile>> {
+public class DeleteProfilesDialog extends SizeControlledButtonDialog<List<Profile>> {
 
 	private final List<Profile> profilesToBeDeleted_;
 
@@ -48,7 +48,9 @@ public class DeleteProfilesDialog extends SizeControlledTabbedDialog<List<Profil
 
 	@Override
 	protected void onShellCreated() {
-		Composite composite = createTabWithComposite("dialog.deleteprofiles.options", 2);
+		// EE alpha 58: the choices in the window itself; its single tab ("Options") said nothing
+		Composite composite = contents_;
+		composite.setLayout(new org.eclipse.swt.layout.GridLayout(2, false));
 
 		Chain.on(composite).lbl(l -> l.key("dialog.deleteprofiles.confirm.removedatabaseentry")).but(b -> b.enable(false).select(true)).build();
 		Button deleteConfs = Chain.on(composite).lbl(l -> l.key("dialog.deleteprofiles.confirm.removeprofileconf")).but(b -> b.select(true)).button();
