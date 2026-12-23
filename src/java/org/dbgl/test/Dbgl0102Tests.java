@@ -4209,7 +4209,7 @@ public class Dbgl0102Tests {
 	@Test
 	public void testWin9xSetupImage() throws Exception {
 		// alpha 58 (Windows 95/98, step 2): the hard disk image DOSBox-X creates, the lines of the profile and what the image tells
-		assertEquals(List.of("[autoexec]", "imgmake base.vhd -t hd -size 2000", "exit"), org.dbgl.util.Win9xSetup.imageConf(2000));
+		assertEquals(List.of("[dosbox]", "startbanner=false", "fastbioslogo=true", "[autoexec]", "imgmake base.vhd -t hd -size 2000", "exit"), org.dbgl.util.Win9xSetup.imageConf(2000));
 		assertEquals("WIN98SE", org.dbgl.util.Win9xSetup.folderName(org.dbgl.util.Win9xSetup.Edition.WINDOWS_98_SE));
 		assertEquals("1995", org.dbgl.util.Win9xSetup.year(org.dbgl.util.Win9xSetup.Edition.WINDOWS_95));
 		File dir = Files.createTempDirectory("dbglw9img").toFile();
@@ -4302,7 +4302,7 @@ public class Dbgl0102Tests {
 			assertEquals("mygame2.vhd", org.dbgl.util.Win9xSetup.freeGame(w98, "My Game").getName());
 			assertEquals(List.of(game), org.dbgl.util.Win9xSetup.games(base98));
 			assertTrue(org.dbgl.util.Win9xSetup.games(base95).isEmpty());
-			assertEquals(List.of("[autoexec]", "vhdmake -l base.vhd mygame.vhd", "exit"), org.dbgl.util.Win9xSetup.gameConf("mygame.vhd"));
+			assertEquals(List.of("[dosbox]", "startbanner=false", "fastbioslogo=true", "[autoexec]", "vhdmake -l base.vhd mygame.vhd", "exit"), org.dbgl.util.Win9xSetup.gameConf("mygame.vhd"));
 			assertTrue(org.dbgl.util.Win9xSetup.isDiffVhd(game) && !org.dbgl.util.Win9xSetup.isDiffVhd(base98) && !org.dbgl.util.Win9xSetup.isDiffVhd(plain));
 			// "Check profiles" takes the file of a game itself: it is read together with the Windows it is built on (testVhdDisk)
 			org.dbgl.model.conf.Autoexec ofGame = new org.dbgl.model.conf.Autoexec();

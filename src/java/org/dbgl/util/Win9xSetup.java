@@ -496,7 +496,7 @@ public final class Win9xSetup {
 	 * question.)
 	 */
 	public static List<String> imageConf(int megabytes) {
-		return List.of("[autoexec]", "imgmake " + BASE + " -t hd -size " + megabytes, "exit");
+		return withoutBanner("imgmake " + BASE + " -t hd -size " + megabytes);
 	}
 
 	/** whether the file is a VHD of at least this size: "conectix" at the start of its last 512 bytes */
@@ -864,8 +864,16 @@ public final class Win9xSetup {
 	 * by hand (2026-12-19; also with the base write-protected). The file names the base as ".\base.vhd", so the folder can
 	 * be moved as a whole.
 	 */
+	/**
+	 * One command for DOSBox-X and nothing else to see: without these settings its welcome text stood in the window for
+	 * seconds while the image was made (seen 2026-12-23), as it did at the start of the profiles before
+	 */
+	private static List<String> withoutBanner(String command) {
+		return List.of("[dosbox]", "startbanner=false", "fastbioslogo=true", "[autoexec]", command, "exit");
+	}
+
 	public static List<String> gameConf(String file) {
-		return List.of("[autoexec]", "vhdmake -l " + BASE + " " + file, "exit");
+		return withoutBanner("vhdmake -l " + BASE + " " + file);
 	}
 
 	/** next to the image of a Windows: what was found on its CD when it was set up (name and language), for the windows that show it */
