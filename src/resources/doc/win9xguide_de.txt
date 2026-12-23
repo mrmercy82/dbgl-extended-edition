@@ -15,8 +15,10 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
 -------------------
   - DOSBox-X, in DBGL eingetragen. Andere DOSBox-Versionen starten
     Windows 95/98 nicht auf diesem Weg.
-  - Ein Abbild der Windows-CD (ISO oder CUE/BIN), von dem sich starten
-    lässt. CDs, von denen sich nicht starten lässt, lehnt DBGL ab.
+  - Ein Abbild der Windows-CD (ISO oder CUE/BIN). Lässt sich von der CD
+    nicht starten, fragt DBGL nach dem Abbild einer Startdiskette von
+    Windows 95 oder 98 (1,44 MB). Ohne Startdiskette startet DBGL das
+    Setup aus dem DOS von DOSBox-X; das ist wenig erprobt.
   - Den Produktschlüssel der CD. Windows fragt bei der Einrichtung danach;
     DBGL liest, speichert und überträgt ihn nicht.
   - Etwa 2 GB freien Platz für das Windows, dazu den Platz der Spiele.

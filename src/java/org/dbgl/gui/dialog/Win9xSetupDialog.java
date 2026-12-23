@@ -58,18 +58,23 @@ import org.eclipse.swt.widgets.Text;
  * key itself - DBGL never sees or keeps the key. Until the setup has made the hard disk startable the profile starts the CD,
  * from then on the hard disk (see Win9xSetup.installLines), also when the window was closed in between.
  *
- * A CD that does not start by itself is not installed from: its setup, started from the DOS of DOSBox-X, left a German
- * Windows 98 without its accessories (their folder kept the name of the setup, "!$!$!$!$.acr"; tried twice, 2026-12-18/19).
+ * A CD that does not start by itself: the window asks for the image of a boot floppy of the user, which starts the computer
+ * instead; without one the setup is started from the DOS of DOSBox-X. That way left a German Windows 98 without its
+ * accessories (their folder kept the name of the setup, "!$!$!$!$.acr"; tried twice by hand, 2026-12-18/19, without the
+ * country of the CD set) - now with the country, the DOS version and the long names set (Win9xSetup.applyDosSetup), not
+ * yet tried. Either way DOSBox-X copies the files of the CD to the hard disk first (Win9xSetup.installLines).
  */
 public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 
-	private static final String SETTING = "win9xsetup";
+	private static final String SETTING = "win9xsetup", SETTING_FLOPPY = "win9xsetupfloppy";
 
 	private final List<DosboxVersion> versions_; // DOSBox-X only
 	private Text source_, title_;
 	private Combo size_, dosbox_;
 	private org.eclipse.swt.custom.StyledText state_;
-	private Label foundLabel_, foundSpacer_;
+	private Label foundLabel_, foundSpacer_, floppyLabel_;
+	private Text floppy_;
+	private Button floppyBrowse_;
 	/** what stands in the field of the folder for the Windows is a full path */
 	private boolean folderOk_ = true;
 	private Button start_, finish_, cancel_, browse_;
@@ -129,6 +134,28 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		foundSpacer_.setLayoutData(new GridData());
 		foundLabel_ = new Label(contents_, SWT.WRAP);
 		foundLabel_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
+
+		// for a CD that does not start the computer by itself: the image of a boot floppy of the user (only shown then)
+		floppyLabel_ = new Label(contents_, SWT.NONE);
+		floppyLabel_.setText(text_.get("dialog.win9xsetup.bootfloppy"));
+		floppyLabel_.setLayoutData(new GridData());
+		floppy_ = new Text(contents_, SWT.BORDER);
+		floppy_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+		floppyBrowse_ = new Button(contents_, SWT.PUSH);
+		floppyBrowse_.setText(text_.get("button.browse"));
+		floppyBrowse_.setLayoutData(new GridData());
+		floppyBrowse_.addListener(SWT.Selection, e -> {
+			org.eclipse.swt.widgets.FileDialog d = new org.eclipse.swt.widgets.FileDialog(shell_, SWT.OPEN);
+			d.setFilterExtensions(new String[] {"*.img;*.ima;*.vfd;*.flp;*.dsk;*.IMG;*.IMA;*.VFD;*.FLP;*.DSK", "*"});
+			File was = StringUtils.isBlank(floppy_.getText()) ? (StringUtils.isBlank(source_.getText()) ? null: new File(source_.getText().strip())): new File(floppy_.getText().strip());
+			if ((was != null) && (was.getParent() != null))
+				d.setFilterPath(was.getParent());
+			String file = d.open();
+			if (file != null)
+				floppy_.setText(file);
+		});
+		floppy_.setText(StringUtils.defaultString(settings_.getValue("gui", SETTING_FLOPPY)));
+		floppy_.addModifyListener(e -> update());
 
 		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win3shared.gametitle"));
 		title_ = new Text(contents_, SWT.BORDER);
@@ -246,6 +273,21 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		DarkTheme.apply(shell_);
 	}
 
+	/** the image of a boot floppy the user chose for a CD that does not start by itself, null: none (or the CD starts by itself) */
+	private File bootFloppy() {
+		return !Boolean.FALSE.equals(found_.bootable()) || StringUtils.isBlank(floppy_.getText()) ? null: new File(floppy_.getText().strip());
+	}
+
+	/** the steps of the setup as the user is told them: the first one by the way the setup is started */
+	private String steps() {
+		String steps = text_.get("dialog.win9xsetup.steps");
+		if (!Boolean.FALSE.equals(found_.bootable()))
+			return steps;
+		String first = bootFloppy() != null ? text_.get("dialog.win9xsetup.step1.floppy", new Object[] {Win9xSetup.setupCommand(found_)}): text_.get("dialog.win9xsetup.step1.dos");
+		int at = steps.indexOf("\n1. "), end = at < 0 ? -1: steps.indexOf('\n', at + 1);
+		return (at < 0) || (end < 0) ? steps: steps.substring(0, at + 1) + first + steps.substring(end);
+	}
+
 	/** what was found, below the field of the source; with nothing to say its line takes no room */
 	private void showFound(String found) {
 		foundLabel_.setText(found);
@@ -319,9 +361,20 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 			state = text_.get("dialog.win9xsetup.nosource");
 		else if (!source.supported())
 			state = text_.get("dialog.win9xsetup.unsupported", new Object[] {name(source)});
-		else if (Boolean.FALSE.equals(source.bootable()))
-			state = text_.get("dialog.win9xsetup.notbootable", new Object[] {name(source)});
 		else {
+			// a CD that does not start by itself: from a boot floppy of the user, or from the DOS of DOSBox-X
+			String way = StringUtils.EMPTY;
+			if (Boolean.FALSE.equals(source.bootable())) {
+				way = text_.get("dialog.win9xsetup.notbootable") + "\n\n";
+				File floppy = bootFloppy();
+				if ((floppy != null) && !Win9xSetup.isBootFloppy(floppy)) {
+					way += text_.get("dialog.win9xsetup.nofloppy", new Object[] {floppy.getPath()}) + "\n\n";
+					plain = false;
+				} else if ((floppy != null) && !Win9xSetup.isPlainPath(floppy)) {
+					way += text_.get("dialog.win9xsetup.asciifolder", new Object[] {floppy.getParent()}) + "\n\n";
+					plain = false;
+				}
+			}
 			// the title as long as the user set none
 			String title = title_.getText().strip();
 			if (title.isEmpty() || title.equals(suggestedTitle_)) {
@@ -331,7 +384,7 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 				suggesting_ = false;
 			}
 			File image = new File(Win9xSetup.freeFolder(dosroot(), Win9xSetup.folderName(source.edition())), Win9xSetup.BASE);
-			state = text_.get("dialog.win9xsetup.target", new Object[] {image.getPath()});
+			state = way + text_.get("dialog.win9xsetup.target", new Object[] {image.getPath()});
 			// by the path the profile will name it with (inside dosroot that is one from there, whatever dosroot is called)
 			if (!Win9xSetup.isPlainPath(org.dbgl.util.FilesUtils.makeRelativeTo(dosroot(), image))) { // a folder chosen before this was checked
 				state += "\n\n" + text_.get("dialog.win9xsetup.asciifolder", new Object[] {image.getParentFile().getParent()});
@@ -346,6 +399,12 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 					new Object[] {DiskUsage.format(needs, DiskUsage.uiLocale()), DiskUsage.format(free, DiskUsage.uiLocale()), root.getPath()});
 			else
 				ok = StringUtils.isNotBlank(title_.getText());
+		}
+		// the field of the boot floppy only for a CD that needs it
+		boolean needsFloppy = source.supported() && (source.kind() == Win9xSetup.Kind.CD) && Boolean.FALSE.equals(source.bootable());
+		for (org.eclipse.swt.widgets.Control c: new org.eclipse.swt.widgets.Control[] {floppyLabel_, floppy_, floppyBrowse_}) {
+			((GridData)c.getLayoutData()).exclude = !needsFloppy;
+			c.setVisible(needsFloppy);
 		}
 		start_.setEnabled(ok && plain && folderOk_);
 		say(state);
@@ -367,9 +426,11 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 			return;
 		// what comes now, before DOSBox-X covers DBGL (in full screen its steps could not be read any more): the window
 		// that stays black while the image is written, then the steps of the setup
-		String steps = text_.get("dialog.win9xsetup.steps");
-		int list = steps.indexOf("\n\n");
-		if (!Mess_.on(shell_).txt(text_.get("dialog.win9xsetup.before") + (list < 0 ? "\n\n" + steps: steps.substring(list))).okCancel())
+		String steps = steps(), before = text_.get("dialog.win9xsetup.before");
+		int list = steps.indexOf("\n\n"), second = before.lastIndexOf("\n- ");
+		if (Boolean.FALSE.equals(source.bootable()) && (second > 0)) // no CD that starts: what DOSBox-X does then, said without it
+			before = before.substring(0, second + 1) + text_.get("dialog.win9xsetup.before.other");
+		if (!Mess_.on(shell_).txt(before + (list < 0 ? "\n\n" + steps: steps.substring(list))).okCancel())
 			return;
 		File folder = Win9xSetup.freeFolder(dosroot(), Win9xSetup.folderName(source.edition()));
 		int megabytes = megabytes();
@@ -433,8 +494,12 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 				p.setLanguagesText(source.language());
 			Autoexec autoexec = p.getConfiguration().getAutoexec();
 			autoexec.load(Win9xSetup.profileLines(FilesUtils.makeRelativeTo(dosroot(), image).getPath(), source.file().getAbsolutePath()), null, null);
-			autoexec.setCustomSection(1, String.join(SystemUtils.EOLN, Win9xSetup.installLines()));
+			File floppy = bootFloppy();
+			autoexec.setCustomSection(1, String.join(SystemUtils.EOLN, Win9xSetup.installLines(source, floppy)));
 			Win9xSetup.applySettings(p);
+			if (Boolean.FALSE.equals(source.bootable()) && (floppy == null))
+				Win9xSetup.applyDosSetup(p, source); // the setup runs in the DOS of DOSBox-X
+			settings_.setValue("gui", SETTING_FLOPPY, floppy_.getText().strip());
 			profile_ = new ProfileRepository().add(p);
 			result_ = profile_;
 			image_ = image;
@@ -473,7 +538,7 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		finish_.setEnabled(false);
 		cancel_.setEnabled(false);
 		// and at the end DBGLSET from the floppy disk DBGL puts into drive A: once here, for all games on this Windows
-		say(text_.get("dialog.win9xsetup.steps") + "\n\n"
+		say(steps() + "\n\n"
 				+ text_.get("dialog.win9xsetup.dbglset", new Object[] {text_.get("dialog.win9xstart.floppypath"), text_.get("dialog.win9xstart.shutdown")}));
 		watch();
 	}

@@ -4716,6 +4716,48 @@ public class Dbgl0102Tests {
 				assertTrue(o[0] + o[3], s.title().startsWith("Microsoft Windows " + o[3]));
 				assertEquals(o[0] + o[3], "98".equals(o[3]), s.title().equals("Microsoft Windows 98"));
 			}
+			// a CD that does not start the computer by itself: its files are copied to drive C first, then a boot floppy of the
+			// user starts, or the setup is started from the DOS of DOSBox-X - in the country of the CD
+			File noBoot = new File(dir, "noboot.iso"), es95 = new File(dir, "es95.iso");
+			java.util.Map<String, byte[]> onCd = new java.util.LinkedHashMap<>();
+			for (String n: List.of("SETUP.EXE", "PRECOPY1.CAB", "WIN98_21.CAB"))
+				onCd.put(n, one);
+			onCd.put("SETUP.TXT", "-----\r\nMicrosoft Windows 98 Zweite Ausgabe\r\n Informationsdatei\r\nApril 1999\r\n".getBytes(StandardCharsets.ISO_8859_1));
+			Files.write(noBoot.toPath(), smallCd("WIN98", onCd, false));
+			org.dbgl.util.Win9xSetup.Source nb = org.dbgl.util.Win9xSetup.inspect(noBoot);
+			assertEquals(Boolean.FALSE, nb.bootable());
+			assertEquals("SETUP.EXE", nb.program());
+			assertEquals("C:\\WIN98\\SETUP", org.dbgl.util.Win9xSetup.setupCommand(nb));
+			File boot = new File(dir, "boot.img");
+			byte[] disk = new byte[1474560];
+			disk[510] = 0x55;
+			disk[511] = (byte)0xaa;
+			Files.write(boot.toPath(), disk);
+			assertTrue(org.dbgl.util.Win9xSetup.isBootFloppy(boot));
+			disk[511] = 0;
+			File noSector = new File(dir, "nosector.img");
+			Files.write(noSector.toPath(), disk);
+			assertFalse(org.dbgl.util.Win9xSetup.isBootFloppy(noSector));
+			assertFalse(org.dbgl.util.Win9xSetup.isBootFloppy(noBoot));
+			assertFalse(org.dbgl.util.Win9xSetup.isBootFloppy(null));
+			List<String> byFloppy = org.dbgl.util.Win9xSetup.installLines(nb, boot);
+			assertEquals(List.of("if exist c:\\command.com goto dbglhd", "if exist c:\\io.sys goto dbglhd", "if exist c:\\windows\\win.com goto dbglhd", "if exist c:\\win98\\precopy1.cab goto dbglcopied",
+				"md c:\\win98", "copy d:\\win98\\*.* c:\\win98", ":dbglcopied", "imgmount a \"" + boot.getAbsolutePath() + "\" -t floppy", "boot a:", ":dbglhd"), byFloppy);
+			List<String> byDos = org.dbgl.util.Win9xSetup.installLines(nb, null);
+			assertEquals(List.of("c:", "cd \\win98", "setup /is", ":dbglhd"), byDos.subList(7, byDos.size()));
+			assertEquals(byFloppy.subList(0, 7), byDos.subList(0, 7));
+			// a Spanish Windows 95, its files at the top of the CD: its own name of the setup, its own folder on drive C
+			onCd.clear();
+			for (String n: List.of("INSTALAR.EXE", "OEMSETUP.EXE", "PRECOPY1.CAB", "WIN95_02.CAB"))
+				onCd.put(n, one);
+			Files.write(es95.toPath(), smallCd(null, onCd, false));
+			org.dbgl.util.Win9xSetup.Source es = org.dbgl.util.Win9xSetup.inspect(es95);
+			assertEquals("INSTALAR.EXE", es.program());
+			assertEquals("C:\\WIN95\\INSTALAR", org.dbgl.util.Win9xSetup.setupCommand(es));
+			List<String> esDos = org.dbgl.util.Win9xSetup.installLines(es, null);
+			assertTrue(esDos.toString(), esDos.containsAll(List.of("md c:\\win95", "copy d:\\*.* c:\\win95", "cd \\win95", "instalar /is")));
+			// a CD that starts by itself: as before, whatever floppy is named
+			assertEquals(org.dbgl.util.Win9xSetup.installLines(), org.dbgl.util.Win9xSetup.installLines(org.dbgl.util.Win9xSetup.inspect(flat), boot));
 			assertEquals("windows-1256", org.dbgl.util.Win9xStart.charset("ar").name());
 			assertEquals("windows-1255", org.dbgl.util.Win9xStart.charset("he").name());
 			assertEquals("windows-1250", org.dbgl.util.Win9xStart.charset("sl").name());

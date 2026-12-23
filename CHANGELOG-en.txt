@@ -20,9 +20,11 @@ New
   Windows 95 it tells the release too, as in "Microsoft Windows 95 B (OSR
   2.1)": read from the time of SETUP.EXE (11:11, 12:14, 12:16), else less
   exactly from the year of the text file; Windows 95 A (OSR 1) from the day
-  of its cabinets. The CD has to start the computer by itself; others are
-  recognised and refused (set up from such a CD, a German Windows 98 lacked
-  its accessories). Without a DOSBox-X in the list DBGL offers the download.
+  of its cabinets. If the CD does not start the computer by itself, the
+  window asks for the image of a boot floppy; without one DBGL starts the
+  setup from the DOS of DOSBox-X, in the country of the CD (hardly tried).
+  Either way DOSBox-X first copies the files of the CD to the hard disk.
+  Without a DOSBox-X in the list DBGL offers the download.
 - Add Windows 95/98 game (Profiles, Import): creates a hard disk file of its
   own for a game on a Windows set up this way, holding only the differences
   to that Windows (VHDMAKE of DOSBox-X), and the profile with the CD of the

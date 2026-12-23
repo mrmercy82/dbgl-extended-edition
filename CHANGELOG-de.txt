@@ -20,10 +20,12 @@ Neu
   Thai, jeweils in ihrer Zeichentabelle). Bei Windows 95 nennt es auch die
   Unterausgabe, etwa "Microsoft Windows 95 B (OSR 2.1)": abgelesen an der
   Uhrzeit von SETUP.EXE (11:11, 12:14, 12:16), sonst gröber am Jahr der
-  Textdatei; Windows 95 A (OSR 1) am Datum seiner Archive. Die CD muss den
-  Computer selbst starten können; andere werden erkannt und abgelehnt (von
-  einer solchen eingerichtet, fehlte einem deutschen Windows 98 das Zubehör).
-  Ist kein DOSBox-X eingetragen, bietet DBGL den Download an.
+  Textdatei; Windows 95 A (OSR 1) am Datum seiner Archive. Startet die
+  CD den Computer nicht selbst, fragt das Fenster nach dem Abbild einer
+  Startdiskette; ohne eine startet DBGL das Setup aus dem DOS von DOSBox-X,
+  im Land der CD (wenig erprobt). In beiden Fällen kopiert DOSBox-X die
+  Dateien der CD zuerst auf die Festplatte. Ist kein DOSBox-X eingetragen,
+  bietet DBGL den Download an.
 - Windows-95/98-Spiel hinzufügen (Profile, Importieren): legt für ein Spiel
   auf einem so eingerichteten Windows eine eigene Festplattendatei an, die
   nur die Unterschiede zum Windows enthält (VHDMAKE von DOSBox-X), dazu das

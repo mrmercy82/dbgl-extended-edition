@@ -80,8 +80,9 @@ public final class Win9xSetup {
 	 * @param language the language that file is in ("de", "en", "pt_BR", "zh" ... - 26 are told), else null
 	 * @param bootable a CD image that starts by itself (El Torito); null: not known (a folder, an image that is not plain ISO)
 	 * @param batch    MSBATCH.INF is there (may hold a product key: never read by DBGL)
+	 * @param program  the program of the setup as the CD names it ("SETUP.EXE", "INSTALL.EXE" ...), null if none of the names known
 	 */
-	public record Source(Kind kind, File file, String folder, Edition edition, String title, String language, Boolean bootable, boolean batch) {
+	public record Source(Kind kind, File file, String folder, Edition edition, String title, String language, Boolean bootable, boolean batch, String program) {
 
 		public boolean found() {
 			return kind != Kind.NONE;
@@ -93,7 +94,7 @@ public final class Win9xSetup {
 		}
 	}
 
-	static final Source NOTHING = new Source(Kind.NONE, null, "", null, null, null, null, false);
+	static final Source NOTHING = new Source(Kind.NONE, null, "", null, null, null, null, false, null);
 
 	/** the folders of the CDs sold in shops */
 	private static final List<String> FOLDERS = List.of("WIN98", "WIN95", "WIN9X");
@@ -153,6 +154,9 @@ public final class Win9xSetup {
 	 */
 	static final List<String> PROGRAMS = List.of("SETUP.EXE", "INSTALL.EXE", "INSTALAR.EXE", "INSTALLA.EXE", "CONFIG.EXE", "ASENNA.EXE", "OEMSETUP.EXE", "PRECOPY1.CAB");
 
+	/** how many of {@link #PROGRAMS} are the setup itself by one of its names (what follows only tells the time) */
+	private static final int SETUP_PROGRAMS = 6;
+
 	/** which Windows the names (in capitals) of one folder are the setup of, null: none */
 	static Edition editionOf(java.util.Collection<String> names) {
 		if (!names.contains("PRECOPY1.CAB"))
@@ -188,7 +192,8 @@ public final class Win9xSetup {
 		File cab = byName.keySet().stream().filter(CABINET_95).findFirst().map(byName::get).orElse(null);
 		java.time.LocalDate day = (cab == null) ? null: java.time.Instant.ofEpochMilli(cab.lastModified()).atZone(java.time.ZoneId.systemDefault()).toLocalDate();
 		return described(Kind.FOLDER, dir, "", edition, text, null, byName.containsKey("MSBATCH.INF"), (time == null) ? -1: time.getHour() * 100 + time.getMinute(),
-			(day == null) ? 0: day.getYear() * 10000 + day.getMonthValue() * 100 + day.getDayOfMonth(), EXPLORER_4.stream().anyMatch(byName::containsKey));
+			(day == null) ? 0: day.getYear() * 10000 + day.getMonthValue() * 100 + day.getDayOfMonth(), EXPLORER_4.stream().anyMatch(byName::containsKey),
+			PROGRAMS.stream().limit(SETUP_PROGRAMS).filter(byName::containsKey).findFirst().orElse(null));
 	}
 
 	private static Source cd(File image) throws IOException {
@@ -222,7 +227,7 @@ public final class Win9xSetup {
 			return described(Kind.CD, image, folder, editionOf(names.keySet()), text, bootable(image), names.containsKey("MSBATCH.INF"),
 				(exe == null) ? -1: exe.getHour() * 100 + exe.getMinute(),
 				names.keySet().stream().filter(CABINET_95).findFirst().map(cabinet -> names.get(cabinet).getDate()).orElse(0),
-				EXPLORER_4.stream().anyMatch(names::containsKey));
+				EXPLORER_4.stream().anyMatch(names::containsKey), PROGRAMS.stream().limit(SETUP_PROGRAMS).filter(names::containsKey).findFirst().orElse(null));
 		}
 	}
 
@@ -361,7 +366,7 @@ public final class Win9xSetup {
 		return head.contains("1996") ? "B (OSR 2 / 2.1)": "";
 	}
 
-	private static Source described(Kind kind, File file, String folder, Edition edition, byte[] setupTxt, Boolean bootable, boolean batch, int time, int cabinets, boolean explorer4) {
+	private static Source described(Kind kind, File file, String folder, Edition edition, byte[] setupTxt, Boolean bootable, boolean batch, int time, int cabinets, boolean explorer4, String program) {
 		String title = null, language = null;
 		if (setupTxt != null) {
 			String text = new String(setupTxt, CP1252);
@@ -426,7 +431,7 @@ public final class Win9xSetup {
 			if (!release.isEmpty())
 				title = "Microsoft Windows 95 " + release;
 		}
-		return new Source(kind, file, folder, edition, title, language, bootable, batch);
+		return new Source(kind, file, folder, edition, title, language, bootable, batch, program);
 	}
 
 	/**
@@ -569,6 +574,71 @@ public final class Win9xSetup {
 	public static List<String> installLines() {
 		return List.of("if exist c:\\command.com goto " + HD_LABEL, "if exist c:\\io.sys goto " + HD_LABEL, "if exist c:\\windows\\win.com goto " + HD_LABEL, "imgmount a -bootcd d", "boot a:",
 			":" + HD_LABEL);
+	}
+
+	/** the folder on drive C the files of a CD that does not start by itself are copied to: C:\WIN95, C:\WIN98 */
+	public static String diskFolder(Source source) {
+		return source.edition() == Edition.WINDOWS_95 ? "WIN95": "WIN98";
+	}
+
+	/** what is typed (or run) to start the setup from the hard disk: "C:\WIN98\SETUP" */
+	public static String setupCommand(Source source) {
+		String program = org.apache.commons.lang3.StringUtils.defaultIfBlank(source.program(), "SETUP.EXE");
+		return "C:\\" + diskFolder(source) + "\\" + program.substring(0, program.lastIndexOf('.'));
+	}
+
+	private static final String COPIED_LABEL = "dbglcopied";
+
+	/**
+	 * {@link #installLines()} for a CD that does not start the computer by itself. In both ways DOSBox-X first copies the files
+	 * of the setup from the CD to the hard disk (once; its own COPY, from its own DOS, where both drives are there): the setup
+	 * then runs from drive C, whether the DOS it runs in has a driver for the CD or not (a boot floppy of Windows 95 has none),
+	 * and Windows finds its files there later.
+	 *
+	 * @param source     the CD
+	 * @param bootFloppy the image of a boot floppy of the user: it starts the computer, the user starts the setup at its prompt
+	 *                   ({@link #setupCommand}); null: the setup is started from the DOS of DOSBox-X (skipping its ScanDisk, which
+	 *                   does not run there) - set up that way twice in December 2026, a German Windows 98 lacked its accessories;
+	 *                   not yet tried with the country of the CD set ({@link #applyDosSetup})
+	 */
+	public static List<String> installLines(Source source, File bootFloppy) {
+		if (!Boolean.FALSE.equals(source.bootable()))
+			return installLines();
+		String disk = "c:\\" + diskFolder(source).toLowerCase(Locale.ROOT), from = "d:\\" + source.folder().replace('/', '\\').toLowerCase(Locale.ROOT);
+		List<String> lines = new java.util.ArrayList<>(List.of("if exist c:\\command.com goto " + HD_LABEL, "if exist c:\\io.sys goto " + HD_LABEL, "if exist c:\\windows\\win.com goto " + HD_LABEL,
+			"if exist " + disk + "\\precopy1.cab goto " + COPIED_LABEL, "md " + disk, "copy " + from + "*.* " + disk, ":" + COPIED_LABEL));
+		if (bootFloppy != null)
+			lines.addAll(List.of("imgmount a \"" + bootFloppy.getAbsolutePath() + "\" -t floppy", "boot a:"));
+		else
+			lines.addAll(List.of("c:", "cd \\" + diskFolder(source).toLowerCase(Locale.ROOT),
+				org.apache.commons.lang3.StringUtils.defaultIfBlank(source.program(), "SETUP.EXE").toLowerCase(Locale.ROOT).replace(".exe", "") + " /is"));
+		lines.add(":" + HD_LABEL);
+		return lines;
+	}
+
+	/**
+	 * For the setup started from the DOS of DOSBox-X: that DOS as the one of Windows 98 (version 7.1, long file names) and
+	 * in the country of the CD where DBGL knows it, so that the long names the setup writes come out right ("Zubeh\u00f6r")
+	 */
+	public static void applyDosSetup(org.dbgl.model.entity.TemplateProfileBase profile, Source source) {
+		profile.getConfiguration().setValue("dos", "ver", "7.1");
+		profile.getConfiguration().setValue("dos", "lfn", "true");
+		String country = country(source);
+		if (country != null)
+			profile.getConfiguration().setValue("config", "country", country);
+	}
+
+	/** the image of a floppy disk that starts a computer: one of the sizes of a floppy, the mark of a boot sector at its end */
+	public static boolean isBootFloppy(File file) {
+		if ((file == null) || !file.isFile() || !List.of(1474560L, 1720320L, 1228800L, 737280L, 2949120L).contains(file.length()))
+			return false;
+		try (java.io.RandomAccessFile in = new java.io.RandomAccessFile(file, "r")) {
+			byte[] sector = new byte[512];
+			in.readFully(sector);
+			return ((sector[510] & 0xff) == 0x55) && ((sector[511] & 0xff) == 0xaa);
+		} catch (IOException e) {
+			return false;
+		}
 	}
 
 	/**
