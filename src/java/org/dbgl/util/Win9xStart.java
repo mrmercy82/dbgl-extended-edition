@@ -63,6 +63,9 @@ public final class Win9xStart {
 	 * Windows and has Windows run it at each start (the registry, as the startup folder has another name in each language);
 	 * DBGLGO.BAT takes DBGLRUN.BAT off the disk and runs it.
 	 */
+	// waits for the program: the DOS window of DBGLGO.BAT closing at once while a DOS game opened its own made Windows 95
+	// end with a fault of "Winoldap" (a German Windows 95 C, 2026-12-24); started by hand the same game ran
+	private static final String START = "start /w ";
 	public static final String RUN_BAT = "DBGLRUN.BAT", SET_BAT = "DBGLSET.BAT", STUB_BAT = "DBGLGO.BAT";
 	/** in the notes of a game: the shortcut to start, as Windows names it ("C:\WINDOWS\...\Game.lnk"); empty: none */
 	static final String AUTOSTART = "autostart";
@@ -281,9 +284,9 @@ public final class Win9xStart {
 			// a program itself: from its folder
 			String folder = path.substring(0, slash);
 			lines.addAll(List.of(folder.substring(0, 2), "cd " + (quote ? "\"": "") + (folder.length() == 2 ? "\\": folder.substring(2)) + (quote ? "\"": ""),
-				"start " + (quote ? "\"": "") + path.substring(slash + 1) + (quote ? "\"": "")));
+				START + (quote ? "\"": "") + path.substring(slash + 1) + (quote ? "\"": "")));
 		} else
-			lines.add("start " + (quote ? "\"": "") + path + (quote ? "\"": ""));
+			lines.add(START + (quote ? "\"": "") + path + (quote ? "\"": ""));
 		lines.add("");
 		return String.join("\r\n", lines);
 	}
