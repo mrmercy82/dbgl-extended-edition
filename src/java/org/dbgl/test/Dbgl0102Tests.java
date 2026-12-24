@@ -4815,7 +4815,14 @@ public class Dbgl0102Tests {
 			assertEquals("TEST1-TEST2-TE", org.dbgl.util.Win9xSetup.productKey(org.dbgl.util.Win9xSetup.Edition.WINDOWS_98_SE, "test1-test2te"));
 			assertEquals("12345-OEM-0000007-12345", org.dbgl.util.Win9xSetup.productKey(org.dbgl.util.Win9xSetup.Edition.WINDOWS_95, " 12345-oem-0000007-12345 "));
 			assertEquals("", org.dbgl.util.Win9xSetup.productKey(org.dbgl.util.Win9xSetup.Edition.WINDOWS_98, null));
-			assertFalse(org.dbgl.util.Win9xSetup.hasScriptEntries("", " ", null));
+			assertFalse(org.dbgl.util.Win9xSetup.hasScriptEntries(nb, "", " ", null));
+			assertTrue(org.dbgl.util.Win9xSetup.hasScriptEntries(nb, "", "", "A"));
+			// the texts DBGL writes into a Windows: in the language of that Windows where DBGL has it, else in English
+			assertEquals("Apagar Windows", org.dbgl.util.Win9xStart.texts("es")[0]);
+			assertEquals("Windows beenden", org.dbgl.util.Win9xStart.texts("de")[0]);
+			assertEquals(org.dbgl.util.Win9xStart.texts("pt_BR")[0], org.dbgl.util.Win9xStart.texts("pt")[0]);
+			assertEquals(org.dbgl.util.Win9xStart.texts(null)[0], org.dbgl.util.Win9xStart.texts("no")[0]);
+			assertTrue(org.dbgl.util.Win9xStart.texts("es")[1].contains("Apagar Windows"));
 			org.dbgl.util.Win9xSetup.writeScriptFloppy(scriptFloppy, nb, "Ann", "", "");
 			assertEquals(1474560L, scriptFloppy.length());
 			assertTrue(new String(Files.readAllBytes(scriptFloppy.toPath()), StandardCharsets.ISO_8859_1).contains("Name=\"Ann\"\r\nDisplay=0"));
@@ -4826,6 +4833,9 @@ public class Dbgl0102Tests {
 				onCd.put(n, one);
 			Files.write(es95.toPath(), smallCd(null, onCd, false));
 			org.dbgl.util.Win9xSetup.Source es = org.dbgl.util.Win9xSetup.inspect(es95);
+			// (Windows 95 asks for its key itself: none in the script, the name all the same)
+			assertFalse(org.dbgl.util.Win9xSetup.takesKey(es) || org.dbgl.util.Win9xSetup.hasScriptEntries(es, "", "", "12345-OEM-0000007-12345"));
+			assertTrue(org.dbgl.util.Win9xSetup.scriptText(es, "Ann", "", "12345-OEM-0000007-12345").contains("Name=\"Ann\"") && !org.dbgl.util.Win9xSetup.scriptText(es, "Ann", "", "12345-OEM-0000007-12345").contains("Product"));
 			assertEquals("INSTALAR.EXE", es.program());
 			assertEquals("C:\\WIN95\\INSTALAR", org.dbgl.util.Win9xSetup.setupCommand(es));
 			List<String> esDos = org.dbgl.util.Win9xSetup.installLines(es, null);

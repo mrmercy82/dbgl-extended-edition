@@ -453,8 +453,9 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		// and those of the name and the key only where DBGL writes the script of the setup: no CD that starts, no boot floppy
 		boolean script = needsFloppy && (bootFloppy() == null);
 		for (org.eclipse.swt.widgets.Control c: new org.eclipse.swt.widgets.Control[] {nameLabel_, name_, orgLabel_, org_, keyLabel_, key_, keyNoteSpacer_, keyNote_}) {
-			((GridData)c.getLayoutData()).exclude = !script;
-			c.setVisible(script);
+			boolean shown = script && (((c != keyLabel_) && (c != key_)) || Win9xSetup.takesKey(source)); // Windows 95 asks for its key itself
+			((GridData)c.getLayoutData()).exclude = !shown;
+			c.setVisible(shown);
 		}
 		start_.setEnabled(ok && plain && folderOk_);
 		say(state);
@@ -547,7 +548,7 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 			autoexec.load(Win9xSetup.profileLines(FilesUtils.makeRelativeTo(dosroot(), image).getPath(), source.file().getAbsolutePath()), null, null);
 			File floppy = bootFloppy();
 			script_ = null;
-			if (Boolean.FALSE.equals(source.bootable()) && (floppy == null) && Win9xSetup.hasScriptEntries(name_.getText(), org_.getText(), key_.getText())) {
+			if (Boolean.FALSE.equals(source.bootable()) && (floppy == null) && Win9xSetup.hasScriptEntries(source, name_.getText(), org_.getText(), key_.getText())) {
 				script_ = new File(folder, Win9xSetup.SCRIPT_FLOPPY);
 				Win9xSetup.writeScriptFloppy(script_, source, name_.getText(), org_.getText(), key_.getText());
 				formatting_ = true;

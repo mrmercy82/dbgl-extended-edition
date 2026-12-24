@@ -498,7 +498,7 @@ public class ExecuteUtils {
 			// alpha 58: a game on a Windows 95/98 with its exchange drive, if it has one, as the second hard disk (Win9xExchange)
 			if (win9xBase != null)
 				try {
-					Win9xStart.writeFloppy(win9xBase, null, Win9xSetup.info(win9xBase)[1], Win9xStart.texts());
+					Win9xStart.writeFloppy(win9xBase, null, Win9xSetup.info(win9xBase)[1], Win9xStart.texts(Win9xSetup.info(win9xBase)[1]));
 					String lines = String.join(SystemUtils.EOLN,
 						Win9xStart.baseMountLines(FilesUtils.makeRelativeTo(FileLocationService.getInstance().getDosroot(), Win9xStart.floppyOf(win9xBase)).getPath()));
 					// where the profile starts the hard disk: after the label of the lines of the installation while it still

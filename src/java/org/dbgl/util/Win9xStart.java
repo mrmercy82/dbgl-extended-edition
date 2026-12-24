@@ -474,8 +474,30 @@ public final class Win9xStart {
 	}
 
 	/** the texts of the setup script in the language of DBGL: the name of the shortcut that shuts Windows down, and what the script says at its end */
+	private static String language(File game) {
+		return Win9xSetup.info(new File(game.getParentFile(), Win9xSetup.BASE))[1];
+	}
+
 	public static String[] texts() {
-		org.dbgl.service.ITextService text = org.dbgl.service.TextService.getInstance();
+		return texts(org.dbgl.service.TextService.getInstance());
+	}
+
+	/** the languages DBGL has texts in, by the codes the CDs of Windows are told apart with ("pt": Portugal, served by the Brazilian texts) */
+	private static final Map<String, Locale> BUNDLES = Map.ofEntries(Map.entry("de", Locale.GERMAN), Map.entry("ar", Locale.of("ar")), Map.entry("da", Locale.of("da")),
+		Map.entry("el", Locale.of("el")), Map.entry("es", Locale.of("es")), Map.entry("fi", Locale.of("fi")), Map.entry("fr", Locale.FRENCH), Map.entry("it", Locale.ITALIAN),
+		Map.entry("ko", Locale.KOREAN), Map.entry("nl", Locale.of("nl")), Map.entry("pl", Locale.of("pl")), Map.entry("pt_BR", Locale.of("pt", "BR")), Map.entry("pt", Locale.of("pt", "BR")),
+		Map.entry("ru", Locale.of("ru")), Map.entry("sk", Locale.of("sk")), Map.entry("sl", Locale.of("sl")), Map.entry("sv", Locale.of("sv")), Map.entry("zh", Locale.of("zh")),
+		Map.entry("zh_TW", Locale.of("zh", "TW")));
+
+	/**
+	 * The texts in the language of the Windows they are shown in, where DBGL has them (a Spanish Windows of a German DBGL
+	 * said them in German); else in English, as with a language that is not known.
+	 */
+	public static String[] texts(String language) {
+		return texts(org.dbgl.service.TextService.of(BUNDLES.getOrDefault(StringUtils.defaultString(language), Locale.ENGLISH)));
+	}
+
+	private static String[] texts(org.dbgl.service.ITextService text) {
 		String shutdown = text.get("dialog.win9xstart.shutdown");
 		return new String[] {shutdown, text.get("dialog.win9xstart.setupdone", new Object[] {shutdown})};
 	}
@@ -489,7 +511,7 @@ public final class Win9xStart {
 		if ((game == null) || !mountsFloppy(profile, game))
 			return;
 		try {
-			writeFloppy(game, play ? autostart(game): null, Win9xSetup.info(new File(game.getParentFile(), Win9xSetup.BASE))[1], texts());
+			writeFloppy(game, play ? autostart(game): null, language(game), texts(language(game)));
 		} catch (IOException | RuntimeException e) {
 			// the disk as it was
 		}

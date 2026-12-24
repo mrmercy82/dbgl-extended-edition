@@ -386,7 +386,7 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 			List<String> cd = Win9xSetup.cdsOf(cd_.getText()).stream().filter(f -> !Win9xSetup.isFiles(f)).map(File::getAbsolutePath).toList(); // also for paths typed in
 			p.getConfiguration().getAutoexec().load(Win9xSetup.profileLines(FilesUtils.makeRelativeTo(FileLocationService.getInstance().getDosroot(), file).getPath(), cd), null, null);
 			// the floppy disk DBGL tells this Windows with which program to start: in drive A, written anew at each start
-			org.dbgl.util.Win9xStart.writeFloppy(file, null, Win9xSetup.info(base())[1], org.dbgl.util.Win9xStart.texts());
+			org.dbgl.util.Win9xStart.writeFloppy(file, null, Win9xSetup.info(base())[1], org.dbgl.util.Win9xStart.texts(Win9xSetup.info(base())[1]));
 			p.getConfiguration().getAutoexec().addMount(
 				org.dbgl.util.Win9xStart.mountLine(FilesUtils.makeRelativeTo(FileLocationService.getInstance().getDosroot(), org.dbgl.util.Win9xStart.floppyOf(file)).getPath()));
 			Win9xSetup.applySettings(p);

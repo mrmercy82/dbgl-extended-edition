@@ -44,4 +44,9 @@ public class TextService extends TextServiceBase {
 		TextServiceHolder.refresh();
 	}
 
+	/** the texts of another language than the one DBGL is shown in (alpha 58: what DBGL writes for a Windows 95/98 of that language) */
+	public static ITextService of(Locale locale) {
+		return new TextService(locale);
+	}
+
 }

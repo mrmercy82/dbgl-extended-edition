@@ -7527,8 +7527,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			// a game from before DBGL gave it a floppy disk: it gets one now, in drive A, if that drive is free
 			if (!org.dbgl.util.Win9xStart.mountsFloppy(prof, game)
 					&& prof.getNettoMountingPoints().stream().noneMatch(m -> !m.isUnmounted() && (Character.toUpperCase(m.getDrive()) == 'A'))) {
-				org.dbgl.util.Win9xStart.writeFloppy(game, null, org.dbgl.util.Win9xSetup.info(new java.io.File(game.getParentFile(), org.dbgl.util.Win9xSetup.BASE))[1],
-					org.dbgl.util.Win9xStart.texts());
+				String language = org.dbgl.util.Win9xSetup.info(new java.io.File(game.getParentFile(), org.dbgl.util.Win9xSetup.BASE))[1];
+				org.dbgl.util.Win9xStart.writeFloppy(game, null, language, org.dbgl.util.Win9xStart.texts(language));
 				prof.getConfiguration().getAutoexec().addMount(org.dbgl.util.Win9xStart
 						.mountLine(FilesUtils.makeRelativeTo(org.dbgl.service.FileLocationService.getInstance().getDosroot(), org.dbgl.util.Win9xStart.floppyOf(game)).getPath()));
 				new ProfileRepository().update(prof);

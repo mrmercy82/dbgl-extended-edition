@@ -609,8 +609,13 @@ public final class Win9xSetup {
 		return String.join("-", plain.split("(?<=\\G.{5})"));
 	}
 
-	public static boolean hasScriptEntries(String name, String org, String key) {
-		return StringUtils.isNotBlank(name) || StringUtils.isNotBlank(org) || StringUtils.isNotBlank(key);
+	public static boolean hasScriptEntries(Source source, String name, String org, String key) {
+		return StringUtils.isNotBlank(name) || StringUtils.isNotBlank(org) || (takesKey(source) && StringUtils.isNotBlank(key));
+	}
+
+	/** whether the setup of that Windows takes the product key from the script */
+	public static boolean takesKey(Source source) {
+		return (source != null) && (source.edition() != null) && (source.edition() != Edition.WINDOWS_95);
 	}
 
 	private static String scriptValue(String text) {
@@ -628,8 +633,9 @@ public final class Win9xSetup {
 		int network = SCRIPT_LINES.indexOf("[Network]");
 		lines.addAll(SCRIPT_LINES.subList(0, network));
 		String k = productKey(source.edition(), key);
-		if (!k.isEmpty())
-			lines.add(source.edition() == Edition.WINDOWS_95 ? "ProductID=" + k: "ProductKey=\"" + k + "\"");
+		// (not for Windows 95: its setup asked for the key all the same - a German Windows 95 C, 2026-12-24 - and is left to)
+		if (!k.isEmpty() && (source.edition() != Edition.WINDOWS_95))
+			lines.add("ProductKey=\"" + k + "\"");
 		if (StringUtils.isNotBlank(name) || StringUtils.isNotBlank(org)) {
 			lines.add("[NameAndOrg]");
 			if (StringUtils.isNotBlank(name))
