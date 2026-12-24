@@ -215,7 +215,9 @@ public final class Win9xSetup {
 				folders.computeIfAbsent(path.substring(0, slash + 1), k -> new TreeMap<>()).putIfAbsent(path.substring(slash + 1).toUpperCase(Locale.ROOT), e);
 			}
 			String folder = folders.keySet().stream().filter(f -> editionOf(folders.get(f).keySet()) != null)
-				.min(Comparator.comparingInt((String p) -> p.isEmpty() ? 0: 1).thenComparing(Comparator.naturalOrder())).orElse(null);
+				// (several folders with a setup - a Greek CD had WIN98 and one more with "869", the other code page of DOS there:
+				// the top first, then the shortest name, which is the usual Windows of that CD)
+				.min(Comparator.comparingInt((String p) -> p.isEmpty() ? 0: 1).thenComparingInt(String::length).thenComparing(Comparator.naturalOrder())).orElse(null);
 			if (folder == null)
 				return NOTHING;
 			Map<String, org.dbgl.util.iso.ISO9660FileEntry> names = folders.get(folder);
@@ -287,7 +289,11 @@ public final class Win9xSetup {
 	private static final java.util.Map<String, String> COUNTRY = java.util.Map.ofEntries(java.util.Map.entry("de", "49,850"), java.util.Map.entry("fr", "33,850"),
 		java.util.Map.entry("es", "34,850"), java.util.Map.entry("it", "39,850"), java.util.Map.entry("pt_BR", "55,850"), java.util.Map.entry("pt", "351,850"),
 		java.util.Map.entry("da", "45,850"), java.util.Map.entry("fi", "358,850"), java.util.Map.entry("nl", "31,850"), java.util.Map.entry("no", "47,850"),
-		java.util.Map.entry("sv", "46,850"));
+		java.util.Map.entry("sv", "46,850"),
+		// (alpha 58, before the first setups in these languages: the code page DOS has in their countries, so that the names
+		// of the folders the setup makes in its DOS part are at least written in the letters of that Windows)
+		java.util.Map.entry("el", "30,737"), java.util.Map.entry("ru", "7,866"), java.util.Map.entry("hu", "36,852"), java.util.Map.entry("cs", "42,852"),
+		java.util.Map.entry("sk", "421,852"), java.util.Map.entry("pl", "48,852"), java.util.Map.entry("sl", "386,852"), java.util.Map.entry("tr", "90,857"));
 
 	/** what [config] country of DOSBox-X is to be while SETUP runs from its DOS, null: as it is (English, or a language not known) */
 	public static String country(Source source) {
