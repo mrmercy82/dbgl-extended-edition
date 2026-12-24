@@ -684,7 +684,11 @@ public final class Win9xSetup {
 			return installLines();
 		String disk = "c:\\" + diskFolder(source).toLowerCase(Locale.ROOT), from = "d:\\" + source.folder().replace('/', '\\').toLowerCase(Locale.ROOT);
 		List<String> lines = new java.util.ArrayList<>(List.of("if exist c:\\command.com goto " + HD_LABEL, "if exist c:\\io.sys goto " + HD_LABEL, "if exist c:\\windows\\win.com goto " + HD_LABEL,
-			"if exist " + disk + "\\precopy1.cab goto " + COPIED_LABEL, "md " + disk, "copy " + from + "*.* " + disk, ":" + COPIED_LABEL));
+			"if exist " + disk + "\\precopy1.cab goto " + COPIED_LABEL, "md " + disk, "copy " + from + "*.* " + disk,
+			// nothing copied (the CD not in drive D, its folder not found - seen with a Hungarian CD, 2026-12-24): stop here and
+			// say so, instead of going on to a setup that is not there and to a hard disk that cannot start
+			"if exist " + disk + "\\precopy1.cab goto " + COPIED_LABEL, "echo.", "echo DBGL: The files of the setup could not be copied from the CD (" + from + ").",
+			"echo DBGL: Nothing was installed. DOSBox-X closes after a key.", "pause", "exit", ":" + COPIED_LABEL));
 		if (bootFloppy != null)
 			lines.addAll(List.of("imgmount a \"" + bootFloppy.getAbsolutePath() + "\" -t floppy", "boot a:"));
 		else {
