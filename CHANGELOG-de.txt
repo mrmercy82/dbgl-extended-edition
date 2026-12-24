@@ -30,7 +30,9 @@ Neu
 - Windows 95/98, DBGLSET: läuft jetzt auch ohne den Windows Scripting Host
   (Windows 95, oder ein Windows 98 ohne Zubehör) und richtet den Start der
   Spiele dort mit Stapeldateien ein. Auf der Diskette steht dafür nur noch
-  ein "DBGLSET".
+  ein "DBGLSET". Ein DOS-Programm als Startprogramm startet DBGL nicht mehr
+  von selbst, sondern legt eine Verknüpfung dazu auf den Desktop des
+  Windows (der MS-DOS-Modus vertrug den Start von selbst nicht).
 - Windows-95/98-Spiel hinzufügen (Profile, Importieren): legt für ein Spiel
   auf einem so eingerichteten Windows eine eigene Festplattendatei an, die
   nur die Unterschiede zum Windows enthält (VHDMAKE von DOSBox-X), dazu das

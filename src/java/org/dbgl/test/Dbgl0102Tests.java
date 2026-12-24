@@ -4199,6 +4199,18 @@ public class Dbgl0102Tests {
 			assertTrue(org.dbgl.util.Win9xStart.runBatch("C:\\GAMES\\My Game\\GO.EXE", "C:\\GAMES\\MYGAME~1\\GO.EXE").endsWith("\r\nC:\r\ncd \\GAMES\\MYGAME~1\r\nstart GO.EXE\r\nchoice /c:y /t:y,5 /n > nul\r\n"));
 			assertTrue(org.dbgl.util.Win9xStart.runBatch("C:\\GO.BAT", "C:\\GO.BAT").endsWith("\r\nC:\r\ncd \\\r\nstart GO.BAT\r\nchoice /c:y /t:y,5 /n > nul\r\n"));
 			assertTrue(org.dbgl.util.Win9xStart.runBatch("C:\\GAMES\\My Game\\GO.EXE", null).endsWith("\r\nC:\r\ncd \"\\GAMES\\My Game\"\r\nstart \"GO.EXE\"\r\nchoice /c:y /t:y,5 /n > nul\r\n"));
+			// a program for DOS is not started: a shortcut to it (a batch file without the Scripting Host) onto the desktop
+			assertEquals("GOLD", org.dbgl.util.Win9xStart.deskName("C:\\GAMES\\AXE\\GOLD.EXE"));
+			assertEquals("Game", org.dbgl.util.Win9xStart.deskName("C:\\GAMES\\Sp\u00fcl.exe"));
+			String desk = org.dbgl.util.Win9xStart.deskScript("C:\\GAMES\\AXE\\GOLD.EXE");
+			assertTrue(desk, desk.contains("d = s.SpecialFolders(\"Desktop\")\r\n") && desk.contains("Set l = s.CreateShortcut(d & \"\\GOLD.lnk\")\r\n")
+					&& desk.contains("l.WorkingDirectory = \"C:\\GAMES\\AXE\"\r\n") && desk.contains("START.EXE") && !desk.contains("s.Run"));
+			assertTrue(desk, desk.contains("DeleteFile WScript.ScriptFullName"));
+			assertTrue(org.dbgl.util.Win9xStart.deskScript("C:\\WINDOWS\\Start Menu\\Go.pif").contains("f.CopyFile \"C:\\WINDOWS\\Start Menu\\Go.pif\", d & \"\\\", True\r\n"));
+			String deskBat = org.dbgl.util.Win9xStart.deskBatch("C:\\GAMES\\AXE\\GOLD.EXE");
+			assertTrue(deskBat, deskBat.contains("if exist %windir%\\Desktop\\nul copy a:\\dbgldos.bat \"%windir%\\Desktop\\GOLD.bat\" > nul\r\n") && !deskBat.contains("start "));
+			assertEquals("@echo off\r\nC:\r\ncd \\GAMES\\AXE\r\nGOLD.EXE\r\n", org.dbgl.util.Win9xStart.dosBatch("C:\\GAMES\\AXE\\GOLD.EXE", "C:\\GAMES\\AXE\\GOLD.EXE"));
+			assertEquals("@echo off\r\nstart C:\\WINDOWS\\STARTM~1\\GO.PIF\r\n", org.dbgl.util.Win9xStart.dosBatch("C:\\WINDOWS\\Start Menu\\Go.pif", "C:\\WINDOWS\\STARTM~1\\GO.PIF"));
 			assertNull(org.dbgl.util.Win9xStart.shortPath(null, "C:\\X"));
 			assertEquals("IBM850", org.dbgl.util.Win9xStart.oemCharset("de").name());
 			assertEquals("IBM852", org.dbgl.util.Win9xStart.oemCharset("pl").name());

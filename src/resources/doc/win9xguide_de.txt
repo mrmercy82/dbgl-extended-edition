@@ -81,6 +81,9 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
     Später ändern: Kontextmenü, "Windows 95/98", "Startprogramm wählen...".
   - "Setupdatei starten" im Kontextmenü startet dasselbe Windows ohne das
     Spiel, zum Nachinstallieren und Einstellen.
+  - Ein DOS-Programm als Startprogramm startet DBGL nicht von selbst:
+    Windows kommt bis zum Desktop, dort liegt ab dem nächsten Start eine
+    Verknüpfung zum Programm (ohne Scripting Host eine Stapeldatei).
   - Ein DOS-Programm verlangt womöglich den MS-DOS-Modus: einmal
     bestätigen und Windows von Hand neu starten. Solche Spiele laufen meist
     einfacher in einem Profil von DOSBox selbst.

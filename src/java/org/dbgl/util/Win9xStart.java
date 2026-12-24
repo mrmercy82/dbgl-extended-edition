@@ -68,6 +68,8 @@ public final class Win9xStart {
 	// window is busy) - a German Windows 95 C, 2026-12-24. So it starts the game, idles for some seconds and ends
 	private static final String START = "start ", LINGER = "choice /c:y /t:y,5 /n > nul";
 	public static final String RUN_BAT = "DBGLRUN.BAT", SET_BAT = "DBGLSET.BAT", STUB_BAT = "DBGLGO.BAT";
+	/** the batch file that starts a program for DOS; DBGLRUN.BAT copies it onto the desktop */
+	public static final String DOS_BAT = "DBGLDOS.BAT";
 	/** in the notes of a game: the shortcut to start, as Windows names it ("C:\WINDOWS\...\Game.lnk"); empty: none */
 	static final String AUTOSTART = "autostart";
 
@@ -294,6 +296,62 @@ public final class Win9xStart {
 	}
 
 	/**
+	 * The name of what is put onto the desktop for a program for DOS: the name of its file without the ending, as far as any
+	 * Windows can write it.
+	 */
+	public static String deskName(String link) {
+		String name = link.substring(link.lastIndexOf('\\') + 1);
+		name = name.contains(".") ? name.substring(0, name.lastIndexOf('.')): name;
+		return name.matches("[A-Za-z0-9 _-]+") ? name.strip(): "Game";
+	}
+
+	/**
+	 * A program for DOS is not started by DBGL (alpha 58): one that Windows runs in the MS-DOS mode cannot start while
+	 * anything else runs, the window of DBGLGO.BAT included, and that window ending at once made "Winoldap" fail (a German
+	 * Windows 95 C, 2026-12-24). The script puts a shortcut to it onto the desktop instead: to START of Windows with the
+	 * folder of the program as the one it works in (see {@link #runScript}), or a copy of the shortcut Windows keeps (.pif).
+	 */
+	public static String deskScript(String link) {
+		String lower = link.toLowerCase(Locale.ROOT), name = deskName(link);
+		List<String> lines = new ArrayList<>(List.of("' DBGL: puts a shortcut to the program for DOS of this profile onto the desktop. Written anew at each start.", ONCE[0], ONCE[1], ONCE[2],
+			"Set s = CreateObject(\"WScript.Shell\")", "Set f = CreateObject(\"Scripting.FileSystemObject\")", "d = s.SpecialFolders(\"Desktop\")", "On Error Resume Next"));
+		if (lower.endsWith(".pif"))
+			lines.add("f.CopyFile " + vbs(link) + ", d & \"\\\", True");
+		else {
+			String folder = link.substring(0, link.lastIndexOf('\\'));
+			lines.addAll(List.of("Set l = s.CreateShortcut(d & " + vbs("\\" + name + ".lnk") + ")", "l.TargetPath = s.ExpandEnvironmentStrings(\"%WINDIR%\") & \"\\COMMAND\\START.EXE\"",
+				"l.Arguments = " + vbs("\"" + link + "\""), "l.WorkingDirectory = " + vbs(folder.length() == 2 ? folder + "\\": folder), "l.WindowStyle = 7", "l.Save"));
+		}
+		lines.add("");
+		return String.join("\r\n", lines);
+	}
+
+	/** the same without the Scripting Host: DBGLDOS.BAT of the floppy disk copied onto the desktop, under the name of the program */
+	public static String deskBatch(String link) {
+		List<String> lines = new ArrayList<>(List.of("@echo off", "rem DBGL: puts a batch file that starts the program for DOS of this profile onto the desktop."));
+		for (String desktop: DESKTOPS)
+			lines.add("if exist %windir%\\" + desktop + "\\nul copy a:\\" + DOS_BAT.toLowerCase(Locale.ROOT) + " \"%windir%\\" + desktop + "\\" + deskName(link) + ".bat\" > nul");
+		lines.add("");
+		return String.join("\r\n", lines);
+	}
+
+	/** the batch file on the desktop: the program in its own window, from its folder; a shortcut by START */
+	public static String dosBatch(String link, String shortPath) {
+		String path = StringUtils.defaultIfBlank(shortPath, link), lower = link.toLowerCase(Locale.ROOT);
+		boolean quote = (shortPath == null) && !path.matches("[A-Za-z0-9_:.~\\\\-]+");
+		String q = quote ? "\"": "";
+		List<String> lines = new ArrayList<>(List.of("@echo off"));
+		int slash = path.lastIndexOf('\\');
+		if (!lower.endsWith(".pif") && (slash > 1)) {
+			String folder = path.substring(0, slash);
+			lines.addAll(List.of(folder.substring(0, 2), "cd " + q + (folder.length() == 2 ? "\\": folder.substring(2)) + q, q + path.substring(slash + 1) + q));
+		} else
+			lines.add(START + q + path + q);
+		lines.add("");
+		return String.join("\r\n", lines);
+	}
+
+	/**
 	 * A path in the Windows of a game with the short names of its folders and file, as DOS names them; null if the path
 	 * is not on drive C of that hard disk file or cannot be followed.
 	 */
@@ -380,10 +438,15 @@ public final class Win9xStart {
 		files.put(SET_BAT, setupBatch(said, end, told).getBytes(oem));
 		files.put(SET, setupScript(shutdown, done).getBytes(cs));
 		if (StringUtils.isNotBlank(link)) {
-			files.put(RUN, runScript(link).getBytes(cs));
+			boolean dos = isDos(game, link);
+			files.put(RUN, (dos ? deskScript(link): runScript(link)).getBytes(cs));
 			String shortPath = shortPath(game, link);
-			String batch = runBatch(link, shortPath);
+			String batch = dos ? deskBatch(link): runBatch(link, shortPath);
 			files.put(RUN_BAT, batch.getBytes(oem.newEncoder().canEncode(batch) ? oem: StandardCharsets.ISO_8859_1));
+			if (dos) {
+				String own = dosBatch(link, shortPath);
+				files.put(DOS_BAT, own.getBytes(oem.newEncoder().canEncode(own) ? oem: StandardCharsets.ISO_8859_1));
+			}
 		}
 		File floppy = floppyOf(game), part = new File(floppy.getPath() + ".part");
 		Files.write(part.toPath(), FloppyWriter.fat12(files, "DBGL", Set.of(SET)));

@@ -79,6 +79,9 @@ Windows CD as an image and your own product key.
     menu, "Windows 95/98", "Program to start...".
   - "Run setup" in the context menu starts the same Windows without the
     game, to install more and to change settings.
+  - A program for DOS chosen as the start program is not started by DBGL:
+    Windows comes up to its desktop, where from the next start on there is
+    a shortcut to the program (a batch file without the Scripting Host).
   - A program for DOS may ask for the MS-DOS mode: confirm once and restart
     Windows by hand. Such games are usually easier in a profile of DOSBox
     itself.
