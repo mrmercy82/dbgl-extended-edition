@@ -33,6 +33,11 @@ Neu
   ein "DBGLSET". Ein DOS-Programm als Startprogramm startet DBGL nicht mehr
   von selbst, sondern legt eine Verknüpfung dazu auf den Desktop des
   Windows (der MS-DOS-Modus vertrug den Start von selbst nicht).
+- Windows 95/98 einrichten, CD ohne eigenen Start und ohne Startdiskette:
+  Das Setup fragt so wenig wie möglich (Installationsart, Ordner,
+  Startdiskette und Netzwerk sind vorgegeben). Name, Firma und
+  Produktschlüssel lassen sich vorab im Fenster eintragen; DBGL reicht sie
+  an das Setup weiter und speichert den Produktschlüssel nicht.
 - Windows-95/98-Spiel hinzufügen (Profile, Importieren): legt für ein Spiel
   auf einem so eingerichteten Windows eine eigene Festplattendatei an, die
   nur die Unterschiede zum Windows enthält (VHDMAKE von DOSBox-X), dazu das

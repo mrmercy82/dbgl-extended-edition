@@ -30,6 +30,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * Alpha 58, Windows 95/98 step 1: what DBGL is given as the source of a setup of Windows 95, 98 or 98 Second Edition - a
@@ -591,6 +592,64 @@ public final class Win9xSetup {
 	/** the script DBGL has DOSBox-X write for the setup started from its DOS (not MSBATCH.INF: that name is the one of the CD) */
 	private static final String SCRIPT = "dbgl.inf";
 	private static final List<String> SCRIPT_LINES = List.of("Express=1", "InstallType=0", "EBD=0", "ChangeDir=0", "PenWinWarning=0", "Uninstall=0", "ShowEula=0", "[Network]", "Display=0");
+	/**
+	 * A floppy disk DBGL writes for one setup when a name or a product key was typed in (alpha 58): the script with them is
+	 * handed over on it, so that the key stands neither in the profile nor in the settings of DBGL. DOSBox-X copies the
+	 * script to the files of the setup on drive C; DBGL deletes the floppy disk once Windows is on the hard disk.
+	 */
+	public static final String SCRIPT_FLOPPY = "base-s.img";
+
+	/** a product key as typed: its letters, digits and hyphens in capitals; for Windows 98 and later in its five groups of five */
+	public static String productKey(Edition edition, String typed) {
+		String key = StringUtils.defaultString(typed).toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9-]", "");
+		if (edition == Edition.WINDOWS_95)
+			return key.replaceAll("^-+|-+$", "");
+		String plain = key.replace("-", "");
+		plain = plain.substring(0, Math.min(25, plain.length()));
+		return String.join("-", plain.split("(?<=\\G.{5})"));
+	}
+
+	public static boolean hasScriptEntries(String name, String org, String key) {
+		return StringUtils.isNotBlank(name) || StringUtils.isNotBlank(org) || StringUtils.isNotBlank(key);
+	}
+
+	private static String scriptValue(String text) {
+		return "\"" + StringUtils.normalizeSpace(StringUtils.defaultString(text).replace("\"", "")) + "\"";
+	}
+
+	/**
+	 * The script for the setup with what was typed in: the entries of {@link #SCRIPT_LINES}, the product key under the name
+	 * its Windows knows (ProductID: Windows 95, ProductKey: later ones), the name and the company. The page that asks for
+	 * the name is left out only with a name given. Whether a setup takes the key from here depends on the CD (said of OEM
+	 * keys of Windows 95 that it does not): it asks then.
+	 */
+	public static String scriptText(Source source, String name, String org, String key) {
+		List<String> lines = new java.util.ArrayList<>(List.of("[Setup]"));
+		int network = SCRIPT_LINES.indexOf("[Network]");
+		lines.addAll(SCRIPT_LINES.subList(0, network));
+		String k = productKey(source.edition(), key);
+		if (!k.isEmpty())
+			lines.add(source.edition() == Edition.WINDOWS_95 ? "ProductID=" + k: "ProductKey=\"" + k + "\"");
+		if (StringUtils.isNotBlank(name) || StringUtils.isNotBlank(org)) {
+			lines.add("[NameAndOrg]");
+			if (StringUtils.isNotBlank(name))
+				lines.add("Name=" + scriptValue(name));
+			if (StringUtils.isNotBlank(org))
+				lines.add("Org=" + scriptValue(org));
+			if (StringUtils.isNotBlank(name))
+				lines.add("Display=0");
+		}
+		lines.addAll(SCRIPT_LINES.subList(network, SCRIPT_LINES.size()));
+		lines.add("");
+		return String.join("\r\n", lines);
+	}
+
+	/** the floppy disk with that script, in the characters of the Windows of the CD */
+	public static void writeScriptFloppy(File floppy, Source source, String name, String org, String key) throws IOException {
+		Map<String, byte[]> files = new java.util.LinkedHashMap<>();
+		files.put(SCRIPT.toUpperCase(Locale.ROOT), scriptText(source, name, org, key).getBytes(Win9xStart.charset(source.language())));
+		java.nio.file.Files.write(floppy.toPath(), FloppyWriter.fat12(files, "DBGL"));
+	}
 
 	/**
 	 * {@link #installLines()} for a CD that does not start the computer by itself. In both ways DOSBox-X first copies the files
@@ -604,6 +663,11 @@ public final class Win9xSetup {
 	 *                   does not run there), as a compact installation - see below
 	 */
 	public static List<String> installLines(Source source, File bootFloppy) {
+		return installLines(source, bootFloppy, null);
+	}
+
+	/** @param scriptFloppy the floppy disk with the script of the setup (without a boot floppy only), null: the script is written by DOSBox-X */
+	public static List<String> installLines(Source source, File bootFloppy, File scriptFloppy) {
 		if (!Boolean.FALSE.equals(source.bootable()))
 			return installLines();
 		String disk = "c:\\" + diskFolder(source).toLowerCase(Locale.ROOT), from = "d:\\" + source.folder().replace('/', '\\').toLowerCase(Locale.ROOT);
@@ -619,9 +683,16 @@ public final class Win9xSetup {
 			// of the folder, no startup disk, no pages for the network. The name and the product key it goes on asking for
 			// (a key is nothing DBGL holds); entries a Windows does not know it leaves out
 			String script = disk + "\\" + SCRIPT;
-			lines.add("echo [Setup]> " + script);
-			for (String entry: SCRIPT_LINES)
-				lines.add("echo " + entry + ">> " + script);
+			if (scriptFloppy != null) {
+				// with a name or a key: the script comes from a floppy disk of DBGL, once (see SCRIPT_FLOPPY)
+				String a = "a:\\" + SCRIPT;
+				lines.addAll(List.of("if not exist " + script + " imgmount a \"" + scriptFloppy.getAbsolutePath() + "\" -t floppy", "if not exist " + script + " copy " + a + " " + script,
+					"if exist " + a + " imgmount -u a"));
+			} else {
+				lines.add("echo [Setup]> " + script);
+				for (String entry: SCRIPT_LINES)
+					lines.add("echo " + entry + ">> " + script);
+			}
 			lines.addAll(List.of("c:", "cd \\" + diskFolder(source).toLowerCase(Locale.ROOT),
 				org.apache.commons.lang3.StringUtils.defaultIfBlank(source.program(), "SETUP.EXE").toLowerCase(Locale.ROOT).replace(".exe", "") + " /is " + script));
 		}

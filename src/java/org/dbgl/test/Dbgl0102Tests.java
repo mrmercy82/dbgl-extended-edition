@@ -4800,6 +4800,26 @@ public class Dbgl0102Tests {
 				"echo [Network]>> c:\\win98\\dbgl.inf", "echo Display=0>> c:\\win98\\dbgl.inf", "c:", "cd \\win98", "setup /is c:\\win98\\dbgl.inf", ":dbglhd"),
 				byDos.subList(7, byDos.size()));
 			assertEquals(byFloppy.subList(0, 7), byDos.subList(0, 7));
+			// a name or a product key typed in: the script comes from a floppy disk of DBGL, nothing of it stands in the profile
+			File scriptFloppy = new File(dir, "base-s.img");
+			List<String> byScript = org.dbgl.util.Win9xSetup.installLines(nb, null, scriptFloppy);
+			assertEquals(List.of("if not exist c:\\win98\\dbgl.inf imgmount a \"" + scriptFloppy.getAbsolutePath() + "\" -t floppy", "if not exist c:\\win98\\dbgl.inf copy a:\\dbgl.inf c:\\win98\\dbgl.inf",
+				"if exist a:\\dbgl.inf imgmount -u a", "c:", "cd \\win98", "setup /is c:\\win98\\dbgl.inf", ":dbglhd"), byScript.subList(7, byScript.size()));
+			assertFalse(String.join("\n", byScript).contains("TEST1"));
+			String keyed = org.dbgl.util.Win9xSetup.scriptText(nb, " Ann  \"Lee\" ", "", "test1test2test3test4test5");
+			assertEquals("[Setup]\r\nExpress=1\r\nInstallType=0\r\nEBD=0\r\nChangeDir=0\r\nPenWinWarning=0\r\nUninstall=0\r\nShowEula=0\r\nProductKey=\"TEST1-TEST2-TEST3-TEST4-TEST5\"\r\n"
+					+ "[NameAndOrg]\r\nName=\"Ann Lee\"\r\nDisplay=0\r\n[Network]\r\nDisplay=0\r\n", keyed);
+			// only a company: the page of the name stays; no key: no entry for it
+			String company = org.dbgl.util.Win9xSetup.scriptText(nb, "", "Lee Ltd", " ");
+			assertTrue(company, company.contains("[NameAndOrg]\r\nOrg=\"Lee Ltd\"\r\n[Network]") && !company.contains("Product"));
+			assertEquals("TEST1-TEST2-TE", org.dbgl.util.Win9xSetup.productKey(org.dbgl.util.Win9xSetup.Edition.WINDOWS_98_SE, "test1-test2te"));
+			assertEquals("12345-OEM-0000007-12345", org.dbgl.util.Win9xSetup.productKey(org.dbgl.util.Win9xSetup.Edition.WINDOWS_95, " 12345-oem-0000007-12345 "));
+			assertEquals("", org.dbgl.util.Win9xSetup.productKey(org.dbgl.util.Win9xSetup.Edition.WINDOWS_98, null));
+			assertFalse(org.dbgl.util.Win9xSetup.hasScriptEntries("", " ", null));
+			org.dbgl.util.Win9xSetup.writeScriptFloppy(scriptFloppy, nb, "Ann", "", "");
+			assertEquals(1474560L, scriptFloppy.length());
+			assertTrue(new String(Files.readAllBytes(scriptFloppy.toPath()), StandardCharsets.ISO_8859_1).contains("Name=\"Ann\"\r\nDisplay=0"));
+			scriptFloppy.delete();
 			// a Spanish Windows 95, its files at the top of the CD: its own name of the setup, its own folder on drive C
 			onCd.clear();
 			for (String n: List.of("INSTALAR.EXE", "OEMSETUP.EXE", "PRECOPY1.CAB", "WIN95_02.CAB"))

@@ -33,6 +33,11 @@ New
   a single "DBGLSET". A program for DOS chosen as the start program is no
   longer started by DBGL, which puts a shortcut to it onto the desktop of
   that Windows instead (the MS-DOS mode did not get along with the start).
+- Set up Windows 95/98, a CD that does not boot and no boot floppy: the
+  setup asks as little as it can (type of installation, folder, startup
+  disk and network are given). Name, company and product key can be typed
+  into the window beforehand; DBGL hands them to the setup and does not
+  store the product key.
 - Add Windows 95/98 game (Profiles, Import): creates a hard disk file of its
   own for a game on a Windows set up this way, holding only the differences
   to that Windows (VHDMAKE of DOSBox-X), and the profile with the CD of the
