@@ -4793,19 +4793,19 @@ public class Dbgl0102Tests {
 			assertFalse(org.dbgl.util.Win9xSetup.isBootFloppy(null));
 			List<String> byFloppy = org.dbgl.util.Win9xSetup.installLines(nb, boot);
 			assertEquals(List.of("if exist c:\\command.com goto dbglhd", "if exist c:\\io.sys goto dbglhd", "if exist c:\\windows\\win.com goto dbglhd", "if exist c:\\win98\\precopy1.cab goto dbglcopied",
-				"md c:\\win98", "copy d:\\win98\\*.* c:\\win98", "if exist c:\\win98\\precopy1.cab goto dbglcopied", "echo.",
+				"md c:\\win98", "copy d:\\win98\\*.* c:\\win98", "if exist c:\\win98\\precopy1.cab goto dbglcopied", "echo.", "dir d:\\ /w",
 				"echo DBGL: The files of the setup could not be copied from the CD (d:\\win98\\).", "echo DBGL: Nothing was installed. DOSBox-X closes after a key.", "pause", "exit", ":dbglcopied", "imgmount a \"" + boot.getAbsolutePath() + "\" -t floppy", "boot a:", ":dbglhd"), byFloppy);
 			List<String> byDos = org.dbgl.util.Win9xSetup.installLines(nb, null);
 			assertEquals(List.of("echo [Setup]> c:\\win98\\dbgl.inf", "echo Express=1>> c:\\win98\\dbgl.inf", "echo InstallType=0>> c:\\win98\\dbgl.inf", "echo EBD=0>> c:\\win98\\dbgl.inf",
 				"echo ChangeDir=0>> c:\\win98\\dbgl.inf", "echo PenWinWarning=0>> c:\\win98\\dbgl.inf", "echo Uninstall=0>> c:\\win98\\dbgl.inf", "echo ShowEula=0>> c:\\win98\\dbgl.inf",
 				"echo [Network]>> c:\\win98\\dbgl.inf", "echo Display=0>> c:\\win98\\dbgl.inf", "c:", "cd \\win98", "setup /is c:\\win98\\dbgl.inf", ":dbglhd"),
-				byDos.subList(13, byDos.size()));
-			assertEquals(byFloppy.subList(0, 13), byDos.subList(0, 13));
+				byDos.subList(14, byDos.size()));
+			assertEquals(byFloppy.subList(0, 14), byDos.subList(0, 14));
 			// a name or a product key typed in: the script comes from a floppy disk of DBGL, nothing of it stands in the profile
 			File scriptFloppy = new File(dir, "base-s.img");
 			List<String> byScript = org.dbgl.util.Win9xSetup.installLines(nb, null, scriptFloppy);
 			assertEquals(List.of("if not exist c:\\win98\\dbgl.inf imgmount a \"" + scriptFloppy.getAbsolutePath() + "\" -t floppy", "if not exist c:\\win98\\dbgl.inf copy a:\\dbgl.inf c:\\win98\\dbgl.inf",
-				"if exist a:\\dbgl.inf imgmount -u a", "c:", "cd \\win98", "setup /is c:\\win98\\dbgl.inf", ":dbglhd"), byScript.subList(13, byScript.size()));
+				"if exist a:\\dbgl.inf imgmount -u a", "c:", "cd \\win98", "setup /is c:\\win98\\dbgl.inf", ":dbglhd"), byScript.subList(14, byScript.size()));
 			assertFalse(String.join("\n", byScript).contains("TEST1"));
 			String keyed = org.dbgl.util.Win9xSetup.scriptText(nb, " Ann  \"Lee\" ", "", "test1test2test3test4test5");
 			assertEquals("[Setup]\r\nExpress=1\r\nInstallType=0\r\nEBD=0\r\nChangeDir=0\r\nPenWinWarning=0\r\nUninstall=0\r\nShowEula=0\r\nProductKey=\"TEST1-TEST2-TEST3-TEST4-TEST5\"\r\n"
