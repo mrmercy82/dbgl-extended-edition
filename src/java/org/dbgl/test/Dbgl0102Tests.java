@@ -4193,12 +4193,12 @@ public class Dbgl0102Tests {
 			assertFalse(org.dbgl.util.Win9xStart.setupBatch("Done.").contains("ExitWindows"));
 			assertTrue(setBat, setBat.contains("echo [HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Run]>> %windir%\\dbgl.reg"));
 			// the batch file that starts the game: the short names where the hard disk file tells them, else the long ones in quotes
-			assertEquals("@echo off\r\nrem DBGL: starts the game of this profile. Written anew at each start.\r\nstart /w C:\\WINDOWS\\STARTM~1\\GAME.LNK\r\n",
+			assertEquals("@echo off\r\nrem DBGL: starts the game of this profile. Written anew at each start.\r\nstart C:\\WINDOWS\\STARTM~1\\GAME.LNK\r\nchoice /c:y /t:y,5 /n > nul\r\n",
 				org.dbgl.util.Win9xStart.runBatch("C:\\WINDOWS\\Startmen\u00fc\\Game.lnk", "C:\\WINDOWS\\STARTM~1\\GAME.LNK"));
-			assertTrue(org.dbgl.util.Win9xStart.runBatch("C:\\WINDOWS\\Startmen\u00fc\\My Game.lnk", null).endsWith("\r\nstart /w \"C:\\WINDOWS\\Startmen\u00fc\\My Game.lnk\"\r\n"));
-			assertTrue(org.dbgl.util.Win9xStart.runBatch("C:\\GAMES\\My Game\\GO.EXE", "C:\\GAMES\\MYGAME~1\\GO.EXE").endsWith("\r\nC:\r\ncd \\GAMES\\MYGAME~1\r\nstart /w GO.EXE\r\n"));
-			assertTrue(org.dbgl.util.Win9xStart.runBatch("C:\\GO.BAT", "C:\\GO.BAT").endsWith("\r\nC:\r\ncd \\\r\nstart /w GO.BAT\r\n"));
-			assertTrue(org.dbgl.util.Win9xStart.runBatch("C:\\GAMES\\My Game\\GO.EXE", null).endsWith("\r\nC:\r\ncd \"\\GAMES\\My Game\"\r\nstart /w \"GO.EXE\"\r\n"));
+			assertTrue(org.dbgl.util.Win9xStart.runBatch("C:\\WINDOWS\\Startmen\u00fc\\My Game.lnk", null).endsWith("\r\nstart \"C:\\WINDOWS\\Startmen\u00fc\\My Game.lnk\"\r\nchoice /c:y /t:y,5 /n > nul\r\n"));
+			assertTrue(org.dbgl.util.Win9xStart.runBatch("C:\\GAMES\\My Game\\GO.EXE", "C:\\GAMES\\MYGAME~1\\GO.EXE").endsWith("\r\nC:\r\ncd \\GAMES\\MYGAME~1\r\nstart GO.EXE\r\nchoice /c:y /t:y,5 /n > nul\r\n"));
+			assertTrue(org.dbgl.util.Win9xStart.runBatch("C:\\GO.BAT", "C:\\GO.BAT").endsWith("\r\nC:\r\ncd \\\r\nstart GO.BAT\r\nchoice /c:y /t:y,5 /n > nul\r\n"));
+			assertTrue(org.dbgl.util.Win9xStart.runBatch("C:\\GAMES\\My Game\\GO.EXE", null).endsWith("\r\nC:\r\ncd \"\\GAMES\\My Game\"\r\nstart \"GO.EXE\"\r\nchoice /c:y /t:y,5 /n > nul\r\n"));
 			assertNull(org.dbgl.util.Win9xStart.shortPath(null, "C:\\X"));
 			assertEquals("IBM850", org.dbgl.util.Win9xStart.oemCharset("de").name());
 			assertEquals("IBM852", org.dbgl.util.Win9xStart.oemCharset("pl").name());
