@@ -449,9 +449,14 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		if (chosenFloppy != null) {
 			Win9xSetup.Floppy is = floppyIs(chosenFloppy);
 			String tongue = language(is.language());
-			if (is.system() && !is.name().isEmpty())
-				floppyTold = tongue.isEmpty() ? text_.get("dialog.win3setup.foundwindowsonly", new Object[] {is.name()})
-						: text_.get("dialog.win3setup.foundwindowslang", new Object[] {is.name(), tongue});
+			if (is.system() && !is.name().isEmpty()) {
+				String what = text_.get("dialog.win9xsetup.floppyof", new Object[] {is.name()}); // "boot floppy of Windows 98"
+				floppyTold = tongue.isEmpty() ? text_.get("dialog.win3setup.foundwindowsonly", new Object[] {what})
+						: text_.get("dialog.win3setup.foundwindowslang", new Object[] {what, tongue});
+			}
+			// kept as soon as it is known to be one, like the source: the window opens with it the next time
+			if (Win9xSetup.isBootFloppy(chosenFloppy) && (is.system() || !is.readable()))
+				settings_.setValue("gui", SETTING_FLOPPY, chosenFloppy.getPath());
 		}
 		floppyFound_.setText(floppyTold);
 		for (Label l: new Label[] {floppySpacer_, floppyFound_}) {

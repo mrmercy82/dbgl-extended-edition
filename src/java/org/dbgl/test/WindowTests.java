@@ -1,0 +1,337 @@
+/*
+ *  Copyright (C) 2026  mrmercy82 (DBGL Extended Edition, written with the help of AI)
+ *  Part of a modified version of DBGL, Copyright (C) 2006-2025  Ronald Blankendaal
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ */
+package org.dbgl.test;
+
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import java.util.zip.ZipFile;
+import org.dbgl.model.aggregate.DosboxVersion;
+import org.dbgl.model.aggregate.Profile;
+import org.dbgl.model.factory.DosboxVersionFactory;
+import org.dbgl.model.factory.ProfileFactory;
+import org.dbgl.model.repository.DosboxVersionRepository;
+import org.dbgl.model.repository.ProfileRepository;
+import org.dbgl.service.FileLocationService;
+import org.dbgl.service.SettingsService;
+import org.dbgl.service.TextService;
+import org.dbgl.util.PortableExport;
+import org.dbgl.util.Win9xExchange;
+import org.dbgl.util.Win9xSetup;
+import org.dbgl.util.Win9xStart;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.custom.StyledText;
+import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Menu;
+import org.eclipse.swt.widgets.MenuItem;
+import org.eclipse.swt.widgets.Shell;
+
+
+/**
+ * alpha 58: checks that need all of DBGL - its database, its folders, its windows - and so are no unit tests: the export
+ * for a USB stick from the first profile to the ZIP file, and windows opened and read (which controls they have, what
+ * they say). Started in an empty folder, which becomes a DBGL of its own ("tools/battery.py" does that, with a screen
+ * of xvfb where there is none). Prints a line per check and ends with 0 if all are right.
+ */
+public final class WindowTests {
+
+	private static final List<String> failed_ = new ArrayList<>();
+	private static int checks_;
+
+	private WindowTests() {
+	}
+
+	private static void check(String what, boolean right) {
+		checks_++;
+		System.out.println((right ? "  ok      ": "  WRONG   ") + what);
+		if (!right)
+			failed_.add(what);
+	}
+
+	private static String text(String key) {
+		return TextService.getInstance().get(key);
+	}
+
+	/** a file with the footer of a VHD of that type (2: fixed, 4: differences) */
+	private static void vhd(File file, int type) throws java.io.IOException {
+		byte[] image = new byte[4096 + 512];
+		System.arraycopy("conectix".getBytes(StandardCharsets.US_ASCII), 0, image, 4096, 8);
+		image[4096 + 63] = (byte)type;
+		Files.createDirectories(file.getParentFile().toPath());
+		Files.write(file.toPath(), image);
+	}
+
+	private static void all(Control c, List<Control> into) {
+		into.add(c);
+		if (c instanceof Composite p)
+			for (Control k: p.getChildren())
+				all(k, into);
+	}
+
+	/** every text a window shows: of its labels, its texts with lists and its buttons */
+	private static List<String> texts(Shell shell) {
+		List<Control> controls = new ArrayList<>();
+		all(shell, controls);
+		List<String> result = new ArrayList<>();
+		for (Control c: controls) {
+			if (!c.isVisible())
+				continue;
+			if (c instanceof Label l)
+				result.add(l.getText());
+			else if (c instanceof StyledText s)
+				result.add(s.getText());
+			else if (c instanceof Button b)
+				result.add(b.getText());
+		}
+		return result;
+	}
+
+	/** opens a window (the call does not come back before it is closed), has it looked at once it is there, and closes it */
+	private static void window(String name, Shell parent, Runnable open, Consumer<Shell> look) {
+		Display display = parent.getDisplay();
+		boolean[] seen = {false}, over = {false};
+		Runnable[] poll = new Runnable[1];
+		int[] tries = {0};
+		poll[0] = () -> {
+			if (over[0]) // the window did not open, and the next one is on its way: not that one
+				return;
+			Shell found = null;
+			for (Shell s: display.getShells())
+				if ((s != parent) && !s.isDisposed() && s.isVisible())
+					found = s;
+			if ((found == null) && (tries[0]++ < 40)) {
+				display.timerExec(250, poll[0]);
+				return;
+			}
+			if (found != null) {
+				seen[0] = true;
+				try {
+					look.accept(found);
+				} catch (RuntimeException e) {
+					check(name + ": " + e, false);
+				}
+				for (Shell s: display.getShells())
+					if ((s != parent) && !s.isDisposed())
+						s.close();
+			}
+		};
+		display.timerExec(1500, poll[0]);
+		try {
+			open.run();
+		} catch (RuntimeException e) {
+			check(name + ": " + e, false);
+		}
+		over[0] = true;
+		check(name + ": the window opened", seen[0]);
+	}
+
+	public static void main(String[] args) throws Exception {
+		// a window that asks something nobody answers must not keep the run from ending
+		Thread watch = new Thread(() -> {
+			try {
+				Thread.sleep(240000);
+			} catch (InterruptedException e) {
+				return;
+			}
+			System.out.println("WINDOW TESTS FAILED (no end after 4 minutes; so far wrong: " + failed_ + ")");
+			Runtime.getRuntime().halt(3);
+		});
+		watch.setDaemon(true);
+		watch.start();
+		File here = new File(".").getCanonicalFile();
+		String[] there = here.list();
+		if ((there != null) && (there.length > 0) && !Set.of(args).contains("--here")) {
+			System.out.println("WindowTests: start in an empty folder (it becomes a DBGL of its own); this one is not empty: " + here);
+			System.exit(2);
+		}
+		// what makes the folder a DBGL: its program (as far as the stick takes it along)
+		Files.write(new File(here, "dbgl.jar").toPath(), new byte[] {1});
+		Files.createDirectories(new File(here, "lib").toPath());
+		Files.write(new File(here, "lib/program.jar").toPath(), new byte[] {1});
+		File dbx = new File(here, "DOSBox-X");
+		Files.createDirectories(dbx.toPath());
+		Files.writeString(new File(dbx, "dosbox-x.conf").toPath(), "[sdl]\noutput=surface\n[dosbox]\nmemsize=16\n[cpu]\ncore=auto\n[autoexec]\n");
+		Files.write(new File(dbx, "dosbox-x").toPath(), new byte[] {1});
+
+		Display display = Display.getDefault();
+		Shell parent = new Shell(display);
+		parent.setSize(300, 200);
+		parent.open();
+		File dosroot = FileLocationService.getInstance().getDosroot();
+		Files.createDirectories(dosroot.toPath());
+		DosboxVersion x = new DosboxVersionRepository().add(DosboxVersionFactory.create("DOSBox-X", SettingsService.DOSBOX_X_DOSBOX_FAM.title_, "2026.12.01", true, true, false,
+			new java.util.LinkedHashMap<>(), "DOSBox-X", "", "", "DOSBox-X/dosbox-x.conf"));
+		x.resetAndLoadConfiguration();
+		List<DosboxVersion> versions = List.of(x);
+
+		// a Windows 98 with two games; the second one has a CD image that lies in the folder above this DBGL
+		File windows = new File(new File(dosroot, Win9xSetup.FOLDER), "WIN98"), base = new File(windows, Win9xSetup.BASE);
+		File game = new File(windows, "game.vhd"), second = new File(windows, "second.vhd");
+		vhd(base, 2);
+		vhd(game, 4);
+		vhd(second, 4);
+		Files.writeString(new File(windows, Win9xSetup.CHECKSUM).toPath(), "0  base.vhd\n");
+		Win9xExchange.createEmpty(Win9xExchange.of(game));
+		File above = new File(here.getParentFile(), "above.iso");
+		Files.write(above.toPath(), new byte[2048 * 20]);
+		Profile ofGame = profile(x, "A game", game, null), ofSecond = profile(x, "A second game", second, above);
+
+		System.out.println("1 stick");
+		File zip = new File(here.getParentFile(), "stick.zip");
+		List<Profile> allProfiles = new ProfileRepository().list("", "", versions);
+		PortableExport.Result result = new PortableExport(new PortableExport.Options(List.of(profileOf(allProfiles, ofGame)), allProfiles, zip, false), (done, total, what) -> {
+		}, () -> false).run();
+		Set<String> names = new TreeSet<>();
+		try (ZipFile z = new ZipFile(zip)) {
+			z.stream().forEach(e -> names.add(e.getName()));
+		}
+		String root = "DBGL/", w = root + "dosroot/" + Win9xSetup.FOLDER + "/WIN98/";
+		check("the program goes along, also with an image in the folder above DBGL", names.contains(root + "dbgl.jar") && names.contains(root + "lib/program.jar"));
+		check("the DOSBox version of the game goes along", names.stream().anyMatch(n -> n.endsWith("/dosbox-x.conf")));
+		check("the hard disk file of the game", names.contains(w + "game.vhd"));
+		check("the Windows it is built on, with its checksum", names.contains(w + Win9xSetup.BASE) && names.contains(w + Win9xSetup.CHECKSUM));
+		check("its exchange drive and its floppy disk", names.contains(w + Win9xExchange.of(game).getName()) && names.contains(w + Win9xStart.floppyOf(game).getName()));
+		check("not the other game, not its CD image", names.stream().noneMatch(n -> n.endsWith("second.vhd") || n.endsWith("above.iso")));
+		check("nothing of the game noted as not taken: " + result.notes(), result.notes().stream().noneMatch(n -> n.contains("WIN98")));
+		check("the database and the mark of a portable DBGL", names.contains(root + "portable") && names.stream().anyMatch(n -> n.startsWith(root + "db/")));
+
+		System.out.println("2 delete a profile");
+		Profile original = profileOf(new ProfileRepository().list("", "", versions), ofGame);
+		original.resetAndLoadConfiguration(); // as "Duplicate" of the main window does
+		Profile copy = new ProfileRepository().duplicate(original);
+		check("the copy uses the same hard disk file", game.getCanonicalFile().equals(Win9xSetup.canonical(Win9xSetup.gameOf(profileOf(new ProfileRepository().list("", "", versions), copy)))));
+		String gameChoice = text("dialog.deleteprofiles.confirm.removewin9xgame"), keptLine = text("dialog.deleteprofiles.sharedkept");
+		String keptStart = keptLine.substring(0, keptLine.indexOf('\n') < 0 ? keptLine.indexOf("{0}"): keptLine.indexOf('\n')).strip();
+		Supplier<List<Profile>> now = () -> {
+			try {
+				return new ProfileRepository().list("", "", versions);
+			} catch (java.sql.SQLException e) {
+				throw new IllegalStateException(e);
+			}
+		};
+		window("delete the original of a copied profile", parent, () -> new org.dbgl.gui.dialog.DeleteProfilesDialog(parent, List.of(profileOf(now.get(), ofGame))).open(), shell -> {
+			List<String> shown = texts(shell);
+			check("its hard disk file is not offered (the copy uses it)", shown.stream().noneMatch(t -> t.startsWith(gameChoice)));
+			check("the window says what is kept, with the file and the profile", shown.stream().anyMatch(t -> t.startsWith(keptStart) && t.contains("game.vhd") && t.contains(copy.getTitle())));
+			Control focus = shell.getDisplay().getFocusControl();
+			if (focus != null) // (a screen without a window manager gives no focus)
+				check("OK has the focus", (focus instanceof Button b) && b.getText().equals(text("button.ok")));
+		});
+		window("delete the original and its copy", parent, () -> new org.dbgl.gui.dialog.DeleteProfilesDialog(parent, List.of(profileOf(now.get(), ofGame), profileOf(now.get(), copy))).open(),
+			shell -> {
+				List<String> shown = texts(shell);
+				check("the hard disk file is offered: nobody else uses it", shown.stream().anyMatch(t -> t.startsWith(gameChoice)));
+				check("nothing is said to be kept", shown.stream().noneMatch(t -> t.startsWith(keptStart)));
+			});
+		window("delete a profile without files of its own kind", parent, () -> new org.dbgl.gui.dialog.DeleteProfilesDialog(parent, List.of(profileOf(now.get(), ofSecond))).open(), shell -> {
+			List<Control> controls = new ArrayList<>();
+			all(shell, controls);
+			String mapper = text("dialog.deleteprofiles.confirm.removemapperfile");
+			for (int i = 1; i < controls.size(); i++)
+				if ((controls.get(i - 1) instanceof Label l) && l.getText().startsWith(mapper) && (controls.get(i) instanceof Button b))
+					check("the mapper file is greyed out and not ticked", !b.getEnabled() && !b.getSelection());
+		});
+
+		System.out.println("3 set up Windows 95/98");
+		File cd = new File(here.getParentFile(), "cd"), setup = new File(cd, "WIN98");
+		Files.createDirectories(setup.toPath());
+		for (String name: new String[] {"PRECOPY1.CAB", "WIN98_21.CAB", "SETUP.EXE"})
+			Files.write(new File(setup, name).toPath(), new byte[] {1});
+		SettingsService.getInstance().setValue("gui", "win9xsetup", cd.getPath());
+		String found = text("dialog.win3setup.foundwindowsonly");
+		String foundStart = found.substring(0, found.indexOf("{0}"));
+		window("set up Windows 95/98 with a source in its field", parent, () -> new org.dbgl.gui.dialog.Win9xSetupDialog(parent, versions).open(), shell -> {
+			List<String> shown = texts(shell);
+			check("what was found shows at once: " + shown.stream().filter(t -> t.startsWith(foundStart)).findFirst().orElse("-"),
+				shown.stream().anyMatch(t -> t.startsWith(foundStart) && t.contains("Windows 98")));
+			List<Control> controls = new ArrayList<>();
+			all(shell, controls);
+			int title = -1, floppy = -1;
+			for (int i = 0; i < controls.size(); i++)
+				if (controls.get(i) instanceof Label l) {
+					if (l.getText().equals(text("dialog.win3shared.gametitle")))
+						title = i;
+					else if (l.getText().equals(text("dialog.win9xsetup.bootfloppy")))
+						floppy = i;
+				}
+			check("the title stands above the boot floppy", (title >= 0) && (floppy > title));
+		});
+
+		System.out.println("4 add a Windows 95/98 game, add a Windows 3.x game");
+		window("add a Windows 95/98 game", parent, () -> new org.dbgl.gui.dialog.Win9xGameDialog(parent, versions, null).open(), shell -> {
+			check("its title is that of its entry", (shell.getText() + "...").equals(text("dialog.main.menu.win9xgame")));
+			List<Control> controls = new ArrayList<>();
+			all(shell, controls);
+			check("the Windows that is there can be chosen",
+				controls.stream().anyMatch(c -> (c instanceof org.eclipse.swt.widgets.Combo combo) && java.util.Arrays.stream(combo.getItems()).anyMatch(i -> i.contains("WIN98"))));
+		});
+
+		window("add a Windows 3.x game", parent, () -> new org.dbgl.gui.dialog.Win3SharedDialog(parent, versions).open(),
+			shell -> check("its title is that of its entry", (shell.getText() + "...").equals(text("dialog.main.menu.win3shared"))));
+
+		System.out.println("5 the menus of the main window");
+		window("main window", parent, () -> new org.dbgl.gui.dialog.MainWindow().open(), shell -> {
+			Menu bar = shell.getMenuBar();
+			MenuItem integration = null;
+			if (bar != null)
+				for (MenuItem top: bar.getItems())
+					if (top.getMenu() != null)
+						for (MenuItem item: top.getMenu().getItems())
+							if (item.getText().equals(text("dialog.main.menu.windowssub")))
+								integration = item;
+			check("the profiles menu has \"" + text("dialog.main.menu.windowssub") + "\"", (integration != null) && (integration.getMenu() != null));
+			if ((integration != null) && (integration.getMenu() != null)) {
+				List<String> entries = new ArrayList<>();
+				for (MenuItem item: integration.getMenu().getItems())
+					entries.add((item.getStyle() & SWT.SEPARATOR) != 0 ? "-": item.getText());
+				check("its entries in their order: " + entries, entries.equals(List.of(text("dialog.main.menu.win3shared"), text("dialog.main.menu.win9xgame"), "-",
+					text("dialog.main.menu.win3setup"), text("dialog.main.menu.win9xsetup"))));
+			}
+		});
+
+		System.out.println(failed_.isEmpty() ? "WINDOW TESTS OK (" + checks_ + " checks)": "WINDOW TESTS FAILED (" + failed_.size() + " of " + checks_ + "): " + failed_);
+		System.exit(failed_.isEmpty() ? 0: 1);
+	}
+
+	private static Profile profileOf(List<Profile> all, Profile wanted) {
+		return all.stream().filter(p -> p.getId() == wanted.getId()).findFirst().orElseThrow();
+	}
+
+	/** the profile of a game on a Windows 95/98 as "Add Windows 95/98 game" makes it */
+	private static Profile profile(DosboxVersion x, String title, File game, File cd) throws Exception {
+		File dosroot = FileLocationService.getInstance().getDosroot();
+		Profile p = ProfileFactory.create(x, (org.dbgl.model.aggregate.Template)null);
+		p.setTitle(title);
+		p.getConfiguration().getAutoexec().load(
+			Win9xSetup.profileLines(org.dbgl.util.FilesUtils.makeRelativeTo(dosroot, game).getPath(), cd == null ? List.of(): List.of(cd.getAbsolutePath())), null, null);
+		Win9xStart.writeFloppy(game, null, "en", Win9xStart.texts("en"));
+		p.getConfiguration().getAutoexec().addMount(Win9xStart.mountLine(org.dbgl.util.FilesUtils.makeRelativeTo(dosroot, Win9xStart.floppyOf(game)).getPath()));
+		return new ProfileRepository().add(p);
+	}
+}
