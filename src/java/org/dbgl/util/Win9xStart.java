@@ -207,7 +207,13 @@ public final class Win9xStart {
 			// accessories has a short name ScanDisk objects to and cannot be opened ("ZUBEH?R", a German Windows 98 SE; none in a
 			// Greek and a Hungarian one, whose folders have English names). ScanDisk puts that right without a question when
 			// started like this (2026-12-24); what the setup left of its own name for that folder goes if nothing is in it
-			"If f.FileExists(\"" + SCRIPT_95 + "\") Or f.FileExists(\"" + SCRIPT_98 + "\") Then", "s.Run \"scandskw.exe c: /n\", 1, True", "On Error Resume Next",
+			"If f.FileExists(\"" + SCRIPT_95 + "\") Or f.FileExists(\"" + SCRIPT_98 + "\") Then", // ("/n" alone starts and ends ScanDisk but does not keep it from asking what to do with a fault: that is its check box
+			// "Automatically fix errors", kept in the registry - b1 03 00 00 without, b1 02 00 00 with the check mark, read in a
+			// German Windows 98 SE, 2026-12-25. The script clears that bit for its run and puts back what was there; where
+			// ScanDisk has never run there is no value yet, and the one without the check mark is taken for it)
+			"k = \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Applets\\Check Drive\\Settings\"", "n = &H3B1", "On Error Resume Next", "a = s.RegRead(k)",
+			"If Err.Number = 0 Then If a(3) < 128 Then n = a(0) + 256 * a(1) + 65536 * a(2) + 16777216 * a(3)", "Err.Clear", "s.RegWrite k, n And Not &H100, \"REG_BINARY\"", "On Error GoTo 0",
+			"s.Run \"scandskw.exe c: /n\", 1, True", "On Error Resume Next", "s.RegWrite k, n, \"REG_BINARY\"",
 			"p = s.RegRead(\"HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\ProgramFilesDir\") & \"\\!$!$!$!$.acr\"",
 			"If f.FolderExists(p) Then If f.GetFolder(p).Size = 0 Then f.DeleteFolder p, True", "On Error GoTo 0", "End If", "MsgBox " + vbs(done) + ", 64, \"DBGL\"", "");
 	}

@@ -4162,7 +4162,8 @@ public class Dbgl0102Tests {
 			assertTrue(set, set.contains("t.WriteLine \"If f.FileExists(\"\"A:\\DBGLRUN.VBS\"\") Then CreateObject(\"\"WScript.Shell\"\").Run \"\"wscript.exe A:\\DBGLRUN.VBS\"\", 1, False\""));
 			assertTrue(set, set.contains("s.SpecialFolders(\"Startup\") & \"\\DBGL.lnk\""));
 			assertTrue(set, set.contains("s.SpecialFolders(\"Desktop\") & \"\\\" & \"Windows  beenden\" & \".lnk\")")); // no characters a file name cannot have
-			assertTrue(set, set.contains("If f.FileExists(\"C:\\WIN95\\dbgl.inf\") Or f.FileExists(\"C:\\WIN98\\dbgl.inf\") Then\r\ns.Run \"scandskw.exe c: /n\", 1, True\r\n")
+			assertTrue(set, set.contains("If f.FileExists(\"C:\\WIN95\\dbgl.inf\") Or f.FileExists(\"C:\\WIN98\\dbgl.inf\") Then\r\nk = \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Applets\\Check Drive\\Settings\"\r\nn = &H3B1\r\n")
+					&& set.contains("s.RegWrite k, n And Not &H100, \"REG_BINARY\"\r\nOn Error GoTo 0\r\ns.Run \"scandskw.exe c: /n\", 1, True\r\nOn Error Resume Next\r\ns.RegWrite k, n, \"REG_BINARY\"\r\n")
 					&& set.contains("ProgramFilesDir\") & \"\\!$!$!$!$.acr\"\r\nIf f.FolderExists(p) Then If f.GetFolder(p).Size = 0 Then f.DeleteFolder p, True\r\nOn Error GoTo 0\r\nEnd If\r\nMsgBox "));
 			assertTrue(set, set.contains("MsgBox \"Fertig.\" & vbCrLf & \"\"\"Windows beenden\"\" liegt auf dem Desktop.\", 64, \"DBGL\""));
 			for (String line: set.split("\r\n")) // every line has its quotes in pairs
