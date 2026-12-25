@@ -17,12 +17,13 @@ Windows CD as an image and your own product key.
   - An image of the Windows CD (ISO or CUE/BIN). If the CD cannot be
     started from, DBGL asks for the image of a boot floppy of Windows 95
     or 98 (1.44 MB). Without a boot floppy DBGL starts the setup from the
-    DOS of DOSBox-X: only what is needed is set up then, the accessories
-    are added in Windows afterwards (Control Panel, Add/Remove Programs,
-    Windows Setup). This way a folder with a special character in its
-    name (in a German Windows 98 "Zubehör") may at first not open.
-    DBGLSET (see below) therefore runs ScanDisk once, which puts the
-    folder right without asking. With a boot floppy this does not happen.
+    DOS of DOSBox-X. In a German Windows the folder of the accessories
+    ("Zubehör") cannot be opened at first that way: there the setup
+    installs only what is needed, the accessories are added in Windows
+    afterwards (Control Panel, Add/Remove Programs, Windows Setup), and
+    DBGLSET (see below) runs ScanDisk once, which puts the folder right
+    without asking. In the other languages tried (Danish, Greek,
+    Hungarian, Swedish) and with a boot floppy this does not happen.
   - The product key of the CD. Windows asks for it during setup; DBGL does
     not read, store or send it.
   - About 2 GB of free space for the Windows, plus the space of the games.
@@ -30,7 +31,7 @@ Windows CD as an image and your own product key.
 
 2. SETTING UP WINDOWS
 ---------------------
-  - "Profiles", "Import", "Set up Windows 95/98...".
+  - "Profiles", "Integrate Windows 3.x/9x", "Set up Windows 95/98...".
   - Choose the CD image. DBGL shows which Windows in which language it
     found.
   - "Folder for Windows 95/98": the folder WIN9X in dosroot by default.
@@ -52,7 +53,7 @@ Windows CD as an image and your own product key.
 
 3. ADDING A GAME
 ----------------
-  - "Profiles", "Import", "Add Windows 95/98 game...".
+  - "Profiles", "Integrate Windows 3.x/9x", "Add Windows 95/98 game...".
   - Choose the Windows, give a title and the game: one or more CD images,
     a folder or a ZIP file.
   - With the first game DBGL freezes the Windows: it is write-protected and
@@ -69,9 +70,9 @@ Windows CD as an image and your own product key.
     (Windows 98). Where it is missing (Windows 95, or a Windows 98
     without its accessories), DBGLSET sets up the same with batch files:
     a DOS window then shows up briefly at each start of Windows, and
-    "Shut down Windows" on the desktop is a batch file instead of a
-    shortcut.
-  - Shut Windows down with "Shut down Windows".
+    there is no "Shut down Windows" on the desktop.
+  - Shut Windows down with "Shut down Windows", without the Scripting
+    Host by the Start menu.
 
 
 4. STARTING THE GAME

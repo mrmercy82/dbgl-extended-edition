@@ -66,7 +66,7 @@ import org.eclipse.swt.widgets.Text;
  */
 public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 
-	private static final String SETTING = "win9xsetup", SETTING_FLOPPY = "win9xsetupfloppy";
+	private static final String SETTING = "win9xsetup", SETTING_FLOPPY = "win9xsetupfloppy", BOOT_COPY = "base-b.img";
 
 	private final List<DosboxVersion> versions_; // DOSBox-X only
 	private Text source_, title_;
@@ -74,11 +74,8 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 	private org.eclipse.swt.custom.StyledText state_;
 	private Label foundLabel_, foundSpacer_, floppyLabel_;
 	private Text floppy_;
-	/** for a setup started from the DOS of DOSBox-X: what it would ask for, handed over in its script (the key is not kept) */
-	private Text name_, org_, key_;
-	private Label nameLabel_, orgLabel_, keyLabel_, keyNote_, keyNoteSpacer_;
-	private boolean formatting_;
-	private File script_;
+	/** the copy of the boot floppy DBGL starts from, in the folder of the Windows (see created) */
+	private File bootCopy_;
 	private Button floppyBrowse_;
 	/** what stands in the field of the folder for the Windows is a full path */
 	private boolean folderOk_ = true;
@@ -162,42 +159,6 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		floppy_.setText(StringUtils.defaultString(settings_.getValue("gui", SETTING_FLOPPY)));
 		floppy_.addModifyListener(e -> update());
 
-		nameLabel_ = new Label(contents_, SWT.NONE);
-		nameLabel_.setText(text_.get("dialog.win9xsetup.username"));
-		nameLabel_.setLayoutData(new GridData());
-		name_ = new Text(contents_, SWT.BORDER);
-		name_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
-		orgLabel_ = new Label(contents_, SWT.NONE);
-		orgLabel_.setText(text_.get("dialog.win9xsetup.company"));
-		orgLabel_.setLayoutData(new GridData());
-		org_ = new Text(contents_, SWT.BORDER);
-		org_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
-		keyLabel_ = new Label(contents_, SWT.NONE);
-		keyLabel_.setText(text_.get("dialog.win9xsetup.productkey"));
-		keyLabel_.setLayoutData(new GridData());
-		key_ = new Text(contents_, SWT.BORDER);
-		key_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
-		// Windows 98 and later: the hyphens of the five groups by themselves, also for a key pasted without them
-		key_.addModifyListener(e -> {
-			if (formatting_ || (found_.edition() == null) || (found_.edition() == Win9xSetup.Edition.WINDOWS_95))
-				return;
-			String typed = key_.getText(), key = Win9xSetup.productKey(found_.edition(), typed);
-			if ((typed.length() % 6 == 5) && (key.length() == typed.length()) && (key.length() < 29) && (key_.getCaretPosition() == typed.length()))
-				key += "-"; // a group is full: the hyphen before the next
-			if (!key.equals(typed) && (key_.getCaretPosition() == typed.length())) {
-				formatting_ = true;
-				key_.setText(key);
-				key_.setSelection(key.length());
-				formatting_ = false;
-			}
-		});
-		keyNoteSpacer_ = new Label(contents_, SWT.NONE);
-		keyNoteSpacer_.setLayoutData(new GridData());
-		keyNote_ = new Label(contents_, SWT.WRAP);
-		keyNote_.setText(text_.get("dialog.win9xsetup.keynote"));
-		GridData noteData = new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1);
-		noteData.widthHint = 420;
-		keyNote_.setLayoutData(noteData);
 
 		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win3shared.gametitle"));
 		title_ = new Text(contents_, SWT.BORDER);
@@ -309,6 +270,10 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		size_.addListener(SWT.Selection, e -> update());
 		update();
 		shell_.getDisplay().asyncExec(() -> { // once the window has its size
+			if (!shell_.isDisposed()) {
+				contents_.layout(true, true);
+				shell_.layout(true, true);
+			}
 			if (!shell_.isDisposed())
 				fit();
 		});
@@ -328,8 +293,8 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		String first = bootFloppy() != null ? text_.get("dialog.win9xsetup.step1.floppy", new Object[] {Win9xSetup.setupCommand(found_)}): text_.get("dialog.win9xsetup.step1.dos");
 		int at = steps.indexOf("\n1. "), end = at < 0 ? -1: steps.indexOf('\n', at + 1);
 		steps = (at < 0) || (end < 0) ? steps: steps.substring(0, at + 1) + first + steps.substring(end);
-		// from the DOS of DOSBox-X only the compact installation: what is to be added in Windows afterwards
-		return bootFloppy() != null ? steps: steps.stripTrailing() + "\n\n" + text_.get("dialog.win9xsetup.dos.later");
+		// from the DOS of DOSBox-X in some languages only the compact installation: what is to be added in Windows afterwards
+		return (bootFloppy() != null) || !Win9xSetup.compact(found_) ? steps: steps.stripTrailing() + "\n\n" + text_.get("dialog.win9xsetup.dos.later");
 	}
 
 	/** what was found, below the field of the source; with nothing to say its line takes no room */
@@ -339,6 +304,7 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 			((GridData)l.getLayoutData()).exclude = found.isEmpty();
 			l.setVisible(!found.isEmpty());
 		}
+		contents_.layout(true, true); // (also for the source the window opens with: the line had no room yet)
 	}
 
 	/** all of the window visible: it grows when its text does, never beyond the screen */
@@ -414,10 +380,8 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 				if ((floppy != null) && !Win9xSetup.isBootFloppy(floppy)) {
 					way += text_.get("dialog.win9xsetup.nofloppy", new Object[] {floppy.getPath()}) + "\n\n";
 					plain = false;
-				} else if ((floppy != null) && !Win9xSetup.isPlainPath(floppy)) {
-					way += text_.get("dialog.win9xsetup.asciifolder", new Object[] {floppy.getParent()}) + "\n\n";
-					plain = false;
-				}
+				} else if ((floppy == null) && Win9xSetup.compact(source)) // only what is needed gets installed: what to do afterwards
+					way += text_.get("dialog.win9xsetup.dos.later") + "\n\n";
 			}
 			// the title as long as the user set none
 			String title = title_.getText().strip();
@@ -449,13 +413,6 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		for (org.eclipse.swt.widgets.Control c: new org.eclipse.swt.widgets.Control[] {floppyLabel_, floppy_, floppyBrowse_}) {
 			((GridData)c.getLayoutData()).exclude = !needsFloppy;
 			c.setVisible(needsFloppy);
-		}
-		// and those of the name and the key only where DBGL writes the script of the setup: no CD that starts, no boot floppy
-		boolean script = needsFloppy && (bootFloppy() == null);
-		for (org.eclipse.swt.widgets.Control c: new org.eclipse.swt.widgets.Control[] {nameLabel_, name_, orgLabel_, org_, keyLabel_, key_, keyNoteSpacer_, keyNote_}) {
-			boolean shown = script && (((c != keyLabel_) && (c != key_)) || Win9xSetup.takesKey(source)); // Windows 95 asks for its key itself
-			((GridData)c.getLayoutData()).exclude = !shown;
-			c.setVisible(shown);
 		}
 		start_.setEnabled(ok && plain && folderOk_);
 		say(state);
@@ -516,7 +473,7 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 	private static void tidy(File folder) {
 		new File(folder, Win9xSetup.IMAGE_CONF).delete();
 		new File(folder, Win9xSetup.BASE).delete();
-		new File(folder, Win9xSetup.SCRIPT_FLOPPY).delete();
+		new File(folder, BOOT_COPY).delete();
 		if (folder.delete()) // empty only
 			folder.getParentFile().delete();
 	}
@@ -547,15 +504,17 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 			Autoexec autoexec = p.getConfiguration().getAutoexec();
 			autoexec.load(Win9xSetup.profileLines(FilesUtils.makeRelativeTo(dosroot(), image).getPath(), source.file().getAbsolutePath()), null, null);
 			File floppy = bootFloppy();
-			script_ = null;
-			if (Boolean.FALSE.equals(source.bootable()) && (floppy == null) && Win9xSetup.hasScriptEntries(source, name_.getText(), org_.getText(), key_.getText())) {
-				script_ = new File(folder, Win9xSetup.SCRIPT_FLOPPY);
-				Win9xSetup.writeScriptFloppy(script_, source, name_.getText(), org_.getText(), key_.getText());
-				formatting_ = true;
-				key_.setText(StringUtils.EMPTY); // handed over: not kept in the window either
-				formatting_ = false;
+			// the boot floppy as a copy in the folder of the Windows: its own name and folder may have blanks or other characters
+			// DOSBox-X does not take in a mount (a long name with blanks kept the assistant from going on), and the setup may
+			// write to the floppy it started from
+			bootCopy_ = null;
+			if (floppy != null) {
+				bootCopy_ = new File(folder, BOOT_COPY);
+				java.nio.file.Files.copy(floppy.toPath(), bootCopy_.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+				bootCopy_.setWritable(true);
+				floppy = bootCopy_;
 			}
-			autoexec.setCustomSection(1, String.join(SystemUtils.EOLN, Win9xSetup.installLines(source, floppy, script_)));
+			autoexec.setCustomSection(1, String.join(SystemUtils.EOLN, Win9xSetup.installLines(source, floppy)));
 			Win9xSetup.applySettings(p);
 			if (Boolean.FALSE.equals(source.bootable()) && (floppy == null))
 				Win9xSetup.applyDosSetup(p, source); // the setup runs in the DOS of DOSBox-X
@@ -619,8 +578,8 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 	/** DOSBox-X has closed: to go on with the setup, or to say that Windows is done */
 	private void closed() {
 		boolean windows = Win9xSetup.state(image_) != Win9xSetup.State.EMPTY;
-		if (windows && (script_ != null) && script_.delete())
-			script_ = null; // the script is on drive C by now: the floppy disk with the key is not kept
+		if (windows && (bootCopy_ != null) && bootCopy_.delete())
+			bootCopy_ = null; // Windows starts from its hard disk by now: the copy of the boot floppy is not kept
 		start_.setText(text_.get("dialog.win9xsetup.continue"));
 		cancel_.setText(text_.get("button.close")); // nothing is undone by it: the profile is there and goes on by itself as well
 		start_.setEnabled(true);
@@ -636,8 +595,8 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 				.key("dialog.win9xsetup.nodbglset", new Object[] {text_.get("dialog.win9xstart.floppypath"), text_.get("dialog.win9xsetup.continue")}).confirm())
 			return;
 		try {
-			if (script_ != null)
-				script_.delete();
+			if (bootCopy_ != null)
+				bootCopy_.delete();
 			profile_.getConfiguration().getAutoexec().setCustomSection(1, StringUtils.EMPTY);
 			new ProfileRepository().update(profile_);
 			result_ = profile_;

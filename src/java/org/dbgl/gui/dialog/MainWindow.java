@@ -2983,28 +2983,25 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		// alpha 53 (TEST24): all the imports in a submenu of their own: the games of a folder (one import for known and other
 		// games), the collections and programs, and the files of DBGL
 		Menu imports = createMenu(profilesMenu, "dialog.main.menu.importsub", ImageService.IMG_IMPORT);
-		MenuItem_.on(imports).key("dialog.main.menu.importfolder").image(ImageService.IMG_IMPORT).listen(new SelectionAdapter() {
-			@Override
-			public void widgetSelected(SelectionEvent event) {
-				importScanFolder();
-			}
-		}).build();
-		// alpha 54: a game in a ZIP (or 7z) as a profile that starts it from the archive (ZipStart)
-		MenuItem_.on(imports).key("dialog.main.menu.importzip").image(ImageService.IMG_IMPORT).listen(new SelectionAdapter() {
-			@Override
-			public void widgetSelected(SelectionEvent event) {
-				doAddGameFromZip();
-			}
-		}).build();
+		// alpha 58: what there is to add or set up for Windows 3.x and 95/98, below "Import" (was in it): the games first
+		Menu windows = createMenu(profilesMenu, "dialog.main.menu.windowssub", ImageService.IMG_SETUP);
 		// alpha 55 (W3-1): a game of Windows 3.x with a Windows shared by many games (an overlay per profile)
-		MenuItem_.on(imports).key("dialog.main.menu.win3shared").image(ImageService.IMG_NEW).listen(new SelectionAdapter() {
+		MenuItem_.on(windows).key("dialog.main.menu.win3shared").image(ImageService.IMG_NEW).listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
 				doAddWin3SharedGame();
 			}
 		}).build();
+		// alpha 58: a game on such a Windows, with a hard disk file of its own that holds only its differences
+		MenuItem_.on(windows).key("dialog.main.menu.win9xgame").image(ImageService.IMG_NEW).listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				addWin9xGame(null);
+			}
+		}).build();
+		MenuItem_.on(windows).build();
 		// alpha 57: a new Windows 3.x from the disks of the user, its setup without a question
-		MenuItem_.on(imports).key("dialog.main.menu.win3setup").image(ImageService.IMG_NEW).listen(new SelectionAdapter() {
+		MenuItem_.on(windows).key("dialog.main.menu.win3setup").image(ImageService.IMG_NEW).listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
 				Profile profile = new Win3SetupDialog(shell_, dbversionsList_).open();
@@ -3013,7 +3010,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			}
 		}).build();
 		// alpha 58: a new Windows 95/98 from the CD of the user, on a hard disk image of its own (DOSBox-X only)
-		MenuItem_.on(imports).key("dialog.main.menu.win9xsetup").image(ImageService.IMG_NEW).listen(new SelectionAdapter() {
+		MenuItem_.on(windows).key("dialog.main.menu.win9xsetup").image(ImageService.IMG_NEW).listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
 				if (dbversionsList_.stream().noneMatch(org.dbgl.util.Win9xSetup::isDosboxX)) {
@@ -3026,11 +3023,17 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 					updateProfilesList(java.util.Set.of(profile.getId()));
 			}
 		}).build();
-		// alpha 58: a game on such a Windows, with a hard disk file of its own that holds only its differences
-		MenuItem_.on(imports).key("dialog.main.menu.win9xgame").image(ImageService.IMG_NEW).listen(new SelectionAdapter() {
+		MenuItem_.on(imports).key("dialog.main.menu.importfolder").image(ImageService.IMG_IMPORT).listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
-				addWin9xGame(null);
+				importScanFolder();
+			}
+		}).build();
+		// alpha 54: a game in a ZIP (or 7z) as a profile that starts it from the archive (ZipStart)
+		MenuItem_.on(imports).key("dialog.main.menu.importzip").image(ImageService.IMG_IMPORT).listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				doAddGameFromZip();
 			}
 		}).build();
 		MenuItem_.on(imports).build();
@@ -3919,12 +3922,17 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			}).build();
 		}
 
+		// alpha 58: the entries "Windows 3.x" and "Windows 95/98" of a profile, between the parts of its series and "check profile"
+		final List<MenuItem> windowsItems = new ArrayList<>();
 		menu.addMenuListener(new MenuAdapter() {
 			@Override
 			public void menuShown(MenuEvent event) {
 				if (profileTable_.getSelectionIndex() != -1) {
 					Profile prof = profilesList_.get(profileTable_.getSelectionIndex());
 
+					windowsItems.stream().filter(it -> !it.isDisposed()).forEach(MenuItem::dispose);
+					windowsItems.clear();
+					List<Object[]> windowsMenus = new ArrayList<>();
 					for (MenuItem it: menu.getItems()) {
 						if (it.getStyle() == SWT.SEPARATOR)
 							break;
@@ -3974,7 +3982,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 								verifyWin9x(win9xBase);
 							}
 						}).build();
-						MenuItem_.on(menu).pos(0).txt("Windows 95/98").image(ImageService.IMG_SETUP).build().setMenu(baseMenu);
+						windowsMenus.add(new Object[] {"Windows 95/98", baseMenu});
 					}
 					if (startsWin3(profileTable_.getSelectionIndex())) { // alpha 58: what there is for a Windows 3.x, in one place
 						Menu win3Menu = new Menu(menu);
@@ -3984,19 +3992,13 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 								doWin3Programs();
 							}
 						}).build();
-						MenuItem_.on(win3Menu).key("dialog.main.profile.win3ini").image(ImageService.IMG_EDIT).listen(new SelectionAdapter() {
-							@Override
-							public void widgetSelected(SelectionEvent evnt) {
-								doWin3Ini();
-							}
-						}).build();
 						MenuItem_.on(win3Menu).key("dialog.main.profile.win3drivers").image(ImageService.IMG_TB_SETTINGS).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
 								doWin3Drivers();
 							}
 						}).build();
-						MenuItem_.on(menu).pos(0).txt("Windows 3.x").image(ImageService.IMG_SETUP).build().setMenu(win3Menu);
+						windowsMenus.add(new Object[] {"Windows 3.x", win3Menu});
 					}
 					java.io.File win9xGame = win9xGame(prof);
 					if (win9xGame != null) { // alpha 58: its Windows without the game, and which program DBGL starts in it
@@ -4033,7 +4035,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 								resetWin9xGame(prof, win9xGame);
 							}
 						}).build();
-						MenuItem_.on(menu).pos(0).txt("Windows 95/98").image(ImageService.IMG_SETUP).build().setMenu(win9xMenu);
+						windowsMenus.add(new Object[] {"Windows 95/98", win9xMenu});
 						MenuItem_.on(menu).pos(0).key("dialog.main.profile.setup").image(ImageService.IMG_SETUP).listen(setupProfAdapter).build();
 					}
 					if (prof.hasSetup()) {
@@ -4045,6 +4047,18 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 						MenuItem_.on(menu).pos(0).key("dialog.main.profile.runwith").image(ImageService.IMG_RUN).build().setMenu(createDosboxVersionsSubmenu(menu, ProfileRunMode.NORMAL, false));
 					MenuItem_.on(menu).pos(0).key("dialog.main.profile.run").image(ImageService.IMG_RUN).listen(runProfAdapter).build();
 
+					if (!windowsMenus.isEmpty()) { // a line above and below, unless one is there already
+						int at = menu.indexOf(seriesMenu.getParentItem()) + 1;
+						boolean lineBelow = (at < menu.getItemCount()) && ((menu.getItem(at).getStyle() & SWT.SEPARATOR) != 0);
+						windowsItems.add(MenuItem_.on(menu).pos(at++).build());
+						for (Object[] w: windowsMenus) {
+							MenuItem it = MenuItem_.on(menu).pos(at++).txt((String)w[0]).image(ImageService.IMG_SETUP).build();
+							it.setMenu((Menu)w[1]);
+							windowsItems.add(it);
+						}
+						if (!lineBelow)
+							windowsItems.add(MenuItem_.on(menu).pos(at).build());
+					}
 					for (MenuItem item: profileViewSubMenu.getItems())
 						item.dispose();
 					// the profile configuration file always first, then the links (manuals, extras, ...)
@@ -4054,6 +4068,14 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 							SystemUtils.openForEditing(prof.getConfigurationCanonicalFile(), getParent());
 						}
 					}).build();
+					if (startsWin3(profileTable_.getSelectionIndex())) { // (alpha 58: here instead of in the entry "Windows 3.x")
+						MenuItem_.on(profileViewSubMenu).key("dialog.main.profile.win3ini").image(ImageService.IMG_EDIT).listen(new SelectionAdapter() {
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								doWin3Ini();
+							}
+						}).build();
+					}
 					// the output of the last start, when the profile saves it (DOSBox page of the profile)
 					File lastLog = org.dbgl.util.DosboxLog.latest(prof.getId());
 					boolean links = Stream.of(prof.getLinks()).anyMatch(l -> StringUtils.isNotBlank(l.getDestination()));

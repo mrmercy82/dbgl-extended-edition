@@ -34,16 +34,27 @@ New
   longer started by DBGL, which puts a shortcut to it onto the desktop of
   that Windows instead (the MS-DOS mode did not get along with the start).
 - Set up Windows 95/98, a CD that does not boot and no boot floppy: the
-  setup asks as little as it can (type of installation, folder, startup
-  disk and network are given). Name, company and product key can be typed
-  into the window beforehand; DBGL hands them to the setup and does not
-  store the product key. In a Windows set up this way DBGLSET runs ScanDisk
-  once: a folder with a special character in its name ("Zubehör" in a
-  German Windows) could not be opened otherwise.
+  setup asks as little as it can (folder, startup disk and network are
+  given). Only a German Windows is limited to what is needed, and DBGLSET
+  runs ScanDisk once in it, which puts the folder "Zubehör" right without
+  asking (it could not be opened otherwise). Danish, Greek, Hungarian and
+  Swedish ran without that fault.
+- Set up Windows 95/98: the image of the boot floppy may have a long name
+  with blanks (DBGL starts from a copy). The image the window opens with
+  is recognized at once, also in the window for Windows 3.x.
+- Menus: "Profiles" has the new entry "Integrate Windows 3.x/9x" with the
+  entries that add games and set up a Windows (in "Import" so far). The
+  context menu has "Windows 3.x" and "Windows 95/98" between "Parts of
+  this game series" and "Check profile..."; the INI files of Windows 3.x
+  are in "View".
+- DBGLSET without the Scripting Host no longer puts a file that shuts
+  Windows down onto the desktop (it did not work reliably) and points to
+  the Start menu.
 - Set up Windows 95/98 also recognizes CDs in Icelandic and in Chinese in
   the traditional script.
-- Delete profile: the choice for the backups of savegames is greyed out
-  when none of the profiles has any.
+- Delete profile: the choices for the backups of savegames, the screenshots
+  and the mapper file are each greyed out when none of the profiles has
+  any.
 - Add Windows 95/98 game (Profiles, Import): creates a hard disk file of its
   own for a game on a Windows set up this way, holding only the differences
   to that Windows (VHDMAKE of DOSBox-X), and the profile with the CD of the

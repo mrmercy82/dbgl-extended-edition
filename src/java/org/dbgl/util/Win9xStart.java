@@ -245,7 +245,7 @@ public final class Win9xStart {
 	 * @param done what it says at its end, lines
 	 */
 	public static String setupBatch(String done) {
-		return setupBatch(done, null, null);
+		return setupBatch(done, null);
 	}
 
 	/**
@@ -263,28 +263,22 @@ public final class Win9xStart {
 	 * @param shutdown the name of that file on the desktop, null for none
 	 * @param told     what the batch file says about it where it put it there (a line), null for nothing
 	 */
-	public static String setupBatch(String done, String shutdown, String told) {
+	public static String setupBatch(String done, String told) {
 		String go = "%windir%\\" + STUB_BAT, reg = "%windir%\\dbgl.reg", run = "%windir%\\dbglrun1.bat";
 		List<String> lines = new ArrayList<>(List.of("@echo off", "rem DBGL: sets up this Windows for games started from DBGL. To be run once in this Windows.",
 			"if exist %windir%\\wscript.exe goto wsh", "echo @echo off> " + go, "echo if not exist a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + " goto end>> " + go,
 			"echo copy a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + " " + run + ">> " + go, "echo del a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + ">> " + go, "echo call " + run + ">> " + go,
 			"echo :end>> " + go, "echo REGEDIT4> " + reg, "echo.>> " + reg, "echo [HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Run]>> " + reg,
 			"echo \"DBGL\"=\"start /m command.com /c " + STUB_BAT.toLowerCase(Locale.ROOT) + "\">> " + reg, "regedit /s " + reg, "echo."));
-		String name = (shutdown == null) ? "": shutdown.replaceAll("[\\\\/:*?\"<>|%&^]", " ").strip();
-		if (!name.isEmpty()) {
-			String end = "%windir%\\dbglend.bat";
-			lines.add("echo @rundll32.exe user.exe,ExitWindows> " + end);
-			for (String desktop: DESKTOPS)
-				lines.add("if exist %windir%\\" + desktop + "\\nul copy " + end + " \"%windir%\\" + desktop + "\\" + name + ".bat\" > nul");
-		}
+		// (no batch file on the desktop that shuts Windows down any more, alpha 58: it worked at one time and not at another -
+		// the window it runs in is itself what Windows has to close - so the text points to the Start menu instead)
 		// (ScanDisk once for a Windows set up from the DOS of DOSBox-X, see setupScript)
 		for (String script: List.of(SCRIPT_95, SCRIPT_98))
 			lines.add("if exist " + script.toLowerCase(Locale.ROOT) + " start /w scandskw c: /n");
 		for (String line: done.split("\\R"))
 			lines.add(echo(line));
-		if (!name.isEmpty() && StringUtils.isNotBlank(told))
-			for (String desktop: DESKTOPS)
-				lines.add("if exist %windir%\\" + desktop + "\\nul " + echo(told));
+		if (StringUtils.isNotBlank(told))
+			lines.add(echo(told));
 		lines.addAll(List.of("echo.", "pause", "goto end", ":wsh", "start a:\\" + SET.toLowerCase(Locale.ROOT), ":end", ""));
 		return String.join("\r\n", lines);
 	}
@@ -444,16 +438,14 @@ public final class Win9xStart {
 		// the same for the batch file, in the characters of the DOS of that Windows: what it says is the text above without
 		// its last line (the shortcut on the desktop, which a batch file cannot make)
 		Charset oem = oemCharset(language);
-		// (the way to shut Windows down is told there only where the batch file could put it onto the desktop)
-		String said = done.contains("\n") ? done.substring(0, done.lastIndexOf('\n')).strip(): done, told = done.contains("\n") ? done.substring(done.lastIndexOf('\n') + 1).strip(): null;
-		String end = shutdown;
-		if (StringUtils.isBlank(language) || !oem.newEncoder().canEncode(done) || !oem.newEncoder().canEncode(shutdown)) {
+		// (instead of that line: Windows is shut down by its Start menu)
+		String said = done.contains("\n") ? done.substring(0, done.lastIndexOf('\n')).strip(): done, told = (texts.length > 2) ? plainQuotes(texts[2]): "";
+		if (StringUtils.isBlank(language) || StringUtils.isBlank(told) || !oem.newEncoder().canEncode(said) || !oem.newEncoder().canEncode(told)) {
 			said = "DBGL is set up in this Windows.\n\nFrom now on DBGL starts the game by itself.";
-			end = "Shut down Windows";
-			told = "To shut Windows down use \"" + end + "\" on the desktop.";
+			told = "To shut Windows down, use the Start menu.";
 		}
 		Map<String, byte[]> files = new LinkedHashMap<>();
-		files.put(SET_BAT, setupBatch(said, end, told).getBytes(oem));
+		files.put(SET_BAT, setupBatch(said, told).getBytes(oem));
 		files.put(SET, setupScript(shutdown, done).getBytes(cs));
 		if (StringUtils.isNotBlank(link)) {
 			boolean dos = isDos(game, link);
@@ -517,7 +509,7 @@ public final class Win9xStart {
 
 	private static String[] texts(org.dbgl.service.ITextService text) {
 		String shutdown = text.get("dialog.win9xstart.shutdown");
-		return new String[] {shutdown, text.get("dialog.win9xstart.setupdone", new Object[] {shutdown})};
+		return new String[] {shutdown, text.get("dialog.win9xstart.setupdone", new Object[] {shutdown}), text.get("dialog.win9xstart.shutdownhint")};
 	}
 
 	/**

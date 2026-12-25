@@ -148,7 +148,12 @@ public final class BusyTask {
 		DarkTheme.window(busy); // alpha 49: dark in the dark mode
 		busy.pack();
 		org.eclipse.swt.graphics.Point size = busy.getSize();
-		size.x = Math.max(size.x, 360);
+		// wide enough for its title (the name and version of DBGL, which was cut off - alpha 58): the title bar has a larger
+		// font than the window and its buttons beside the text
+		org.eclipse.swt.graphics.GC gc = new org.eclipse.swt.graphics.GC(busy);
+		int title = gc.textExtent(busy.getText()).x * 5 / 4 + 120;
+		gc.dispose();
+		size.x = Math.max(size.x, Math.min(Math.max(360, title), Math.max(360, parent.getDisplay().getClientArea().width - 80)));
 		busy.setSize(size);
 		org.eclipse.swt.graphics.Rectangle p = parent.getBounds();
 		busy.setLocation(p.x + (p.width - size.x) / 2, p.y + (p.height - size.y) / 2);

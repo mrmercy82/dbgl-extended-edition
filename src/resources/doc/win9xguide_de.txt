@@ -18,13 +18,14 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
   - Ein Abbild der Windows-CD (ISO oder CUE/BIN). Lässt sich von der CD
     nicht starten, fragt DBGL nach dem Abbild einer Startdiskette von
     Windows 95 oder 98 (1,44 MB). Ohne Startdiskette startet DBGL das
-    Setup aus dem DOS von DOSBox-X: Es richtet dann nur das Nötigste ein,
-    das Zubehör wird danach in Windows hinzugefügt (Systemsteuerung,
-    Software, Windows-Setup). Auf diesem Weg kann ein Ordner mit einem
-    Sonderzeichen im Namen (im deutschen Windows 98 "Zubehör") zunächst
-    nicht zu öffnen sein. DBGLSET (siehe unten) startet deshalb einmal
-    ScanDisk, das den Ordner ohne Rückfrage berichtigt. Mit einer
-    Startdiskette tritt das nicht auf.
+    Setup aus dem DOS von DOSBox-X. In einem deutschen Windows ist dabei
+    der Ordner "Zubehör" zunächst nicht zu öffnen: Dort richtet das Setup
+    deshalb nur das Nötigste ein, das Zubehör wird danach in Windows
+    hinzugefügt (Systemsteuerung, Software, Windows-Setup), und DBGLSET
+    (siehe unten) startet einmal ScanDisk, das den Ordner ohne Rückfrage
+    berichtigt. In den anderen erprobten Sprachen (Dänisch, Griechisch,
+    Schwedisch, Ungarisch) und mit einer Startdiskette tritt das nicht
+    auf.
   - Den Produktschlüssel der CD. Windows fragt bei der Einrichtung danach;
     DBGL liest, speichert und überträgt ihn nicht.
   - Etwa 2 GB freien Platz für das Windows, dazu den Platz der Spiele.
@@ -32,7 +33,7 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
 
 2. WINDOWS EINRICHTEN
 ---------------------
-  - "Profile", "Importieren", "Windows 95/98 einrichten...".
+  - "Profile", "Windows 3.x/9x integrieren", "Windows 95/98 einrichten...".
   - Das CD-Abbild wählen. DBGL zeigt, welches Windows in welcher Sprache es
     erkannt hat.
   - "Ordner für Windows 95/98": vorgegeben ist der Ordner WIN9X in dosroot.
@@ -54,7 +55,8 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
 
 3. EIN SPIEL HINZUFÜGEN
 -----------------------
-  - "Profile", "Importieren", "Windows-95/98-Spiel hinzufügen...".
+  - "Profile", "Windows 3.x/9x integrieren", "Windows-95/98-Spiel
+    hinzufügen...".
   - Das Windows wählen, einen Titel angeben und das Spiel: ein oder
     mehrere CD-Abbilder, einen Ordner oder eine ZIP-Datei.
   - Beim ersten Spiel friert DBGL das Windows ein: Es wird schreibgeschützt
@@ -71,10 +73,10 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
   - DBGLSET nutzt den Windows Scripting Host, wo Windows ihn hat
     (Windows 98). Fehlt er (Windows 95, oder ein Windows 98 ohne
     Zubehör), richtet DBGLSET dasselbe mit Stapeldateien ein: Dann
-    blitzt bei jedem Start von Windows kurz ein DOS-Fenster auf, und
-    "Windows beenden" auf dem Desktop ist eine Stapeldatei statt einer
-    Verknüpfung.
-  - Windows über "Windows beenden" herunterfahren.
+    blitzt bei jedem Start von Windows kurz ein DOS-Fenster auf, und es
+    gibt kein "Windows beenden" auf dem Desktop.
+  - Windows über "Windows beenden" herunterfahren, ohne Scripting Host
+    über das Startmenü.
 
 
 4. DAS SPIEL STARTEN

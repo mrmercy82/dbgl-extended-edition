@@ -174,6 +174,12 @@ public class DeleteProfilesDialog extends SizeControlledButtonDialog<List<Profil
 			if (!org.dbgl.service.FileLocationService.getInstance().isCapturesDir(prof.getCanonicalCaptures()))
 				captureDirs.add(prof.getCanonicalCaptures().getPath());
 		room(composite, deleteCaptures, captureDirs.stream().mapToLong(d -> sizeOf(new java.io.File(d))).sum());
+		// alpha 58: a choice for which none of the profiles has anything is greyed out - no folder of screenshots, no mapper
+		// file of its own (the backups of savegames: below)
+		if (captureDirs.stream().noneMatch(d -> new java.io.File(d).isDirectory()))
+			none(composite, deleteCaptures);
+		if (profilesToBeDeleted_.stream().noneMatch(prof -> prof.getCustomMapperFile() != null))
+			none(composite, deleteMapperfiles);
 		org.dbgl.util.SavegameBackup.WithBackups backups = org.dbgl.util.SavegameBackup.withBackups(profilesToBeDeleted_);
 		room(composite, deleteSavegames, backups.size());
 		if (backups.count() == 0) {
@@ -315,6 +321,18 @@ public class DeleteProfilesDialog extends SizeControlledButtonDialog<List<Profil
 	}
 
 	/** alpha 58: the room on the disk a choice gives back, behind its label ("... (1,2 GB)"); nothing where there is nothing to delete */
+	/** nothing of that kind is there: the choice is greyed out and not made */
+	private static void none(Composite composite, Button choice) {
+		if (choice == null)
+			return;
+		choice.setSelection(false);
+		choice.setEnabled(false);
+		org.eclipse.swt.widgets.Control[] all = composite.getChildren();
+		int at = java.util.Arrays.asList(all).indexOf(choice);
+		if ((at > 0) && (all[at - 1] instanceof org.eclipse.swt.widgets.Label label))
+			label.setEnabled(false);
+	}
+
 	private static void room(Composite composite, Button choice, long bytes) {
 		if ((choice == null) || (bytes <= 0))
 			return;

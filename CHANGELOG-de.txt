@@ -34,16 +34,28 @@ Neu
   von selbst, sondern legt eine Verknüpfung dazu auf den Desktop des
   Windows (der MS-DOS-Modus vertrug den Start von selbst nicht).
 - Windows 95/98 einrichten, CD ohne eigenen Start und ohne Startdiskette:
-  Das Setup fragt so wenig wie möglich (Installationsart, Ordner,
-  Startdiskette und Netzwerk sind vorgegeben). Name, Firma und
-  Produktschlüssel lassen sich vorab im Fenster eintragen; DBGL reicht sie
-  an das Setup weiter und speichert den Produktschlüssel nicht. In einem
-  so eingerichteten Windows startet DBGLSET einmal ScanDisk: Ein Ordner mit
-  Sonderzeichen im Namen ("Zubehör") ließ sich sonst nicht öffnen.
+  Das Setup fragt so wenig wie möglich (Ordner, Startdiskette und Netzwerk
+  sind vorgegeben). Nur ein deutsches Windows wird dabei auf das Nötigste
+  beschränkt, und DBGLSET startet darin einmal ScanDisk, das den Ordner
+  "Zubehör" ohne Rückfrage berichtigt (er ließ sich sonst nicht öffnen).
+  Dänisch, Griechisch, Schwedisch und Ungarisch liefen ohne diesen Fehler.
+- Windows 95/98 einrichten: Das Abbild der Startdiskette darf einen langen
+  Namen mit Leerzeichen haben (DBGL startet von einer Kopie). Das beim
+  Öffnen schon eingetragene Abbild wird sofort erkannt, auch im Fenster
+  für Windows 3.x.
+- Menüs: "Profile" hat den neuen Punkt "Windows 3.x/9x integrieren" mit
+  den Einträgen zum Hinzufügen von Spielen und zum Einrichten (bisher
+  unter "Importieren"). Im Kontextmenü stehen "Windows 3.x" und
+  "Windows 95/98" zwischen "Teile dieser Spielereihe" und "Profil
+  prüfen..."; die INI-Dateien von Windows 3.x unter "Anzeigen".
+- DBGLSET ohne Scripting Host legt keine Datei zum Herunterfahren mehr auf
+  den Desktop (sie wirkte nicht zuverlässig) und verweist auf das
+  Startmenü.
 - Windows 95/98 einrichten erkennt auch CDs auf Isländisch und auf
   Chinesisch in traditioneller Schrift.
-- Profil löschen: Die Auswahl für Savegame-Sicherungen ist ausgegraut, wenn
-  keines der Profile welche hat.
+- Profil löschen: Die Auswahl für Savegame-Sicherungen, Screenshots und
+  die Mapper-Datei ist jeweils ausgegraut, wenn keines der Profile so
+  etwas hat.
 - Windows-95/98-Spiel hinzufügen (Profile, Importieren): legt für ein Spiel
   auf einem so eingerichteten Windows eine eigene Festplattendatei an, die
   nur die Unterschiede zum Windows enthält (VHDMAKE von DOSBox-X), dazu das

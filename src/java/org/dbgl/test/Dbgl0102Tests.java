@@ -4192,8 +4192,9 @@ public class Dbgl0102Tests {
 			assertTrue(setBat, setBat.contains("echo \"DBGL\"=\"start /m command.com /c dbglgo.bat\">> %windir%\\dbgl.reg\r\nregedit /s %windir%\\dbgl.reg\r\n"));
 			// and a batch file on the desktop that shuts Windows down, where the folder of the desktop is one DBGL knows
 			assertTrue(setBat, setBat.contains("if exist c:\\win95\\dbgl.inf start /w scandskw c: /n\r\nif exist c:\\win98\\dbgl.inf start /w scandskw c: /n\r\n"));
-			assertTrue(setBat, setBat.contains("echo @rundll32.exe user.exe,ExitWindows> %windir%\\dbglend.bat\r\nif exist %windir%\\Desktop\\nul copy %windir%\\dbglend.bat \"%windir%\\Desktop\\Windows beenden.bat\" > nul\r\n"));
-			assertTrue(setBat, setBat.contains("echo Fertig: \"Windows beenden\" liegt auf dem Desktop.\r\n")); // (one line: said in any case)
+			// (no batch file that shuts Windows down any more: the text points to the Start menu)
+			assertFalse(setBat, setBat.contains("ExitWindows") || setBat.contains("dbglend"));
+			assertTrue(setBat, setBat.contains("echo To shut Windows down, use the Start menu.\r\n"));
 			assertFalse(org.dbgl.util.Win9xStart.setupBatch("Done.").contains("ExitWindows"));
 			assertTrue(setBat, setBat.contains("echo [HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Run]>> %windir%\\dbgl.reg"));
 			// the batch file that starts the game: the short names where the hard disk file tells them, else the long ones in quotes
@@ -4226,7 +4227,7 @@ public class Dbgl0102Tests {
 			org.dbgl.util.Win9xStart.writeFloppy(game, null, "de", new String[] {"\u30b7\u30e3\u30c3\u30c8\u30c0\u30a6\u30f3", "\u5b8c\u4e86"});
 			org.dbgl.util.FloppyImage english = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
 			assertTrue(new String(english.read(english.files().get(1)), "windows-1252").contains("\"Shut down Windows\" & \".lnk\""));
-			assertTrue(new String(english.read(english.files().get(0)), "IBM850").contains("echo DBGL is set up in this Windows.\r\necho.\r\necho From now on DBGL starts the game by itself.\r\nif exist %windir%\\Desktop\\nul echo To shut Windows down use \"Shut down Windows\" on the desktop.\r\n"));
+			assertTrue(new String(english.read(english.files().get(0)), "IBM850").contains("echo DBGL is set up in this Windows.\r\necho.\r\necho From now on DBGL starts the game by itself.\r\necho To shut Windows down, use the Start menu.\r\n"));
 			assertEquals("windows-1250", org.dbgl.util.Win9xStart.charset("pl").name());
 			assertEquals("windows-1251", org.dbgl.util.Win9xStart.charset("ru").name());
 			assertEquals("windows-1252", org.dbgl.util.Win9xStart.charset("pt_BR").name());
@@ -4808,42 +4809,22 @@ public class Dbgl0102Tests {
 				"echo [Network]>> c:\\win98\\dbgl.inf", "echo Display=0>> c:\\win98\\dbgl.inf", "c:", "cd \\win98", "setup /is c:\\win98\\dbgl.inf", ":dbglhd"),
 				byDos.subList(16, byDos.size()));
 			assertEquals(byFloppy.subList(0, 16), byDos.subList(0, 16));
-			// a name or a product key typed in: the script comes from a floppy disk of DBGL, nothing of it stands in the profile
-			File scriptFloppy = new File(dir, "base-s.img");
-			List<String> byScript = org.dbgl.util.Win9xSetup.installLines(nb, null, scriptFloppy);
-			assertEquals(List.of("if not exist c:\\win98\\dbgl.inf imgmount a \"" + scriptFloppy.getAbsolutePath() + "\" -t floppy", "if not exist c:\\win98\\dbgl.inf copy a:\\dbgl.inf c:\\win98\\dbgl.inf",
-				"if exist a:\\dbgl.inf imgmount -u a", "c:", "cd \\win98", "setup /is c:\\win98\\dbgl.inf", ":dbglhd"), byScript.subList(16, byScript.size()));
-			assertFalse(String.join("\n", byScript).contains("TEST1"));
-			String keyed = org.dbgl.util.Win9xSetup.scriptText(nb, " Ann  \"Lee\" ", "", "test1test2test3test4test5");
-			assertEquals("[Setup]\r\nExpress=1\r\nInstallType=0\r\nEBD=0\r\nChangeDir=0\r\nPenWinWarning=0\r\nUninstall=0\r\nShowEula=0\r\nProductKey=\"TEST1-TEST2-TEST3-TEST4-TEST5\"\r\n"
-					+ "[NameAndOrg]\r\nName=\"Ann Lee\"\r\nDisplay=0\r\n[Network]\r\nDisplay=0\r\n", keyed);
-			// only a company: the page of the name stays; no key: no entry for it
-			String company = org.dbgl.util.Win9xSetup.scriptText(nb, "", "Lee Ltd", " ");
-			assertTrue(company, company.contains("[NameAndOrg]\r\nOrg=\"Lee Ltd\"\r\n[Network]") && !company.contains("Product"));
-			assertEquals("TEST1-TEST2-TE", org.dbgl.util.Win9xSetup.productKey(org.dbgl.util.Win9xSetup.Edition.WINDOWS_98_SE, "test1-test2te"));
-			assertEquals("12345-OEM-0000007-12345", org.dbgl.util.Win9xSetup.productKey(org.dbgl.util.Win9xSetup.Edition.WINDOWS_95, " 12345-oem-0000007-12345 "));
-			assertEquals("", org.dbgl.util.Win9xSetup.productKey(org.dbgl.util.Win9xSetup.Edition.WINDOWS_98, null));
-			assertFalse(org.dbgl.util.Win9xSetup.hasScriptEntries(nb, "", " ", null));
-			assertTrue(org.dbgl.util.Win9xSetup.hasScriptEntries(nb, "", "", "A"));
 			// the texts DBGL writes into a Windows: in the language of that Windows where DBGL has it, else in English
 			assertEquals("Apagar Windows", org.dbgl.util.Win9xStart.texts("es")[0]);
 			assertEquals("Windows beenden", org.dbgl.util.Win9xStart.texts("de")[0]);
 			assertEquals(org.dbgl.util.Win9xStart.texts("pt_BR")[0], org.dbgl.util.Win9xStart.texts("pt")[0]);
 			assertEquals(org.dbgl.util.Win9xStart.texts(null)[0], org.dbgl.util.Win9xStart.texts("no")[0]);
 			assertTrue(org.dbgl.util.Win9xStart.texts("es")[1].contains("Apagar Windows"));
-			org.dbgl.util.Win9xSetup.writeScriptFloppy(scriptFloppy, nb, "Ann", "", "");
-			assertEquals(1474560L, scriptFloppy.length());
-			assertTrue(new String(Files.readAllBytes(scriptFloppy.toPath()), StandardCharsets.ISO_8859_1).contains("Name=\"Ann\"\r\nDisplay=0"));
-			scriptFloppy.delete();
+			assertTrue(org.dbgl.util.Win9xSetup.compact(nb)); // (German: only what is needed)
 			// a Spanish Windows 95, its files at the top of the CD: its own name of the setup, its own folder on drive C
 			onCd.clear();
 			for (String n: List.of("INSTALAR.EXE", "OEMSETUP.EXE", "PRECOPY1.CAB", "WIN95_02.CAB"))
 				onCd.put(n, one);
 			Files.write(es95.toPath(), smallCd(null, onCd, false));
 			org.dbgl.util.Win9xSetup.Source es = org.dbgl.util.Win9xSetup.inspect(es95);
-			// (Windows 95 asks for its key itself: none in the script, the name all the same)
-			assertFalse(org.dbgl.util.Win9xSetup.takesKey(es) || org.dbgl.util.Win9xSetup.hasScriptEntries(es, "", "", "12345-OEM-0000007-12345"));
-			assertTrue(org.dbgl.util.Win9xSetup.scriptText(es, "Ann", "", "12345-OEM-0000007-12345").contains("Name=\"Ann\"") && !org.dbgl.util.Win9xSetup.scriptText(es, "Ann", "", "12345-OEM-0000007-12345").contains("Product"));
+			// the usual installation where the folders came out right (Spanish), the compact one in German
+			assertFalse(org.dbgl.util.Win9xSetup.compact(es));
+			assertTrue(String.join("|", org.dbgl.util.Win9xSetup.installLines(es, null)).contains("echo InstallType=1>> "));
 			assertEquals("INSTALAR.EXE", es.program());
 			assertEquals("C:\\WIN95\\INSTALAR", org.dbgl.util.Win9xSetup.setupCommand(es));
 			List<String> esDos = org.dbgl.util.Win9xSetup.installLines(es, null);

@@ -243,6 +243,10 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		extras_.addModifyListener(e -> update());
 		update();
 		shell_.getDisplay().asyncExec(() -> { // once the window has its size
+			if (!shell_.isDisposed()) {
+				contents_.layout(true, true);
+				shell_.layout(true, true);
+			}
 			if (!shell_.isDisposed())
 				fit();
 		});
@@ -393,6 +397,7 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 			((GridData)l.getLayoutData()).exclude = found.isEmpty();
 			l.setVisible(!found.isEmpty());
 		}
+		contents_.layout(true, true); // (also for the source the window opens with: the line had no room yet)
 	}
 
 	/** "Found: Windows 3.11, language: German." - the version only where the name does not say it, the language if known */

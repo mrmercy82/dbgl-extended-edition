@@ -66,7 +66,7 @@ versions above.
 
 3. STARTING THE ASSISTANT
 -------------------------
-  - Choose "Profiles", "Import", "Set up Windows 3.x...".
+  - Choose "Profiles", "Integrate Windows 3.x/9x", "Set up Windows 3.x...".
   - At "Disks of Windows" choose the folder with the disks. DBGL suggests
     title and folder; below it says which Windows it found, with version
     and language.
@@ -128,8 +128,8 @@ versions above.
 
 WHAT NEXT
 ---------
-  - Add games for Windows 3.x with "Profiles", "Import", "Game with a
-    shared Windows 3.x...". Each game keeps its changes to itself then, and
+  - Add games for Windows 3.x with "Profiles", "Integrate Windows
+    3.x/9x", "Add Windows 3.x game...". Each game keeps its changes to itself then, and
     this Windows stays as it is.
   - Right-click the profile, "Windows 3.x", "INI files of Windows 3.x..." shows
     and changes WIN.INI and SYSTEM.INI.
