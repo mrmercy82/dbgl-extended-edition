@@ -3619,7 +3619,7 @@ public class Dbgl0102Tests {
 	}
 
 	/** alpha 58: a small CD image (2048 bytes a sector): the files at the top, or in one folder below it */
-	private static byte[] smallCd(String folder, java.util.Map<String, byte[]> files, boolean bootable) {
+	static byte[] smallCd(String folder, java.util.Map<String, byte[]> files, boolean bootable) {
 		final int S = 2048;
 		int first = 20, sectors = first + files.size() + 1;
 		byte[] img = new byte[sectors * S];

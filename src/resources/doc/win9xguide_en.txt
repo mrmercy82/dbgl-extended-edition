@@ -16,7 +16,9 @@ Windows CD as an image and your own product key.
     Windows 95/98 this way.
   - An image of the Windows CD (ISO or CUE/BIN). If the CD cannot be
     started from, DBGL asks for the image of a boot floppy of Windows 95
-    or 98 (1.44 MB). Without a boot floppy DBGL starts the setup from the
+    or 98 (1.44 MB). Below the field the window tells of which Windows and
+    in which language the floppy is, or that it is no valid boot floppy.
+    Without a boot floppy DBGL starts the setup from the
     DOS of DOSBox-X. In a German Windows the folder of the accessories
     ("Zubehör") cannot be opened at first that way: there the setup
     installs only what is needed, the accessories are added in Windows

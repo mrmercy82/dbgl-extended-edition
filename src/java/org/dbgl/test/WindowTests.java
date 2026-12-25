@@ -283,6 +283,36 @@ public final class WindowTests {
 			check("the title stands above the boot floppy", (title >= 0) && (floppy > title));
 		});
 
+		// a CD that does not start the computer: the boot floppy, and what the window says of it
+		java.util.Map<String, byte[]> onCd = new java.util.LinkedHashMap<>();
+		for (String name: List.of("SETUP.EXE", "PRECOPY1.CAB", "PRECOPY2.CAB", "W98SETUP.BIN", "WIN98_21.CAB", "WIN98_22.CAB"))
+			onCd.put(name, new byte[] {1});
+		File iso = new File(here.getParentFile(), "w98.iso"), boot = new File(here.getParentFile(), "a boot floppy.img"), plain = new File(here.getParentFile(), "data.img");
+		Files.write(iso.toPath(), Dbgl0102Tests.smallCd(null, onCd, false));
+		java.util.Map<String, byte[]> onFloppy = new java.util.LinkedHashMap<>();
+		onFloppy.put("IO.SYS", "Starting Windows 98...".getBytes(StandardCharsets.ISO_8859_1));
+		onFloppy.put("COMMAND.COM", "Befehl oder Dateiname nicht gefunden".getBytes(StandardCharsets.ISO_8859_1));
+		Files.write(boot.toPath(), org.dbgl.util.FloppyWriter.fat12(onFloppy, "BOOT"));
+		Files.write(plain.toPath(), org.dbgl.util.FloppyWriter.fat12(java.util.Map.of("README.TXT", new byte[] {1}), "DATA"));
+		String floppyOf = TextService.getInstance().get("dialog.win9xsetup.floppyof", new Object[] {"Windows 98"});
+		SettingsService.getInstance().setValue("gui", "win9xsetup", iso.getPath());
+		SettingsService.getInstance().setValue("gui", "win9xsetupfloppy", boot.getPath());
+		window("set up Windows 95/98 from a CD that does not start, with a boot floppy", parent, () -> new org.dbgl.gui.dialog.Win9xSetupDialog(parent, versions).open(), shell -> {
+			List<String> shown = texts(shell);
+			check("the boot floppy is named as one, with its Windows and language: " + shown.stream().filter(t -> t.contains(floppyOf)).findFirst().orElse("-"),
+				shown.stream().anyMatch(t -> t.startsWith(foundStart) && t.contains(floppyOf) && t.contains(java.util.Locale.GERMAN.getDisplayName(java.util.Locale.ENGLISH))));
+			check("CD and floppy are kept for the next time", iso.getPath().equals(SettingsService.getInstance().getValue("gui", "win9xsetup"))
+					&& boot.getPath().equals(SettingsService.getInstance().getValue("gui", "win9xsetupfloppy")));
+		});
+		SettingsService.getInstance().setValue("gui", "win9xsetupfloppy", plain.getPath());
+		window("set up Windows 95/98 with a floppy that has no system", parent, () -> new org.dbgl.gui.dialog.Win9xSetupDialog(parent, versions).open(), shell -> {
+			List<String> shown = texts(shell);
+			check("\"" + text("dialog.win9xsetup.floppyinvalid") + "\" below its field", shown.contains(text("dialog.win9xsetup.floppyinvalid")));
+			List<Control> controls = new ArrayList<>();
+			all(shell, controls);
+			check("the setup cannot be started", controls.stream().anyMatch(c -> (c instanceof Button b) && b.getText().equals(text("dialog.win3setup.start")) && !b.getEnabled()));
+		});
+
 		System.out.println("4 add a Windows 95/98 game, add a Windows 3.x game");
 		window("add a Windows 95/98 game", parent, () -> new org.dbgl.gui.dialog.Win9xGameDialog(parent, versions, null).open(), shell -> {
 			check("its title is that of its entry", (shell.getText() + "...").equals(text("dialog.main.menu.win9xgame")));
@@ -312,6 +342,26 @@ public final class WindowTests {
 					entries.add((item.getStyle() & SWT.SEPARATOR) != 0 ? "-": item.getText());
 				check("its entries in their order: " + entries, entries.equals(List.of(text("dialog.main.menu.win3shared"), text("dialog.main.menu.win9xgame"), "-",
 					text("dialog.main.menu.win3setup"), text("dialog.main.menu.win9xsetup"))));
+			}
+			// the context menu of a game on a Windows 95/98: its entry between the series and "check profile", lines around it
+			List<Control> controls = new ArrayList<>();
+			all(shell, controls);
+			org.eclipse.swt.widgets.Table table = (org.eclipse.swt.widgets.Table)controls.stream()
+				.filter(c -> (c instanceof org.eclipse.swt.widgets.Table t) && (t.getMenu() != null) && (t.getItemCount() >= 3)).findFirst().orElse(null);
+			check("the list of profiles with its three profiles", table != null);
+			if (table != null) {
+				table.setSelection(0);
+				table.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+				table.getMenu().notifyListeners(SWT.Show, new org.eclipse.swt.widgets.Event());
+				List<String> entries = new ArrayList<>();
+				for (MenuItem item: table.getMenu().getItems())
+					entries.add((item.getStyle() & SWT.SEPARATOR) != 0 ? "-": item.getText());
+				int at = entries.indexOf(text("dialog.main.profile.win9xoptions"));
+				check("the context menu has \"" + text("dialog.main.profile.win9xoptions") + "\"", at > 0);
+				if (at > 0)
+					check("between lines, after the series and before \"check profile\": " + entries.subList(Math.max(0, at - 2), Math.min(entries.size(), at + 3)),
+						"-".equals(entries.get(at - 1)) && "-".equals(entries.get(at + 1)) && (entries.indexOf(text("dialog.main.profile.seriesparts")) == at - 2)
+								&& (entries.indexOf(text("dialog.main.profile.checkprofile")) > at));
 			}
 		});
 

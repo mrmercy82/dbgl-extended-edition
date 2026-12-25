@@ -17,7 +17,9 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
     Windows 95/98 nicht auf diesem Weg.
   - Ein Abbild der Windows-CD (ISO oder CUE/BIN). Lässt sich von der CD
     nicht starten, fragt DBGL nach dem Abbild einer Startdiskette von
-    Windows 95 oder 98 (1,44 MB). Ohne Startdiskette startet DBGL das
+    Windows 95 oder 98 (1,44 MB). Unter dem Feld steht, von welchem Windows
+    und in welcher Sprache die Diskette ist, oder dass sie keine gültige
+    Startdiskette ist. Ohne Startdiskette startet DBGL das
     Setup aus dem DOS von DOSBox-X. In einem deutschen Windows ist dabei
     der Ordner "Zubehör" zunächst nicht zu öffnen: Dort richtet das Setup
     deshalb nur das Nötigste ein, das Zubehör wird danach in Windows
