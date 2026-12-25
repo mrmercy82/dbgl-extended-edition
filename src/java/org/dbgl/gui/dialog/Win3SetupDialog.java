@@ -499,6 +499,8 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		String state;
 		boolean ok = false;
 		boolean told = (source.kind() != Win3Setup.Kind.NONE) && (peekedWindows_ != null);
+		if (told) // kept as soon as a Windows was found there, not only when the setup starts
+			settings_.setValue("gui", SETTING, source_.getText().strip());
 		showFound(told ? found(peekedWindows_): StringUtils.EMPTY);
 		if (source.kind() == Win3Setup.Kind.NONE)
 			state = text_.get("dialog.win3setup.nosource");

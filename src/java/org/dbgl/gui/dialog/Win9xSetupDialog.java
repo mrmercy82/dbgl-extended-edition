@@ -371,6 +371,10 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		String foundLanguage = language(source.language());
 		showFound(source.edition() == null ? StringUtils.EMPTY: foundLanguage.isEmpty() ? text_.get("dialog.win3setup.foundwindowsonly", new Object[] {name(source)})
 				: text_.get("dialog.win3setup.foundwindowslang", new Object[] {name(source), foundLanguage}));
+		// kept as soon as a Windows was found there, not only when the setup starts: the window opened with the source of
+		// the last setup again, whatever had been chosen since (and with nothing found if that one was gone)
+		if ((source.edition() != null) && (chosen != null))
+			settings_.setValue("gui", SETTING, chosen.getPath());
 		if ((source.kind() != Win9xSetup.Kind.CD) || (source.edition() == null))
 			state = text_.get("dialog.win9xsetup.nosource");
 		else if (!source.supported())

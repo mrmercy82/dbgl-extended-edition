@@ -237,6 +237,21 @@ public class Win3SharedDialog extends SizeControlledButtonDialog<Profile> {
 			StringUtils.isBlank(program_.getText()) ? null: new File(program_.getText()), overlay);
 	}
 
+	/** the languages of a profile by their names in the language of DBGL ("De" as "Deutsch"); what is no code stays as it is */
+	private String languages(String codes) {
+		java.util.Locale ui = java.util.Locale.of(StringUtils.defaultIfBlank(settings_.getValue("locale", "language"), "en"));
+		List<String> names = new java.util.ArrayList<>();
+		for (String code: StringUtils.defaultString(codes).split("[,;/]")) {
+			String c = code.strip();
+			if (c.isEmpty())
+				continue;
+			String name = c.matches("[A-Za-z]{2,3}([_-][A-Za-z]{2})?") ? java.util.Locale.forLanguageTag(c.replace('_', '-')).getDisplayName(ui): c;
+			// (a code Java has no name for comes back as it went in, in small letters: then as the profile has it)
+			names.add(name.isEmpty() || name.equalsIgnoreCase(c) ? c: name);
+		}
+		return String.join(", ", names);
+	}
+
 	/** the Windows in the folder: the title and the language of the profile that starts it (if there is one), and its size */
 	private String found(File windows) {
 		List<String> parts = new java.util.ArrayList<>();
@@ -248,7 +263,7 @@ public class Win3SharedDialog extends SizeControlledButtonDialog<Profile> {
 				// the Windows itself, not a game that shares it (that one has files of its own over it)
 				if ((started != null) && (started.install().over() == null) && started.install().dir().getCanonicalFile().equals(dir)) {
 					parts.add(StringUtils.defaultString(p.getTitle()));
-					parts.add(StringUtils.defaultString(p.getLanguagesText()));
+					parts.add(languages(p.getLanguagesText()));
 					break;
 				}
 			}
