@@ -68,7 +68,7 @@ gelten für die Fassungen oben.
 
 3. DEN ASSISTENTEN STARTEN
 --------------------------
-  - "Profile", "Windows 3.x/9x integrieren", "Windows 3.x einrichten..."
+  - "Profile", "Windows-3.x/9x-Integration", "Windows 3.x einrichten..."
     wählen.
   - Bei "Disketten von Windows" den Ordner mit den Disketten wählen. Titel
     und Ordner schlägt DBGL vor; darunter steht, welches Windows gefunden
@@ -115,7 +115,8 @@ gelten für die Fassungen oben.
 5. DANACH
 ---------
   - Das Profil starten. Windows läuft in 1024 x 768 mit Sound.
-  - Rechtsklick auf das Profil, "Windows 3.x", "Treiber von Windows 3.x..."
+  - Rechtsklick auf das Profil, "Windows-3.x-Optionen", "Treiber von
+    Windows 3.x..."
     zeigt unter "Zusatzprogramme" mit Häkchen, was dieses Windows hat. Mit
     "Fehlendes nachinstallieren..." lässt sich der Rest nachholen.
   - Startet Windows nicht mehr: Neben SYSTEM.INI liegt die Datei, wie sie
@@ -134,8 +135,9 @@ gelten für die Fassungen oben.
 
 WIE ES WEITERGEHT
 -----------------
-  - Spiele für Windows 3.x fügen Sie mit "Profile", "Windows 3.x/9x
-    integrieren", "Windows-3.x-Spiel hinzufügen..." hinzu. Jedes Spiel hält seine Änderungen
-    dann für sich, und dieses Windows bleibt, wie es ist.
-  - Rechtsklick auf das Profil, "Windows 3.x", "INI-Dateien von Windows
+  - Spiele für Windows 3.x fügen Sie mit "Profile",
+    "Windows-3.x/9x-Integration", "Windows-3.x-Spiel hinzufügen..." hinzu.
+    Jedes Spiel hält seine Änderungen dann für sich, und dieses Windows
+    bleibt, wie es ist.
+  - Rechtsklick auf das Profil, "Anzeigen", "INI-Dateien von Windows
     3.x..." zeigt und ändert WIN.INI und SYSTEM.INI.

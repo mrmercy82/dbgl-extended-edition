@@ -76,7 +76,7 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 	public Win9xGameDialog(Shell parent, List<DosboxVersion> versions, File preselectedBase) {
 		super(parent, "win9xgamedialog");
 		versions_ = versions.stream().filter(Win9xSetup::isDosboxX).toList();
-		bases_ = Win9xSetup.bases(FileLocationService.getInstance().getDosroot());
+		bases_ = Win9xSetup.allBases(FileLocationService.getInstance().getDosroot()); // also those in other folders
 		preselected_ = preselectedBase;
 	}
 
@@ -357,7 +357,8 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 				else
 					org.dbgl.util.Win9xExchange.createFromZip(files, exchange);
 			} catch (IOException e) {
-				throw org.dbgl.util.Win9xExchange.isTooMuch(e) ? new IOException(tooMuch): e;
+				throw org.dbgl.util.Win9xExchange.isRootFull(e) ? new IOException(text_.get("dialog.win9xexchange.rootfull"))
+						: org.dbgl.util.Win9xExchange.isTooMuch(e) ? new IOException(tooMuch): e;
 			}
 		}, () -> {
 			conf.delete();

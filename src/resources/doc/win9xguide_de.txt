@@ -33,7 +33,7 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
 
 2. WINDOWS EINRICHTEN
 ---------------------
-  - "Profile", "Windows 3.x/9x integrieren", "Windows 95/98 einrichten...".
+  - "Profile", "Windows-3.x/9x-Integration", "Windows 95/98 einrichten...".
   - Das CD-Abbild wählen. DBGL zeigt, welches Windows in welcher Sprache es
     erkannt hat.
   - "Ordner für Windows 95/98": vorgegeben ist der Ordner WIN9X in dosroot.
@@ -55,7 +55,7 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
 
 3. EIN SPIEL HINZUFÜGEN
 -----------------------
-  - "Profile", "Windows 3.x/9x integrieren", "Windows-95/98-Spiel
+  - "Profile", "Windows-3.x/9x-Integration", "Windows-95/98-Spiel
     hinzufügen...".
   - Das Windows wählen, einen Titel angeben und das Spiel: ein oder
     mehrere CD-Abbilder, einen Ordner oder eine ZIP-Datei.
@@ -84,7 +84,8 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
   - Das Spiel über sein eigenes Profil in der Profilliste starten.
   - Beim ersten Mal fragt DBGL, welches Programm starten soll: eine der
     Verknüpfungen, die das Spiel angelegt hat, oder eines seiner Programme.
-    Später ändern: Kontextmenü, "Windows 95/98", "Startprogramm wählen...".
+    Später ändern: Kontextmenü, "Windows-95/98-Optionen", "Startprogramm
+    wählen...".
   - "Setupdatei starten" im Kontextmenü startet dasselbe Windows ohne das
     Spiel, zum Nachinstallieren und Einstellen.
   - Ein DOS-Programm als Startprogramm startet DBGL nicht von selbst:
@@ -97,12 +98,18 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
 
 5. DATEIEN HINEIN UND HERAUS
 ----------------------------
-  - Hinein: Kontextmenü, "Windows 95/98", "Austauschlaufwerk...". DBGL füllt
-    Laufwerk D: aus einem Ordner oder einer ZIP-Datei. Liegt schon etwas
-    darauf, fragt DBGL: hinzufügen oder ersetzen.
-  - Heraus: Kontextmenü, "Windows 95/98", "Dateien herausholen...". DBGL zeigt
-    die Dateien, die das Spiel angelegt oder geändert hat, etwa Savegames,
-    und die Dateien auf D:, und kopiert die angekreuzten in einen Ordner.
+  - Hinein: Kontextmenü, "Windows-95/98-Optionen", "Austauschlaufwerk...".
+    DBGL füllt Laufwerk D: aus einem Ordner oder einer ZIP-Datei. Liegt
+    schon etwas darauf, fragt DBGL: hinzufügen oder ersetzen.
+  - Im obersten Ordner von D: haben höchstens 512 Einträge Platz, und ein
+    langer Name braucht mehrere davon. Viele Dateien gehören deshalb in
+    einen Unterordner.
+  - Heraus: Kontextmenü, "Windows-95/98-Optionen", "Dateien
+    herausholen...". DBGL zeigt die Dateien, die das Spiel angelegt oder
+    geändert hat, etwa Savegames, und die Dateien auf D:, und kopiert die
+    angekreuzten in einen Ordner.
+  - D: ist kein gemeinsamer Ordner: Was Windows auf D: ablegt, erscheint
+    nicht von selbst im Ordner auf dem Rechner. Es wird herausgeholt.
   - Savegames sichern: beim Herausholen "Diese Dateien künftig vor jedem
     Start sichern" ankreuzen. DBGL holt sie dann vor jedem Start heraus und
     legt sie in die Savegame-Sicherung des Profils (Profil bearbeiten).
@@ -119,8 +126,8 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
   - "Windows 95/98", "Spiel zurücksetzen...": legt die Festplattendatei des
     Spiels neu an. Installation und Savegames gehen verloren, das Profil
     bleibt.
-  - Am Profil des Windows selbst: Kontextmenü, "Windows 95/98" mit "Spiel
-    hinzufügen..." und "Windows prüfen...".
+  - Am Profil des Windows selbst: Kontextmenü, "Windows-95/98-Optionen" mit
+    "Spiel hinzufügen..." und "Windows prüfen...".
   - Das Windows selbst ändern: sein Profil starten, "Entsperren und starten".
     Danach passen die Spiele, die darauf aufbauen, womöglich nicht mehr.
   - Sichern: den ganzen Ordner des Windows kopieren. Das Windows, seine

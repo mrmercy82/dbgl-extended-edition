@@ -244,6 +244,10 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 		update();
 		shell_.getDisplay().asyncExec(() -> { // once the window has its size
 			if (!shell_.isDisposed()) {
+				// the source the window opens with is looked at once more, as if it had just been chosen: what was found in
+				// it did not show before the window was open (on Windows; choosing it again helped)
+				peeked_ = null;
+				update();
 				contents_.layout(true, true);
 				shell_.layout(true, true);
 			}

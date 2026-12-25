@@ -31,7 +31,7 @@ Windows CD as an image and your own product key.
 
 2. SETTING UP WINDOWS
 ---------------------
-  - "Profiles", "Integrate Windows 3.x/9x", "Set up Windows 95/98...".
+  - "Profiles", "Windows 3.x/9x integration", "Set up Windows 95/98...".
   - Choose the CD image. DBGL shows which Windows in which language it
     found.
   - "Folder for Windows 95/98": the folder WIN9X in dosroot by default.
@@ -53,7 +53,7 @@ Windows CD as an image and your own product key.
 
 3. ADDING A GAME
 ----------------
-  - "Profiles", "Integrate Windows 3.x/9x", "Add Windows 95/98 game...".
+  - "Profiles", "Windows 3.x/9x integration", "Add Windows 95/98 game...".
   - Choose the Windows, give a title and the game: one or more CD images,
     a folder or a ZIP file.
   - With the first game DBGL freezes the Windows: it is write-protected and
@@ -80,7 +80,7 @@ Windows CD as an image and your own product key.
   - Start the game with its own profile in the list of profiles.
   - The first time DBGL asks which program to start: one of the shortcuts
     the game created, or one of its programs. To change it later: context
-    menu, "Windows 95/98", "Program to start...".
+    menu, "Windows 95/98 options", "Program to start...".
   - "Run setup" in the context menu starts the same Windows without the
     game, to install more and to change settings.
   - A program for DOS chosen as the start program is not started by DBGL:
@@ -93,12 +93,16 @@ Windows CD as an image and your own product key.
 
 5. FILES IN AND OUT
 -------------------
-  - In: context menu, "Windows 95/98", "Exchange drive...". DBGL fills drive
-    D: from a folder or a ZIP file. If there is something on it already,
-    DBGL asks: add or replace.
-  - Out: context menu, "Windows 95/98", "Get files out...". DBGL shows the
-    files the game created or changed, such as savegames, and the files on
-    D:, and copies the ticked ones into a folder.
+  - In: context menu, "Windows 95/98 options", "Exchange drive...". DBGL
+    fills drive D: from a folder or a ZIP file. If there is something on it
+    already, DBGL asks: add or replace.
+  - The top folder of D: holds 512 entries at most, and a long name takes
+    several of them. Many files therefore belong in a subfolder.
+  - Out: context menu, "Windows 95/98 options", "Get files out...". DBGL
+    shows the files the game created or changed, such as savegames, and the
+    files on D:, and copies the ticked ones into a folder.
+  - D: is not a shared folder: what Windows puts on D: does not show up in
+    the folder on this computer by itself. It is taken out.
   - Backing up savegames: tick "Back up these files before each start from
     now on" when getting them out. DBGL then gets them out before each
     start and puts them into the savegame backup of the profile (edit the
@@ -114,8 +118,8 @@ Windows CD as an image and your own product key.
     frozen Windows with the one noted.
   - "Windows 95/98", "Reset the game...": creates the hard disk file of the
     game anew. Installation and savegames are lost, the profile stays.
-  - At the profile of the Windows itself: context menu, "Windows 95/98" with
-    "Add a game..." and "Check the Windows...".
+  - At the profile of the Windows itself: context menu, "Windows 95/98
+    options" with "Add a game..." and "Check the Windows...".
   - Changing the Windows itself: start its profile, "Unlock and start".
     After that the games built on it may no longer fit.
   - Backing up: copy the whole folder of the Windows. The Windows, its

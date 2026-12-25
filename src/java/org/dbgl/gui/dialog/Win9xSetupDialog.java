@@ -137,6 +137,10 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		foundLabel_ = new Label(contents_, SWT.WRAP);
 		foundLabel_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
 
+		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win3shared.gametitle"));
+		title_ = new Text(contents_, SWT.BORDER);
+		title_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
+
 		// for a CD that does not start the computer by itself: the image of a boot floppy of the user (only shown then)
 		floppyLabel_ = new Label(contents_, SWT.NONE);
 		floppyLabel_.setText(text_.get("dialog.win9xsetup.bootfloppy"));
@@ -159,10 +163,6 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		floppy_.setText(StringUtils.defaultString(settings_.getValue("gui", SETTING_FLOPPY)));
 		floppy_.addModifyListener(e -> update());
 
-
-		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win3shared.gametitle"));
-		title_ = new Text(contents_, SWT.BORDER);
-		title_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
 
 		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win9xsetup.size"));
 		size_ = new Combo(contents_, SWT.READ_ONLY);
@@ -271,6 +271,10 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		update();
 		shell_.getDisplay().asyncExec(() -> { // once the window has its size
 			if (!shell_.isDisposed()) {
+				// the source the window opens with is looked at once more, as if it had just been chosen: what was found in
+				// it did not show before the window was open (on Windows; choosing it again helped)
+				peeked_ = null;
+				update();
 				contents_.layout(true, true);
 				shell_.layout(true, true);
 			}
@@ -523,6 +527,7 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 			result_ = profile_;
 			image_ = image;
 			Win9xSetup.noteInfo(image, name(source), source.language());
+			Win9xSetup.note(image); // in another folder than those DBGL looks into: so that games can be added to it
 			settings_.setValue("gui", SETTING, source_.getText());
 			lock(true); // the fields stay as they are from here on
 			cancel_.setEnabled(true);

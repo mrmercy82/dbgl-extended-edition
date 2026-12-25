@@ -839,6 +839,70 @@ public final class Win9xSetup {
 		return result;
 	}
 
+	/** the setting with the Windows that are in other folders than the two DBGL looks into (their base.vhd, one per line part) */
+	public static final String SETTING_KNOWN = "known";
+
+	private static List<File> known() {
+		List<File> result = new java.util.ArrayList<>();
+		try {
+			String set = org.dbgl.service.SettingsService.getInstance().getValue(SETTING_SECTION, SETTING_KNOWN);
+			if (!org.apache.commons.lang3.StringUtils.isBlank(set))
+				for (String path: set.split("\\|"))
+					if (!path.isBlank() && isBase(new File(path.strip())))
+						result.add(new File(path.strip()));
+		} catch (RuntimeException e) {
+			// none known then
+		}
+		return result;
+	}
+
+	/**
+	 * all Windows DBGL knows: those of {@link #bases(File)} and those noted from elsewhere ({@link #note(File)}) - set up
+	 * while the setting of the folder was another one, or put somewhere by the user
+	 */
+	public static List<File> allBases(File dosroot) {
+		List<File> result = new java.util.ArrayList<>(bases(dosroot));
+		java.util.Set<File> seen = new java.util.HashSet<>();
+		for (File b: result)
+			seen.add(b.getAbsoluteFile());
+		for (File b: known())
+			if (seen.add(b.getAbsoluteFile()))
+				result.add(b);
+		return result;
+	}
+
+	/** a Windows that is not in the folders DBGL looks into is noted, so that games can be added to it; @return whether it was new */
+	public static boolean note(File base) {
+		if (!isBase(base))
+			return false;
+		try {
+			org.dbgl.service.SettingsService settings = org.dbgl.service.SettingsService.getInstance();
+			File dosroot = org.dbgl.service.FileLocationService.getInstance().getDosroot();
+			if (allBases(dosroot).stream().anyMatch(b -> b.getAbsoluteFile().equals(base.getAbsoluteFile())))
+				return false;
+			List<String> paths = new java.util.ArrayList<>();
+			known().forEach(b -> paths.add(b.getPath())); // (those that are gone are dropped here)
+			paths.add(base.getAbsolutePath());
+			settings.setValue(SETTING_SECTION, SETTING_KNOWN, String.join("|", paths));
+			return true;
+		} catch (RuntimeException e) {
+			return false;
+		}
+	}
+
+	/** the Windows of these profiles (their own, or the one their game is built on) are noted where DBGL would not find them */
+	public static void learn(java.util.Collection<org.dbgl.model.aggregate.Profile> profiles) {
+		for (org.dbgl.model.aggregate.Profile p: profiles) {
+			File c = driveC(p);
+			if (c == null)
+				continue;
+			if (isBase(c))
+				note(c);
+			else if (isDiffVhd(c))
+				note(new File(c.getParentFile(), BASE));
+		}
+	}
+
 	/** the hard disk files of the games built on a Windows: the other VHDs in its folder, by name */
 	public static List<File> games(File base) {
 		List<File> result = new java.util.ArrayList<>();

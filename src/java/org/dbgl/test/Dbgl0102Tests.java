@@ -3895,13 +3895,28 @@ public class Dbgl0102Tests {
 			File exchange = org.dbgl.util.Win9xExchange.of(withFiles);
 			assertEquals("game-x.img", exchange.getName());
 			assertEquals(4, org.dbgl.util.Win9xExchange.create(host, exchange));
-			// a folder with more files in itself than the usual root folder holds: a larger one, all files there
-			File many = new File(moved, "many");
-			assertTrue(many.mkdirs());
+			// a folder with more files in itself than the root folder of the drive holds (512 entries, a long name takes
+			// several): told, not written - a Windows 98 showed only a part of a larger root folder. One level down they fit
+			File many = new File(moved, "many"), above = new File(moved, "above");
+			assertTrue(many.mkdirs() && above.mkdirs());
 			for (int i = 0; i < 400; i++)
 				Files.write(new File(many, "A file with a long name " + i + ".dat").toPath(), new byte[] {(byte)i});
 			File manyImage = new File(moved, "many-x.img");
-			assertEquals(400, org.dbgl.util.Win9xExchange.create(many, manyImage));
+			try {
+				org.dbgl.util.Win9xExchange.create(many, manyImage);
+				fail("more than the root folder holds");
+			} catch (IOException e) {
+				assertTrue(org.dbgl.util.Win9xExchange.isRootFull(e) && !org.dbgl.util.Win9xExchange.isTooMuch(e));
+				assertFalse(manyImage.exists());
+			}
+			Files.move(many.toPath(), new File(above, "many").toPath());
+			assertEquals(400, org.dbgl.util.Win9xExchange.create(above, manyImage));
+			// as many as fit at the top: all of them there
+			assertTrue(many.mkdirs());
+			for (int i = 0; i < 400; i++)
+				if (i >= 300)
+					Files.write(new File(many, "A file with a long name " + i + ".dat").toPath(), new byte[] {(byte)i});
+			assertEquals(100, org.dbgl.util.Win9xExchange.create(many, manyImage));
 			org.dbgl.util.fat.BlockDevice mDisk = org.dbgl.util.fat.VhdDisk.open(manyImage);
 			try {
 				org.dbgl.util.fat.FatLfnDirectory mRoot = new org.dbgl.util.fat.FatFileSystem(mDisk).getRoot();
@@ -3909,7 +3924,7 @@ public class Dbgl0102Tests {
 				for (java.util.Iterator<org.dbgl.util.fat.FatLfnDirectoryEntry> it = mRoot.iterator(); it.hasNext();)
 					if (it.next().isFile())
 						seenMany++;
-				assertEquals(400, seenMany);
+				assertEquals(100, seenMany);
 				assertEquals(1, org.dbgl.util.Win9x.find(mRoot, "A file with a long name 399.dat").getLength());
 			} finally {
 				mDisk.close();
@@ -4334,6 +4349,22 @@ public class Dbgl0102Tests {
 			Files.copy(fixed.toPath(), base95.toPath());
 			assertEquals(List.of(base95, base98), org.dbgl.util.Win9xSetup.bases(root));
 			assertTrue(org.dbgl.util.Win9xSetup.bases(dir).isEmpty());
+			// a Windows in another folder than those DBGL looks into: noted, and found from then on (while it is there)
+			File elsewhere = new File(new File(dir, "elsewhere"), "WIN98");
+			assertTrue(elsewhere.mkdirs());
+			File baseElsewhere = new File(elsewhere, "base.vhd");
+			Files.copy(fixed.toPath(), baseElsewhere.toPath());
+			try {
+				assertEquals(List.of(base95, base98), org.dbgl.util.Win9xSetup.allBases(root));
+				assertFalse(org.dbgl.util.Win9xSetup.note(new File(elsewhere, "none.vhd")));
+				org.dbgl.service.SettingsService.getInstance().setValue(org.dbgl.util.Win9xSetup.SETTING_SECTION, org.dbgl.util.Win9xSetup.SETTING_KNOWN,
+					baseElsewhere.getPath() + "|" + new File(elsewhere, "gone.vhd").getPath());
+				assertEquals(List.of(base95, base98, baseElsewhere), org.dbgl.util.Win9xSetup.allBases(root));
+				assertTrue(baseElsewhere.delete());
+				assertEquals(List.of(base95, base98), org.dbgl.util.Win9xSetup.allBases(root));
+			} finally {
+				org.dbgl.service.SettingsService.getInstance().setValue(org.dbgl.util.Win9xSetup.SETTING_SECTION, org.dbgl.util.Win9xSetup.SETTING_KNOWN, "");
+			}
 			assertTrue(org.dbgl.util.Win9xSetup.isBase(base98) && !org.dbgl.util.Win9xSetup.isBase(fixed) && !org.dbgl.util.Win9xSetup.isBase(null));
 			assertFalse(org.dbgl.util.Win9xSetup.isFrozen(base98));
 			String sum = org.dbgl.util.Win9xSetup.freeze(base98);

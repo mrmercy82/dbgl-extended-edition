@@ -57,7 +57,9 @@ public class Win3SharedDialog extends SizeControlledButtonDialog<Profile> {
 
 	private static final String SETTING = "win3shared";
 
-	private final List<DosboxVersion> versions_;
+	private final List<DosboxVersion> versions_, allVersions_;
+	private Label found_;
+	private String foundFor_;
 	private Text windows_, program_, title_, media_;
 	private Combo dosbox_;
 	private Label overlay_, state_;
@@ -66,6 +68,7 @@ public class Win3SharedDialog extends SizeControlledButtonDialog<Profile> {
 	public Win3SharedDialog(Shell parent, List<DosboxVersion> versions) {
 		super(parent, "win3shareddialog");
 		versions_ = versions.stream().filter(Win3Shared::supportsOverlay).toList();
+		allVersions_ = versions;
 	}
 
 	@Override
@@ -99,6 +102,9 @@ public class Win3SharedDialog extends SizeControlledButtonDialog<Profile> {
 				windows_.setText(dir);
 		});
 		windows_.setText(StringUtils.defaultString(settings_.getValue("gui", SETTING)));
+		new Label(contents_, SWT.NONE);
+		found_ = new Label(contents_, SWT.WRAP); // which Windows that is: the title and language of its profile, and its size
+		found_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
 		// alpha 55: the game is in a folder already, or its setup runs under Windows first (from a CD image or a folder)
 		there_ = new Button(contents_, SWT.RADIO);
 		there_.setText(text_.get("dialog.win3shared.mode.there"));
@@ -231,9 +237,39 @@ public class Win3SharedDialog extends SizeControlledButtonDialog<Profile> {
 			StringUtils.isBlank(program_.getText()) ? null: new File(program_.getText()), overlay);
 	}
 
+	/** the Windows in the folder: the title and the language of the profile that starts it (if there is one), and its size */
+	private String found(File windows) {
+		List<String> parts = new java.util.ArrayList<>();
+		try {
+			File dir = windows.getCanonicalFile();
+			for (org.dbgl.model.aggregate.Profile p: new org.dbgl.model.repository.ProfileRepository().list(StringUtils.EMPTY, StringUtils.EMPTY, allVersions_)) {
+				p.resetAndLoadConfiguration();
+				org.dbgl.util.Win3x.Started started = org.dbgl.util.Win3x.of(p);
+				// the Windows itself, not a game that shares it (that one has files of its own over it)
+				if ((started != null) && (started.install().over() == null) && started.install().dir().getCanonicalFile().equals(dir)) {
+					parts.add(StringUtils.defaultString(p.getTitle()));
+					parts.add(StringUtils.defaultString(p.getLanguagesText()));
+					break;
+				}
+			}
+		} catch (java.io.IOException | java.sql.SQLException | RuntimeException e) {
+			// without the profile then
+		}
+		// (the drive the folder is on: with what was installed next to Windows)
+		File drive = windows.getName().equalsIgnoreCase("WINDOWS") && (windows.getParentFile() != null) ? windows.getParentFile(): windows;
+		parts.add(org.dbgl.util.DiskUsage.format(org.dbgl.util.DiskUsage.folderSize(drive, () -> false), org.dbgl.util.DiskUsage.uiLocale()));
+		return parts.stream().filter(StringUtils::isNotBlank).collect(java.util.stream.Collectors.joining(", "));
+	}
+
 	/** what the profile gets, or what is missing for it */
 	private void update() {
 		Win3Shared.Plan plan = plan();
+		File windows = Win3Shared.windowsDir(StringUtils.isBlank(windows_.getText()) ? null: new File(windows_.getText()));
+		String key = windows == null ? StringUtils.EMPTY: windows.getPath();
+		if (!key.equals(foundFor_)) { // looked up once for each folder, not at every key in the other fields
+			foundFor_ = key;
+			found_.setText(windows == null ? StringUtils.EMPTY: found(windows));
+		}
 		overlay_.setText(Win3Shared.newOverlayDir(overlays(), title_.getText()).getPath());
 		String state;
 		boolean inst = installing(), mediaOk = (media() == null) || media().exists();

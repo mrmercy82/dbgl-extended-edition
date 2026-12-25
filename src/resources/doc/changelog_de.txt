@@ -43,11 +43,24 @@ Neu
   Namen mit Leerzeichen haben (DBGL startet von einer Kopie). Das beim
   Öffnen schon eingetragene Abbild wird sofort erkannt, auch im Fenster
   für Windows 3.x.
-- Menüs: "Profile" hat den neuen Punkt "Windows 3.x/9x integrieren" mit
+- Menüs: "Profile" hat den neuen Punkt "Windows-3.x/9x-Integration" mit
   den Einträgen zum Hinzufügen von Spielen und zum Einrichten (bisher
-  unter "Importieren"). Im Kontextmenü stehen "Windows 3.x" und
-  "Windows 95/98" zwischen "Teile dieser Spielereihe" und "Profil
+  unter "Importieren"). Im Kontextmenü stehen "Windows-3.x-Optionen" und
+  "Windows-95/98-Optionen" zwischen "Teile dieser Spielereihe" und "Profil
   prüfen..."; die INI-Dateien von Windows 3.x unter "Anzeigen".
+- Windows-3.x-Spiel hinzufügen (bisher "Spiel mit gemeinsamem Windows
+  3.x"): Unter dem Ordner des Windows steht, welches es ist (Titel und
+  Sprache seines Profils, Speicherplatz).
+- Windows-95/98-Spiel hinzufügen: Zur Wahl stehen auch Windows, die in
+  einem anderen Ordner liegen als dem eingestellten.
+- Austauschlaufwerk: Hat der oberste Ordner mehr Einträge, als Windows
+  dort liest (512, lange Namen brauchen mehrere), sagt DBGL das, statt ein
+  Laufwerk zu schreiben, auf dem Windows nur einen Teil zeigt.
+- USB-Stick: Ein Spiel unter Windows 95/98 nimmt sein Windows und sein
+  Austauschlaufwerk mit (sie blieben zurück). Ein Abbild in einem Ordner
+  oberhalb von DBGL ließ das Programm selbst auf dem Stick fehlen.
+- Profil löschen: Das Fenster öffnet mit "OK" im Fokus (neben dem ersten
+  Kästchen stand ein leerer gepunkteter Rahmen).
 - DBGLSET ohne Scripting Host legt keine Datei zum Herunterfahren mehr auf
   den Desktop (sie wirkte nicht zuverlässig) und verweist auf das
   Startmenü.

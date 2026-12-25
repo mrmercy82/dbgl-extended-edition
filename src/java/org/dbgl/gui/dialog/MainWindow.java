@@ -3982,7 +3982,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 								verifyWin9x(win9xBase);
 							}
 						}).build();
-						windowsMenus.add(new Object[] {"Windows 95/98", baseMenu});
+						windowsMenus.add(new Object[] {text_.get("dialog.main.profile.win9xoptions"), baseMenu});
 					}
 					if (startsWin3(profileTable_.getSelectionIndex())) { // alpha 58: what there is for a Windows 3.x, in one place
 						Menu win3Menu = new Menu(menu);
@@ -3998,7 +3998,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 								doWin3Drivers();
 							}
 						}).build();
-						windowsMenus.add(new Object[] {"Windows 3.x", win3Menu});
+						windowsMenus.add(new Object[] {text_.get("dialog.main.profile.win3options"), win3Menu});
 					}
 					java.io.File win9xGame = win9xGame(prof);
 					if (win9xGame != null) { // alpha 58: its Windows without the game, and which program DBGL starts in it
@@ -4035,7 +4035,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 								resetWin9xGame(prof, win9xGame);
 							}
 						}).build();
-						windowsMenus.add(new Object[] {"Windows 95/98", win9xMenu});
+						windowsMenus.add(new Object[] {text_.get("dialog.main.profile.win9xoptions"), win9xMenu});
 						MenuItem_.on(menu).pos(0).key("dialog.main.profile.setup").image(ImageService.IMG_SETUP).listen(setupProfAdapter).build();
 					}
 					if (prof.hasSetup()) {
@@ -7343,7 +7343,13 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	/** alpha 58: "Add Windows 95/98 game", for the Windows given or the first there is */
 	private void addWin9xGame(java.io.File base) {
 		java.io.File dosroot = org.dbgl.service.FileLocationService.getInstance().getDosroot();
-		if (dbversionsList_.stream().noneMatch(org.dbgl.util.Win9xSetup::isDosboxX) || org.dbgl.util.Win9xSetup.bases(dosroot).isEmpty()) {
+		// a Windows in another folder than those DBGL looks into (set up while the setting was another one): from the profiles
+		try {
+			org.dbgl.util.Win9xSetup.learn(new ProfileRepository().list(StringUtils.EMPTY, StringUtils.EMPTY, dbversionsList_));
+		} catch (SQLException | RuntimeException e) {
+			// then only those in the folders
+		}
+		if (dbversionsList_.stream().noneMatch(org.dbgl.util.Win9xSetup::isDosboxX) || org.dbgl.util.Win9xSetup.allBases(dosroot).isEmpty()) {
 			Mess_.on(shell_).key("dialog.win9xgame.nobase", new Object[] {org.dbgl.util.Win9xSetup.root(dosroot).getPath()}).display();
 			return;
 		}
@@ -7391,7 +7397,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	private java.io.File win9xGame(Profile prof) {
 		long now = System.currentTimeMillis();
 		if (now - win9xSeenAt_ > 5000) {
-			win9xAny_ = !org.dbgl.util.Win9xSetup.bases(org.dbgl.service.FileLocationService.getInstance().getDosroot()).isEmpty();
+			win9xAny_ = !org.dbgl.util.Win9xSetup.allBases(org.dbgl.service.FileLocationService.getInstance().getDosroot()).isEmpty();
 			win9xSeenAt_ = now;
 		}
 		return win9xAny_ && (prof != null) ? org.dbgl.util.Win9xSetup.gameOf(prof): null;
@@ -7400,7 +7406,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	/** alpha 58: the hard disk file of the profile if it is that of a Windows 95/98 itself (games are built on it), else null */
 	private java.io.File win9xBaseOf(Profile prof) {
 		try {
-			if (org.dbgl.util.Win9xSetup.bases(FileLocationService.getInstance().getDosroot()).isEmpty())
+			if (org.dbgl.util.Win9xSetup.allBases(FileLocationService.getInstance().getDosroot()).isEmpty())
 				return null;
 			Profile copy = org.dbgl.model.factory.ProfileFactory.create(prof);
 			copy.resetAndLoadConfiguration();
@@ -7515,6 +7521,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		});
 		if (failed[0] == null)
 			Mess_.on(shell_).key("dialog.win9xexchange.done", new Object[] {files[0], setup, where}).display();
+		else if (org.dbgl.util.Win9xExchange.isRootFull(failed[0]))
+			Mess_.on(shell_).key("dialog.win9xexchange.rootfull").warning();
 		else if (org.dbgl.util.Win9xExchange.isTooMuch(failed[0]))
 			Mess_.on(shell_).key("dialog.win9xexchange.toomuch").warning();
 		else

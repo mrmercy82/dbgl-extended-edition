@@ -601,7 +601,9 @@ public final class PortableExport {
 					Win9xStart.notesOf(win9x)})
 				if (extra.isFile()) {
 					File f = extra.getCanonicalFile();
-					result.add(new Need(inside(dosroot_, f) ? null: f.getParentFile(), f, false, Set.of()));
+					// (with the file itself as what goes along: a need without files is noted as "not taken", and so these
+					// were - the game came to the stick without the Windows it is built on, seen 2026-12-25)
+					result.add(new Need(inside(dosroot_, f) ? null: f.getParentFile(), f, false, Set.of(f)));
 				}
 		}
 		return result;
@@ -752,8 +754,15 @@ public final class PortableExport {
 		for (Profile p: options_.all()) {
 			try {
 				for (Need n: needs(p))
-					if (n.root() != null && !n.root().equals(program_) && !n.root().equals(data_))
-						games.add(n.dir() ? n.path(): n.root());
+					if (n.root() != null && !n.root().equals(program_) && !n.root().equals(data_)) {
+						File folder = n.dir() ? n.path(): n.root();
+						// an image that lies in a folder above DBGL (a CD image next to the folder of DBGL, say): its folder is
+						// not that of a game then - all of DBGL would be in it and stay behind. Only its files are the game
+						if (inside(folder, program_) || inside(folder, data_))
+							games.addAll(n.files());
+						else
+							games.add(folder);
+					}
 				if (Scummvm.is(p.getDosboxVersion())) {
 					File ini = Scummvm.configFile(p);
 					if (ini != null)

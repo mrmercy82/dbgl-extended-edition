@@ -42,11 +42,24 @@ New
 - Set up Windows 95/98: the image of the boot floppy may have a long name
   with blanks (DBGL starts from a copy). The image the window opens with
   is recognized at once, also in the window for Windows 3.x.
-- Menus: "Profiles" has the new entry "Integrate Windows 3.x/9x" with the
-  entries that add games and set up a Windows (in "Import" so far). The
-  context menu has "Windows 3.x" and "Windows 95/98" between "Parts of
-  this game series" and "Check profile..."; the INI files of Windows 3.x
-  are in "View".
+- Menus: "Profiles" has the new entry "Windows 3.x/9x integration" with
+  the entries that add games and set up a Windows (in "Import" so far).
+  The context menu has "Windows 3.x options" and "Windows 95/98 options"
+  between "Parts of this game series" and "Check profile..."; the INI
+  files of Windows 3.x are in "View".
+- Add Windows 3.x game ("Game with a shared Windows 3.x" so far): below
+  the folder of the Windows the window tells which one it is (title and
+  language of its profile, disk space).
+- Add Windows 95/98 game: a Windows in another folder than the one set can
+  be chosen as well.
+- Exchange drive: if the top folder has more entries than Windows reads
+  there (512, long names take several), DBGL says so instead of writing a
+  drive of which Windows shows only a part.
+- USB stick: a game on Windows 95/98 takes its Windows and its exchange
+  drive along (they stayed behind). An image in a folder above DBGL made
+  the program itself miss on the stick.
+- Delete profile: the window opens with "OK" in focus (an empty dotted
+  frame showed beside the first check box).
 - DBGLSET without the Scripting Host no longer puts a file that shuts
   Windows down onto the desktop (it did not work reliably) and points to
   the Start menu.

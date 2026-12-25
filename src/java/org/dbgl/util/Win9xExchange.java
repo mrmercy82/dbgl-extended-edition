@@ -48,7 +48,7 @@ import java.util.Set;
 public final class Win9xExchange {
 
 	public static final long MAX_BYTES = 1900L << 20;
-	private static final int SECTOR = 512, HIDDEN = 63, ROOT_ENTRIES = 512, MAX_ROOT_ENTRIES = 8192, MAX_DEPTH = 24;
+	private static final int SECTOR = 512, HIDDEN = 63, ROOT_ENTRIES = 512, MAX_DEPTH = 24;
 	private static final long MB = 1L << 20;
 
 	private Win9xExchange() {
@@ -112,6 +112,10 @@ public final class Win9xExchange {
 
 	private static String tooMuch() {
 		return "too much for an exchange drive";
+	}
+
+	private static String rootFull() {
+		return "too many entries at the top of an exchange drive";
 	}
 
 	private static final String SHORT_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%&'()-@^_`{}~";
@@ -302,8 +306,11 @@ public final class Win9xExchange {
 		long used = 0, total = 0;
 		for (int c: new int[] {2048, 4096, 8192, 16384, 32768}) {
 			used = count(root, c, true);
-			if (root.size > MAX_ROOT_ENTRIES)
-				throw new IOException(tooMuch());
+			// the root folder of FAT16 is of a fixed size, 512 entries as FORMAT makes it. A larger one is allowed by the
+			// description of the drive, and DBGL read all of it back - a Windows 98 showed only what is in the first 512
+			// entries (237 of more than 600 files with long names, seen 2026-12-25). So no more than fit: told, not cut off
+			if (root.size > ROOT_ENTRIES)
+				throw new IOException(rootFull());
 			total = Math.max(32 * MB, ((used * c * 5 / 4 + 16 * MB) + MB - 1) / MB * MB);
 			if (total <= (long)c * 64000) {
 				cluster = c;
@@ -315,9 +322,7 @@ public final class Win9xExchange {
 		int heads = total <= 500 * MB ? 16: 64, spt = 63;
 		long cylinders = Math.max(2, total / ((long)heads * spt * SECTOR));
 		long sectors = cylinders * heads * spt, volume = sectors - HIDDEN;
-		// the root folder is of a fixed size in FAT16: 512 entries as FORMAT makes it, more (in whole sectors) if the folder
-		// has more files or long names in itself than fit
-		int rootEntries = Math.max(ROOT_ENTRIES, (int)((root.size + 15) / 16 * 16));
+		int rootEntries = ROOT_ENTRIES;
 		int perCluster = cluster / SECTOR, rootSectors = rootEntries * 32 / SECTOR, fatSectors = 1;
 		long clusters;
 		while (true) {
@@ -451,5 +456,10 @@ public final class Win9xExchange {
 	/** whether the message of an IOException of create says that the folder holds too much */
 	public static boolean isTooMuch(IOException e) {
 		return tooMuch().equals(e.getMessage());
+	}
+
+	/** whether it says that the top folder has more files and folders than the root of the drive holds (long names take several entries) */
+	public static boolean isRootFull(IOException e) {
+		return rootFull().equals(e.getMessage());
 	}
 }
