@@ -18,6 +18,29 @@ Thema der Extended Edition im VOGONS-Forum (Neuigkeiten, Fragen, Probleme):
 https://www.vogons.org/viewtopic.php?t=113077
 
 
+DAS NEUESTE IN 0.101 ALPHA 58
+-----------------------------
+  - Profile > Windows-3.x/9x-Integration > "Windows 95/98 einrichten...":
+    vom Abbild der eigenen Windows-CD bis zum laufenden Windows in DOSBox-X.
+    DBGL zeigt vorab, welches Windows in welcher Sprache die CD enthält.
+    Startet die CD nicht selbst, hilft das Abbild einer Startdiskette.
+  - "Windows-95/98-Spiel hinzufügen...": ein eigenes Profil und eine eigene
+    Festplattendatei je Spiel; das Windows selbst bleibt unverändert. Danach
+    startet "Profil starten" das Spiel im Windows.
+  - Kontextmenü "Windows-95/98-Optionen": Startprogramm wählen, Dateien
+    herausholen, Austauschlaufwerk füllen, Windows prüfen, Spiel
+    zurücksetzen. Savegames lassen sich vor jedem Start sichern.
+  - Hilfe > "Windows 95/98 einrichten (Anleitung)...". Erprobt ist das
+    bisher nur unter Windows; Rückmeldungen von Linux und macOS sind
+    willkommen.
+  - Alles zu Windows 3.x und 95/98 steht jetzt zusammen unter Profile >
+    Windows-3.x/9x-Integration (bisher unter Importieren).
+  - Savestates von DOSBox SVN-Daum sind je Spiel getrennt und stehen im
+    Profil-Editor.
+  - Profil löschen: Was auch ein anderes Profil nutzt, etwa nach dem
+    Duplizieren, wird nicht mehr zum Löschen angeboten.
+
+
 DAS NEUESTE IN 0.101 ALPHA 57
 -----------------------------
   - Profile > Importieren > "Windows 3.x einrichten...": ein Assistent von

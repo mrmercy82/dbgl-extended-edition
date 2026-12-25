@@ -4,112 +4,66 @@ DBGL Extended Edition - Changes since 0.100 beta 17
 Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source code.
 
 
-0.101 alpha 58 (in progress)
-----------------------------
+0.101 alpha 58 (2026-12-26)
+---------------------------
 
 New
-- Set up Windows 95/98 (Profiles, Windows 3.x/9x integration; with DOSBox-X):
-  from the image file of your own Windows CD DBGL creates a hard disk image (2
-  GB or 1 GB) and a profile and starts the setup; Windows itself asks for the
-  name and the product key. The Windows are kept in "dosroot\WIN9X" or in a
-  folder of your choice. The window tells beforehand which Windows in which
-  language the CD holds (more than 25 languages), for Windows 95 also the
-  release, such as "Windows 95 B (OSR 2.1)". If no DOSBox-X is listed, DBGL
-  offers the download.
-- Set up Windows 95/98, a CD that does not start the computer by itself: with
-  the image of a boot floppy (DBGL tells of which Windows and in which
-  language it is, and refuses a floppy without an operating system) or without
-  one from the DOS of DOSBox-X. There the setup asks as little as it can. A
-  German Windows is limited to what is needed (the accessories are added in
-  Windows afterwards), and DBGLSET runs ScanDisk once, which puts the folder
-  "Zubehör" right. Danish, Greek, Hungarian and Swedish ran without that
-  fault.
+- Set up Windows 95/98 (Profiles, Windows 3.x/9x integration; needs DOSBox-X):
+  from the image of your own Windows CD DBGL creates a hard disk image and a
+  profile and starts the setup. The window tells beforehand which Windows in
+  which language the CD holds. If the CD does not start the computer by
+  itself, it goes on with the image of a boot floppy or from the DOS of
+  DOSBox-X.
 - Add Windows 95/98 game: each game gets a hard disk file of its own that
-  holds only the differences to the Windows, and a profile with its CDs
-  (several are possible; a .cue next to the .iso is attached; the window names
-  missing files of a .cue, .mds or .ccd). Before the first game the Windows is
-  write-protected after a question and its checksum is noted. A Windows in
-  another folder than the one set can be chosen as well. New games run with
-  the fast core of DOSBox-X (core = dynamic_x86), except on a Mac with an
-  Apple chip.
-- Windows 95/98 games start like other profiles: run DBGLSET once in the
-  Windows (DBGL puts a floppy disk into drive A for it), then "Run profile"
-  starts the chosen program of each game; "Run setup" starts the same Windows
-  without the program. Without the Windows Scripting Host (Windows 95) DBGLSET
-  sets that up with batch files. For a DOS program DBGL puts a shortcut onto
-  the desktop of the Windows instead of starting it by itself.
+  holds only the differences to the Windows, and a profile of its own. The
+  Windows itself is write-protected and stays as it is. The game can be a CD
+  image (several too), a folder or a ZIP file.
+- Windows 95/98 games start like other profiles: run the script DBGLSET in the
+  Windows once, then "Run" starts the chosen program. For a DOS program DBGL
+  puts a shortcut onto the desktop of the Windows instead.
 - Context menu "Windows 95/98 options": choose the program to start, get files
-  out, fill the exchange drive (drive D:, from a folder or a ZIP, add or
-  replace; 512 entries at most in its top folder), check the Windows
-  (checksum), reset the game, and at the profile of a Windows add a game. DBGL
-  does not write into the hard disk files.
-- Windows 95/98 games, savegames: files that were got out can be noted as the
-  savegames of the profile. DBGL gets them out before each start and backs
-  them up in the savegame backup.
-- Windows 95/98 in the rest of DBGL: the size in the list of profiles counts
-  only the files of the game. "Check profiles" looks into the Windows a game
-  is built on. The USB stick takes the Windows and the exchange drive of a
-  game along. When a profile is deleted, the hard disk file of the game or the
-  Windows can be deleted with it; if games are still built on it, DBGL names
-  them first.
-- The preset "Windows 95/98" and "Set recommended Windows 9x settings..." also
-  set the switches int13fakeio and int13fakev86io of the disk controllers with
-  DOSBox-X, also where the DOSBox version does not list them. Without them
-  drive C: ran in the slow MS-DOS compatibility mode. "Check profiles" reports
-  such a profile and sets the switches if wanted.
-- Windows 95/98: guide in the Help menu.
-- Windows 3.x: the setup and "Add Windows 3.x game..." ("Game with a shared
-  Windows 3.x" so far) are in Profiles, Windows 3.x/9x integration. Programs
-  as profiles and drivers are in the context menu in "Windows 3.x options",
-  the INI files in "View". When a game is added, the window tells below the
-  folder which Windows it is.
-- Save states of DOSBox SVN-Daum per game: Daum keeps its ten save states for
-  all games in the same folder. With the setting "Save states of each game in
-  a folder of its own" DBGL keeps them per profile in
-  "savestates\<number>\daum": before the start they go into the folder of
-  Daum, after the end back. They count in the statistics, the backup, the USB
-  stick and when a profile is deleted; the profile editor shows them on the
-  page "Savestates". Save states that are there already and belong to no
-  profile go to "savestates\daum-before" once.
-- Delete profile: what another profile uses as well (after "Duplicate", say)
-  is not offered for deleting; the window names it. The choices for the
-  backups of savegames, the screenshots and the mapper file are greyed out
-  when none of the profiles has any.
-- "Last DOSBox log" (DOSBox menu) also shows the output of DOSBox versions
-  without a status window (official DOSBox, SVN, SVN-Daum, ECE).
+  out, fill the exchange drive, check the Windows, reset the game. If wanted,
+  DBGL backs up the savegames got out before each start.
+- Windows 95/98: guide in the Help menu. So far this has been tried on Windows
+  only; feedback from Linux and macOS is welcome.
+- Saved states of DOSBox SVN-Daum per game, with the same setting as for
+  DOSBox-X. Daum itself keeps them in one folder for all games; DBGL now
+  separates them by profile and shows them in the profile editor. Those
+  already there go to "savestates\daum-before".
+- "Last DOSBox log" also shows the output of DOSBox versions without a status
+  window (official DOSBox, SVN, SVN-Daum, ECE).
 - If less than 100 MB are free on the drive of the data folder, DBGL asks once
-  before a game starts. If DOSBox SVN-Daum reports "Save failed", DBGL says so
-  after the game has ended.
-- The AppImage is now named ...-linux-x86_64.AppImage, the package with the
-  source code and the patch source-dbgl-...-update.zip.
+  before a game starts.
 
 Changed
-- At its start DBGL marks the profile marked last and always scrolls the
-  list to it, also when the list is sorted differently by now. The setting
-  to jump to the profile marked last at the start is gone.
-- The same words for the same things in all languages. English: "savegames"
-  instead of "saved games". German: "Savegames" and "Screenshots" throughout;
-  the save states of DOSBox-X are called so everywhere. In ten more
-  languages the second word for the same thing is brought into line with the
-  usual one.
-- Set up Windows 3.x: Windows 3.0 is called "Windows 3.0" in profile title,
-  folder and version (so far "Windows Version 3.00", as its setup file has
-  it). The note before the setup by hand no longer asks to keep the folder
-  C:\WINDOWS.
+- Menus: everything that sets up a Windows or adds Windows games is in
+  Profiles, Windows 3.x/9x integration (in Import so far). Programs and
+  drivers of Windows 3.x are in the context menu in "Windows 3.x options", the
+  INI files in "View". "Game with a shared Windows 3.x" is now "Add Windows
+  3.x game".
+- Delete profile: what another profile uses as well, after duplicating say, is
+  not offered for deleting. Choices with nothing behind them are greyed out.
+- At its start DBGL always goes to the profile marked last; the setting for it
+  is gone.
+- The same words for the same things: "savegames" in English; "Savegames",
+  "Screenshots" and "Savestates" in German. Ten more languages are brought
+  into line. Windows 3.0 is called "Windows 3.0" everywhere.
+- New file names: the AppImage ends in -linux-x86_64.AppImage, the package
+  with the source code and the patch is source-dbgl-...-update.zip.
 
 Fixed
-- Profiles that start an image attached by its drive letter ("imgmount c
-  ...", then "boot c:" or "boot -l c", DOSBox-X) keep that line. DBGL used
-  to rewrite it as "boot <image> -l C", which attached the image a second
-  time as a file.
-- Windows setup: with a window open in DBGL (the profile editor, say) a
-  silent setup, as winget starts it, gave up after 40 seconds. Now it closes
-  DBGL by force if need be. While a game runs in the DOSBox that comes with
-  DBGL the setup does not go on and changes nothing, so the game loses
-  nothing unsaved.
-- Set up Windows 3.x: if an archive names one folder in two ways of capitals
-  ("Disk1" and "DISK1"), Linux made two folders of it and the driver was not
-  recognized. Both count as one folder now.
+- Windows 95/98 with DOSBox-X ran its hard disk in the slow MS-DOS
+  compatibility mode. The preset "Windows 95/98" now sets the switches needed,
+  and "Check profiles" offers them for profiles that are there.
+- Profiles that start an image by its drive letter ("boot c:" or "boot -l c",
+  DOSBox-X) keep that line. DBGL used to rewrite it.
+- USB stick: with an image in a folder above DBGL, the program and DOSBox were
+  missing on the stick.
+- Windows setup: a silent setup (winget) gave up when a window was open in
+  DBGL. While a game runs in the DOSBox that comes with DBGL, the setup
+  changes nothing.
+- Set up Windows 3.x, Linux: if an archive named one folder in two ways
+  ("Disk1" and "DISK1"), the driver was not recognized.
 
 
 0.101 alpha 57 (2026-12-17)

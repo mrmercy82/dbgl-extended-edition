@@ -17,6 +17,28 @@ Thread of the Extended Edition on VOGONS (news, questions, problems):
 https://www.vogons.org/viewtopic.php?t=113077
 
 
+THE LATEST IN 0.101 ALPHA 58
+----------------------------
+  - Profiles > Windows 3.x/9x integration > "Set up Windows 95/98...": from
+    the image of your own Windows CD to a running Windows in DOSBox-X. DBGL
+    tells beforehand which Windows in which language the CD holds. If the
+    CD does not start by itself, the image of a boot floppy helps.
+  - "Add Windows 95/98 game...": a profile and a hard disk file of its own
+    for each game; the Windows itself stays as it is. After that "Run"
+    starts the game in its Windows.
+  - Context menu "Windows 95/98 options": choose the program to start, get
+    files out, fill the exchange drive, check the Windows, reset the game.
+    Savegames can be backed up before each start.
+  - Help > "Setting up Windows 95/98 (guide)...". So far this has been tried
+    on Windows only; feedback from Linux and macOS is welcome.
+  - Everything for Windows 3.x and 95/98 is now together in Profiles >
+    Windows 3.x/9x integration (in Import so far).
+  - Saved states of DOSBox SVN-Daum are separate for each game and shown in
+    the profile editor.
+  - Delete profile: what another profile uses as well, after duplicating
+    say, is no longer offered for deleting.
+
+
 THE LATEST IN 0.101 ALPHA 57
 ----------------------------
   - Profiles > Import > "Set up Windows 3.x...": an assistant from your own

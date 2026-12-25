@@ -86,7 +86,7 @@ Windows CD as an image and your own product key.
   - New games run with the fast core of DOSBox-X (core = dynamic_x86). If a
     game or its setup crashes with it, set core = normal in the profile. On
     a Mac with an Apple chip normal is used.
-  - "Run setup" in the context menu starts the same Windows without the
+  - "Setup" in the context menu starts the same Windows without the
     game, to install more and to change settings.
   - A program for DOS chosen as the start program is not started by DBGL:
     Windows comes up to its desktop, where from the next start on there is

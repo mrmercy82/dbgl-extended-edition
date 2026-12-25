@@ -23,6 +23,7 @@ Ronald Blankendaal developed DBGL up to version 0.100 beta 17 and is **not invol
 - One import for a whole folder of games: known games recognized by their files (also games learned from your own profiles), the other game folders with their title from README files or CD labels; also imports from GOG and Steam, LaunchBox, eXoDOS, ScummVM and D-Fend Reloaded
 - "Complete profiles": title, details and covers in this order, with a traffic light from the MobyGames database that comes with DBGL
 - Windows 3.x and Windows 95/98 in DOSBox profiles: "Check" looks into their settings, program groups and start menu; programs of Windows 3.x as profiles of their own; one shared Windows 3.x for many games, with a guided installation of games under it; an assistant that sets up a new Windows 3.x from your own disks, with drivers and the runtime programs games need (from 0.101 alpha 57 on)
+- Windows 95/98 games with DOSBox-X (from 0.101 alpha 58 on): an assistant that sets up a Windows 95 or 98 from the image of your own Windows CD, then a profile and a hard disk file of its own for each game, started from DBGL like any other game; files in and out, savegames in the backups. Tried on Windows only so far, reports from Linux and macOS are welcome
 - ScummVM games next to the DOSBox profiles
 - Savegames backed up before each start and restored with a click, with a manager for the backups
 - Check and repair profiles, warning signs, presets, backups, undo for bulk changes

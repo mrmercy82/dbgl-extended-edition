@@ -4,115 +4,71 @@ DBGL Extended Edition - Änderungen seit 0.100 beta 17
 Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellcode.
 
 
-0.101 alpha 58 (in Arbeit)
---------------------------
+0.101 alpha 58 (2026-12-26)
+---------------------------
 
 Neu
-- Windows 95/98 einrichten (Profile, Windows-3.x/9x-Integration; mit
-  DOSBox-X): Aus der Abbilddatei der eigenen Windows-CD legt DBGL ein
-  Festplattenabbild (2 GB oder 1 GB) und ein Profil an und startet das Setup;
-  nach Namen und Produktschlüssel fragt Windows selbst. Die Windows liegen
-  unter "dosroot\WIN9X" oder in einem gewählten Ordner. Das Fenster zeigt
-  vorab, welches Windows in welcher Sprache die CD enthält (über 25 Sprachen),
-  bei Windows 95 auch die Unterausgabe, etwa "Windows 95 B (OSR 2.1)". Ist
-  kein DOSBox-X eingetragen, bietet DBGL den Download an.
-- Windows 95/98 einrichten, CD, die den Computer nicht selbst startet: mit dem
-  Abbild einer Startdiskette (DBGL zeigt, von welchem Windows und in welcher
-  Sprache sie ist, und lehnt eine Diskette ohne Betriebssystem ab) oder ohne
-  sie aus dem DOS von DOSBox-X. Dort fragt das Setup so wenig wie möglich. Ein
-  deutsches Windows wird dabei auf das Nötigste beschränkt (das Zubehör kommt
-  danach in Windows dazu), und DBGLSET startet einmal ScanDisk, das den Ordner
-  "Zubehör" berichtigt. Dänisch, Griechisch, Schwedisch und Ungarisch liefen
-  ohne diesen Fehler.
+- Windows 95/98 einrichten (Profile, Windows-3.x/9x-Integration; braucht
+  DOSBox-X): Aus dem Abbild der eigenen Windows-CD legt DBGL ein
+  Festplattenabbild und ein Profil an und startet das Setup. Das Fenster zeigt
+  vorab, welches Windows in welcher Sprache die CD enthält. Startet die CD den
+  Computer nicht selbst, geht es mit dem Abbild einer Startdiskette oder aus
+  dem DOS von DOSBox-X weiter.
 - Windows-95/98-Spiel hinzufügen: Jedes Spiel bekommt eine eigene
   Festplattendatei, die nur die Unterschiede zum Windows enthält, und ein
-  Profil mit seinen CDs (mehrere möglich; eine .cue neben der .iso wird
-  eingehängt; fehlende Dateien einer .cue, .mds oder .ccd nennt das Fenster).
-  Vor dem ersten Spiel wird das Windows nach Rückfrage schreibgeschützt und
-  seine Prüfsumme notiert. Zur Wahl stehen auch Windows in einem anderen
-  Ordner als dem eingestellten. Neue Spiele laufen mit dem schnellen Kern von
-  DOSBox-X (core = dynamic_x86), außer auf einem Mac mit Apple-Chip.
-- Windows-95/98-Spiele starten wie andere Profile: DBGLSET einmal im Windows
-  ausführen (DBGL legt dafür eine Diskette in Laufwerk A), danach startet
-  "Profil starten" das gewählte Programm jedes Spiels; "Setupdatei starten"
-  startet dasselbe Windows ohne das Programm. Ohne den Windows Scripting Host
-  (Windows 95) richtet DBGLSET das mit Stapeldateien ein. Für ein DOS-Programm
-  legt DBGL eine Verknüpfung auf den Desktop des Windows, statt es von selbst
-  zu starten.
+  eigenes Profil. Das Windows selbst wird schreibgeschützt und bleibt, wie es
+  ist. Das Spiel kann als CD-Abbild (auch mehrere), Ordner oder ZIP vorliegen.
+- Windows-95/98-Spiele starten wie andere Profile: einmal das Skript DBGLSET
+  im Windows ausführen, danach startet "Profil starten" das gewählte Programm.
+  Für ein DOS-Programm legt DBGL stattdessen eine Verknüpfung auf den Desktop
+  des Windows.
 - Kontextmenü "Windows-95/98-Optionen": Startprogramm wählen, Dateien
-  herausholen, Austauschlaufwerk füllen (Laufwerk D:, aus einem Ordner oder
-  ZIP, ergänzen oder ersetzen; im obersten Ordner höchstens 512 Einträge), das
-  Windows prüfen (Prüfsumme), das Spiel zurücksetzen und am Profil eines
-  Windows ein Spiel hinzufügen. In die Festplattendateien schreibt DBGL nicht.
-- Windows-95/98-Spiele, Savegames: Herausgeholte Dateien lassen sich als
-  Savegames des Profils merken. DBGL holt sie vor jedem Start heraus und
-  sichert sie in der Savegame-Sicherung.
-- Windows 95/98 im übrigen DBGL: Die Größe in der Profilliste zählt nur die
-  Dateien des Spiels. "Profile prüfen" sieht in das Windows, auf dem ein Spiel
-  aufbaut. Der USB-Stick nimmt das Windows und das Austauschlaufwerk eines
-  Spiels mit. Beim Löschen eines Profils lassen sich die Festplattendatei des
-  Spiels oder das Windows mitlöschen; bauen noch Spiele darauf auf, nennt DBGL
-  sie vorher.
-- Voreinstellung "Windows 95/98" und "Empfohlene Windows 9x-Einstellungen
-  setzen..." setzen mit DOSBox-X auch die Schalter int13fakeio und
-  int13fakev86io der Laufwerkscontroller, auch wenn die DOSBox-Version sie
-  nicht auflistet. Ohne sie lief Laufwerk C: im langsamen
-  MS-DOS-Kompatibilitätsmodus. "Profile prüfen" meldet ein solches Profil und
-  setzt die Schalter auf Wunsch.
-- Windows 95/98: Anleitung unter Hilfe.
-- Windows 3.x: Einrichten und "Windows-3.x-Spiel hinzufügen..." (bisher "Spiel
-  mit gemeinsamem Windows 3.x") stehen unter Profile,
-  Windows-3.x/9x-Integration. Programme als Profile und Treiber stehen im
-  Kontextmenü unter "Windows-3.x-Optionen", die INI-Dateien unter "Anzeigen".
-  Beim Hinzufügen eines Spiels steht unter dem Ordner, welches Windows es ist.
-- Savestates von DOSBox SVN-Daum je Spiel: Daum legt seine zehn Savestates für
-  alle Spiele in denselben Ordner. Mit der Einstellung "Savestates jedes
-  Spiels in einem eigenen Ordner" hält DBGL sie je Profil unter
-  "savestates\<Nummer>\daum": vor dem Start kommen sie in den Ordner von Daum,
-  nach dem Ende zurück. Sie zählen in Statistik, Sicherung, USB-Stick und beim
-  Löschen mit; der Profil-Editor zeigt sie auf der Seite "Savestates". Schon
-  vorhandene Savestates ohne Profil kommen einmalig nach
-  "savestates\daum-before".
-- Profil löschen: Was auch ein anderes Profil nutzt (etwa nach "Duplizieren"),
-  wird nicht zum Löschen angeboten; das Fenster nennt es. Die Auswahl für
-  Savegame-Sicherungen, Screenshots und die Mapper-Datei ist ausgegraut, wenn
-  keines der Profile so etwas hat.
-- "Letztes DOSBox-Protokoll" (Menü DOSBox) zeigt auch die Ausgabe von
-  DOSBox-Versionen ohne Statusfenster (offizielles DOSBox, SVN, SVN-Daum,
-  ECE).
+  herausholen, Austauschlaufwerk füllen, Windows prüfen, Spiel zurücksetzen.
+  Herausgeholte Savegames sichert DBGL auf Wunsch vor jedem Start.
+- Windows 95/98: Anleitung unter Hilfe. Erprobt ist das bisher nur unter
+  Windows; Rückmeldungen von Linux und macOS sind willkommen.
+- Savestates von DOSBox SVN-Daum je Spiel, mit derselben Einstellung wie bei
+  DOSBox-X. Daum selbst legt sie für alle Spiele in einen Ordner; DBGL trennt
+  sie jetzt je Profil und zeigt sie im Profil-Editor. Schon vorhandene kommen
+  nach "savestates\daum-before".
+- "Letztes DOSBox-Log" zeigt auch die Ausgabe von DOSBox-Versionen ohne
+  Statusfenster (offizielles DOSBox, SVN, SVN-Daum, ECE).
 - Sind auf dem Laufwerk des Datenordners weniger als 100 MB frei, fragt DBGL
-  vor dem Start eines Spiels einmal nach. Meldet DOSBox SVN-Daum "Save
-  failed", sagt DBGL das nach dem Spielende.
-- Das AppImage heißt jetzt ...-linux-x86_64.AppImage, das Paket mit Quelltext
-  und Patch source-dbgl-...-update.zip.
+  vor dem Start eines Spiels einmal nach.
 
 Geändert
-- Beim Start markiert DBGL das zuletzt markierte Profil und blättert die
-  Liste immer dorthin, auch wenn sie inzwischen anders sortiert ist. Die
-  Einstellung "Beim Start zum zuletzt markierten Profil springen" entfällt.
-- Einheitliche Begriffe in allen Sprachen. Deutsch: durchgehend "Savegames"
-  (bisher auch "Spielstände") und "Screenshots" (bisher auch
-  "Bildschirmfotos"); die Savestates von DOSBox-X heißen überall so. Englisch:
-  "savegames" statt "saved games". In zehn weiteren Sprachen ist der jeweils
-  zweite Begriff für dieselbe Sache an den gebräuchlichen angeglichen.
-- Windows 3.x einrichten: Windows 3.0 heißt in Profiltitel, Ordner und
-  Version "Windows 3.0" (bisher "Windows Version 3.00", wie es in seiner
-  Setup-Datei steht). Der Hinweis vor dem Setup von Hand verlangt nicht mehr,
-  den Ordner C:\WINDOWS zu belassen.
+- Menüs: Alles zum Einrichten von Windows und zum Hinzufügen von
+  Windows-Spielen steht unter Profile, Windows-3.x/9x-Integration (bisher
+  unter Importieren). Programme und Treiber von Windows 3.x stehen im
+  Kontextmenü unter "Windows-3.x-Optionen", die INI-Dateien unter "Anzeigen".
+  "Spiel mit gemeinsamem Windows 3.x" heißt jetzt "Windows-3.x-Spiel
+  hinzufügen".
+- Profil löschen: Was auch ein anderes Profil nutzt, etwa nach dem
+  Duplizieren, wird nicht zum Löschen angeboten. Auswahlpunkte, zu denen es
+  nichts gibt, sind ausgegraut.
+- Beim Start springt DBGL immer zum zuletzt markierten Profil; die Einstellung
+  dafür entfällt.
+- Einheitliche Begriffe: Deutsch durchgehend "Savegames", "Screenshots" und
+  "Savestates", Englisch "savegames". Zehn weitere Sprachen sind angeglichen.
+  Windows 3.0 heißt überall "Windows 3.0".
+- Neue Dateinamen: Das AppImage endet auf -linux-x86_64.AppImage, das Paket
+  mit Quelltext und Patch heißt source-dbgl-...-update.zip.
 
 Behoben
-- Profile, die ein per Laufwerksbuchstaben eingehängtes Abbild starten
-  ("imgmount c ...", dann "boot c:" oder "boot -l c", DOSBox-X), behalten
-  diese Zeile. Bisher schrieb DBGL sie zu "boot <Abbild> -l C" um, was das
-  Abbild ein zweites Mal als Datei einband.
-- Windows-Setup: Lief DBGL mit einem offenen Fenster (etwa dem Profil-Editor),
-  brach ein stilles Setup, wie winget es startet, nach 40 Sekunden ab. Jetzt
-  schließt es DBGL notfalls erzwungen. Läuft ein Spiel im mitgelieferten
-  DOSBox, macht das Setup nicht weiter und ändert nichts, damit das Spiel
-  nichts Ungespeichertes verliert.
-- Windows 3.x einrichten: Nennt ein Archiv denselben Ordner in zwei
-  Schreibweisen ("Disk1" und "DISK1"), entstanden unter Linux zwei Ordner,
-  und der Treiber wurde nicht erkannt. Beide zählen jetzt als ein Ordner.
+- Windows 95/98 mit DOSBox-X lief von der Festplatte im langsamen
+  MS-DOS-Kompatibilitätsmodus. Die Voreinstellung "Windows 95/98" setzt jetzt
+  die nötigen Schalter, und "Profile prüfen" bietet sie für vorhandene Profile
+  an.
+- Profile, die ein Abbild über seinen Laufwerksbuchstaben starten ("boot c:"
+  oder "boot -l c", DOSBox-X), behalten diese Zeile. Bisher schrieb DBGL sie
+  um.
+- USB-Stick: Lag ein Abbild in einem Ordner oberhalb von DBGL, fehlten auf dem
+  Stick das Programm und DOSBox.
+- Windows-Setup: Ein stilles Setup (winget) brach ab, wenn in DBGL ein Fenster
+  offen war. Läuft gerade ein Spiel im mitgelieferten DOSBox, ändert das Setup
+  nichts.
+- Windows 3.x einrichten, Linux: Nannte ein Archiv denselben Ordner in zwei
+  Schreibweisen ("Disk1" und "DISK1"), wurde der Treiber nicht erkannt.
 
 
 0.101 alpha 57 (2026-12-17)
