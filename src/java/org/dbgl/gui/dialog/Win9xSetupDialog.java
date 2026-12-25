@@ -72,7 +72,9 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 	private Text source_, title_;
 	private Combo size_, dosbox_;
 	private org.eclipse.swt.custom.StyledText state_;
-	private Label foundLabel_, foundSpacer_, floppyLabel_;
+	private Label foundLabel_, foundSpacer_, floppyLabel_, floppyFound_, floppySpacer_;
+	private String floppyPeeked_;
+	private Win9xSetup.Floppy floppyIs_;
 	private Text floppy_;
 	/** the copy of the boot floppy DBGL starts from, in the folder of the Windows (see created) */
 	private File bootCopy_;
@@ -162,6 +164,11 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		});
 		floppy_.setText(StringUtils.defaultString(settings_.getValue("gui", SETTING_FLOPPY)));
 		floppy_.addModifyListener(e -> update());
+		// which floppy that is, below its field as for the CD
+		floppySpacer_ = new Label(contents_, SWT.NONE);
+		floppySpacer_.setLayoutData(new GridData());
+		floppyFound_ = new Label(contents_, SWT.WRAP);
+		floppyFound_.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
 
 
 		new Label(contents_, SWT.NONE).setText(text_.get("dialog.win9xsetup.size"));
@@ -289,6 +296,16 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		return !Boolean.FALSE.equals(found_.bootable()) || StringUtils.isBlank(floppy_.getText()) ? null: new File(floppy_.getText().strip());
 	}
 
+	/** what the floppy is: looked into once for each file chosen, not at every key in the other fields */
+	private Win9xSetup.Floppy floppyIs(File floppy) {
+		String key = floppy.getPath() + '|' + floppy.length() + '|' + floppy.lastModified();
+		if (!key.equals(floppyPeeked_) || (floppyIs_ == null)) {
+			floppyPeeked_ = key;
+			floppyIs_ = Win9xSetup.floppy(floppy);
+		}
+		return floppyIs_;
+	}
+
 	/** the steps of the setup as the user is told them: the first one by the way the setup is started */
 	private String steps() {
 		String steps = text_.get("dialog.win9xsetup.steps");
@@ -388,6 +405,10 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 				if ((floppy != null) && !Win9xSetup.isBootFloppy(floppy)) {
 					way += text_.get("dialog.win9xsetup.nofloppy", new Object[] {floppy.getPath()}) + "\n\n";
 					plain = false;
+				} else if ((floppy != null) && floppyIs(floppy).readable() && !floppyIs(floppy).system()) {
+					// a floppy with files, but none of a system: the computer does not start from it
+					way += text_.get("dialog.win9xsetup.floppynosystem", new Object[] {floppy.getPath()}) + "\n\n";
+					plain = false;
 				} else if ((floppy == null) && Win9xSetup.compact(source)) // only what is needed gets installed: what to do afterwards
 					way += text_.get("dialog.win9xsetup.dos.later") + "\n\n";
 			}
@@ -421,6 +442,21 @@ public class Win9xSetupDialog extends SizeControlledButtonDialog<Profile> {
 		for (org.eclipse.swt.widgets.Control c: new org.eclipse.swt.widgets.Control[] {floppyLabel_, floppy_, floppyBrowse_}) {
 			((GridData)c.getLayoutData()).exclude = !needsFloppy;
 			c.setVisible(needsFloppy);
+		}
+		// which system the floppy starts, and its language where the floppy tells it
+		String floppyTold = StringUtils.EMPTY;
+		File chosenFloppy = needsFloppy ? bootFloppy(): null;
+		if (chosenFloppy != null) {
+			Win9xSetup.Floppy is = floppyIs(chosenFloppy);
+			String tongue = language(is.language());
+			if (is.system() && !is.name().isEmpty())
+				floppyTold = tongue.isEmpty() ? text_.get("dialog.win3setup.foundwindowsonly", new Object[] {is.name()})
+						: text_.get("dialog.win3setup.foundwindowslang", new Object[] {is.name(), tongue});
+		}
+		floppyFound_.setText(floppyTold);
+		for (Label l: new Label[] {floppySpacer_, floppyFound_}) {
+			((GridData)l.getLayoutData()).exclude = floppyTold.isEmpty();
+			l.setVisible(!floppyTold.isEmpty());
 		}
 		start_.setEnabled(ok && plain && folderOk_);
 		say(state);

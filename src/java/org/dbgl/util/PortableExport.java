@@ -596,15 +596,11 @@ public final class PortableExport {
 		// names itself
 		File win9x = Win9xSetup.gameOf(p);
 		if (win9x != null) {
-			File folder = win9x.getParentFile();
-			for (File extra: new File[] {new File(folder, Win9xSetup.BASE), new File(folder, Win9xSetup.CHECKSUM), new File(folder, Win9xSetup.INFO), Win9xExchange.of(win9x),
-					Win9xStart.notesOf(win9x)})
-				if (extra.isFile()) {
-					File f = extra.getCanonicalFile();
-					// (with the file itself as what goes along: a need without files is noted as "not taken", and so these
-					// were - the game came to the stick without the Windows it is built on, seen 2026-12-25)
-					result.add(new Need(inside(dosroot_, f) ? null: f.getParentFile(), f, false, Set.of(f)));
-				}
+			for (File f: win9xCompanions(win9x)) {
+				// (with the file itself as what goes along: a need without files is noted as "not taken", and so these
+				// were - the game came to the stick without the Windows it is built on, seen 2026-12-25)
+				result.add(new Need(inside(dosroot_, f) ? null: f.getParentFile(), f, false, Set.of(f)));
+			}
 		}
 		return result;
 	}
@@ -754,15 +750,8 @@ public final class PortableExport {
 		for (Profile p: options_.all()) {
 			try {
 				for (Need n: needs(p))
-					if (n.root() != null && !n.root().equals(program_) && !n.root().equals(data_)) {
-						File folder = n.dir() ? n.path(): n.root();
-						// an image that lies in a folder above DBGL (a CD image next to the folder of DBGL, say): its folder is
-						// not that of a game then - all of DBGL would be in it and stay behind. Only its files are the game
-						if (inside(folder, program_) || inside(folder, data_))
-							games.addAll(n.files());
-						else
-							games.add(folder);
-					}
+					if (n.root() != null && !n.root().equals(program_) && !n.root().equals(data_))
+						games.addAll(gameFolder(n.dir() ? n.path(): n.root(), n.files(), program_, data_));
 				if (Scummvm.is(p.getDosboxVersion())) {
 					File ini = Scummvm.configFile(p);
 					if (ini != null)
@@ -786,6 +775,29 @@ public final class PortableExport {
 			}
 		gameFolders_ = games;
 		return games;
+	}
+
+	/**
+	 * what counts as "of a game" (and so is no part of DBGL on the stick) for a folder a profile uses: the folder - unless
+	 * DBGL itself is in it (an image next to the folder of DBGL, say): then all of DBGL would stay behind, and only the
+	 * files of the image are the game
+	 */
+	public static List<File> gameFolder(File folder, Set<File> files, File program, File data) {
+		return inside(folder, program) || inside(folder, data) ? new ArrayList<>(files): List.of(folder);
+	}
+
+	/**
+	 * what goes along with the hard disk file of a game on a Windows 95/98, of what is there: the Windows it is built on
+	 * (with its checksum and what was noted of it), the exchange drive and the notes of the game
+	 */
+	public static List<File> win9xCompanions(File game) throws IOException {
+		List<File> result = new ArrayList<>();
+		File folder = game.getParentFile();
+		for (File extra: new File[] {new File(folder, Win9xSetup.BASE), new File(folder, Win9xSetup.CHECKSUM), new File(folder, Win9xSetup.INFO), Win9xExchange.of(game),
+				Win9xStart.notesOf(game)})
+			if (extra.isFile())
+				result.add(extra.getCanonicalFile());
+		return result;
 	}
 
 	private List<File> gameFolders_;

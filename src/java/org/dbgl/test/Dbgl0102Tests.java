@@ -10694,6 +10694,106 @@ public class Dbgl0102Tests {
 		return d;
 	}
 
+	/** alpha 58: what a boot floppy is, read from its files */
+	@Test
+	public void testBootFloppyInspected() throws Exception {
+		File dir = Files.createTempDirectory("dbgl-bootfloppy").toFile();
+		try {
+			java.nio.charset.Charset latin = StandardCharsets.ISO_8859_1;
+			java.util.Map<String, byte[]> files = new java.util.LinkedHashMap<>();
+			files.put("IO.SYS", "....Starting Windows 98.......".getBytes(latin));
+			files.put("COMMAND.COM", "....Befehl oder Dateiname nicht gefunden....".getBytes(latin));
+			File w98 = new File(dir, "a long name with blanks.img");
+			Files.write(w98.toPath(), org.dbgl.util.FloppyWriter.fat12(files, "BOOT"));
+			assertEquals(new org.dbgl.util.Win9xSetup.Floppy(true, true, "Windows 98", "de"), org.dbgl.util.Win9xSetup.floppy(w98));
+			// a floppy of Windows 95 whose language is not told; one of a DOS that names no Windows
+			files.put("IO.SYS", "Starting Windows 95...".getBytes(latin));
+			files.put("COMMAND.COM", "nothing known".getBytes(latin));
+			File w95 = new File(dir, "w95.img");
+			Files.write(w95.toPath(), org.dbgl.util.FloppyWriter.fat12(files, "BOOT"));
+			assertEquals(new org.dbgl.util.Win9xSetup.Floppy(true, true, "Windows 95", ""), org.dbgl.util.Win9xSetup.floppy(w95));
+			files.put("IO.SYS", "Starting MS-DOS...".getBytes(latin));
+			files.put("COMMAND.COM", "Bad command or file name".getBytes(latin));
+			File dos = new File(dir, "dos.img");
+			Files.write(dos.toPath(), org.dbgl.util.FloppyWriter.fat12(files, "BOOT"));
+			assertEquals(new org.dbgl.util.Win9xSetup.Floppy(true, true, "MS-DOS", "en"), org.dbgl.util.Win9xSetup.floppy(dos));
+			// a floppy with files, but none of a system: read, and told so
+			File data = new File(dir, "data.img");
+			Files.write(data.toPath(), org.dbgl.util.FloppyWriter.fat12(java.util.Map.of("README.TXT", new byte[] {1}), "DATA"));
+			assertTrue(org.dbgl.util.Win9xSetup.isBootFloppy(data));
+			assertEquals(new org.dbgl.util.Win9xSetup.Floppy(true, false, "", ""), org.dbgl.util.Win9xSetup.floppy(data));
+			// no floppy at all, and one that is no FAT: not read (the second may start all the same)
+			File none = new File(dir, "none.img");
+			Files.write(none.toPath(), new byte[100]);
+			assertFalse(org.dbgl.util.Win9xSetup.floppy(none).readable());
+			byte[] raw = new byte[1474560];
+			raw[510] = 0x55;
+			raw[511] = (byte)0xAA;
+			File other = new File(dir, "other.img");
+			Files.write(other.toPath(), raw);
+			assertTrue(org.dbgl.util.Win9xSetup.isBootFloppy(other));
+			assertFalse(org.dbgl.util.Win9xSetup.floppy(other).readable());
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+	}
+
+	/** alpha 58: what a profile that stays uses as well (a copy of a profile) - not to be deleted with another profile */
+	@Test
+	public void testFilesSharedByProfiles() throws Exception {
+		File dir = Files.createTempDirectory("dbgl-shared").toFile();
+		try {
+			org.dbgl.model.aggregate.DosboxVersion x = DosboxVersionFactory.create("DOSBox-X", SettingsService.DOSBOX_X_DOSBOX_FAM.title_, "2026.12.01", false, true, false, null, "x", "",
+				"", "x/dosbox-x.conf");
+			File game = new File(dir, "game.vhd"), alone = new File(dir, "alone.vhd");
+			Files.write(game.toPath(), new byte[1024]);
+			Files.write(alone.toPath(), new byte[1024]);
+			org.dbgl.model.aggregate.Profile original = org.dbgl.model.factory.ProfileFactory.create(x, null), copy = org.dbgl.model.factory.ProfileFactory.create(x, null),
+					third = org.dbgl.model.factory.ProfileFactory.create(x, null);
+			original.setTitle("Original");
+			copy.setTitle("Copy");
+			third.setTitle("Third");
+			original.getConfiguration().getAutoexec().load(org.dbgl.util.Win9xSetup.profileLines(game.getPath(), (String)null), null, null);
+			copy.getConfiguration().getAutoexec().load(org.dbgl.util.Win9xSetup.profileLines(game.getPath(), (String)null), null, null);
+			third.getConfiguration().getAutoexec().load(org.dbgl.util.Win9xSetup.profileLines(alone.getPath(), (String)null), null, null);
+			assertEquals(game.getCanonicalFile(), org.dbgl.util.Win9xSetup.canonical(org.dbgl.util.Win9xSetup.driveC(original)));
+			// deleting the original: the copy stays and uses the same file; the file of the third is its own
+			java.util.Map<File, String> staying = org.dbgl.util.Win9xSetup.usedBy(List.of(copy, third), new File(dir, "WIN3OVL"));
+			assertEquals("Copy", staying.get(org.dbgl.util.Win9xSetup.canonical(game)));
+			assertEquals("Third", staying.get(org.dbgl.util.Win9xSetup.canonical(alone)));
+			assertEquals(2, staying.size());
+			// deleting both the original and its copy: nobody else uses it
+			assertNull(org.dbgl.util.Win9xSetup.usedBy(List.of(third), new File(dir, "WIN3OVL")).get(org.dbgl.util.Win9xSetup.canonical(game)));
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+	}
+
+	/** alpha 58: the stick - what goes along with a game on a Windows 95/98, and what counts as the folder of a game */
+	@Test
+	public void testStickWin9xAndGameFolders() throws Exception {
+		File dir = Files.createTempDirectory("dbgl-stick9x").toFile().getCanonicalFile();
+		try {
+			File windows = new File(dir, "WIN98"), game = new File(windows, "game.vhd");
+			assertTrue(windows.mkdirs());
+			for (String name: new String[] {"game.vhd", org.dbgl.util.Win9xSetup.BASE, org.dbgl.util.Win9xSetup.CHECKSUM, "other.vhd"})
+				Files.write(new File(windows, name).toPath(), new byte[] {1});
+			Files.write(org.dbgl.util.Win9xExchange.of(game).toPath(), new byte[] {1});
+			// the Windows it is built on, its checksum and the exchange drive; not what is not there, not another game
+			assertEquals(java.util.Set.of(new File(windows, org.dbgl.util.Win9xSetup.BASE), new File(windows, org.dbgl.util.Win9xSetup.CHECKSUM), org.dbgl.util.Win9xExchange.of(game)),
+				new java.util.HashSet<>(org.dbgl.util.PortableExport.win9xCompanions(game)));
+			// a folder with an image next to DBGL is the folder of a game; one that DBGL itself is in is not - only the image
+			File above = new File(dir, "above"), program = new File(above, "DBGL"), data = new File(above, "data"), games = new File(dir, "games");
+			assertTrue(program.mkdirs() && data.mkdirs() && games.mkdirs());
+			File cd = new File(above, "cd.iso"), cue = new File(above, "cd.cue");
+			assertEquals(List.of(games), org.dbgl.util.PortableExport.gameFolder(games, java.util.Set.of(new File(games, "g.iso")), program, data));
+			assertEquals(java.util.Set.of(cd, cue), new java.util.HashSet<>(org.dbgl.util.PortableExport.gameFolder(above, java.util.Set.of(cd, cue), program, data)));
+			assertEquals(List.of(cd), org.dbgl.util.PortableExport.gameFolder(dir, java.util.Set.of(cd), program, new File(dir, "elsewhere")));
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+	}
+
 	@Test
 	public void testFloppyImage() throws Exception {
 		// alpha 57: the files of a disk image (FAT12): in the root and in a folder, over several clusters, byte for byte

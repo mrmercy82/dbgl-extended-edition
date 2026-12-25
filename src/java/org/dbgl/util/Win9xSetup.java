@@ -682,6 +682,72 @@ public final class Win9xSetup {
 	}
 
 	/**
+	 * What a boot floppy is: whether its files could be read (a FAT floppy), whether it has the files of a system to start
+	 * from, the name of that system ("Windows 98", "MS-DOS", ...; "" if not told) and its language ("de", ...; "" if not told)
+	 */
+	public record Floppy(boolean readable, boolean system, String name, String language) {
+	}
+
+	private static final Floppy UNREAD = new Floppy(false, false, "", "");
+	/** the file a floppy starts with, and whose system that is */
+	private static final String[][] SYSTEM_FILES = {{"IO.SYS", "MS-DOS"}, {"IBMBIO.COM", "PC DOS"}, {"KERNEL.SYS", "FreeDOS"}, {"DRBIOS.SYS", "DR-DOS"}};
+	/** how the files of the system name the Windows they are of, and the name DBGL has for it */
+	private static final String[][] FLOPPY_WINDOWS = {{"Windows 98", "Windows 98"}, {"Windows Millennium", "Windows Me"}, {"Windows 95", "Windows 95"}};
+	/** a part of the message of COMMAND.COM for a command it does not know, by language (in small letters) */
+	private static final String[][] FLOPPY_TONGUES = {{"de", "befehl oder dateiname"}, {"en", "bad command or file name"}, {"fr", "commande ou nom de fichier"},
+		{"es", "comando o nombre de archivo"}, {"it", "comando o nome file"}, {"nl", "opdracht of bestandsnaam"}, {"sv", "kommando eller filnamn"},
+		{"da", "kommando eller filnavn"}, {"pt", "comando ou nome de arquivo"}};
+
+	/**
+	 * Looks into the image of a boot floppy: which system it starts and in which language, from the files IO.SYS and
+	 * COMMAND.COM (read only, nothing of them is kept). A floppy that is not FAT is not read (it may start all the same).
+	 */
+	public static Floppy floppy(File image) {
+		if (!isBootFloppy(image))
+			return UNREAD;
+		try {
+			org.dbgl.util.fat.BlockDevice disk = org.dbgl.util.fat.VhdDisk.open(image);
+			try {
+				org.dbgl.util.fat.FatLfnDirectory root = new org.dbgl.util.fat.FatFileSystem(disk).getRoot();
+				String name = "";
+				StringBuilder text = new StringBuilder();
+				for (String[] s: SYSTEM_FILES) {
+					org.dbgl.util.fat.FatLfnDirectoryEntry e = Win9x.find(root, s[0]);
+					if ((e != null) && e.isFile()) {
+						name = s[1];
+						text.append(new String(e.read(512 * 1024), java.nio.charset.StandardCharsets.ISO_8859_1));
+						break;
+					}
+				}
+				if (name.isEmpty())
+					return new Floppy(true, false, "", "");
+				String language = "";
+				org.dbgl.util.fat.FatLfnDirectoryEntry shell = Win9x.find(root, "COMMAND.COM");
+				if ((shell != null) && shell.isFile()) {
+					String told = new String(shell.read(512 * 1024), java.nio.charset.StandardCharsets.ISO_8859_1);
+					text.append(told);
+					String lower = told.toLowerCase(Locale.ROOT);
+					for (String[] t: FLOPPY_TONGUES)
+						if (lower.contains(t[1])) {
+							language = t[0];
+							break;
+						}
+				}
+				for (String[] w: FLOPPY_WINDOWS)
+					if (text.indexOf(w[0]) >= 0) {
+						name = w[1];
+						break;
+					}
+				return new Floppy(true, true, name, language);
+			} finally {
+				disk.close();
+			}
+		} catch (IOException | RuntimeException e) {
+			return UNREAD;
+		}
+	}
+
+	/**
 	 * What the profile gets besides the preset for Windows 95/98, as in the configuration the installation was tried with:
 	 * memory, the mouse caught by the window, video memory, and the Sound Blaster 16 Windows finds by itself (Plug and Play)
 	 */
@@ -887,6 +953,32 @@ public final class Win9xSetup {
 			return true;
 		} catch (RuntimeException e) {
 			return false;
+		}
+	}
+
+	/**
+	 * What these profiles use that a profile to be deleted might want to take along: the hard disk file drive C of each is
+	 * attached from (a game on a Windows 95/98, or a Windows itself) and its folders for changes of a Windows 3.x - each with
+	 * the title of one profile that uses it. A copy of a profile ("duplicate") uses the same ones as its original.
+	 */
+	public static java.util.Map<File, String> usedBy(java.util.Collection<org.dbgl.model.aggregate.Profile> profiles, File overlaysDir) {
+		java.util.Map<File, String> result = new java.util.HashMap<>();
+		for (org.dbgl.model.aggregate.Profile p: profiles) {
+			File c = driveC(p);
+			if (c != null)
+				result.putIfAbsent(canonical(c), p.getTitle());
+			for (File dir: Win3Shared.ownOverlays(p, overlaysDir))
+				result.putIfAbsent(canonical(dir), p.getTitle());
+		}
+		return result;
+	}
+
+	/** the file by its one true path, for comparing */
+	public static File canonical(File f) {
+		try {
+			return f.getCanonicalFile();
+		} catch (IOException e) {
+			return f.getAbsoluteFile();
 		}
 	}
 

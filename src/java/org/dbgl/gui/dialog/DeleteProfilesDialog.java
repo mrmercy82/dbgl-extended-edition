@@ -353,33 +353,18 @@ public class DeleteProfilesDialog extends SizeControlledButtonDialog<List<Profil
 		if (!any)
 			return result;
 		try {
-			for (Profile other: new ProfileRepository().list(org.apache.commons.lang3.StringUtils.EMPTY, org.apache.commons.lang3.StringUtils.EMPTY,
-				new org.dbgl.model.repository.DosboxVersionRepository().listAll())) {
-				if (going.contains(other.getId()))
-					continue;
-				java.io.File c = org.dbgl.util.Win9xSetup.driveC(other);
-				if (c != null)
-					result.putIfAbsent(canonical(c), other.getTitle());
-				for (java.io.File dir: org.dbgl.util.Win3Shared.ownOverlays(other, overlaysDir))
-					result.putIfAbsent(canonical(dir), other.getTitle());
-			}
+			List<Profile> staying = new ProfileRepository().list(org.apache.commons.lang3.StringUtils.EMPTY, org.apache.commons.lang3.StringUtils.EMPTY,
+				new org.dbgl.model.repository.DosboxVersionRepository().listAll()).stream().filter(other -> !going.contains(other.getId())).toList();
+			return org.dbgl.util.Win9xSetup.usedBy(staying, overlaysDir);
 		} catch (SQLException | RuntimeException e) {
 			// not to be told: then as before
 		}
 		return result;
 	}
 
-	private static java.io.File canonical(java.io.File f) {
-		try {
-			return f.getCanonicalFile();
-		} catch (java.io.IOException e) {
-			return f.getAbsoluteFile();
-		}
-	}
-
 	/** whether a profile that stays uses the file or folder too; noted then with the title of that profile */
 	private static boolean keep(java.util.Map<java.io.File, String> shared, java.io.File f, List<String> kept) {
-		String by = shared.get(canonical(f));
+		String by = shared.get(org.dbgl.util.Win9xSetup.canonical(f));
 		if (by == null)
 			return false;
 		kept.add("- " + f.getName() + "  (" + by + ")");
