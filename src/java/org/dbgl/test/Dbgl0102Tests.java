@@ -4642,7 +4642,9 @@ public class Dbgl0102Tests {
 					{"th", "SETUP.TXT", "x-windows-874", null, "  Microsoft Windows 98 Second Edition\r\n           README \u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e01\u0e32\u0e23\u0e15\u0e34\u0e14\u0e15\u0e31\u0e49\u0e07\r\n             \u0e40\u0e21\u0e29\u0e32\u0e22\u0e19 2542\r\n-----\r\n\r\n(c) Copyright Microsoft Corporation, 1999", "Microsoft Windows 98 Second Edition"},
 					{"cs", "SETUP.TXT", "windows-1250", "42,852", "Soubor README syst\u00e9mu Microsoft Windows 98 Druh\u00e9 vyd\u00e1n\u00ed\r\n              s informacemi o instalaci\r\n                     Duben 1999", "Microsoft Windows 98 Druh\u00e9 vyd\u00e1n\u00ed"},
 					{"tr", "SETUP.TXT", "windows-1254", "90,857", "  Microsoft Windows 98 \u0130kinci S\u00fcr\u00fcm\r\n          Kur i\u00e7in BEN\u0130OKU\r\n             Nisan 1999", "Microsoft Windows 98 \u0130kinci S\u00fcr\u00fcm"},
-					{"hu", "SETUP.TXT", "windows-1250", "36,852", "  Microsoft Windows m\u00e1sodik kiad\u00e1s 98 \r\n      FONTOS f\u00e1jl a telep\u00edt\u00e9sr\u0151l \r\n             1999. \u00e1prilis", "Microsoft Windows m\u00e1sodik kiad\u00e1s 98"}};
+					{"hu", "SETUP.TXT", "windows-1250", "36,852", "  Microsoft Windows m\u00e1sodik kiad\u00e1s 98 \r\n      FONTOS f\u00e1jl a telep\u00edt\u00e9sr\u0151l \r\n             1999. \u00e1prilis", "Microsoft Windows m\u00e1sodik kiad\u00e1s 98"},
+					{"is", "SETUP.TXT", "windows-1252", "354,861", "    \u00d6nnur \u00fatg\u00e1fa Microsoft Windows 98\r\n        LESIST vegna uppsetningar\r\n              Apr\u00edl 1999", "\u00d6nnur \u00fatg\u00e1fa Microsoft Windows 98"},
+					{"zh_TW", "SETUP.TXT", "Big5", null, "     Microsoft Windows 98 \u7b2c\u4e8c\u7248\r\n\t      \u5b89\u88dd README \u6a94\u6848\r\n                1999 \u5e74 4 \u6708", "Microsoft Windows 98 \u7b2c\u4e8c\u7248"}};
 			for (String[] o: more) {
 				File lang = new File(dir, "more-" + o[0]);
 				lang.mkdirs();
@@ -4797,18 +4799,19 @@ public class Dbgl0102Tests {
 			List<String> byFloppy = org.dbgl.util.Win9xSetup.installLines(nb, boot);
 			assertEquals(List.of("if exist c:\\command.com goto dbglhd", "if exist c:\\io.sys goto dbglhd", "if exist c:\\windows\\win.com goto dbglhd", "if exist c:\\win98\\precopy1.cab goto dbglcopied",
 				"md c:\\win98", "copy d:\\win98\\*.* c:\\win98", "if exist c:\\win98\\precopy1.cab goto dbglcopied", "echo.", "dir d:\\ /w",
-				"echo DBGL: The files of the setup could not be copied from the CD (d:\\win98\\).", "echo DBGL: Nothing was installed. DOSBox-X closes after a key.", "pause", "exit", ":dbglcopied", "imgmount a \"" + boot.getAbsolutePath() + "\" -t floppy", "boot a:", ":dbglhd"), byFloppy);
+				"echo DBGL: The files of the setup could not be copied from the CD (d:\\win98\\).", "echo DBGL: Is the folder missing in the list above? DOSBox-X does not find names in small",
+				"echo DBGL: letters in a CD image: create the image anew with ISO 9660 names in capitals.", "echo DBGL: Nothing was installed. DOSBox-X closes after a key.", "pause", "exit", ":dbglcopied", "imgmount a \"" + boot.getAbsolutePath() + "\" -t floppy", "boot a:", ":dbglhd"), byFloppy);
 			List<String> byDos = org.dbgl.util.Win9xSetup.installLines(nb, null);
 			assertEquals(List.of("echo [Setup]> c:\\win98\\dbgl.inf", "echo Express=1>> c:\\win98\\dbgl.inf", "echo InstallType=0>> c:\\win98\\dbgl.inf", "echo EBD=0>> c:\\win98\\dbgl.inf",
 				"echo ChangeDir=0>> c:\\win98\\dbgl.inf", "echo PenWinWarning=0>> c:\\win98\\dbgl.inf", "echo Uninstall=0>> c:\\win98\\dbgl.inf", "echo ShowEula=0>> c:\\win98\\dbgl.inf",
 				"echo [Network]>> c:\\win98\\dbgl.inf", "echo Display=0>> c:\\win98\\dbgl.inf", "c:", "cd \\win98", "setup /is c:\\win98\\dbgl.inf", ":dbglhd"),
-				byDos.subList(14, byDos.size()));
-			assertEquals(byFloppy.subList(0, 14), byDos.subList(0, 14));
+				byDos.subList(16, byDos.size()));
+			assertEquals(byFloppy.subList(0, 16), byDos.subList(0, 16));
 			// a name or a product key typed in: the script comes from a floppy disk of DBGL, nothing of it stands in the profile
 			File scriptFloppy = new File(dir, "base-s.img");
 			List<String> byScript = org.dbgl.util.Win9xSetup.installLines(nb, null, scriptFloppy);
 			assertEquals(List.of("if not exist c:\\win98\\dbgl.inf imgmount a \"" + scriptFloppy.getAbsolutePath() + "\" -t floppy", "if not exist c:\\win98\\dbgl.inf copy a:\\dbgl.inf c:\\win98\\dbgl.inf",
-				"if exist a:\\dbgl.inf imgmount -u a", "c:", "cd \\win98", "setup /is c:\\win98\\dbgl.inf", ":dbglhd"), byScript.subList(14, byScript.size()));
+				"if exist a:\\dbgl.inf imgmount -u a", "c:", "cd \\win98", "setup /is c:\\win98\\dbgl.inf", ":dbglhd"), byScript.subList(16, byScript.size()));
 			assertFalse(String.join("\n", byScript).contains("TEST1"));
 			String keyed = org.dbgl.util.Win9xSetup.scriptText(nb, " Ann  \"Lee\" ", "", "test1test2test3test4test5");
 			assertEquals("[Setup]\r\nExpress=1\r\nInstallType=0\r\nEBD=0\r\nChangeDir=0\r\nPenWinWarning=0\r\nUninstall=0\r\nShowEula=0\r\nProductKey=\"TEST1-TEST2-TEST3-TEST4-TEST5\"\r\n"

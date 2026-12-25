@@ -246,6 +246,8 @@ public final class Win9xSetup {
 			{"el", "windows-1253", "\u03b1\u03c1\u03c7\u03b5\u03af\u03bf readme", "\u03ad\u03ba\u03b4\u03bf\u03c3\u03b7\u03c2", "\u03b5\u03b3\u03ba\u03b1\u03c4\u03ac\u03c3\u03c4\u03b1\u03c3\u03b7"},
 			{"ru", "windows-1251", "\u0432\u0442\u043e\u0440\u043e\u0439 \u0432\u044b\u043f\u0443\u0441\u043a", "\u0441\u0432\u0435\u0434\u0435\u043d\u0438\u044f \u043e\u0431 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0435", "\u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0430 \u043e\u043f\u0435\u0440\u0430\u0446\u0438\u043e\u043d\u043d\u043e\u0439"},
 			{"th", "x-windows-874", "\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e01\u0e32\u0e23\u0e15\u0e34\u0e14\u0e15\u0e31\u0e49\u0e07"},
+			// (Chinese in the traditional script, Big5, before the simplified one; Icelandic - both alpha 58, heads of 98 SE)
+			{"zh_TW", "Big5", "\u5b89\u88dd", "\u6a94\u6848"}, {"is", "windows-1252", "lesist vegna", "\u00f6nnur \u00fatg\u00e1fa", "uppsetningar"},
 			{"zh", "GBK", "\u7b2c\u4e8c\u7248", "\u81ea\u8ff0\u6587\u4ef6"},
 			{"ja", "windows-31j", "\u30bb\u30c3\u30c8\u30a2\u30c3\u30d7"},
 			{"ko", "x-windows-949", "\uc124\uce58", "\ucd94\uac00 \uc815\ubcf4"},
@@ -284,7 +286,7 @@ public final class Win9xSetup {
 			{"pt", "ficheiro", "programa de configura", "leia-me", "segunda edi\u00e7\u00e3o"}, {"pt_BR", "arquivo", "leiame"}, {"en", "readme for", "setup information", "second edition", "release notes"}};
 	private static final List<String> SECOND = List.of("second edition", "zweite ausgabe", "deuxi\u00e8me \u00e9dition", "segunda edici\u00f3n", "seconda edizione", "segunda edi\u00e7\u00e3o", "\u7b2c\u4e8c\u7248", "wydanie drugie", "druh\u00e9 vyd\u00e1n\u00ed", "druh\u00e9 vydanie", "tweede editie", "andra utg\u00e5van", "2. udgave", "\u0432\u0442\u043e\u0440\u043e\u0439 \u0432\u044b\u043f\u0443\u0441\u043a", "\u05de\u05d4\u05d3\u05d5\u05e8\u05d4 \u05e9\u05e0\u05d9\u05d4", "m\u00e1sodik kiad\u00e1s", "kinci s\u00fcr\u00fcm");
 	/** the name of the second edition where it stands before the name of Windows (Arabic, Greek, Slovenian) */
-	private static final List<String> EDITION_FIRST = List.of("\u0627\u0644\u0625\u0635\u062f\u0627\u0631 \u0627\u0644\u062b\u0627\u0646\u064a", "\u03b4\u03b5\u03cd\u03c4\u03b5\u03c1\u03b7\u03c2 \u03ad\u03ba\u03b4\u03bf\u03c3\u03b7\u03c2", "druga izdaja");
+	private static final List<String> EDITION_FIRST = List.of("\u0627\u0644\u0625\u0635\u062f\u0627\u0631 \u0627\u0644\u062b\u0627\u0646\u064a", "\u03b4\u03b5\u03cd\u03c4\u03b5\u03c1\u03b7\u03c2 \u03ad\u03ba\u03b4\u03bf\u03c3\u03b7\u03c2", "druga izdaja", "\u00f6nnur \u00fatg\u00e1fa");
 	/** country and code page for [config] country of DOSBox-X, by language of the CD (the long names of folders are right with it) */
 	private static final java.util.Map<String, String> COUNTRY = java.util.Map.ofEntries(java.util.Map.entry("de", "49,850"), java.util.Map.entry("fr", "33,850"),
 		java.util.Map.entry("es", "34,850"), java.util.Map.entry("it", "39,850"), java.util.Map.entry("pt_BR", "55,850"), java.util.Map.entry("pt", "351,850"),
@@ -293,7 +295,7 @@ public final class Win9xSetup {
 		// (alpha 58, before the first setups in these languages: the code page DOS has in their countries, so that the names
 		// of the folders the setup makes in its DOS part are at least written in the letters of that Windows)
 		java.util.Map.entry("el", "30,737"), java.util.Map.entry("ru", "7,866"), java.util.Map.entry("hu", "36,852"), java.util.Map.entry("cs", "42,852"),
-		java.util.Map.entry("sk", "421,852"), java.util.Map.entry("pl", "48,852"), java.util.Map.entry("sl", "386,852"), java.util.Map.entry("tr", "90,857"));
+		java.util.Map.entry("sk", "421,852"), java.util.Map.entry("pl", "48,852"), java.util.Map.entry("sl", "386,852"), java.util.Map.entry("tr", "90,857"), java.util.Map.entry("is", "354,861"));
 
 	/** what [config] country of DOSBox-X is to be while SETUP runs from its DOS, null: as it is (English, or a language not known) */
 	public static String country(Source source) {
@@ -688,6 +690,9 @@ public final class Win9xSetup {
 			// nothing copied (the CD not in drive D, its folder not found - seen with a Hungarian CD, 2026-12-24): stop here and
 			// say so (with what DOSBox-X sees at the top of the CD: that tells why), instead of going on to a setup that is not there and to a hard disk that cannot start
 			"if exist " + disk + "\\precopy1.cab goto " + COPIED_LABEL, "echo.", "dir d:\\ /w", "echo DBGL: The files of the setup could not be copied from the CD (" + from + ").",
+			// (an image made by hand whose names were in small letters: DBGL found its folder, DOSBox-X did not; made anew with
+			// names in capitals it was read - a Hungarian Windows 98 SE, 2026-12-25)
+			"echo DBGL: Is the folder missing in the list above? DOSBox-X does not find names in small", "echo DBGL: letters in a CD image: create the image anew with ISO 9660 names in capitals.",
 			"echo DBGL: Nothing was installed. DOSBox-X closes after a key.", "pause", "exit", ":" + COPIED_LABEL));
 		if (bootFloppy != null)
 			lines.addAll(List.of("imgmount a \"" + bootFloppy.getAbsolutePath() + "\" -t floppy", "boot a:"));

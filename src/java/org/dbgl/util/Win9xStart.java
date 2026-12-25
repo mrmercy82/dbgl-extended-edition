@@ -144,7 +144,7 @@ public final class Win9xStart {
 		String l = StringUtils.defaultString(language).toLowerCase(Locale.ROOT);
 		String name = Set.of("pl", "cs", "sk", "sl", "hu", "hr", "ro").contains(l) ? "windows-1250"
 				: Set.of("ru", "uk", "bg").contains(l) ? "windows-1251": l.equals("el") ? "windows-1253": l.equals("tr") ? "windows-1254": l.equals("he") ? "windows-1255": l.equals("ar") ? "windows-1256"
-						: l.equals("th") ? "x-windows-874": l.equals("ja") ? "windows-31j": l.equals("ko") ? "x-windows-949": l.equals("zh") ? "GBK": "windows-1252";
+						: l.equals("th") ? "x-windows-874": l.equals("ja") ? "windows-31j": l.equals("ko") ? "x-windows-949": l.equals("zh") ? "GBK": l.equals("zh_tw") ? "Big5": "windows-1252";
 		try {
 			return Charset.forName(name);
 		} catch (RuntimeException e) {
@@ -217,7 +217,7 @@ public final class Win9xStart {
 		String l = StringUtils.defaultString(language).toLowerCase(Locale.ROOT);
 		String name = Set.of("pl", "cs", "sk", "sl", "hu", "hr", "ro").contains(l) ? "IBM852": Set.of("ru", "uk", "bg").contains(l) ? "IBM866": l.equals("el") ? "x-IBM737"
 				: l.equals("tr") ? "IBM857": l.equals("he") ? "IBM862": l.equals("th") ? "x-IBM874": l.equals("ja") ? "windows-31j": l.equals("ko") ? "x-windows-949"
-						: l.equals("zh") ? "GBK": l.equals("ar") ? "US-ASCII": "IBM850";
+						: l.equals("zh") ? "GBK": l.equals("zh_tw") ? "Big5": l.equals("is") ? "IBM861": l.equals("ar") ? "US-ASCII": "IBM850";
 		try {
 			return Charset.forName(name);
 		} catch (RuntimeException e) {

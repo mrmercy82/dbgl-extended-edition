@@ -40,6 +40,8 @@ New
   store the product key. In a Windows set up this way DBGLSET runs ScanDisk
   once: a folder with a special character in its name ("Zubehör" in a
   German Windows) could not be opened otherwise.
+- Set up Windows 95/98 also recognizes CDs in Icelandic and in Chinese in
+  the traditional script.
 - Delete profile: the choice for the backups of savegames is greyed out
   when none of the profiles has any.
 - Add Windows 95/98 game (Profiles, Import): creates a hard disk file of its
