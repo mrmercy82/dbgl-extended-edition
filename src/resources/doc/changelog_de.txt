@@ -59,6 +59,10 @@ Neu
 - USB-Stick: Ein Spiel unter Windows 95/98 nimmt sein Windows und sein
   Austauschlaufwerk mit (sie blieben zurück). Ein Abbild in einem Ordner
   oberhalb von DBGL ließ das Programm selbst auf dem Stick fehlen.
+- Profil löschen: Was auch ein anderes Profil nutzt (etwa nach
+  "Duplizieren": dieselbe Festplattendatei unter Windows 95/98, derselbe
+  Ordner für Änderungen eines Windows 3.x), wird nicht zum Löschen
+  angeboten; das Fenster nennt es.
 - Profil löschen: Das Fenster öffnet mit "OK" im Fokus (neben dem ersten
   Kästchen stand ein leerer gepunkteter Rahmen).
 - DBGLSET ohne Scripting Host legt keine Datei zum Herunterfahren mehr auf

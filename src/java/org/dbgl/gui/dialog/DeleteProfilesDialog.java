@@ -115,9 +115,14 @@ public class DeleteProfilesDialog extends SizeControlledButtonDialog<List<Profil
 
 		// alpha 55: the folders for changes of a shared Windows 3.x (WIN3OVL in the DOSroot), a choice of its own, not ticked;
 		// only there if a profile has one
+		// alpha 58: what a profile that stays uses as well (a copy of the profile: "duplicate" gives it the same folder and
+		// the same hard disk file) is not offered for deleting - it would be gone for that profile too
+		java.util.Map<java.io.File, String> shared = sharedWithOthers();
+		List<String> kept = new java.util.ArrayList<>();
 		java.util.Map<Profile, List<java.io.File>> overlays = new java.util.LinkedHashMap<>();
 		for (Profile prof: profilesToBeDeleted_) {
-			List<java.io.File> own = org.dbgl.util.Win3Shared.ownOverlays(prof, org.dbgl.util.Win3Shared.overlaysDir());
+			List<java.io.File> own = new java.util.ArrayList<>(org.dbgl.util.Win3Shared.ownOverlays(prof, org.dbgl.util.Win3Shared.overlaysDir()));
+			own.removeIf(dir -> keep(shared, dir, kept));
 			if (!own.isEmpty())
 				overlays.put(prof, own);
 		}
@@ -136,7 +141,7 @@ public class DeleteProfilesDialog extends SizeControlledButtonDialog<List<Profil
 		java.util.Map<Profile, java.io.File> win9xGames = new java.util.LinkedHashMap<>();
 		for (Profile prof: profilesToBeDeleted_) {
 			java.io.File own = org.dbgl.util.Win9xSetup.gameOf(prof);
-			if (own != null)
+			if ((own != null) && !keep(shared, own, kept))
 				win9xGames.put(prof, own);
 		}
 		Button deleteWin9xGames = win9xGames.isEmpty() ? null: Chain.on(composite).lbl(l -> l.key("dialog.deleteprofiles.confirm.removewin9xgame")).but(b -> b.select(false)).button();
@@ -154,7 +159,7 @@ public class DeleteProfilesDialog extends SizeControlledButtonDialog<List<Profil
 		java.util.Map<Profile, java.io.File> win9xBases = new java.util.LinkedHashMap<>();
 		for (Profile prof: profilesToBeDeleted_) {
 			java.io.File base = org.dbgl.util.Win9xSetup.baseOf(prof);
-			if (base != null)
+			if ((base != null) && !keep(shared, base, kept))
 				win9xBases.put(prof, base);
 		}
 		Button deleteWin9xBases = win9xBases.isEmpty() ? null: Chain.on(composite).lbl(l -> l.key("dialog.deleteprofiles.confirm.removewin9xbase")).but(b -> b.select(false)).button();
@@ -198,6 +203,14 @@ public class DeleteProfilesDialog extends SizeControlledButtonDialog<List<Profil
 			.sum());
 		room(composite, deleteWin9xBases, win9xBases.values().stream().mapToLong(b -> sizeOf(b) + sizeOf(new java.io.File(b.getParentFile(), org.dbgl.util.Win9xSetup.CHECKSUM))
 				+ sizeOf(new java.io.File(b.getParentFile(), org.dbgl.util.Win9xSetup.INFO)) + sizeOf(org.dbgl.util.Win9xStart.floppyOf(b))).sum());
+
+		if (!kept.isEmpty()) { // told, so that nobody looks for the choice
+			org.eclipse.swt.custom.StyledText keptShared = org.dbgl.gui.controls.ListText.create(composite,
+				text_.get("dialog.deleteprofiles.sharedkept", new Object[] {String.join("\n", kept.stream().distinct().limit(8).toList())}));
+			org.eclipse.swt.layout.GridData keptData = new org.eclipse.swt.layout.GridData(org.eclipse.swt.SWT.FILL, org.eclipse.swt.SWT.BEGINNING, true, false, 2, 1);
+			keptData.widthHint = 520;
+			keptShared.setLayoutData(keptData);
+		}
 
 		createOkCancelButtons(new SelectionAdapter() {
 			@Override
@@ -324,6 +337,55 @@ public class DeleteProfilesDialog extends SizeControlledButtonDialog<List<Profil
 	}
 
 	/** alpha 58: the room on the disk a choice gives back, behind its label ("... (1,2 GB)"); nothing where there is nothing to delete */
+	/**
+	 * the folders for changes of a Windows 3.x and the hard disk files of Windows 95/98 that profiles which stay use as well,
+	 * each with the title of one such profile; looked up only if a profile to be deleted has something of that kind
+	 */
+	private java.util.Map<java.io.File, String> sharedWithOthers() {
+		java.util.Map<java.io.File, String> result = new java.util.HashMap<>();
+		java.io.File overlaysDir = org.dbgl.util.Win3Shared.overlaysDir();
+		java.util.Set<Integer> going = new java.util.HashSet<>();
+		boolean any = false;
+		for (Profile prof: profilesToBeDeleted_) {
+			going.add(prof.getId());
+			any |= (org.dbgl.util.Win9xSetup.driveC(prof) != null) || !org.dbgl.util.Win3Shared.ownOverlays(prof, overlaysDir).isEmpty();
+		}
+		if (!any)
+			return result;
+		try {
+			for (Profile other: new ProfileRepository().list(org.apache.commons.lang3.StringUtils.EMPTY, org.apache.commons.lang3.StringUtils.EMPTY,
+				new org.dbgl.model.repository.DosboxVersionRepository().listAll())) {
+				if (going.contains(other.getId()))
+					continue;
+				java.io.File c = org.dbgl.util.Win9xSetup.driveC(other);
+				if (c != null)
+					result.putIfAbsent(canonical(c), other.getTitle());
+				for (java.io.File dir: org.dbgl.util.Win3Shared.ownOverlays(other, overlaysDir))
+					result.putIfAbsent(canonical(dir), other.getTitle());
+			}
+		} catch (SQLException | RuntimeException e) {
+			// not to be told: then as before
+		}
+		return result;
+	}
+
+	private static java.io.File canonical(java.io.File f) {
+		try {
+			return f.getCanonicalFile();
+		} catch (java.io.IOException e) {
+			return f.getAbsoluteFile();
+		}
+	}
+
+	/** whether a profile that stays uses the file or folder too; noted then with the title of that profile */
+	private static boolean keep(java.util.Map<java.io.File, String> shared, java.io.File f, List<String> kept) {
+		String by = shared.get(canonical(f));
+		if (by == null)
+			return false;
+		kept.add("- " + f.getName() + "  (" + by + ")");
+		return true;
+	}
+
 	/** nothing of that kind is there: the choice is greyed out and not made */
 	private static void none(Composite composite, Button choice) {
 		if (choice == null)

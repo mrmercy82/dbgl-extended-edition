@@ -58,6 +58,10 @@ New
 - USB stick: a game on Windows 95/98 takes its Windows and its exchange
   drive along (they stayed behind). An image in a folder above DBGL made
   the program itself miss on the stick.
+- Delete profile: what another profile uses as well (after "Duplicate",
+  say: the same hard disk file on Windows 95/98, the same folder for
+  changes of a Windows 3.x) is not offered for deleting; the window names
+  it.
 - Delete profile: the window opens with "OK" in focus (an empty dotted
   frame showed beside the first check box).
 - DBGLSET without the Scripting Host no longer puts a file that shuts
