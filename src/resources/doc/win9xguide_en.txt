@@ -19,7 +19,10 @@ Windows CD as an image and your own product key.
     or 98 (1.44 MB). Without a boot floppy DBGL starts the setup from the
     DOS of DOSBox-X: only what is needed is set up then, the accessories
     are added in Windows afterwards (Control Panel, Add/Remove Programs,
-    Windows Setup).
+    Windows Setup). This way a folder with a special character in its
+    name (in a German Windows 98 "Zubehör") may at first not open.
+    DBGLSET (see below) therefore runs ScanDisk once, which puts the
+    folder right without asking. With a boot floppy this does not happen.
   - The product key of the CD. Windows asks for it during setup; DBGL does
     not read, store or send it.
   - About 2 GB of free space for the Windows, plus the space of the games.

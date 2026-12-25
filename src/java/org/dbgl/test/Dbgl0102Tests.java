@@ -4162,6 +4162,8 @@ public class Dbgl0102Tests {
 			assertTrue(set, set.contains("t.WriteLine \"If f.FileExists(\"\"A:\\DBGLRUN.VBS\"\") Then CreateObject(\"\"WScript.Shell\"\").Run \"\"wscript.exe A:\\DBGLRUN.VBS\"\", 1, False\""));
 			assertTrue(set, set.contains("s.SpecialFolders(\"Startup\") & \"\\DBGL.lnk\""));
 			assertTrue(set, set.contains("s.SpecialFolders(\"Desktop\") & \"\\\" & \"Windows  beenden\" & \".lnk\")")); // no characters a file name cannot have
+			assertTrue(set, set.contains("If f.FileExists(\"C:\\WIN95\\dbgl.inf\") Or f.FileExists(\"C:\\WIN98\\dbgl.inf\") Then\r\ns.Run \"scandskw.exe c: /n\", 1, True\r\n")
+					&& set.contains("ProgramFilesDir\") & \"\\!$!$!$!$.acr\"\r\nIf f.FolderExists(p) Then If f.GetFolder(p).Size = 0 Then f.DeleteFolder p, True\r\nOn Error GoTo 0\r\nEnd If\r\nMsgBox "));
 			assertTrue(set, set.contains("MsgBox \"Fertig.\" & vbCrLf & \"\"\"Windows beenden\"\" liegt auf dem Desktop.\", 64, \"DBGL\""));
 			for (String line: set.split("\r\n")) // every line has its quotes in pairs
 				assertEquals(line, 0, line.chars().filter(c -> c == '"').count() % 2);
@@ -4188,6 +4190,7 @@ public class Dbgl0102Tests {
 			assertTrue(setBat, setBat.contains("echo if not exist a:\\dbglrun.bat goto end>> %windir%\\DBGLGO.BAT\r\n"));
 			assertTrue(setBat, setBat.contains("echo \"DBGL\"=\"start /m command.com /c dbglgo.bat\">> %windir%\\dbgl.reg\r\nregedit /s %windir%\\dbgl.reg\r\n"));
 			// and a batch file on the desktop that shuts Windows down, where the folder of the desktop is one DBGL knows
+			assertTrue(setBat, setBat.contains("if exist c:\\win95\\dbgl.inf start /w scandskw c: /n\r\nif exist c:\\win98\\dbgl.inf start /w scandskw c: /n\r\n"));
 			assertTrue(setBat, setBat.contains("echo @rundll32.exe user.exe,ExitWindows> %windir%\\dbglend.bat\r\nif exist %windir%\\Desktop\\nul copy %windir%\\dbglend.bat \"%windir%\\Desktop\\Windows beenden.bat\" > nul\r\n"));
 			assertTrue(setBat, setBat.contains("echo Fertig: \"Windows beenden\" liegt auf dem Desktop.\r\n")); // (one line: said in any case)
 			assertFalse(org.dbgl.util.Win9xStart.setupBatch("Done.").contains("ExitWindows"));

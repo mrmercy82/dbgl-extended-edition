@@ -68,6 +68,8 @@ public final class Win9xStart {
 	// window is busy) - a German Windows 95 C, 2026-12-24. So it starts the game, idles for some seconds and ends
 	private static final String START = "start ", LINGER = "choice /c:y /t:y,5 /n > nul";
 	public static final String RUN_BAT = "DBGLRUN.BAT", SET_BAT = "DBGLSET.BAT", STUB_BAT = "DBGLGO.BAT";
+	/** the script DBGL hands to a setup started from the DOS of DOSBox-X, where it stays: the sign of such a Windows (see Win9xSetup.installLines) */
+	private static final String SCRIPT_95 = "C:\\WIN95\\dbgl.inf", SCRIPT_98 = "C:\\WIN98\\dbgl.inf";
 	/** the batch file that starts a program for DOS; DBGLRUN.BAT copies it onto the desktop */
 	public static final String DOS_BAT = "DBGLDOS.BAT";
 	/** in the notes of a game: the shortcut to start, as Windows names it ("C:\WINDOWS\...\Game.lnk"); empty: none */
@@ -200,7 +202,14 @@ public final class Win9xStart {
 			"t.WriteLine \"If f.FileExists(\"\"A:\\" + RUN + "\"\") Then CreateObject(\"\"WScript.Shell\"\").Run \"\"wscript.exe A:\\" + RUN + "\"\", 1, False\"", "t.Close",
 			"Set l = s.CreateShortcut(s.SpecialFolders(\"Startup\") & \"\\DBGL.lnk\")", "l.TargetPath = \"wscript.exe\"", "l.Arguments = \"\"\"\" & w & \"\\" + STUB + "\"\"\"", "l.Save",
 			"Set l = s.CreateShortcut(s.SpecialFolders(\"Desktop\") & \"\\\" & " + vbs(name) + " & \".lnk\")", "l.TargetPath = \"rundll32.exe\"",
-			"l.Arguments = \"shell32.dll,SHExitWindowsEx 1\"", "l.IconLocation = \"shell32.dll,27\"", "l.Save", "MsgBox " + vbs(done) + ", 64, \"DBGL\"", "");
+			"l.Arguments = \"shell32.dll,SHExitWindowsEx 1\"", "l.IconLocation = \"shell32.dll,27\"", "l.Save",
+			// a Windows set up from the DOS of DOSBox-X (it has the script of DBGL among the files of its setup): the folder of the
+			// accessories has a short name ScanDisk objects to and cannot be opened ("ZUBEH?R", a German Windows 98 SE; none in a
+			// Greek and a Hungarian one, whose folders have English names). ScanDisk puts that right without a question when
+			// started like this (2026-12-24); what the setup left of its own name for that folder goes if nothing is in it
+			"If f.FileExists(\"" + SCRIPT_95 + "\") Or f.FileExists(\"" + SCRIPT_98 + "\") Then", "s.Run \"scandskw.exe c: /n\", 1, True", "On Error Resume Next",
+			"p = s.RegRead(\"HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\ProgramFilesDir\") & \"\\!$!$!$!$.acr\"",
+			"If f.FolderExists(p) Then If f.GetFolder(p).Size = 0 Then f.DeleteFolder p, True", "On Error GoTo 0", "End If", "MsgBox " + vbs(done) + ", 64, \"DBGL\"", "");
 	}
 
 	/** the character set the DOS of a Windows 95/98 of a language reads its batch files in (its OEM code page) */
@@ -262,6 +271,9 @@ public final class Win9xStart {
 			for (String desktop: DESKTOPS)
 				lines.add("if exist %windir%\\" + desktop + "\\nul copy " + end + " \"%windir%\\" + desktop + "\\" + name + ".bat\" > nul");
 		}
+		// (ScanDisk once for a Windows set up from the DOS of DOSBox-X, see setupScript)
+		for (String script: List.of(SCRIPT_95, SCRIPT_98))
+			lines.add("if exist " + script.toLowerCase(Locale.ROOT) + " start /w scandskw c: /n");
 		for (String line: done.split("\\R"))
 			lines.add(echo(line));
 		if (!name.isEmpty() && StringUtils.isNotBlank(told))

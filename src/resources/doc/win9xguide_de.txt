@@ -20,7 +20,11 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
     Windows 95 oder 98 (1,44 MB). Ohne Startdiskette startet DBGL das
     Setup aus dem DOS von DOSBox-X: Es richtet dann nur das Nötigste ein,
     das Zubehör wird danach in Windows hinzugefügt (Systemsteuerung,
-    Software, Windows-Setup).
+    Software, Windows-Setup). Auf diesem Weg kann ein Ordner mit einem
+    Sonderzeichen im Namen (im deutschen Windows 98 "Zubehör") zunächst
+    nicht zu öffnen sein. DBGLSET (siehe unten) startet deshalb einmal
+    ScanDisk, das den Ordner ohne Rückfrage berichtigt. Mit einer
+    Startdiskette tritt das nicht auf.
   - Den Produktschlüssel der CD. Windows fragt bei der Einrichtung danach;
     DBGL liest, speichert und überträgt ihn nicht.
   - Etwa 2 GB freien Platz für das Windows, dazu den Platz der Spiele.

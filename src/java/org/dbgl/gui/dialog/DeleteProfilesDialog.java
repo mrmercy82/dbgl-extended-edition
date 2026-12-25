@@ -174,7 +174,16 @@ public class DeleteProfilesDialog extends SizeControlledButtonDialog<List<Profil
 			if (!org.dbgl.service.FileLocationService.getInstance().isCapturesDir(prof.getCanonicalCaptures()))
 				captureDirs.add(prof.getCanonicalCaptures().getPath());
 		room(composite, deleteCaptures, captureDirs.stream().mapToLong(d -> sizeOf(new java.io.File(d))).sum());
-		room(composite, deleteSavegames, org.dbgl.util.SavegameBackup.withBackups(profilesToBeDeleted_).size());
+		org.dbgl.util.SavegameBackup.WithBackups backups = org.dbgl.util.SavegameBackup.withBackups(profilesToBeDeleted_);
+		room(composite, deleteSavegames, backups.size());
+		if (backups.count() == 0) {
+			// none of the profiles has a backup of savegames: nothing to choose, and nothing that would be kept
+			deleteSavegames.setEnabled(false);
+			if (at > 0)
+				siblings[at - 1].setEnabled(false);
+			keptHint.setVisible(false);
+			hintData.exclude = true;
+		}
 		room(composite, deleteSavestates, withStates.values().stream().mapToLong(Long::longValue).sum());
 		room(composite, deleteOverlays, overlays.values().stream().flatMap(List::stream).mapToLong(DeleteProfilesDialog::sizeOf).sum());
 		room(composite, deleteWin9xGames, win9xGames.values().stream().filter(g -> !g.getName().equalsIgnoreCase(org.dbgl.util.Win9xSetup.BASE))

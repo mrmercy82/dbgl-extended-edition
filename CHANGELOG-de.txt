@@ -37,7 +37,11 @@ Neu
   Das Setup fragt so wenig wie möglich (Installationsart, Ordner,
   Startdiskette und Netzwerk sind vorgegeben). Name, Firma und
   Produktschlüssel lassen sich vorab im Fenster eintragen; DBGL reicht sie
-  an das Setup weiter und speichert den Produktschlüssel nicht.
+  an das Setup weiter und speichert den Produktschlüssel nicht. In einem
+  so eingerichteten Windows startet DBGLSET einmal ScanDisk: Ein Ordner mit
+  Sonderzeichen im Namen ("Zubehör") ließ sich sonst nicht öffnen.
+- Profil löschen: Die Auswahl für Savegame-Sicherungen ist ausgegraut, wenn
+  keines der Profile welche hat.
 - Windows-95/98-Spiel hinzufügen (Profile, Importieren): legt für ein Spiel
   auf einem so eingerichteten Windows eine eigene Festplattendatei an, die
   nur die Unterschiede zum Windows enthält (VHDMAKE von DOSBox-X), dazu das

@@ -37,7 +37,11 @@ New
   setup asks as little as it can (type of installation, folder, startup
   disk and network are given). Name, company and product key can be typed
   into the window beforehand; DBGL hands them to the setup and does not
-  store the product key.
+  store the product key. In a Windows set up this way DBGLSET runs ScanDisk
+  once: a folder with a special character in its name ("Zubehör" in a
+  German Windows) could not be opened otherwise.
+- Delete profile: the choice for the backups of savegames is greyed out
+  when none of the profiles has any.
 - Add Windows 95/98 game (Profiles, Import): creates a hard disk file of its
   own for a game on a Windows set up this way, holding only the differences
   to that Windows (VHDMAKE of DOSBox-X), and the profile with the CD of the
