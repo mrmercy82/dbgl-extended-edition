@@ -390,7 +390,7 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 			org.dbgl.util.Win9xStart.writeFloppy(file, null, Win9xSetup.info(base())[1], org.dbgl.util.Win9xStart.texts(Win9xSetup.info(base())[1]));
 			p.getConfiguration().getAutoexec().addMount(
 				org.dbgl.util.Win9xStart.mountLine(FilesUtils.makeRelativeTo(FileLocationService.getInstance().getDosroot(), org.dbgl.util.Win9xStart.floppyOf(file)).getPath()));
-			Win9xSetup.applySettings(p);
+			Win9xSetup.applyGameSettings(p, System.getProperty("os.arch"));
 			result_ = new ProfileRepository().add(p);
 		} catch (Exception e) {
 			Mess_.on(shell_).exception(e).warning();

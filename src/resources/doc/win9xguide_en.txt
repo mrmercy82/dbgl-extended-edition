@@ -83,6 +83,9 @@ Windows CD as an image and your own product key.
   - The first time DBGL asks which program to start: one of the shortcuts
     the game created, or one of its programs. To change it later: context
     menu, "Windows 95/98 options", "Program to start...".
+  - New games run with the fast core of DOSBox-X (core = dynamic_x86). If a
+    game or its setup crashes with it, set core = normal in the profile. On
+    a Mac with an Apple chip normal is used.
   - "Run setup" in the context menu starts the same Windows without the
     game, to install more and to change settings.
   - A program for DOS chosen as the start program is not started by DBGL:

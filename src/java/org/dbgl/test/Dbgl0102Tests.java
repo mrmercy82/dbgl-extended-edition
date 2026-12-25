@@ -4506,6 +4506,14 @@ public class Dbgl0102Tests {
 			assertEquals("8", c.getValue("video", "vmemsize"));
 			assertEquals("false", c.getValue("dosbox", "startbanner"));
 			assertEquals("true", c.getValue("dosbox", "fastbioslogo"));
+			// the normal core for the setup of Windows; a game on it gets the dynamic one, where the processor is an x86
+			assertEquals("normal", c.getValue("cpu", "core"));
+			for (String[] cpu: new String[][] {{"amd64", "dynamic_x86"}, {"x86_64", "dynamic_x86"}, {"aarch64", "normal"}, {null, "normal"}}) {
+				org.dbgl.model.aggregate.Profile fast = org.dbgl.model.factory.ProfileFactory.create(x, (org.dbgl.model.aggregate.Template)null);
+				org.dbgl.util.Win9xSetup.applyGameSettings(fast, cpu[0]);
+				assertEquals(cpu[0], cpu[1], fast.getCombinedConfigurationForReading().getValue("cpu", "core"));
+				assertEquals("128", fast.getCombinedConfigurationForReading().getValue("dosbox", "memsize"));
+			}
 			// DOSBox-X whose configuration file does not list the switches for the disk driver (the file that comes with it):
 			// written into the profile all the same, and kept when the profile is read and written again
 			File bareDir = new File(dir, "bare");

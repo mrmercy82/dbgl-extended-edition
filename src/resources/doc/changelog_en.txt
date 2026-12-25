@@ -29,7 +29,9 @@ New
   (several are possible; a .cue next to the .iso is attached; the window names
   missing files of a .cue, .mds or .ccd). Before the first game the Windows is
   write-protected after a question and its checksum is noted. A Windows in
-  another folder than the one set can be chosen as well.
+  another folder than the one set can be chosen as well. New games run with
+  the fast core of DOSBox-X (core = dynamic_x86), except on a Mac with an
+  Apple chip.
 - Windows 95/98 games start like other profiles: run DBGLSET once in the
   Windows (DBGL puts a floppy disk into drive A for it), then "Run profile"
   starts the chosen program of each game; "Run setup" starts the same Windows

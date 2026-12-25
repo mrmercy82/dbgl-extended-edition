@@ -783,6 +783,19 @@ public final class Win9xSetup {
 			Presets.setFirstSupported(profile, "sdl", "output", "default", "surface");
 	}
 
+	/**
+	 * The settings for a game on a Windows that is set up already: those of {@link #applySettings}, with the dynamic core. The
+	 * guide of DOSBox-X has the normal core for the setup of Windows only and "dynamic_x86" from then on (tried with a game
+	 * 2026-12-25). That core needs an x86 processor: elsewhere (a Mac with an Apple chip) the normal one stays.
+	 *
+	 * @param arch the processor, as Java names it ("os.arch")
+	 */
+	public static void applyGameSettings(org.dbgl.model.entity.TemplateProfileBase profile, String arch) {
+		applySettings(profile);
+		if (isDosboxX(profile.getDosboxVersion()) && (arch != null) && arch.toLowerCase(Locale.ROOT).matches("amd64|x86_64|x86|i[3-6]86"))
+			Presets.setFirstSupported(profile, "cpu", "core", "dynamic_x86");
+	}
+
 	/** DOSBox-X: the only DOSBox Windows 95/98 is set up with */
 	public static boolean isDosboxX(org.dbgl.model.aggregate.DosboxVersion version) {
 		return (version != null) && org.dbgl.service.SettingsService.DOSBOX_X_DOSBOX_FAM.title_.equals(version.getFamily());

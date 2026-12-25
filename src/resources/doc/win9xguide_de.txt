@@ -88,6 +88,9 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
     Verknüpfungen, die das Spiel angelegt hat, oder eines seiner Programme.
     Später ändern: Kontextmenü, "Windows-95/98-Optionen", "Startprogramm
     wählen...".
+  - Neue Spiele laufen mit dem schnellen Kern von DOSBox-X (core =
+    dynamic_x86). Stürzt ein Spiel oder sein Setup damit ab, im Profil
+    core = normal einstellen. Auf einem Mac mit Apple-Chip gilt normal.
   - "Setupdatei starten" im Kontextmenü startet dasselbe Windows ohne das
     Spiel, zum Nachinstallieren und Einstellen.
   - Ein DOS-Programm als Startprogramm startet DBGL nicht von selbst:

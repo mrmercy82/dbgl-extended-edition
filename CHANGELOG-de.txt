@@ -30,7 +30,8 @@ Neu
   eingehängt; fehlende Dateien einer .cue, .mds oder .ccd nennt das Fenster).
   Vor dem ersten Spiel wird das Windows nach Rückfrage schreibgeschützt und
   seine Prüfsumme notiert. Zur Wahl stehen auch Windows in einem anderen
-  Ordner als dem eingestellten.
+  Ordner als dem eingestellten. Neue Spiele laufen mit dem schnellen Kern von
+  DOSBox-X (core = dynamic_x86), außer auf einem Mac mit Apple-Chip.
 - Windows-95/98-Spiele starten wie andere Profile: DBGLSET einmal im Windows
   ausführen (DBGL legt dafür eine Diskette in Laufwerk A), danach startet
   "Profil starten" das gewählte Programm jedes Spiels; "Setupdatei starten"
