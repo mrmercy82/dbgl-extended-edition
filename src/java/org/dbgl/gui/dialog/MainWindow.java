@@ -7397,7 +7397,15 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	private java.io.File win9xGame(Profile prof) {
 		long now = System.currentTimeMillis();
 		if (now - win9xSeenAt_ > 5000) {
-			win9xAny_ = !org.dbgl.util.Win9xSetup.allBases(org.dbgl.service.FileLocationService.getInstance().getDosroot()).isEmpty();
+			java.io.File dosroot = org.dbgl.service.FileLocationService.getInstance().getDosroot();
+			win9xAny_ = !org.dbgl.util.Win9xSetup.allBases(dosroot).isEmpty();
+			if (!win9xAny_ && !win9xLearned_) {
+				// none in the folders DBGL looks into: once per run from the profiles - a Windows set up elsewhere, or all
+				// of DBGL moved (a stick), had the entries of its profiles missing until a game was added
+				win9xLearned_ = true;
+				org.dbgl.util.Win9xSetup.learn(profilesList_);
+				win9xAny_ = !org.dbgl.util.Win9xSetup.allBases(dosroot).isEmpty();
+			}
 			win9xSeenAt_ = now;
 		}
 		return win9xAny_ && (prof != null) ? org.dbgl.util.Win9xSetup.gameOf(prof): null;
@@ -7406,7 +7414,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	/** alpha 58: the hard disk file of the profile if it is that of a Windows 95/98 itself (games are built on it), else null */
 	private java.io.File win9xBaseOf(Profile prof) {
 		try {
-			if (org.dbgl.util.Win9xSetup.allBases(FileLocationService.getInstance().getDosroot()).isEmpty())
+			win9xGame(null); // (looks for the Windows there are, at most every few seconds)
+			if (!win9xAny_)
 				return null;
 			Profile copy = org.dbgl.model.factory.ProfileFactory.create(prof);
 			copy.resetAndLoadConfiguration();
@@ -7423,7 +7432,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	}
 
 	private long win9xSeenAt_;
-	private boolean win9xAny_;
+	private boolean win9xAny_, win9xLearned_;
 
 	/** alpha 58: "Windows 95/98: program to start..." for the profile of a game on a Windows 95/98 */
 	/** alpha 58: whether the Windows of a game is still as it was frozen (its checksum; a while for 2 GB, so with a progress bar) */
