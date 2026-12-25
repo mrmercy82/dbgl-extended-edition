@@ -299,6 +299,9 @@ public class DeleteProfilesDialog extends SizeControlledButtonDialog<List<Profil
 				shell_.close();
 			}
 		});
+		// alpha 58: the window opens with OK in focus - the first choice has no text of its own, so its focus
+		// showed as an empty dotted frame beside the check mark
+		okButton_.setFocus();
 
 		// alpha 52: wide and high enough for its texts (550 cut off the check boxes in German, also the one for the screenshots)
 		org.eclipse.swt.graphics.Point need = shell_.computeSize(org.eclipse.swt.SWT.DEFAULT, org.eclipse.swt.SWT.DEFAULT), now = shell_.getSize();
