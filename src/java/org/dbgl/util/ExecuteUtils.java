@@ -510,6 +510,9 @@ public class ExecuteUtils {
 				}
 			if (exchange) {
 				String line = Win9xExchange.mountLine(FilesUtils.makeRelativeTo(FileLocationService.getInstance().getDosroot(), Win9xExchange.of(win9xGame)).getPath());
+				String emptyCd = Win9xStart.emptyCdLine(preparedProfile); // alpha 59: so that every game has its CD drive, E
+				if (emptyCd != null)
+					line += SystemUtils.EOLN + emptyCd;
 				String custom = preparedProfile.getConfiguration().getAutoexec().getCustomSection(1);
 				preparedProfile.getConfiguration().getAutoexec().setCustomSection(1, StringUtils.isBlank(custom) ? line: custom + SystemUtils.EOLN + line);
 			}

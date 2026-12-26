@@ -1012,6 +1012,11 @@ public final class Win9xSetup {
 	public record Linked(org.dbgl.model.aggregate.Profile profile, File file, boolean windows) {
 	}
 
+	/** alpha 59: the bytes of the hard disk file of a game (or of a Windows) and of what DBGL keeps next to it: floppy disk, exchange drive, notes */
+	public static long bytesOf(File file) {
+		return file.length() + Win9xStart.floppyOf(file).length() + Win9xExchange.of(file).length() + Win9xStart.notesOf(file).length();
+	}
+
 	/**
 	 * alpha 59: the profiles that belong to a Windows: first those that start it itself, then those of its games, by title; last
 	 * the hard disk files of games in its folder no profile uses (any more)

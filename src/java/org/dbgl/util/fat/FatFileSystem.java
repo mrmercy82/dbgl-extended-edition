@@ -60,6 +60,16 @@ public final class FatFileSystem {
 		rootDir_ = new FatLfnDirectory(rootDirStore_, fat_);
 	}
 
+	/** alpha 59: the bytes no file uses */
+	public long getFreeSpace() {
+		return (long)fat_.getFreeClusterCount() * bs_.getBytesPerCluster();
+	}
+
+	/** alpha 59: the bytes there are for files */
+	public long getTotalSpace() {
+		return bs_.getDataClusterCount() * bs_.getBytesPerCluster();
+	}
+
 	public FatLfnDirectory getRoot() {
 		return rootDir_;
 	}

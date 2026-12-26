@@ -4102,6 +4102,172 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** a registry of Windows 95/98: the keys ("A\\B") with their texts, in the format of SYSTEM.DAT */
+	static byte[] registry(java.util.Map<String, java.util.Map<String, String>> keys) {
+		java.util.List<String> paths = new java.util.ArrayList<>(List.of(""));
+		for (String k: keys.keySet()) {
+			String path = "";
+			for (String part: k.split("\\\\")) {
+				path = path.isEmpty() ? part: path + "\\" + part;
+				if (!paths.contains(path))
+					paths.add(path);
+			}
+		}
+		java.nio.charset.Charset cs = java.nio.charset.Charset.forName("windows-1252");
+		java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(256 * 1024).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+		int tree = 0x20 + paths.size() * 28, blockAt = 0x20 + tree;
+		b.put("CREG".getBytes(StandardCharsets.US_ASCII)).putInt(0x10000).putInt(blockAt).putInt(0).putShort((short)1);
+		b.position(0x20);
+		b.put("RGKN".getBytes(StandardCharsets.US_ASCII)).putInt(tree).putInt(0x20);
+		for (int i = 0; i < paths.size(); i++) {
+			String p = paths.get(i), up = p.contains("\\") ? p.substring(0, p.lastIndexOf('\\')): "";
+			java.util.function.Function<String, Integer> at = x -> x == null ? -1: 0x20 + paths.indexOf(x) * 28;
+			java.util.function.BiPredicate<String, String> below = (x, of) -> !x.isEmpty() && (x.contains("\\") ? x.substring(0, x.lastIndexOf('\\')): "").equals(of);
+			String child = paths.stream().filter(x -> below.test(x, p)).findFirst().orElse(null);
+			String next = p.isEmpty() ? null: paths.stream().skip(i + 1L).filter(x -> below.test(x, up)).findFirst().orElse(null);
+			b.position(0x40 + i * 28);
+			b.putInt(0).putInt(0).putInt(-1).putInt(p.isEmpty() ? -1: at.apply(up)).putInt(at.apply(child)).putInt(at.apply(next)).putShort((short)i).putShort((short)0);
+		}
+		b.position(blockAt + 0x20);
+		for (int i = 0; i < paths.size(); i++) {
+			String p = paths.get(i);
+			byte[] name = p.substring(p.lastIndexOf('\\') + 1).getBytes(cs);
+			java.util.Map<String, String> values = keys.getOrDefault(p, java.util.Map.of());
+			int start = b.position();
+			b.putInt(0).putShort((short)i).putShort((short)0).putInt(0).putShort((short)name.length).putShort((short)values.size()).putInt(0).put(name);
+			values.forEach((k, v) -> {
+				byte[] n = k.getBytes(cs), d = v.getBytes(cs);
+				b.putInt(1).putInt(0).putShort((short)n.length).putShort((short)d.length).put(n).put(d);
+			});
+			b.putInt(start, b.position() - start);
+		}
+		int end = b.position();
+		b.position(blockAt);
+		b.put("RGDB".getBytes(StandardCharsets.US_ASCII)).putInt(end - blockAt).putInt(0).putShort((short)0).putShort((short)0);
+		return Arrays.copyOf(b.array(), end);
+	}
+
+	/** alpha 59: what a Windows 95/98 has, from its registry and its files */
+	@Test
+	public void testWin9xEquipment() throws Exception {
+		String cls = "System\\CurrentControlSet\\Services\\Class\\", current = "Software\\Microsoft\\Windows\\CurrentVersion";
+		java.util.Map<String, java.util.Map<String, String>> keys = new java.util.LinkedHashMap<>();
+		keys.put(current, java.util.Map.of("Version", "Windows 98", "VersionNumber", "4.10.2222", "SubVersionNumber", " A ", "ProductKey", "SECRET-KEY", "RegisteredOwner", "SECRET OWNER"));
+		keys.put("Software\\Microsoft\\DirectX", java.util.Map.of("Version", "4.09.00.0904"));
+		keys.put(cls + "Display\\0000", java.util.Map.of("DriverDesc", "S3 Inc. Trio32/64 PCI", "ProviderName", "Microsoft", "DriverDate", " 4-23-1999"));
+		keys.put(cls + "Display\\0000\\DEFAULT", java.util.Map.of("drv", "s3mm.drv"));
+		keys.put(cls + "MEDIA\\0000", java.util.Map.of("DriverDesc", "Creative Sound Blaster 16 Plug & Play"));
+		keys.put(cls + "MEDIA\\0001", java.util.Map.of("DriverDesc", "Voodoo by 3Dfx", "MatchingDeviceId", "PCI\\VEN_121A&DEV_0001"));
+		keys.put(cls + "MEDIA\\0002", java.util.Map.of("DriverDesc", "Microsoft Kernel Mixer", "MatchingDeviceId", "SW\\{x}"));
+		keys.put("Config\\0001\\Display\\Settings", java.util.Map.of("Resolution", "800,600", "BitsPerPixel", "16"));
+		byte[] file = registry(keys);
+		org.dbgl.util.Win9xRegistry r = new org.dbgl.util.Win9xRegistry(file, java.nio.charset.Charset.forName("windows-1252"));
+		assertEquals(List.of("Software", "System", "Config"), r.keys(""));
+		assertEquals(List.of("0000", "0001", "0002"), r.keys(cls + "media")); // in any case
+		assertEquals("", r.text("Software\\Gone", "x"));
+		// cut off or changed anywhere: an answer or an IOException, nothing else, and no endless search
+		java.util.Random random = new java.util.Random(59);
+		for (int i = 0; i < 3000; i++) {
+			byte[] bad = i < 1000 ? Arrays.copyOf(file, random.nextInt(file.length)): file.clone();
+			for (int k = 0; (i >= 1000) && (k < 3); k++)
+				bad[random.nextInt(bad.length)] = (byte)random.nextInt(256);
+			try {
+				org.dbgl.util.Win9xEquipment.ofRegistry(new org.dbgl.util.Win9xRegistry(bad, java.nio.charset.Charset.forName("windows-1252")));
+			} catch (IOException e) {
+				// told so
+			}
+		}
+
+		// in a hard disk image
+		File dir = Files.createTempDirectory("dbgl-w9eq-").toFile();
+		try {
+			File c = new File(dir, "c"), system = new File(c, "WINDOWS/SYSTEM");
+			system.mkdirs();
+			Files.write(new File(c, "WINDOWS/SYSTEM.DAT").toPath(), file);
+			for (String s: List.of("WINDOWS/WSCRIPT.EXE", "WINDOWS/DBGLGO.VBS", "WINDOWS/SYSTEM/GLIDE2X.DLL", "WINDOWS/SYSTEM/OPENGL32.DLL", "WIN98/PRECOPY1.CAB")) {
+				new File(c, s).getParentFile().mkdirs();
+				Files.write(new File(c, s).toPath(), new byte[] {1});
+			}
+			File image = new File(dir, "c.img");
+			org.dbgl.util.Win9xExchange.create(c, image);
+			org.dbgl.util.Win9xEquipment.Report e = org.dbgl.util.Win9xEquipment.read(image, "en", true);
+			java.util.Map<org.dbgl.util.Win9xEquipment.What, String> v = e.values();
+			assertEquals("Windows 98 4.10.2222 A", v.get(org.dbgl.util.Win9xEquipment.What.VERSION));
+			assertEquals("S3 Inc. Trio32/64 PCI (Microsoft, 1999-04-23)", v.get(org.dbgl.util.Win9xEquipment.What.GRAPHICS));
+			assertEquals("800 x 600, 16", v.get(org.dbgl.util.Win9xEquipment.What.RESOLUTION));
+			assertEquals("Creative Sound Blaster 16 Plug & Play", v.get(org.dbgl.util.Win9xEquipment.What.SOUND));
+			assertEquals("Voodoo by 3Dfx", v.get(org.dbgl.util.Win9xEquipment.What.VOODOO));
+			assertEquals("2.x", v.get(org.dbgl.util.Win9xEquipment.What.GLIDE));
+			assertEquals("9.0c", v.get(org.dbgl.util.Win9xEquipment.What.DIRECTX));
+			assertEquals("C:\\WIN98", v.get(org.dbgl.util.Win9xEquipment.What.SETUPFILES));
+			assertEquals(org.dbgl.util.Win9xEquipment.YES, v.get(org.dbgl.util.Win9xEquipment.What.DBGLSET));
+			assertFalse(v.toString(), v.toString().contains("SECRET")); // neither the owner nor the key
+			long free = Long.parseLong(v.get(org.dbgl.util.Win9xEquipment.What.FREE).split("/")[0]), total = Long.parseLong(v.get(org.dbgl.util.Win9xEquipment.What.FREE).split("/")[1]);
+			assertTrue(free + "/" + total, (free > 0) && (free < total));
+			assertEquals(free < (200L << 20) ? List.of(org.dbgl.util.Win9xEquipment.Hint.FREE): List.of(), e.hints());
+
+			// one that has next to nothing
+			keys.clear();
+			keys.put(cls + "Display\\0000", java.util.Map.of("DriverDesc", "Standard VGA"));
+			keys.put(cls + "Display\\0000\\DEFAULT", java.util.Map.of("drv", "vga.drv"));
+			Files.write(new File(c, "WINDOWS/SYSTEM.DAT").toPath(), registry(keys));
+			org.apache.commons.io.FileUtils.cleanDirectory(system);
+			for (String s: List.of("WINDOWS/WSCRIPT.EXE", "WINDOWS/DBGLGO.VBS"))
+				Files.delete(new File(c, s).toPath());
+			File bare = new File(dir, "bare.img");
+			org.dbgl.util.Win9xExchange.create(c, bare);
+			List<org.dbgl.util.Win9xEquipment.Hint> hints = org.dbgl.util.Win9xEquipment.read(bare, "en", true).hints();
+			assertTrue(hints.toString(), hints.containsAll(List.of(org.dbgl.util.Win9xEquipment.Hint.GRAPHICS, org.dbgl.util.Win9xEquipment.Hint.VOODOO, org.dbgl.util.Win9xEquipment.Hint.DIRECTX,
+				org.dbgl.util.Win9xEquipment.Hint.SOUND, org.dbgl.util.Win9xEquipment.Hint.SCRIPTINGHOST, org.dbgl.util.Win9xEquipment.Hint.DBGLSET)));
+			assertFalse(org.dbgl.util.Win9xEquipment.read(bare, "en", false).hints().contains(org.dbgl.util.Win9xEquipment.Hint.VOODOO));
+			for (org.dbgl.util.Win9xEquipment.Hint h: org.dbgl.util.Win9xEquipment.Hint.values())
+				assertFalse(org.dbgl.service.TextService.getInstance().get("dialog.win9xinfo.hint." + h.name().toLowerCase(java.util.Locale.ROOT)).startsWith("dialog."));
+			Files.delete(new File(c, "WINDOWS/SYSTEM.DAT").toPath());
+			org.dbgl.util.Win9xExchange.create(c, bare);
+			assertNull(org.dbgl.util.Win9xEquipment.read(bare, "en", true));
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+		for (String[] d: new String[][] {{"4.08.00.0400", "8.0"}, {"4.09.00.0902", "9.0b"}, {"4.07.00.0716", "7.0a"}, {"4.06.03.0518", "6.1a"}, {"4.05.01.1998", "5.2"}, {"", ""}, {"5.1", "5.1"}})
+			assertEquals(d[1], org.dbgl.util.Win9xEquipment.directX(d[0]));
+	}
+
+	/** alpha 59: DBGLSET copies the files of the setup, but only in the Windows itself */
+	@Test
+	public void testWin9xSetupFiles() throws Exception {
+		String script = org.dbgl.util.Win9xStart.setupScript("Shut down", "Done.", "Copying \"now\"");
+		int blocks = 0, loops = 0;
+		for (String l: script.split("\r\n")) {
+			assertEquals(l, 0, l.chars().filter(x -> x == '"').count() % 2);
+			blocks += l.startsWith("If ") && l.endsWith(" Then") ? 1: l.equals("End If") ? -1: 0;
+			loops += l.startsWith("For Each ") ? 1: l.equals("Next") ? -1: 0;
+			assertTrue(script, (blocks >= 0) && (loops >= 0));
+		}
+		assertEquals(0, blocks + loops);
+		assertTrue(script, script.contains("s.Popup \"Copying \"\"now\"\"\", 5, \"DBGL\", 64") && script.contains("f.CopyFile c & \"\\*.*\", z & \"\\\", True")
+				&& script.contains("CurrentVersion\\Setup\\SourcePath\", z\r\n") && (script.indexOf("CopyFile c") < script.indexOf("MsgBox")));
+		assertFalse(org.dbgl.util.Win9xStart.setupScript("Shut down", "Done.").contains("SourcePath"));
+		String batch = org.dbgl.util.Win9xStart.setupBatch("Done.", null, "Copying > now");
+		assertTrue(batch, batch.contains("for %%d in (d e) do if exist %%d:\\win98\\precopy1.cab set dbglcd=%%d:\\win98\r\n") && batch.contains("copy %dbglcd%\\*.* c:\\%dbglto% > nul\r\n")
+				&& batch.contains("echo \"SourcePath\"=\"C:\\\\%dbglto%\">> %windir%\\dbgl.reg\r\n") && batch.contains("echo Copying   now\r\n"));
+		File dir = Files.createTempDirectory("dbgl-w9set-").toFile();
+		try {
+			for (String name: List.of("base.vhd", "game.vhd")) {
+				File f = new File(dir, name);
+				org.dbgl.util.Win9xStart.writeFloppy(f, null, "de", org.dbgl.util.Win9xStart.texts("de"));
+				org.dbgl.util.FloppyImage floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(f));
+				for (org.dbgl.util.FloppyImage.Entry e: floppy.files()) {
+					String text = new String(floppy.read(e), "windows-1252");
+					assertEquals(name + " " + e.path(), name.equals("base.vhd"), text.contains("SourcePath"));
+					if (name.equals("base.vhd"))
+						assertTrue(text, text.contains("Die Dateien von Windows werden auf Laufwerk C kopiert."));
+				}
+			}
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+	}
+
 	@Test
 	public void testWin9xStart() throws Exception {
 		// alpha 58: the floppy disk DBGL hands to the Windows of a game, and the scripts on it

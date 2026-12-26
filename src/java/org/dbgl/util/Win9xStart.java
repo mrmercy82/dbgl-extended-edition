@@ -78,6 +78,8 @@ public final class Win9xStart {
 	private Win9xStart() {
 	}
 
+	private static final String COPYING = "The files of Windows are being copied to drive C. Please wait.";
+
 	private static String stem(File game) {
 		String name = game.getName();
 		return name.toLowerCase(Locale.ROOT).endsWith(".vhd") ? name.substring(0, name.length() - 4): name;
@@ -195,6 +197,22 @@ public final class Win9xStart {
 	 * @param done     what the script says at its end
 	 */
 	public static String setupScript(String shutdown, String done) {
+		return setupScript(shutdown, done, null);
+	}
+
+	/**
+	 * alpha 59: also has the files of the setup of Windows copied from its CD to drive C, and tells Windows that they are there:
+	 * later it wants them for each driver or part added, when the CD in the drive is that of a game. Only in the Windows itself
+	 * (all games have them then), only with room for them, and not if they are there already
+	 *
+	 * @param copying what the script says while it copies (the box closes by itself), null: nothing is copied
+	 */
+	public static String setupScript(String shutdown, String done, String copying) {
+		String copy = copying == null ? "": String.join("\r\n", "c = \"\"", "On Error Resume Next", "For Each d In f.Drives", "If d.DriveType = 4 Then", "If d.IsReady Then",
+			"For Each e In Array(\"WIN95\", \"WIN98\")", "If f.FileExists(d.DriveLetter & \":\\\" & e & \"\\PRECOPY1.CAB\") Then", "c = d.DriveLetter & \":\\\" & e", "z = \"C:\\\" & e", "End If", "Next",
+			"End If", "End If", "Next", "If c <> \"\" Then", "If Not f.FileExists(z & \"\\PRECOPY1.CAB\") And f.GetDrive(\"C:\").FreeSpace > 419430400 Then", "s.Popup " + vbs(copying) + ", 5, \"DBGL\", 64",
+			"If Not f.FolderExists(z) Then f.CreateFolder z", "Err.Clear", "f.CopyFile c & \"\\*.*\", z & \"\\\", True",
+			"If Err.Number = 0 Then s.RegWrite \"HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Setup\\SourcePath\", z", "End If", "End If", "On Error GoTo 0", "");
 		String name = shutdown.replaceAll("[\\\\/:*?\"<>|]", " ").strip();
 		return String.join("\r\n", "' DBGL: sets up this Windows for games started from DBGL. To be run once in this Windows.", "Set s = CreateObject(\"WScript.Shell\")",
 			"Set f = CreateObject(\"Scripting.FileSystemObject\")", "w = s.ExpandEnvironmentStrings(\"%WINDIR%\")", "Set t = f.CreateTextFile(w & \"\\" + STUB + "\", True)",
@@ -215,7 +233,7 @@ public final class Win9xStart {
 			"If Err.Number = 0 Then If a(3) < 128 Then n = a(0) + 256 * a(1) + 65536 * a(2) + 16777216 * a(3)", "Err.Clear", "s.RegWrite k, n And Not &H100, \"REG_BINARY\"", "On Error GoTo 0",
 			"s.Run \"scandskw.exe c: /n\", 1, True", "On Error Resume Next", "s.RegWrite k, n, \"REG_BINARY\"",
 			"p = s.RegRead(\"HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\ProgramFilesDir\") & \"\\!$!$!$!$.acr\"",
-			"If f.FolderExists(p) Then If f.GetFolder(p).Size = 0 Then f.DeleteFolder p, True", "On Error GoTo 0", "End If", "MsgBox " + vbs(done) + ", 64, \"DBGL\"", "");
+			"If f.FolderExists(p) Then If f.GetFolder(p).Size = 0 Then f.DeleteFolder p, True", "On Error GoTo 0", "End If", copy + "MsgBox " + vbs(done) + ", 64, \"DBGL\"", "");
 	}
 
 	/** the character set the DOS of a Windows 95/98 of a language reads its batch files in (its OEM code page) */
@@ -264,6 +282,11 @@ public final class Win9xStart {
 	 * @param told     what the batch file says about it where it put it there (a line), null for nothing
 	 */
 	public static String setupBatch(String done, String told) {
+		return setupBatch(done, told, null);
+	}
+
+	/** @param copying as with {@link #setupScript(String, String, String)}, null: nothing is copied */
+	public static String setupBatch(String done, String told, String copying) {
 		String go = "%windir%\\" + STUB_BAT, reg = "%windir%\\dbgl.reg", run = "%windir%\\dbglrun1.bat";
 		List<String> lines = new ArrayList<>(List.of("@echo off", "rem DBGL: sets up this Windows for games started from DBGL. To be run once in this Windows.",
 			"if exist %windir%\\wscript.exe goto wsh", "echo @echo off> " + go, "echo if not exist a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + " goto end>> " + go,
@@ -275,6 +298,16 @@ public final class Win9xStart {
 		// (ScanDisk once for a Windows set up from the DOS of DOSBox-X, see setupScript)
 		for (String script: List.of(SCRIPT_95, SCRIPT_98))
 			lines.add("if exist " + script.toLowerCase(Locale.ROOT) + " start /w scandskw c: /n");
+		if (copying != null) { // alpha 59: the files of the setup of Windows onto drive C, as the script does
+			lines.add("set dbglcd=");
+			for (String folder: List.of("win95", "win98"))
+				for (String set: List.of("dbglcd=%%d:\\" + folder, "dbglto=" + folder))
+					lines.add("for %%d in (d e) do if exist %%d:\\" + folder + "\\precopy1.cab set " + set);
+			lines.addAll(List.of("if \"%dbglcd%\"==\"\" goto copied", "if exist c:\\%dbglto%\\precopy1.cab goto copied", echo(copying), "if not exist c:\\%dbglto%\\nul md c:\\%dbglto%",
+				"copy %dbglcd%\\*.* c:\\%dbglto% > nul", "if not exist c:\\%dbglto%\\precopy1.cab goto copied", "echo REGEDIT4> " + reg, "echo.>> " + reg,
+				"echo [HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Setup]>> " + reg, "echo \"SourcePath\"=\"C:\\\\%dbglto%\">> " + reg, "regedit /s " + reg, ":copied",
+				"set dbglcd=", "set dbglto=", "echo."));
+		}
 		for (String line: done.split("\\R"))
 			lines.add(echo(line));
 		if (StringUtils.isNotBlank(told))
@@ -429,6 +462,10 @@ public final class Win9xStart {
 		Charset cs = charset(language);
 		// plain quotation marks: the message boxes of Windows 95/98 show the typographic ones as bars
 		String shutdown = plainQuotes(texts[0]), done = plainQuotes(texts[1]);
+		// alpha 59: the files of the setup are copied in the Windows itself only, not in that of a game (each would have them again)
+		String copying = !game.getName().equalsIgnoreCase(Win9xSetup.BASE) ? null: texts.length > 3 ? plainQuotes(texts[3]): COPYING;
+		if ((copying != null) && (StringUtils.isBlank(language) || !cs.newEncoder().canEncode(copying) || !oemCharset(language).newEncoder().canEncode(copying)))
+			copying = COPYING;
 		// in English where the language of that Windows is not known (its characters may be others than those of DBGL's
 		// language) or cannot show one of the texts
 		if (StringUtils.isBlank(language) || !cs.newEncoder().canEncode(shutdown) || !cs.newEncoder().canEncode(done)) {
@@ -445,8 +482,8 @@ public final class Win9xStart {
 			told = "To shut Windows down, use the Start menu.";
 		}
 		Map<String, byte[]> files = new LinkedHashMap<>();
-		files.put(SET_BAT, setupBatch(said, told).getBytes(oem));
-		files.put(SET, setupScript(shutdown, done).getBytes(cs));
+		files.put(SET_BAT, setupBatch(said, told, copying).getBytes(oem));
+		files.put(SET, setupScript(shutdown, done, copying).getBytes(cs));
 		if (StringUtils.isNotBlank(link)) {
 			boolean dos = isDos(game, link);
 			files.put(RUN, (dos ? deskScript(link): runScript(link)).getBytes(cs));
@@ -509,7 +546,8 @@ public final class Win9xStart {
 
 	private static String[] texts(org.dbgl.service.ITextService text) {
 		String shutdown = text.get("dialog.win9xstart.shutdown");
-		return new String[] {shutdown, text.get("dialog.win9xstart.setupdone", new Object[] {shutdown}), text.get("dialog.win9xstart.shutdownhint")};
+		return new String[] {shutdown, text.get("dialog.win9xstart.setupdone", new Object[] {shutdown}), text.get("dialog.win9xstart.shutdownhint"),
+				text.get("dialog.win9xstart.copying")};
 	}
 
 	/**
@@ -544,6 +582,20 @@ public final class Win9xStart {
 		} catch (IOException | RuntimeException e) {
 			return false;
 		}
+	}
+
+	/**
+	 * alpha 59: an empty CD drive for a game that has no CD: Windows only knows the drives there are when it starts, so that a CD
+	 * can be put in later by the menu of DOSBox-X. (The line of the guide of DOSBox-X for Windows 98.) null if the profile has a
+	 * CD or something else in drive D.
+	 */
+	public static String emptyCdLine(org.dbgl.model.aggregate.Profile profile) {
+		for (org.dbgl.model.conf.mount.Mount m: profile.getNettoMountingPoints())
+			if (!m.isUnmounted() && (Character.toUpperCase(m.getDrive()) != 'A') && (Character.toUpperCase(m.getDrive()) != 'C'))
+				return null;
+		if (StringUtils.join(profile.getConfiguration().getAutoexec().getCustomSections(), "\n").toLowerCase(Locale.ROOT).contains("imgmount d"))
+			return null; // by a line of the user
+		return "imgmount d empty -t iso -ide 2m";
 	}
 
 	/** the lines that put the floppy disk of a Windows itself into drive A, whatever was there (the floppy the CD started from) */

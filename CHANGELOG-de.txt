@@ -8,9 +8,15 @@ Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellco
 --------------------------
 
 Neu
+- Windows 95/98: "Ausstattung dieses Windows..." zeigt Version, Grafik- und
+  Klangtreiber, 3dfx, DirectX, Scripting Host und freien Platz, dazu
+  Hinweise, was fehlt; bei einem Spiel neben dem gemeinsamen Windows.
+- Windows 95/98: DBGLSET kopiert im Windows selbst dessen Setup-Dateien nach
+  C:, damit Windows später nicht mehr nach seiner CD fragt. Spiele ohne CD
+  bekommen ein leeres CD-Laufwerk E:.
 - Windows 95/98: "Windows-95/98-Optionen > Verknüpfte Profile..." zeigt am
   Windows, welche Spiele darauf aufbauen, und an einem Spiel sein Windows,
-  dazu Festplattendateien ohne Profil. Ein Doppelklick springt zum Profil.
+  mit Größe und Pfad, dazu Dateien ohne Profil. Ein Doppelklick springt hin.
   Die Anleitung hat Tipps zu Turbo, DirectX und MIDI.
 - Profile deaktivieren: Im Kontextmenü verschwindet ein Profil damit aus allen
   Reitern, dem Zufallsspiel, dem TV-Modus und der Prüfung aller Profile;

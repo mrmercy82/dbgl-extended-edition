@@ -63,7 +63,16 @@ public class Win9xLinkedDialog extends SizeControlledButtonDialog<Integer> {
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(1, false));
 		Label info = new Label(contents_, SWT.WRAP);
-		info.setText(text_.get("dialog.win9xlinked.info") + "\n\n" + base_.getParent());
+		// the folder, and below it which Windows that is: as noted when it was set up, else as its profile says
+		String[] noted = org.dbgl.util.Win9xSetup.info(base_);
+		String name = noted[0], language = noted[1];
+		for (Linked l: linked_)
+			if (l.windows() && name.isEmpty()) {
+				name = l.profile().getTitle();
+				language = l.profile().getLanguagesText();
+			}
+		String windows = String.join(", ", java.util.stream.Stream.of(name, Win9xGameDialog.language(language)).filter(s -> (s != null) && !s.isBlank()).toList());
+		info.setText((text_.get("dialog.win9xlinked.info") + "\n\n" + base_.getParent() + (windows.isEmpty() ? "": "\n" + windows)).replace("&", "&&"));
 		GridData infoData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
 		infoData.widthHint = 640;
 		info.setLayoutData(infoData);
@@ -73,25 +82,34 @@ public class Win9xLinkedDialog extends SizeControlledButtonDialog<Integer> {
 		table_.setLinesVisible(true);
 		GridData tableData = new GridData(SWT.FILL, SWT.FILL, true, true);
 		tableData.heightHint = 260;
+		tableData.widthHint = 920;
 		table_.setLayoutData(tableData);
-		String[] heads = {"ID", text_.get("dialog.complete.column.title"), text_.get("dialog.win9xlinked.kind"), text_.get("dialog.win9xlinked.file")};
-		int[] widths = {50, 260, 170, 200};
+		String[] heads = {"ID", text_.get("dialog.complete.column.title"), text_.get("dialog.win9xlinked.kind"), text_.get("dialog.win9xlinked.size"),
+				text_.get("dialog.win9xlinked.file")};
+		int[] widths = {50, 230, 150, 90, 380};
 		for (int i = 0; i < heads.length; i++) {
-			TableColumn c = new TableColumn(table_, SWT.NONE);
+			TableColumn c = new TableColumn(table_, i == 3 ? SWT.RIGHT: SWT.NONE);
 			c.setText(heads[i]);
 			c.setWidth(widths[i]);
 		}
+		java.util.Map<File, Long> sizes = new java.util.HashMap<>(); // a copied profile uses the same file: counted once
 		for (Linked l: linked_) {
+			long bytes = sizes.computeIfAbsent(l.file(), org.dbgl.util.Win9xSetup::bytesOf);
+			String size = org.dbgl.util.DiskUsage.format(bytes, org.dbgl.util.DiskUsage.uiLocale());
 			String kind = l.windows() ? "Windows 95/98": text_.get(l.profile() == null ? "dialog.win9xlinked.noprofile": "dialog.win9xlinked.game");
 			if ((l.profile() != null) && l.profile().isDisabled())
 				kind += " (" + text_.get("dialog.win9xlinked.disabled") + ")";
-			new TableItem(table_, SWT.NONE).setText(l.profile() == null ? new String[] {"", "-", kind, l.file().getName()}
-					: new String[] {String.valueOf(l.profile().getId()), l.profile().getTitle(), kind, l.file().getName()});
+			new TableItem(table_, SWT.NONE).setText(l.profile() == null ? new String[] {"", "-", kind, size, l.file().getPath()}
+					: new String[] {String.valueOf(l.profile().getId()), l.profile().getTitle(), kind, size, l.file().getPath()});
 			if ((l.profile() != null) && (l.profile().getId() == current_))
 				table_.setSelection(table_.getItemCount() - 1);
 		}
 		table_.addListener(SWT.Selection, e -> enableButton());
 		table_.addListener(SWT.DefaultSelection, e -> show());
+
+		Label total = new Label(contents_, SWT.WRAP);
+		total.setText(text_.get("dialog.win9xlinked.total", new Object[] {org.dbgl.util.DiskUsage.format(sizes.values().stream().mapToLong(Long::longValue).sum(), org.dbgl.util.DiskUsage.uiLocale())}));
+		total.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, true, false));
 
 		show_ = new Button(contents_, SWT.PUSH);
 		show_.setText(text_.get("dialog.win9xlinked.show"));

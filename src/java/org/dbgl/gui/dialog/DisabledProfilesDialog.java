@@ -166,6 +166,9 @@ public class DisabledProfilesDialog extends SizeControlledButtonDialog<Set<Integ
 		row.setLayout(layout);
 		row.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
 		enable_ = button(row, "dialog.main.profile.enable", this::enableProfiles);
+		org.eclipse.swt.graphics.Image check = org.dbgl.service.ImageService.getResourceImage(shell_.getDisplay(), org.dbgl.service.ImageService.IMG_ENABLE);
+		enable_.setImage(check);
+		enable_.addListener(SWT.Dispose, e -> check.dispose());
 		statistics_ = button(row, "dialog.disabledprofiles.statistics", () -> toggleStatistics(selected()));
 		remark_ = button(row, "dialog.disabledprofiles.remark", () -> editRemark(table_.getSelectionIndex()));
 

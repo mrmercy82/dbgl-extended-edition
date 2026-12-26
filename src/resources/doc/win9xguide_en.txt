@@ -50,7 +50,10 @@ Windows CD as an image and your own product key.
   - When the desktop of Windows is there: open the floppy disk A: once
     (My Computer, 3.5 Floppy A:) and double-click DBGLSET there. This puts
     "Shut down Windows" on the desktop and makes DBGL start the game by
-    itself later in every game on this Windows.
+    itself later in every game on this Windows. Leave the CD of Windows in
+    its drive for that: DBGLSET also copies its setup files to C: (about
+    120 MB with Windows 98). Windows does not ask for its CD any more then
+    when drivers are installed later.
   - When Windows is ready and shut down: "Windows is set up".
   - Install drivers and change settings that all games are to have now, in
     this Windows (start it with its profile), before the first game is
@@ -70,7 +73,8 @@ Windows CD as an image and your own product key.
     drives there:
       - C: the hard disk
       - D: the exchange drive, for files from this computer
-      - E: the CD drive, if the game has a CD
+      - E: the CD drive, empty if the game has no CD. To put a CD in: menu
+        "DOS" of DOSBox-X, change the CD image.
   - Install the game by hand: from the CD (E:) or from its files on D:.
   - Only if DBGLSET was not run in the Windows itself (step 2): open the
     floppy disk A: once and double-click DBGLSET there.
@@ -129,6 +133,10 @@ Windows CD as an image and your own product key.
     frozen Windows with the one noted.
   - "Windows 95/98", "Reset the game...": creates the hard disk file of the
     game anew. Installation and savegames are lost, the profile stays.
+  - "Windows 95/98 options", "Equipment of this Windows...": shows its
+    version, the drivers for graphics and sound, 3dfx, DirectX, the Scripting
+    Host and the free space, with notes on what is missing. For a game the
+    shared Windows is shown next to it. Shut Windows down before.
   - "Windows 95/98 options", "Linked profiles...", at the Windows and at
     each game: shows the Windows, all games on it, and hard disk files
     without a profile. A double click goes to the profile.

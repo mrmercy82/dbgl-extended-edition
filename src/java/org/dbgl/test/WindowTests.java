@@ -277,7 +277,7 @@ public final class WindowTests {
 			org.eclipse.swt.widgets.Table t = (org.eclipse.swt.widgets.Table)controls.stream().filter(c -> c instanceof org.eclipse.swt.widgets.Table).findFirst().orElseThrow();
 			Button show = (Button)controls.stream().filter(c -> (c instanceof Button b) && b.getText().equals(text("dialog.win9xlinked.show"))).findFirst().orElseThrow();
 			check("the profile it was opened from is marked", t.getSelectionCount() == 1 && t.getSelection()[0].getText(0).equals(String.valueOf(ofGame.getId())));
-			check("a disabled one is told", java.util.Arrays.stream(t.getItems()).anyMatch(i -> i.getText(3).equals("second.vhd") && i.getText(2).contains(text("dialog.win9xlinked.disabled"))));
+			check("a disabled one is told", java.util.Arrays.stream(t.getItems()).anyMatch(i -> i.getText(4).endsWith("second.vhd") && i.getText(2).contains(text("dialog.win9xlinked.disabled"))));
 			t.setSelection(4);
 			t.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
 			check("a file without a profile cannot be gone to", !show.isEnabled());
@@ -286,6 +286,22 @@ public final class WindowTests {
 			show.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
 		});
 		check("the profile chosen there is told", Integer.valueOf(ofWindows.getId()).equals(chosen[0]));
+		java.util.Map<org.dbgl.util.Win9xEquipment.What, String> has = new java.util.LinkedHashMap<>();
+		for (org.dbgl.util.Win9xEquipment.What what: org.dbgl.util.Win9xEquipment.What.values())
+			has.put(what, what == org.dbgl.util.Win9xEquipment.What.FREE ? "1000000/2000000": what == org.dbgl.util.Win9xEquipment.What.SOUND ? "": "X");
+		org.dbgl.util.Win9xEquipment.Report report = new org.dbgl.util.Win9xEquipment.Report(has, List.of(org.dbgl.util.Win9xEquipment.Hint.SOUND));
+		window("equipment of a Windows", parent, () -> new org.dbgl.gui.dialog.Win9xInfoDialog(parent, "A game", report, report).open(), shell -> {
+			List<Control> controls = new ArrayList<>();
+			all(shell, controls);
+			org.eclipse.swt.widgets.Table t = (org.eclipse.swt.widgets.Table)controls.stream().filter(c -> c instanceof org.eclipse.swt.widgets.Table).findFirst().orElseThrow();
+			check("a line for each thing, the same in the shared Windows told", (t.getItemCount() == has.size()) && java.util.Arrays.stream(t.getItems()).allMatch(i -> i.getText(2).equals("=") && !i.getText(0).startsWith("dialog.")));
+			check("with its note", texts(shell).stream().anyMatch(s -> s.contains(text("dialog.win9xinfo.hint.sound"))));
+		});
+		// the empty CD drive for a game without a CD, none for one with a CD
+		Profile loaded = profileOf(now.get(), ofGame), withCd = profileOf(now.get(), ofSecond);
+		loaded.resetAndLoadConfiguration();
+		withCd.resetAndLoadConfiguration();
+		check("an empty CD drive only without a CD", "imgmount d empty -t iso -ide 2m".equals(Win9xStart.emptyCdLine(loaded)) && (Win9xStart.emptyCdLine(withCd) == null));
 		new ProfileRepository().setDisabled(List.of(ofSecond), false);
 		new ProfileRepository().remove(ofWindows, false, false, false);
 		new ProfileRepository().remove(elsewhere, false, false, false);

@@ -236,10 +236,10 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 		});
 	}
 
-	private String language(String code) {
+	static String language(String code) {
 		if (StringUtils.isBlank(code) || !code.matches("[A-Za-z]{2,3}([_-][A-Za-z]{2})?"))
 			return StringUtils.defaultString(code).strip();
-		java.util.Locale ui = java.util.Locale.of(StringUtils.defaultIfBlank(settings_.getValue("locale", "language"), "en"));
+		java.util.Locale ui = java.util.Locale.of(StringUtils.defaultIfBlank(org.dbgl.service.SettingsService.getInstance().getValue("locale", "language"), "en"));
 		return java.util.Locale.forLanguageTag(code.replace('_', '-')).getDisplayName(ui);
 	}
 
@@ -401,12 +401,10 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 			update();
 			return;
 		}
-		// what to do there depends on how the game comes; the CD drive is there only with a CD in it
+		// what to do there depends on how the game comes (alpha 59: the CD drive is always there, empty without a CD)
 		List<File> sources = Win9xSetup.cdsOf(cd_.getText());
 		boolean fromFiles = sources.stream().anyMatch(Win9xSetup::isFiles), fromCd = sources.stream().anyMatch(f -> !Win9xSetup.isFiles(f));
 		String drives = text_.get("dialog.win9xgame.drives");
-		if (!fromCd && (drives.lastIndexOf("\n- ") > 0))
-			drives = drives.substring(0, drives.lastIndexOf("\n- "));
 		String starting = text_.get("dialog.win9xgame.starting", new Object[] {result_.getTitle(), text_.get("dialog.win9xstart.floppypath"),
 				text_.get(fromFiles ? "dialog.win9xgame.fromfiles": fromCd ? "dialog.win9xgame.fromcd": "dialog.win9xgame.fromnothing")});
 		// DBGLSET was run in the Windows the game is built on: not to be done again here (the point about it goes)

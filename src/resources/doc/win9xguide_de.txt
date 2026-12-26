@@ -53,6 +53,9 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
     (Arbeitsplatz, 3,5-Diskette A:) und dort DBGLSET doppelklicken. Das
     legt "Windows beenden" auf den Desktop und sorgt dafür, dass DBGL
     später in jedem Spiel auf diesem Windows das Spiel von selbst startet.
+    Dabei die CD von Windows im Laufwerk lassen: DBGLSET kopiert auch ihre
+    Setup-Dateien nach C: (etwa 120 MB bei Windows 98). Windows fragt dann
+    beim Nachinstallieren von Treibern nicht mehr nach seiner CD.
   - Ist Windows fertig und heruntergefahren: "Windows ist eingerichtet".
   - Treiber und Einstellungen, die alle Spiele haben sollen, jetzt in
     diesem Windows vornehmen (über sein Profil starten), bevor das erste
@@ -74,7 +77,8 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
     Die Laufwerke dort:
       - C: die Festplatte
       - D: das Austauschlaufwerk, für Dateien vom Rechner
-      - E: das CD-Laufwerk, wenn das Spiel eine CD hat
+      - E: das CD-Laufwerk, leer, wenn das Spiel keine CD hat. Eine CD
+        einlegen: Menü "DOS" von DOSBox-X, CD-Abbild wechseln.
   - Das Spiel von Hand installieren: von der CD (E:) oder aus seinen
     Dateien auf D:.
   - Nur wenn DBGLSET im Windows selbst nicht ausgeführt wurde (Schritt 2):
@@ -138,6 +142,10 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
   - "Windows 95/98", "Spiel zurücksetzen...": legt die Festplattendatei des
     Spiels neu an. Installation und Savegames gehen verloren, das Profil
     bleibt.
+  - "Windows-95/98-Optionen", "Ausstattung dieses Windows...": zeigt
+    Version, Grafik- und Klangtreiber, 3dfx, DirectX, Scripting Host und
+    freien Platz, dazu Hinweise, was fehlt. Bei einem Spiel steht daneben
+    das gemeinsame Windows. Vorher Windows herunterfahren.
   - "Windows-95/98-Optionen", "Verknüpfte Profile...", am Windows und an
     jedem Spiel: zeigt das Windows, alle Spiele darauf und
     Festplattendateien, zu denen es kein Profil gibt. Ein Doppelklick

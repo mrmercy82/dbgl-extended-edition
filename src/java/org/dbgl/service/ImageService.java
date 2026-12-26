@@ -66,6 +66,8 @@ public class ImageService {
 	public static final String IMG_SETUP = "setup.png";
 	public static final String IMG_FOLDER = "folder.png";
 	public static final String IMG_ZOOM = "zoom.png";
+	public static final String IMG_DISABLE = "disable.png", IMG_ENABLE = "enable.png", IMG_LINKED = "linked.png", IMG_COMPUTER = "computer.png", IMG_EXPORT = "export.png",
+			IMG_EXCHANGE = "exchange.png"; // alpha 59
 	public static final String IMG_NEW = "new.png";
 	public static final String IMG_EDIT = "edit.png";
 	public static final String IMG_DUPLICATE = "duplicate.png";

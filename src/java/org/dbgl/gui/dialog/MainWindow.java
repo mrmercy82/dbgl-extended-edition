@@ -3204,7 +3204,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				undoBulkItem.setEnabled(org.dbgl.util.BulkUndo.last() != null);
 			}
 		});
-		MenuItem_.on(profilesMenu).key("dialog.main.menu.disabledprofiles").listen(new SelectionAdapter() { // alpha 59
+		MenuItem_.on(profilesMenu).key("dialog.main.menu.disabledprofiles").image(ImageService.IMG_DISABLE).listen(new SelectionAdapter() { // alpha 59
 			@Override
 			public void widgetSelected(SelectionEvent event) {
 				doDisabledProfiles(Set.of());
@@ -3897,7 +3897,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			}
 		}).build();
 		// alpha 59: out of the way, but kept
-		MenuItem disableItem = MenuItem_.on(menu).key("dialog.main.profile.disable").listen(new SelectionAdapter() {
+		MenuItem disableItem = MenuItem_.on(menu).key("dialog.main.profile.disable").image(ImageService.IMG_DISABLE).listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
 				doDisableProfiles();
@@ -3998,13 +3998,19 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 								addWin9xGame(win9xBase);
 							}
 						}).build();
-						MenuItem_.on(baseMenu).txt(text_.get("dialog.win9xlinked.title") + "...").image(ImageService.IMG_ZOOM).listen(new SelectionAdapter() { // alpha 59
+						MenuItem_.on(baseMenu).txt(text_.get("dialog.win9xinfo.title") + "...").image(ImageService.IMG_COMPUTER).listen(new SelectionAdapter() { // alpha 59
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								showWin9xEquipment(win9xBase, prof);
+							}
+						}).build();
+						MenuItem_.on(baseMenu).txt(text_.get("dialog.win9xlinked.title") + "...").image(ImageService.IMG_LINKED).listen(new SelectionAdapter() { // alpha 59
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
 								showWin9xLinked(win9xBase, prof);
 							}
 						}).build();
-						MenuItem_.on(baseMenu).txt(win9xLabel("dialog.main.profile.win9xverify")).image(ImageService.IMG_SETUP).listen(new SelectionAdapter() {
+						MenuItem_.on(baseMenu).txt(win9xLabel("dialog.main.profile.win9xverify")).image(ImageService.IMG_CHECKPROFILES).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
 								verifyWin9x(win9xBase);
@@ -4032,32 +4038,38 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 					if (win9xGame != null) { // alpha 58: its Windows without the game, and which program DBGL starts in it
 						// one entry "Windows 95/98" with what there is to do with the game and its Windows
 						Menu win9xMenu = new Menu(menu);
-						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xstart")).image(ImageService.IMG_SETUP).listen(new SelectionAdapter() {
+						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xstart")).image(ImageService.IMG_RUN).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
 								chooseWin9xStart(prof, win9xGame);
 							}
 						}).build();
-						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xfiles")).image(ImageService.IMG_FOLDER).listen(new SelectionAdapter() {
+						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xfiles")).image(ImageService.IMG_EXPORT).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
 								getWin9xFiles(prof, win9xGame);
 							}
 						}).build();
-						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xexchange")).image(ImageService.IMG_FOLDER).listen(new SelectionAdapter() {
+						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xexchange")).image(ImageService.IMG_EXCHANGE).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
 								createWin9xExchange(win9xGame);
 								org.dbgl.util.DiskUsage.forget(prof.getId()); // its size is another one now
 							}
 						}).build();
-						MenuItem_.on(win9xMenu).txt(text_.get("dialog.win9xlinked.title") + "...").image(ImageService.IMG_ZOOM).listen(new SelectionAdapter() { // alpha 59
+						MenuItem_.on(win9xMenu).txt(text_.get("dialog.win9xinfo.title") + "...").image(ImageService.IMG_COMPUTER).listen(new SelectionAdapter() { // alpha 59
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								showWin9xEquipment(win9xGame, prof);
+							}
+						}).build();
+						MenuItem_.on(win9xMenu).txt(text_.get("dialog.win9xlinked.title") + "...").image(ImageService.IMG_LINKED).listen(new SelectionAdapter() { // alpha 59
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
 								showWin9xLinked(new java.io.File(win9xGame.getParentFile(), org.dbgl.util.Win9xSetup.BASE), prof);
 							}
 						}).build();
-						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xverify")).image(ImageService.IMG_SETUP).listen(new SelectionAdapter() {
+						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xverify")).image(ImageService.IMG_CHECKPROFILES).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
 								verifyWin9x(new java.io.File(win9xGame.getParentFile(), org.dbgl.util.Win9xSetup.BASE));
@@ -4442,6 +4454,26 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		} catch (SQLException e) {
 			return Set.of();
 		}
+	}
+
+	/** alpha 59: what the Windows 95/98 of a profile has (drivers, DirectX, ...); for a game next to the Windows it is built on */
+	private void showWin9xEquipment(File image, Profile prof) {
+		File base = new File(image.getParentFile(), org.dbgl.util.Win9xSetup.BASE);
+		String language = org.dbgl.util.Win9xSetup.info(base)[1];
+		org.dbgl.util.Win9xEquipment.Report own, below = null;
+		shell_.setCursor(display_.getSystemCursor(SWT.CURSOR_WAIT));
+		try {
+			boolean voodoo = !"false".equalsIgnoreCase(StringUtils.trimToEmpty(prof.getCombinedConfigurationForReading().getValue("voodoo", "voodoo_card")));
+			own = org.dbgl.util.Win9xEquipment.read(image, language, voodoo);
+			if (!org.dbgl.util.Win9xSetup.canonical(image).equals(org.dbgl.util.Win9xSetup.canonical(base)))
+				below = org.dbgl.util.Win9xEquipment.read(base, language, voodoo);
+		} finally {
+			shell_.setCursor(null);
+		}
+		if (own == null)
+			Mess_.on(shell_).key("dialog.win9xinfo.unread", new Object[] {image.getPath()}).warning();
+		else
+			new Win9xInfoDialog(shell_, prof.getTitle(), own, below).open();
 	}
 
 	/** alpha 59: which profiles belong to this Windows 95/98: its own and those of its games; one can be gone to from there */
