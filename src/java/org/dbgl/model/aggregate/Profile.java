@@ -86,6 +86,16 @@ public class Profile extends TemplateProfileBase {
 	private String gameVersion_, languages_;
 
 	/** @return the version of the game, null if it was not read from the database */
+	private boolean disabled_; // alpha 59: kept, but only shown in the tab "Disabled"
+
+	public boolean isDisabled() {
+		return disabled_;
+	}
+
+	public void setDisabled(boolean disabled) {
+		disabled_ = disabled;
+	}
+
 	public String getGameVersion() {
 		return gameVersion_;
 	}

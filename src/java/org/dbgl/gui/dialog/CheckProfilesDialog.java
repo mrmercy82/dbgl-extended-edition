@@ -129,6 +129,8 @@ public class CheckProfilesDialog extends SizeControlledButtonDialog<Boolean> {
 			allConfs_ = profiles_.stream().map(Profile::getConfigurationCanonicalFile).toList();
 			if (selected_ != null)
 				profiles_ = profiles_.stream().filter(p -> selected_.contains(p.getId())).toList();
+			else // alpha 59: disabled ones only when they are asked for
+				profiles_ = profiles_.stream().filter(p -> !p.isDisabled()).toList();
 			return true;
 		} catch (SQLException e) {
 			Mess_.on(getParent()).exception(e).warning();

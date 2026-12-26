@@ -438,6 +438,137 @@ public final class DataTests {
 		}
 	}
 
+	private static Object field(Object o, Class<?> c, String name) throws Exception {
+		java.lang.reflect.Field f = c.getDeclaredField(name);
+		f.setAccessible(true);
+		return f.get(o);
+	}
+
+	/** alpha 59: the tabs above the list in the real main window: the choice comes back, and disabled profiles have their own */
+	private static void mainWindow() throws Exception {
+		System.out.println("4 the tabs of the main window");
+		java.lang.reflect.Field fresh = null;
+		for (java.lang.reflect.Field f: org.dbgl.service.DatabaseService.class.getDeclaredFields())
+			if (f.getName().toLowerCase().contains("initializednew"))
+				fresh = f;
+		fresh.setAccessible(true);
+		fresh.set(org.dbgl.service.DatabaseService.getInstance(), false); // else DBGL looks for a DOSBox
+		SettingsService settings = SettingsService.getInstance();
+		settings.setValue("gui", "whatsnewversion", org.dbgl.constants.Constants.PROGRAM_VERSION);
+		settings.setBooleanValue(org.dbgl.gui.dialog.WelcomeWizard.SECTION, org.dbgl.gui.dialog.WelcomeWizard.SHOWN, true);
+		settings.setIntValue("gui", "noimagestab", 1);
+		settings.setBooleanValue("gui", "profilewarnings", true);
+		settings.setBooleanValue("dosbox", "checkforupdates", false);
+		settings.setBooleanValue("dosbox", "checkversionsatstartup", false);
+		settings.setIntValue("gui", "filtertab", 0);
+		new org.dbgl.model.repository.FilterRepository().add(new org.dbgl.model.entity.Filter("Mine", "GAM.TITLE LIKE 'Undo%'"));
+
+		org.dbgl.gui.dialog.MainWindow window = new org.dbgl.gui.dialog.MainWindow();
+		Display display = Display.getDefault();
+		boolean[] ran = {false};
+		display.timerExec(4000, () -> {
+			Shell shell = null;
+			try {
+				Class<?> c = org.dbgl.gui.dialog.MainWindow.class;
+				org.eclipse.swt.custom.CTabFolder tabs = (org.eclipse.swt.custom.CTabFolder)field(window, c, "filterFolder_");
+				shell = tabs.getShell();
+				org.dbgl.gui.controls.ProfilesList table = (org.dbgl.gui.controls.ProfilesList)field(window, c, "profileTable_");
+				java.util.function.Supplier<List<Profile>> rows = () -> {
+					try {
+						@SuppressWarnings("unchecked")
+						List<Profile> l = (List<Profile>)field(window, c, "profilesList_");
+						return l;
+					} catch (Exception e) {
+						throw new IllegalStateException(e);
+					}
+				};
+				java.util.function.Supplier<String> chosen = () -> Arrays.stream(table.getSelectionIndices()).mapToObj(i -> rows.get().get(i).getTitle() + "#" + rows.get().get(i).getId()).toList().toString();
+				java.util.function.Consumer<String> tab = name -> {
+					for (int i = 0; i < tabs.getItemCount(); i++)
+						if (tabs.getItem(i).getText().trim().equals(name)) {
+							tabs.setSelection(i);
+							org.eclipse.swt.widgets.Event e = new org.eclipse.swt.widgets.Event();
+							e.item = tabs.getItem(i);
+							tabs.notifyListeners(SWT.Selection, e);
+							return;
+						}
+					throw new IllegalStateException("no tab " + name);
+				};
+				java.util.function.Supplier<String> names = () -> Arrays.stream(tabs.getItems()).map(i -> i.getText().trim()).toList().toString();
+				org.dbgl.service.ITextService text = org.dbgl.service.TextService.getInstance();
+				String all = text.get("dialog.main.allprofiles"), problems = text.get("dialog.main.problemprofiles"), noImages = text.get("dialog.main.noimageprofiles"), disabled = text.get("dialog.main.disabledprofiles");
+				same("the tabs, none for disabled profiles", List.of(all, "Mine", problems, noImages).toString(), names.get());
+				int count = rows.get().size(), at = -1;
+				for (int i = 0; i < count; i++)
+					if (rows.get().get(i).getTitle().equals("Export A") && (new org.dbgl.model.ThumbInfo(rows.get().get(i).getCapturesString()).getAllThumbs().length > 0))
+						at = i;
+				table.setSelection(at);
+				String mine = chosen.get();
+				Profile p = rows.get().get(at);
+				tab.accept(noImages);
+				same("the profile with a picture is not in that tab, and none is chosen there", "[]", chosen.get());
+				tab.accept("Mine");
+				same("nor in that of the user", "[]", chosen.get());
+				tab.accept(all);
+				same("back in the first tab it is chosen again", mine, chosen.get());
+				tab.accept(problems);
+				tab.accept(all);
+				same("the same after the tab with problems", mine, chosen.get());
+				tab.accept("Mine");
+				table.setSelection(1);
+				String other = chosen.get();
+				tab.accept(all);
+				same("one chosen in another tab stays chosen", other, chosen.get());
+
+				table.setSelection(at);
+				byte[] conf = conf(p);
+				java.util.Properties fields = BulkUndo.fieldsOf(now(p));
+				java.lang.reflect.Method toggle = c.getDeclaredMethod("doToggleDisabled");
+				toggle.setAccessible(true);
+				toggle.invoke(window);
+				same("disabled: one less", count - 1, rows.get().size());
+				check("it is not in the list", rows.get().stream().noneMatch(x -> x.getId() == p.getId()));
+				same("another one is chosen", 1, table.getSelectionCount());
+				same("a tab for it at the end", List.of(all, "Mine", problems, noImages, disabled).toString(), names.get());
+				for (String t: List.of("Mine", problems, noImages)) {
+					tab.accept(t);
+					check("nor in the tab " + t, rows.get().stream().noneMatch(x -> x.getId() == p.getId()));
+				}
+				tab.accept(disabled);
+				same("but in its own", mine, "[" + rows.get().stream().map(x -> x.getTitle() + "#" + x.getId()).reduce("", String::concat) + "]");
+				Profile stored = now(p);
+				check("known in the database", stored.isDisabled());
+				stored.setTitle(stored.getTitle());
+				new ProfileRepository().update(stored);
+				check("still disabled after it was edited", now(p).isDisabled());
+				Profile copy = new ProfileRepository().duplicate(now(p));
+				check("a copy of it is not disabled", !now(copy).isDisabled());
+				new ProfileRepository().remove(now(copy), true, true, true);
+				table.setSelection(0);
+				toggle.invoke(window);
+				same("enabled again: all as before", count, rows.get().size());
+				same("the tab is gone, the first one shown", List.of(all, "Mine", problems, noImages) + "0", names.get() + tabs.getSelectionIndex());
+				same("and it is chosen", mine, chosen.get());
+				check("its file was not touched", Arrays.equals(conf, conf(p)));
+				same("nor its fields", fields, BulkUndo.fieldsOf(now(p)));
+
+				// removed while disabled: nothing is left of it
+				toggle.invoke(window);
+				new ProfileRepository().remove(now(p), true, false, false);
+				same("a removed profile leaves nothing", java.util.Set.of(), new ProfileRepository().disabledIds());
+				ran[0] = true;
+			} catch (Throwable e) {
+				e.printStackTrace();
+				check("main window: " + e, false);
+			} finally {
+				if (shell != null)
+					shell.close();
+			}
+		});
+		window.open();
+		check("the main window was opened and closed", ran[0]);
+	}
+
 	public static void main(String[] args) throws Exception {
 		Thread watch = new Thread(() -> {
 			try {
@@ -477,6 +608,12 @@ public final class DataTests {
 		} catch (Exception e) {
 			e.printStackTrace();
 			check("games outside of the DOSroot: " + e, false);
+		}
+		try {
+			mainWindow();
+		} catch (Exception e) {
+			e.printStackTrace();
+			check("main window: " + e, false);
 		}
 		System.out.println(failed_.isEmpty() ? "DATA TESTS OK (" + checks_ + " checks)": "DATA TESTS FAILED (" + failed_.size() + " of " + checks_ + "): " + failed_);
 		System.exit(failed_.isEmpty() ? 0: 1);

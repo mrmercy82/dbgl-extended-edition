@@ -8,6 +8,11 @@ Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellco
 --------------------------
 
 Neu
+- Profile deaktivieren: Im Kontextmenü verschwindet ein Profil damit aus allen
+  Reitern, dem Zufallsspiel, dem TV-Modus und der Prüfung aller Profile. Es
+  steht dann im Reiter "Deaktiviert" und lässt sich dort wieder aktivieren;
+  gelöscht wird nichts. Die Datenbank bekommt dafür eine kleine Tabelle
+  (Version 0.107); ältere DBGL-Versionen übergehen sie.
 - Spiele exportieren geht jetzt auch, wenn sie außerhalb von "dosroot"
   liegen. Im Paket bekommen sie einen eigenen Ordner; das Profil selbst
   bleibt unverändert. Was außerhalb des Spielordners liegt (z. B. ein
@@ -17,6 +22,9 @@ Neu
   Programm steht.
 
 Behoben
+- Reiter über der Profilliste: Nach einem Wechsel zu "Mit Problemen", "Ohne
+  Bilder" oder einem eigenen Filter und zurück war das Profil nicht mehr
+  ausgewählt.
 - Import eines Spielpakets mit eigenen Befehlen: Die Befehle des ersten
   Profils gingen verloren, die der folgenden kamen mehrfach an.
 - Export: Eigene Befehle, die gerade erst angelegt oder verschoben wurden,

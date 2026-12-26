@@ -111,6 +111,9 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 	private static final String DEL_INFO_QRY = "DELETE FROM GAMEINFO WHERE GAME_ID = ?";
 	private static final String ADD_INFO_QRY = "INSERT INTO GAMEINFO(GAME_ID, VERSION, LANGUAGES) VALUES(?, ?, ?)";
 	private static final String REMOVED_INFO_WHERE = " FROM GAMEINFO WHERE GAME_ID NOT IN (SELECT ID FROM GAMES)";
+	// alpha 59: the disabled profiles, in a table of their own as the series
+	private static final String DEL_DISABLED_QRY = "DELETE FROM DISABLEDPROFILES WHERE GAME_ID = ?";
+	private static final String REMOVED_DISABLED_WHERE = " FROM DISABLEDPROFILES WHERE GAME_ID NOT IN (SELECT ID FROM GAMES)";
 	private static final String REGISTER_SETUP_QRY = "UPDATE GAMES SET STATS_LASTSETUP = CURRENT_TIMESTAMP, STATS_SETUPS = (STATS_SETUPS + 1) WHERE ID = ?";
 
 	public ProfileRepository() {
@@ -231,6 +234,7 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 			readSeries(con, profilesList);
 			readStartHints(con, profilesList);
 			readGameInfo(con, profilesList);
+			readDisabled(con, profilesList);
 			return profilesList;
 		} catch (SQLException e) {
 			e.printStackTrace();
@@ -426,6 +430,47 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 		writeGameInfo(transaction, profile.getId(), profile.getGameVersion(), profile.getLanguages());
 	}
 
+	/** alpha 59: the ids of the disabled profiles */
+	public java.util.Set<Integer> disabledIds() throws SQLException {
+		try (Connection con = dbService_.getConnection()) {
+			return disabledIds(con);
+		}
+	}
+
+	private static java.util.Set<Integer> disabledIds(Connection con) throws SQLException {
+		java.util.Set<Integer> result = new java.util.HashSet<>();
+		try (Statement stmt = con.createStatement(); ResultSet rs = stmt.executeQuery("SELECT GAME_ID FROM DISABLEDPROFILES WHERE GAME_ID IN (SELECT ID FROM GAMES)")) {
+			while (rs.next())
+				result.add(rs.getInt(1));
+		}
+		return result;
+	}
+
+	private static void readDisabled(Connection con, List<Profile> profiles) throws SQLException {
+		java.util.Set<Integer> disabled = disabledIds(con);
+		for (Profile p: profiles)
+			p.setDisabled(disabled.contains(p.getId()));
+	}
+
+	/** alpha 59: disables or enables profiles; nothing else of them is changed, all or none of them */
+	public void setDisabled(java.util.Collection<Profile> profiles, boolean disabled) throws SQLException {
+		try (Transaction transaction = dbService_.startTransaction()) {
+			for (Profile p: profiles) {
+				try (PreparedStatement del = transaction.prepareStatement(DEL_DISABLED_QRY)) {
+					del.setInt(1, p.getId());
+					del.executeUpdate();
+				}
+				if (disabled)
+					try (PreparedStatement add = transaction.prepareStatement("INSERT INTO DISABLEDPROFILES(GAME_ID) VALUES(?)")) {
+						add.setInt(1, p.getId());
+						add.executeUpdate();
+					}
+			}
+			transaction.commit();
+		}
+		profiles.forEach(p -> p.setDisabled(disabled));
+	}
+
 	/** alpha 55: the version and the languages of the games of the profiles just read (one query for all) */
 	private static void readGameInfo(Connection con, List<Profile> profiles) throws SQLException {
 		Map<Integer, String[]> info = new java.util.HashMap<>();
@@ -581,6 +626,7 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 			actionOnEntity(transaction, DEL_SERIES_QRY, "remove profile series", profile);
 			actionOnEntity(transaction, DEL_HINT_QRY, "remove profile start hint", profile);
 			actionOnEntity(transaction, DEL_INFO_QRY, "remove profile game info", profile);
+			actionOnEntity(transaction, DEL_DISABLED_QRY, "remove disabled profile", profile);
 			actionOnEntity(transaction, DEL_QRY, "remove profile", profile);
 			log(transaction, LogEntry.Event.REMOVE, LogEntry.EntityType.PROFILE, profile);
 			if (removeConfig) {
@@ -741,6 +787,7 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 			stmt.executeUpdate("DELETE" + REMOVED_SERIES_WHERE); // alpha 49: of profiles removed with an older DBGL
 			stmt.executeUpdate("DELETE" + REMOVED_HINTS_WHERE); // alpha 54
 			stmt.executeUpdate("DELETE" + REMOVED_INFO_WHERE); // alpha 55
+			stmt.executeUpdate("DELETE" + REMOVED_DISABLED_WHERE); // alpha 59
 			stmt.executeUpdate("DELETE" + REMOVED_LOG_WHERE);
 			transaction.commit();
 		}
@@ -788,6 +835,7 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 					readSeries(con, List.of(profile));
 					readStartHints(con, List.of(profile));
 					readGameInfo(con, List.of(profile));
+					readDisabled(con, List.of(profile));
 					return profile;
 				}
 			}
