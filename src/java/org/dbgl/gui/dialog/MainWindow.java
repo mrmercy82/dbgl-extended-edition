@@ -3192,6 +3192,12 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			}
 		}).build();
 		MenuItem_.on(profilesMenu).build();
+		MenuItem_.on(profilesMenu).key("dialog.main.menu.disabledprofiles").image(ImageService.IMG_DISABLE).listen(new SelectionAdapter() { // alpha 59
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				doDisabledProfiles(Set.of());
+			}
+		}).build();
 		MenuItem undoBulkItem = MenuItem_.on(profilesMenu).key("dialog.main.menu.undobulk").image(ImageService.IMG_UNDO).listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
@@ -3204,12 +3210,6 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				undoBulkItem.setEnabled(org.dbgl.util.BulkUndo.last() != null);
 			}
 		});
-		MenuItem_.on(profilesMenu).key("dialog.main.menu.disabledprofiles").image(ImageService.IMG_DISABLE).listen(new SelectionAdapter() { // alpha 59
-			@Override
-			public void widgetSelected(SelectionEvent event) {
-				doDisabledProfiles(Set.of());
-			}
-		}).build();
 		MenuItem_.on(profilesMenu).build();
 		MenuItem_.on(profilesMenu).key("dialog.main.menu.statistics").image(ImageService.IMG_STATISTICS).listen(new SelectionAdapter() {
 			@Override
@@ -4082,13 +4082,26 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 							}
 						}).build();
 						windowsMenus.add(new Object[] {text_.get("dialog.main.profile.win9xoptions"), win9xMenu, ImageService.IMG_WIN9X});
-						MenuItem_.on(menu).pos(0).key("dialog.main.profile.setup").image(ImageService.IMG_SETUP).listen(setupProfAdapter).build();
+						// alpha 59: called what it does: the Windows without the game (a setup file is not run there)
+						MenuItem_.on(menu).pos(0).txt(text_.get("dialog.main.profile.startwindows", new Object[] {"9x"})).image(ImageService.IMG_WIN9X).listen(setupProfAdapter).build();
 					}
-					if (prof.hasSetup()) {
+					org.dbgl.util.Win3x.Alone win3 = win9xGame == null ? org.dbgl.util.Win3x.alone(loadedCopy(prof)): org.dbgl.util.Win3x.Alone.NONE;
+					if (prof.hasSetup() && (win9xGame == null)) {
 						if (dbversionsList_.size() > 1)
 							MenuItem_.on(menu).pos(0).key("dialog.main.profile.setupwith").image(ImageService.IMG_SETUP).build().setMenu(createDosboxVersionsSubmenu(menu, ProfileRunMode.SETUP, false));
-						MenuItem_.on(menu).pos(0).key("dialog.main.profile.setup").image(ImageService.IMG_SETUP).listen(setupProfAdapter).build();
+						// alpha 59: called what it does if it belongs to a Windows 3.x: that itself, or its own setup
+						String label = win3.setupIsWindows() ? text_.get("dialog.main.profile.startwindows", new Object[] {"3.x"})
+								: win3.setupIsWindowsSetup() ? text_.get("dialog.main.profile.startwindowssetup", new Object[] {"3.x"}): text_.get("dialog.main.profile.setup");
+						MenuItem_.on(menu).pos(0).txt(label).image(win3.setupIsWindows() || win3.setupIsWindowsSetup() ? ImageService.IMG_WIN3: ImageService.IMG_SETUP).listen(
+							setupProfAdapter).build();
 					}
+					if ((win3.winCom() != null) && !win3.setupIsWindows()) // alpha 59: a game on a Windows 3.x: that Windows without the game
+						MenuItem_.on(menu).pos(0).txt(text_.get("dialog.main.profile.startwindows", new Object[] {"3.x"})).image(ImageService.IMG_WIN3).listen(new SelectionAdapter() {
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								startWin3Alone(prof);
+							}
+						}).build();
 					if (dbversionsList_.size() > 1)
 						MenuItem_.on(menu).pos(0).key("dialog.main.profile.runwith").image(ImageService.IMG_RUN).build().setMenu(createDosboxVersionsSubmenu(menu, ProfileRunMode.NORMAL, false));
 					MenuItem_.on(menu).pos(0).key("dialog.main.profile.run").image(ImageService.IMG_RUN).listen(runProfAdapter).build();
@@ -5082,8 +5095,12 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				displayLinks(prof.getLinks());
 				displayPlayInfo(prof);
 			}
-			if (!setupToolItem_.isDisposed())
-				setupToolItem_.setEnabled(prof.hasSetup() || (win9xGame(prof) != null)); // alpha 58: a game on a Windows 95/98: its Windows without the game
+			if (!setupToolItem_.isDisposed()) {
+				boolean win9x = win9xGame(prof) != null; // alpha 58: a game on a Windows 95/98: its Windows without the game
+				setupToolItem_.setEnabled(prof.hasSetup() || win9x);
+				setupToolItem_.setToolTipText(win9x ? text_.get("dialog.main.profile.startwindows", new Object[] {"9x"})
+						: settings_.getIntValue("gui", "buttondisplay") == 2 ? text_.get("dialog.main.runprofilesetup"): null);
+			}
 		}
 		if (forceRefresh)
 			profileTable_.redraw();
@@ -7164,6 +7181,37 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	 * copy of it, whose line that starts Windows starts the program right away ("win C:\\BADMOJO\\BADMOJO.EXE"), with the name
 	 * of the program item as title
 	 */
+	/** a copy of a profile with its configuration read, null if that cannot be read */
+	private static Profile loadedCopy(Profile prof) {
+		try {
+			Profile copy = org.dbgl.model.factory.ProfileFactory.create(prof);
+			copy.resetAndLoadConfiguration();
+			return copy;
+		} catch (IOException | RuntimeException ex) {
+			return null;
+		}
+	}
+
+	/** alpha 59: the Windows 3.x a game runs in, without the game (to install or set something in it) */
+	private void startWin3Alone(Profile prof) {
+		String wasSetup = prof.hasSetup() ? prof.getSetupString(): null, wasParams = prof.getSetupParams();
+		try {
+			prof.resetAndLoadConfiguration();
+			org.dbgl.util.Win3x.Alone win3 = org.dbgl.util.Win3x.alone(prof);
+			if ((win3.winCom() == null) || !pendingWin3InstallAllows(prof))
+				return;
+			// as its setup program, for this start only (the start works on a copy made right away)
+			prof.setSetupFileLocation(win3.winCom().getPath());
+			prof.setSetupParams(win3.switches());
+			ExecuteUtils.doRunProfile(ProfileRunMode.SETUP, prof, false, display_);
+		} catch (IOException | RuntimeException e) {
+			Mess_.on(shell_).exception(e).warning();
+		} finally {
+			prof.setSetupFileLocation(wasSetup);
+			prof.setSetupParams(wasParams);
+		}
+	}
+
 	/** alpha 54: whether the profile at that index of the list starts Windows 3.x */
 	private boolean startsWin3(int index) {
 		if ((index < 0) || (index >= profilesList_.size()))

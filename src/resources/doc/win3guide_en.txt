@@ -116,8 +116,11 @@ versions above.
     what is missing..." adds the rest.
   - If Windows no longer starts: next to SYSTEM.INI is the file as it was
     before (SYSTEM.INI.dbgl-bak), and the backup of step 4 holds the whole
-    Windows folder. With the setup of the profile (SETUP.EXE of Windows
-    under DOS) you can set the display back to VGA.
+    Windows folder. With "Start the setup of Windows 3.x" in the context
+    menu of the profile (SETUP.EXE under DOS) you can set the display back
+    to VGA.
+  - "Start Windows 3.x" in the context menu of a game starts its Windows
+    without the game, to install or set something in it.
   - The files of the disks stay in C:\INSTALL: Windows finds them there
     when it asks for a disk later.
   - Audio CDs: Media Player shows a CD as one long track at first. Choose

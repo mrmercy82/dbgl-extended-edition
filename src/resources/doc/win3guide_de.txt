@@ -121,8 +121,11 @@ gelten für die Fassungen oben.
     "Fehlendes nachinstallieren..." lässt sich der Rest nachholen.
   - Startet Windows nicht mehr: Neben SYSTEM.INI liegt die Datei, wie sie
     vorher war (SYSTEM.INI.dbgl-bak), und die Sicherung aus Schritt 4
-    enthält den ganzen Windows-Ordner. Mit dem Setup des Profils (SETUP.EXE
-    von Windows unter DOS) lässt sich die Grafik auf VGA zurückstellen.
+    enthält den ganzen Windows-Ordner. Mit "Setup von Windows 3.x starten"
+    im Kontextmenü des Profils (SETUP.EXE unter DOS) lässt sich die Grafik
+    auf VGA zurückstellen.
+  - "Windows 3.x starten" im Kontextmenü eines Spiels startet dessen Windows
+    ohne das Spiel, zum Nachinstallieren und Einstellen.
   - Die Dateien der Disketten bleiben in C:\INSTALL: Windows findet sie
     dort, wenn es später nach einer Diskette fragt.
   - Audio-CDs: Die Medienwiedergabe zeigt eine CD zuerst als einen einzigen

@@ -33,6 +33,9 @@ New
   window.
 - Symbols of their own in the menu "Windows 3.x/9x integration" and for the
   Windows options in the context menu.
+- Context menu: for a Windows 95/98 game "Setup" is now called "Start Windows
+  9x". Games in Windows 3.x newly have "Start Windows 3.x"; both start the
+  Windows without the game.
 - Update with one click: DBGL can now check whether a new version was signed
   by the maintainer. This takes effect once his public key is in the program.
 

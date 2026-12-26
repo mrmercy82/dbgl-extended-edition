@@ -11550,4 +11550,39 @@ public class Dbgl0102Tests {
 		java.nio.ByteBuffer.wrap(image).putInt(4096 + 60, type).putInt(4096 + 24, made == 0 ? 0: (int)(made / 1000 - 946684800L));
 		return image;
 	}
+
+	@Test
+	public void testWin3StartedWithoutItsGame() throws Exception {
+		File dir = Files.createTempDirectory("dbglwin3").toFile().getCanonicalFile();
+		File win = new File(dir, "WINDOWS");
+		Files.createDirectories(win.toPath());
+		for (String n: List.of("WIN.COM", "SETUP.EXE", "GAME.EXE"))
+			Files.write(new File(win, n).toPath(), new byte[] {1});
+		Files.writeString(new File(win, "SYSTEM.INI").toPath(), "[boot]\r\nshell=progman.exe\r\n");
+		org.dbgl.model.aggregate.DosboxVersion version = DosboxVersionFactory.create("DOSBox Staging 0.83.0", SettingsService.STAGING_DOSBOX_FAM.title_, "0.83.0", true, true, false,
+			new java.util.LinkedHashMap<>(), "staging", "", "", "staging/dosbox-staging.conf");
+		org.dbgl.model.aggregate.Profile p = org.dbgl.model.factory.ProfileFactory.create(version, null);
+		p.getConfiguration().getAutoexec().addMount("mount C \"" + dir.getPath() + "\"");
+		p.setAutoexecSettings(new File(win, "WIN.COM").getPath(), "/3 C:\\GAME\\GAME.EXE /x");
+		org.dbgl.util.Win3x.Alone alone = org.dbgl.util.Win3x.alone(p);
+		assertEquals("WIN.COM", alone.winCom().getName());
+		assertEquals("/3", alone.switches());
+		assertFalse(alone.setupIsWindows() || alone.setupIsWindowsSetup());
+		p.setAutoexecSettings(new File(win, "WIN.COM").getPath(), "C:\\GAME\\GAME.EXE");
+		p.setSetupFileLocation(new File(win, "WIN.COM").getPath());
+		p.setSetupParams("");
+		alone = org.dbgl.util.Win3x.alone(p);
+		assertTrue(alone.setupIsWindows());
+		assertEquals("", alone.switches());
+		p.setSetupParams("C:\\GAME\\SETUP.EXE"); // the setup of the game, run in Windows
+		assertFalse(org.dbgl.util.Win3x.alone(p).setupIsWindows());
+		p.setAutoexecSettings(new File(win, "WIN.COM").getPath(), ""); // Windows itself: the profile starts it already
+		p.setSetupFileLocation(new File(win, "SETUP.EXE").getPath());
+		alone = org.dbgl.util.Win3x.alone(p);
+		assertNull(alone.winCom());
+		assertTrue(alone.setupIsWindowsSetup());
+		p.setAutoexecSettings(new File(win, "GAME.EXE").getPath(), ""); // no Windows
+		assertEquals(org.dbgl.util.Win3x.Alone.NONE, org.dbgl.util.Win3x.alone(p));
+		assertEquals(org.dbgl.util.Win3x.Alone.NONE, org.dbgl.util.Win3x.alone(null));
+	}
 }

@@ -241,6 +241,56 @@ public final class Win3x {
 		return null;
 	}
 
+	/**
+	 * alpha 59: what there is to start of the Windows 3.x of a profile besides the profile itself.
+	 *
+	 * @param winCom              its WIN.COM if the profile starts a program in it, else null (the profile starts just Windows)
+	 * @param switches            what stands before that program ("/3"), "" if nothing
+	 * @param setupIsWindows      the setup file of the profile is WIN.COM without a program: Windows itself
+	 * @param setupIsWindowsSetup it is SETUP.EXE of this Windows
+	 */
+	public record Alone(File winCom, String switches, boolean setupIsWindows, boolean setupIsWindowsSetup) {
+		public static final Alone NONE = new Alone(null, "", false, false);
+	}
+
+	/** @param profile with its configuration read, may be null */
+	public static Alone alone(org.dbgl.model.aggregate.Profile profile) {
+		Started started = profile == null ? null: of(profile);
+		if (started == null)
+			return Alone.NONE;
+		File dir = started.install().dir(), winCom = null;
+		// only where the main program is WIN: with lines of the user that start it the game would start all the same
+		if (DuplicateProfiles.startsWindows(org.apache.commons.io.FilenameUtils.getName(StringUtils.defaultString(profile.getConfiguration().getAutoexec().getMain())))
+				&& !programAfter(started.params()).isEmpty())
+			winCom = file(dir, "WIN.COM");
+		boolean windows = false, windowsSetup = false;
+		if (profile.hasSetup())
+			try {
+				File setup = new org.dbgl.model.FileLocation(profile.getSetupString(), org.dbgl.service.FileLocationService.getInstance().dosrootRelative()).getCanonicalFile();
+				boolean inside = dir.getCanonicalFile().equals(setup.getParentFile());
+				windows = inside && DuplicateProfiles.startsWindows(setup.getName()) && programAfter(profile.getSetupParams()).isEmpty();
+				windowsSetup = inside && setup.getName().equalsIgnoreCase("SETUP.EXE");
+			} catch (IOException e) {
+				// just a setup file then
+			}
+		return new Alone(winCom, switchesOf(started.params()), windows, windowsSetup);
+	}
+
+	private static String switchesOf(String params) {
+		String p = StringUtils.defaultString(params).strip(), program = programAfter(p);
+		return p.substring(0, p.length() - program.length()).strip();
+	}
+
+	/** what follows WIN and its switches ("/3 C:\\GAME\\GAME.EXE": the program with its parameters) */
+	private static String programAfter(String params) {
+		String p = StringUtils.defaultString(params).strip();
+		while (p.startsWith("/") || p.startsWith("-") || p.startsWith(":")) {
+			String[] parts = p.split("\\s+", 2);
+			p = parts.length > 1 ? parts[1]: "";
+		}
+		return p;
+	}
+
 	static Install ofDir(File dir) {
 		File system = file(dir, "SYSTEM.INI");
 		if (system == null)

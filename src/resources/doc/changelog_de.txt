@@ -34,6 +34,9 @@ Neu
   nur das Hauptfenster.
 - Eigene Symbole im Menü "Windows-3.x/9x-Integration" und für die
   Windows-Optionen im Kontextmenü.
+- Kontextmenü: Bei einem Windows-95/98-Spiel heißt "Setupdatei starten" jetzt
+  "Windows 9x starten". Spiele unter Windows 3.x haben neu "Windows 3.x
+  starten"; beides startet das Windows ohne das Spiel.
 - Update mit einem Klick: DBGL kann jetzt prüfen, ob eine neue Version vom
   Betreuer signiert ist. Das wirkt, sobald sein öffentlicher Schlüssel im
   Programm steht.
