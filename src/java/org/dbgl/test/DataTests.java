@@ -258,6 +258,10 @@ public final class DataTests {
 		b = now(b);
 		check("the mapper file is one of the profile", a.getCustomMapperFile() != null);
 		String commandsA = commands(a), commandsB = commands(b);
+		// as in the window right after they were added there: without a number yet, only the place in the list counts
+		for (Profile p: List.of(a, b))
+			p.setNativeCommands(new ArrayList<>(p.getNativeCommands().stream()
+					.map(c -> c.isDosboxCommand() ? c: new NativeCommand(c.getCommand().getPath(), c.getParameters(), c.getCwd().getPath(), c.isWaitFor(), -1)).toList()));
 
 		GamePack out = new GamePack();
 		out.getEntries().add(new GamePackEntry(0, a, out));

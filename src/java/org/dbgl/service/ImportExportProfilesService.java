@@ -344,14 +344,17 @@ public class ImportExportProfilesService {
 		profEmt.appendChild(dosbox);
 		if (nativeCommands && entry != null && profile.getNativeCommands().size() > 1) {
 			Element nativecommands = doc.createElement("native-commands");
-			for (NativeCommand cmd: profile.getNativeCommands()) {
+			for (int i = 0; i < profile.getNativeCommands().size(); i++) {
+				NativeCommand cmd = profile.getNativeCommands().get(i);
 				if (!cmd.isDosboxCommand()) {
 					Element nativecommand = doc.createElement("native-command");
 					XmlUtils.addElement(nativecommand, "command", cmd.getCommand().getPath());
 					XmlUtils.addElement(nativecommand, "parameters", cmd.getParameters());
 					XmlUtils.addElement(nativecommand, "cwd", cmd.getCwd().getPath());
 					XmlUtils.addElement(nativecommand, "waitfor", String.valueOf(cmd.isWaitFor()));
-					XmlUtils.addElement(nativecommand, "ordernr", String.valueOf(cmd.getOrderNr()));
+					// alpha 59: the place in the list (was the number the command had when read from the database: -1 for one just
+					// added, so that a command before the game came after it in the package)
+					XmlUtils.addElement(nativecommand, "ordernr", String.valueOf(i));
 					nativecommands.appendChild(nativecommand);
 				}
 			}

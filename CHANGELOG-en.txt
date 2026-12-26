@@ -18,6 +18,8 @@ New
 Fixed
 - Import of a game pack with native commands: those of the first profile were
   lost, those of the following ones arrived several times.
+- Export: native commands that had just been added or moved were in the wrong
+  place after the import (after instead of before DOSBox).
 - Import and export: notes with "]]>" in them were cut off.
 - Import with a mapper file: the configuration still named the file of the
   foreign profile.

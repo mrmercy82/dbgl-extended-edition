@@ -19,6 +19,8 @@ Neu
 Behoben
 - Import eines Spielpakets mit eigenen Befehlen: Die Befehle des ersten
   Profils gingen verloren, die der folgenden kamen mehrfach an.
+- Export: Eigene Befehle, die gerade erst angelegt oder verschoben wurden,
+  standen nach dem Import an der falschen Stelle (nach statt vor DOSBox).
 - Import und Export: Notizen, die "]]>" enthalten, wurden abgeschnitten.
 - Import mit Tastaturdatei (Mapper): Die Konfiguration nannte weiter die Datei
   des fremden Profils.
