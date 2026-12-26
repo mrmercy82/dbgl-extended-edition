@@ -1951,7 +1951,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 
 	/** alpha 53: a game never started, by chance, to be chosen in the list */
 	private void pickRandomUnplayed(Shell parent, List<Profile> all) {
-		Profile p = org.dbgl.util.StatisticsExtra.randomUnplayed(all, new java.util.Random());
+		Profile p = org.dbgl.util.StatisticsExtra.randomUnplayed(all.stream().filter(x -> !x.isDisabled()).toList(), new java.util.Random());
 		if (p == null) {
 			Mess_.on(parent).key("dialog.statistics.random.none").display();
 			return;
@@ -1964,6 +1964,9 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	private void doShowStatistics() {
 		try {
 			List<Profile> all = new ProfileRepository().list(StringUtils.EMPTY, StringUtils.EMPTY, dbversionsList_);
+			// alpha 59: without the disabled ones the user left out; their sessions count for nothing then
+			java.util.Map<Integer, ProfileRepository.Disabled> disabled = new ProfileRepository().listDisabled();
+			all.removeIf(p -> disabled.containsKey(p.getId()) && disabled.get(p.getId()).noStatistics());
 			java.util.Date now = new java.util.Date();
 			java.util.Locale locale = java.util.Locale.of(settings_.getValue("locale", "language"), settings_.getValue("locale", "country"));
 			// alpha 49: the disk space at the top, in every form of the report
@@ -3201,6 +3204,12 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				undoBulkItem.setEnabled(org.dbgl.util.BulkUndo.last() != null);
 			}
 		});
+		MenuItem_.on(profilesMenu).key("dialog.main.menu.disabledprofiles").listen(new SelectionAdapter() { // alpha 59
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				doDisabledProfiles(Set.of());
+			}
+		}).build();
 		MenuItem_.on(profilesMenu).build();
 		MenuItem_.on(profilesMenu).key("dialog.main.menu.statistics").image(ImageService.IMG_STATISTICS).listen(new SelectionAdapter() {
 			@Override
@@ -3891,13 +3900,12 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		MenuItem disableItem = MenuItem_.on(menu).key("dialog.main.profile.disable").listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
-				doToggleDisabled();
+				doDisableProfiles();
 			}
 		}).build();
 		menu.addMenuListener(new MenuAdapter() {
 			@Override
 			public void menuShown(MenuEvent event) {
-				disableItem.setText(text_.get(DISABLED_FILTER.equals(filterClause_) ? "dialog.main.profile.enable": "dialog.main.profile.disable"));
 				disableItem.setEnabled(profileTable_.getSelectionCount() > 0);
 			}
 		});
@@ -4461,13 +4469,9 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			updateProfilesAfterTabAction();
 			updateProfilesList(ids);
 		}
-		int disabled = disabledTab();
-		if ((disabled > 0) && profilesList_.stream().noneMatch(p -> ids.contains(p.getId())) && disabledIds().stream().anyMatch(ids::contains)) {
-			filterFolder_.setSelection(disabled); // alpha 59: it is there only
-			updateProfilesAfterTabAction();
-			updateProfilesList(ids);
-		}
 		displayProfileInformation(false);
+		if (profilesList_.stream().noneMatch(p -> ids.contains(p.getId())) && disabledIds().stream().anyMatch(ids::contains))
+			doDisabledProfiles(ids); // alpha 59: it is there only
 	}
 
 	/** alpha 48: after an import, the new profiles chosen in the list; if the filter of the tab leaves them out, the first tab (all) */
@@ -5716,7 +5720,6 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		if (!quickSearchShown() || !searchField_.isFocusControl()) // alpha 49: typing into the quick search goes on
 			profileTable_.setFocus();
 		showSearchCount();
-		syncDisabledTab(); // alpha 59
 		if (diskSpaceWanted())
 			scheduleDiskUsage(listed_); // alpha 49: sizes not known yet are found in the background
 	}
@@ -5964,9 +5967,6 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	// alpha 50: the profiles that have no picture at all (no cover, no screenshot) in their folder of captures
 	private static final String NOIMAGES_FILTER = "/* dbgl: profiles without pictures */";
 
-	/** alpha 59: the tab with the disabled profiles */
-	private static final String DISABLED_FILTER = "/* dbgl: disabled profiles */";
-
 	/** 'All profiles' first, the user's filters, and 'With problems' last (when the warning signs are turned on) */
 	private List<Filter> allFilters(List<Filter> userFilters) {
 		List<Filter> result = new ArrayList<>(userFilters);
@@ -5975,8 +5975,6 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			result.add(new Filter(text_.get("dialog.main.problemprofiles"), PROBLEMS_FILTER));
 		if (noImagesTabWanted())
 			result.add(new Filter(text_.get("dialog.main.noimageprofiles"), NOIMAGES_FILTER));
-		if (!disabledIds().isEmpty())
-			result.add(new Filter(text_.get("dialog.main.disabledprofiles"), DISABLED_FILTER));
 		return result;
 	}
 
@@ -5989,59 +5987,41 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		}
 	}
 
-	/** where the tab with the disabled profiles is; -1: there are none */
-	private int disabledTab() {
-		for (int i = 0; i < filtersList_.size(); i++)
-			if (DISABLED_FILTER.equals(filtersList_.get(i).getFilter()))
-				return i;
-		return -1;
-	}
-
-	/** alpha 59: the tab "Disabled" is there as long as there are such profiles */
-	private void syncDisabledTab() {
-		if ((filterFolder_ == null) || filterFolder_.isDisposed() || (filtersList_ == null) || (profileTable_ == null))
-			return;
-		int at = disabledTab();
-		boolean wanted = !disabledIds().isEmpty();
-		if (wanted && (at < 0)) {
-			Filter filter = new Filter(text_.get("dialog.main.disabledprofiles"), DISABLED_FILTER);
-			filtersList_.add(filter);
-			addFilterTab(filter).setControl(profileTable_.getControl());
-		} else if (!wanted && (at >= 0) && (at < filterFolder_.getItemCount())) {
-			int selected = filterFolder_.getSelectionIndex();
-			if (selected == at)
-				filterFolder_.setSelection(0);
-			filtersList_.remove(at);
-			filterFolder_.getItem(at).dispose();
-			if (selected == at)
-				updateProfilesAfterTabAction();
-			else
-				settings_.setIntValue("gui", "filtertab", selected > at ? selected - 1: selected);
-		}
-	}
-
-	/** alpha 59: the chosen profiles are disabled; in the tab with the disabled ones: enabled again */
-	private void doToggleDisabled() {
+	/** alpha 59: the chosen profiles are disabled: gone from the lists, but kept (menu Profiles > Disabled profiles) */
+	private void doDisableProfiles() {
 		int[] indices = profileTable_.getSelectionIndices();
 		if (indices.length == 0)
 			return;
-		boolean disable = !DISABLED_FILTER.equals(filterClause_);
-		List<Profile> chosen = IntStream.of(indices).mapToObj(profilesList_::get).toList();
+		// what happens to them, and where they are afterwards
+		StringBuilder titles = new StringBuilder();
+		IntStream.of(indices).limit(10).forEach(i -> titles.append("\n\u2022 ").append(profilesList_.get(i).getTitle()));
+		if (indices.length > 10)
+			titles.append("\n\u2026 (").append(indices.length).append(")");
+		String where = text_.get("dialog.main.menu.profiles").replace("&", "") + " > " + text_.get("dialog.main.menu.disabledprofiles");
+		if (Mess_.on(shell_).key("dialog.main.confirm.disableprofiles", new Object[] {titles.substring(1), where}).confirm())
+			disableProfiles(indices);
+	}
+
+	private void disableProfiles(int[] indices) {
 		try {
-			new ProfileRepository().setDisabled(chosen, disable);
+			new ProfileRepository().setDisabled(IntStream.of(indices).mapToObj(profilesList_::get).toList(), true);
 		} catch (SQLException e) {
 			Mess_.on(shell_).exception(e).warning();
 			return;
 		}
-		int next = IntStream.of(indices).min().getAsInt();
-		if (!disable)
-			chosenBeforeTabs_ = chosen.stream().map(Profile::getId).collect(Collectors.toSet()); // chosen in the tab they are back in
 		updateProfilesList(Set.of());
-		if ((profileTable_.getSelectionCount() == 0) && !profilesList_.isEmpty()) {
-			profileTable_.setSelection(Math.min(next, profilesList_.size() - 1)); // the one that moved up
+		if (!profilesList_.isEmpty()) {
+			profileTable_.setSelection(Math.min(IntStream.of(indices).min().getAsInt(), profilesList_.size() - 1)); // the one that moved up
 			profileTable_.showSelection();
 		}
 		displayProfileInformation(false);
+	}
+
+	/** alpha 59: the window with the disabled profiles; those enabled there are chosen in the list afterwards */
+	private void doDisabledProfiles(Set<Integer> chosen) {
+		Set<Integer> enabled = new DisabledProfilesDialog(shell_, dbversionsList_, chosen).open();
+		if ((enabled != null) && !enabled.isEmpty())
+			showProfiles(enabled);
 	}
 
 	/** alpha 50: is there a profile without pictures? null: not looked yet */
@@ -6131,16 +6111,15 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	}
 
 	private static boolean isBuiltInFilter(Filter filter) {
-		return (filter.getFilter() == null) || PROBLEMS_FILTER.equals(filter.getFilter()) || NOIMAGES_FILTER.equals(filter.getFilter())
-				|| DISABLED_FILTER.equals(filter.getFilter());
+		return (filter.getFilter() == null) || PROBLEMS_FILTER.equals(filter.getFilter()) || NOIMAGES_FILTER.equals(filter.getFilter());
 	}
 
 	/** the profiles of the current filter tab; for 'With problems' every profile is checked (once, the result is kept) */
 	private List<Profile> listProfiles() throws SQLException {
 		noImagesCaptures_ = null; // read again: profiles may have come or gone
-		boolean problems = PROBLEMS_FILTER.equals(filterClause_), noImages = NOIMAGES_FILTER.equals(filterClause_), disabled = DISABLED_FILTER.equals(filterClause_);
-		List<Profile> list = new ProfileRepository().list(orderingVector_.toClause(), problems || noImages || disabled ? null: filterClause_, dbversionsList_);
-		list.removeIf(p -> p.isDisabled() != disabled); // alpha 59: in their own tab only
+		boolean problems = PROBLEMS_FILTER.equals(filterClause_), noImages = NOIMAGES_FILTER.equals(filterClause_);
+		List<Profile> list = new ProfileRepository().list(orderingVector_.toClause(), problems || noImages ? null: filterClause_, dbversionsList_);
+		list.removeIf(Profile::isDisabled); // alpha 59: in their own window only
 		sortByDiskSpace(list);
 		if (!problems && !noImages)
 			return quickSearched(listed_ = list);

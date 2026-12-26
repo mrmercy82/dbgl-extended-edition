@@ -446,6 +446,35 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 		return result;
 	}
 
+	/**
+	 * alpha 59: a disabled profile: since when (null: not known), what the user wrote to it, and whether it is left out of the
+	 * statistics
+	 */
+	public record Disabled(int profileId, java.util.Date since, String remark, boolean noStatistics) {
+	}
+
+	public Map<Integer, Disabled> listDisabled() throws SQLException {
+		Map<Integer, Disabled> result = new HashMap<>();
+		try (Connection con = dbService_.getConnection(); Statement stmt = con.createStatement();
+				ResultSet rs = stmt.executeQuery("SELECT GAME_ID, SINCE, REMARK, NOSTATISTICS FROM DISABLEDPROFILES WHERE GAME_ID IN (SELECT ID FROM GAMES)")) {
+			while (rs.next())
+				result.put(rs.getInt(1), new Disabled(rs.getInt(1), rs.getTimestamp(2), rs.getString(3), rs.getBoolean(4)));
+		}
+		return result;
+	}
+
+	/** the remark and the choice for the statistics of a disabled profile */
+	public void updateDisabled(Disabled d) throws SQLException {
+		try (Transaction transaction = dbService_.startTransaction();
+				PreparedStatement stmt = transaction.prepareStatement("UPDATE DISABLEDPROFILES SET REMARK = ?, NOSTATISTICS = ? WHERE GAME_ID = ?")) {
+			stmt.setString(1, StringUtils.left(StringUtils.defaultString(d.remark()).strip(), 1024));
+			stmt.setBoolean(2, d.noStatistics());
+			stmt.setInt(3, d.profileId());
+			stmt.executeUpdate();
+			transaction.commit();
+		}
+	}
+
 	private static void readDisabled(Connection con, List<Profile> profiles) throws SQLException {
 		java.util.Set<Integer> disabled = disabledIds(con);
 		for (Profile p: profiles)
@@ -461,7 +490,7 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 					del.executeUpdate();
 				}
 				if (disabled)
-					try (PreparedStatement add = transaction.prepareStatement("INSERT INTO DISABLEDPROFILES(GAME_ID) VALUES(?)")) {
+					try (PreparedStatement add = transaction.prepareStatement("INSERT INTO DISABLEDPROFILES(GAME_ID, SINCE) VALUES(?, CURRENT_TIMESTAMP)")) {
 						add.setInt(1, p.getId());
 						add.executeUpdate();
 					}

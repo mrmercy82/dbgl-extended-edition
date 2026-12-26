@@ -444,7 +444,14 @@ public final class DataTests {
 		return f.get(o);
 	}
 
-	/** alpha 59: the tabs above the list in the real main window: the choice comes back, and disabled profiles have their own */
+	private static void controls(org.eclipse.swt.widgets.Control c, List<org.eclipse.swt.widgets.Control> into) {
+		into.add(c);
+		if (c instanceof org.eclipse.swt.widgets.Composite p)
+			for (org.eclipse.swt.widgets.Control k: p.getChildren())
+				controls(k, into);
+	}
+
+	/** alpha 59: the tabs above the list in the real main window: the choice comes back; and the disabled profiles */
 	private static void mainWindow() throws Exception {
 		System.out.println("4 the tabs of the main window");
 		java.lang.reflect.Field fresh = null;
@@ -496,8 +503,8 @@ public final class DataTests {
 				};
 				java.util.function.Supplier<String> names = () -> Arrays.stream(tabs.getItems()).map(i -> i.getText().trim()).toList().toString();
 				org.dbgl.service.ITextService text = org.dbgl.service.TextService.getInstance();
-				String all = text.get("dialog.main.allprofiles"), problems = text.get("dialog.main.problemprofiles"), noImages = text.get("dialog.main.noimageprofiles"), disabled = text.get("dialog.main.disabledprofiles");
-				same("the tabs, none for disabled profiles", List.of(all, "Mine", problems, noImages).toString(), names.get());
+				String all = text.get("dialog.main.allprofiles"), problems = text.get("dialog.main.problemprofiles"), noImages = text.get("dialog.main.noimageprofiles");
+				same("the tabs", List.of(all, "Mine", problems, noImages).toString(), names.get());
 				int count = rows.get().size(), at = -1;
 				for (int i = 0; i < count; i++)
 					if (rows.get().get(i).getTitle().equals("Export A") && (new org.dbgl.model.ThumbInfo(rows.get().get(i).getCapturesString()).getAllThumbs().length > 0))
@@ -523,37 +530,70 @@ public final class DataTests {
 				table.setSelection(at);
 				byte[] conf = conf(p);
 				java.util.Properties fields = BulkUndo.fieldsOf(now(p));
-				java.lang.reflect.Method toggle = c.getDeclaredMethod("doToggleDisabled");
-				toggle.setAccessible(true);
-				toggle.invoke(window);
+				java.lang.reflect.Method disable = c.getDeclaredMethod("disableProfiles", int[].class);
+				disable.setAccessible(true);
+				disable.invoke(window, (Object)table.getSelectionIndices());
 				same("disabled: one less", count - 1, rows.get().size());
 				check("it is not in the list", rows.get().stream().noneMatch(x -> x.getId() == p.getId()));
 				same("another one is chosen", 1, table.getSelectionCount());
-				same("a tab for it at the end", List.of(all, "Mine", problems, noImages, disabled).toString(), names.get());
+				same("no other tab", List.of(all, "Mine", problems, noImages).toString(), names.get());
 				for (String t: List.of("Mine", problems, noImages)) {
 					tab.accept(t);
 					check("nor in the tab " + t, rows.get().stream().noneMatch(x -> x.getId() == p.getId()));
 				}
-				tab.accept(disabled);
-				same("but in its own", mine, "[" + rows.get().stream().map(x -> x.getTitle() + "#" + x.getId()).reduce("", String::concat) + "]");
+				tab.accept(all);
 				Profile stored = now(p);
 				check("known in the database", stored.isDisabled());
-				stored.setTitle(stored.getTitle());
 				new ProfileRepository().update(stored);
 				check("still disabled after it was edited", now(p).isDisabled());
 				Profile copy = new ProfileRepository().duplicate(now(p));
 				check("a copy of it is not disabled", !now(copy).isDisabled());
 				new ProfileRepository().remove(now(copy), true, true, true);
-				table.setSelection(0);
-				toggle.invoke(window);
+
+				// the window with the disabled ones
+				Runnable look = () -> {
+					Shell dialog = Arrays.stream(display.getShells()).filter(x -> x.getText().equals(text.get("dialog.disabledprofiles.title"))).findFirst().orElseThrow();
+					List<org.eclipse.swt.widgets.Control> controls = new ArrayList<>();
+					controls(dialog, controls);
+					org.eclipse.swt.widgets.Table list = (org.eclipse.swt.widgets.Table)controls.stream().filter(x -> x instanceof org.eclipse.swt.widgets.Table).findFirst().orElseThrow();
+					java.util.function.Consumer<String> press = key -> controls.stream().filter(x -> (x instanceof org.eclipse.swt.widgets.Button b) && b.getText().equals(text.get(key))).findFirst().orElseThrow()
+							.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+					try {
+						same("the window has it", "1 " + p.getId() + " " + p.getTitle(), list.getItemCount() + " " + list.getItem(0).getText(0) + " " + list.getItem(0).getText(1));
+						java.util.Date since = new ProfileRepository().listDisabled().get(p.getId()).since();
+						check("with the day: " + since, (Math.abs(System.currentTimeMillis() - since.getTime()) < 600_000) && list.getItem(0).getText(2).equals(text.toString(since, java.text.DateFormat.SHORT)));
+						same("in the statistics, no remark", "\u2713/", list.getItem(0).getText(3) + "/" + list.getItem(0).getText(4));
+						list.setSelection(0);
+						list.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+						press.accept("dialog.disabledprofiles.remark");
+						Text remark = (Text)Arrays.stream(list.getChildren()).filter(x -> x instanceof Text).findFirst().orElseThrow();
+						remark.setText("waits for a patch, \u00e4\u00f6\u00fc");
+						press.accept("dialog.disabledprofiles.statistics");
+						ProfileRepository.Disabled d = new ProfileRepository().listDisabled().get(p.getId());
+						same("remark and statistics are saved", "waits for a patch, \u00e4\u00f6\u00fc|true", d.remark() + "|" + d.noStatistics());
+						same("and shown", "/" + d.remark(), list.getItem(0).getText(3) + "/" + list.getItem(0).getText(4));
+						press.accept("dialog.disabledprofiles.remark");
+						((Text)Arrays.stream(list.getChildren()).filter(x -> x instanceof Text).findFirst().orElseThrow()).setText("");
+						press.accept("dialog.main.profile.enable");
+						same("enabled: gone from the window", 0, list.getItemCount());
+					} catch (Exception e) {
+						e.printStackTrace();
+						check("disabled profiles: " + e, false);
+					} finally {
+						dialog.close();
+					}
+				};
+				java.lang.reflect.Method open = c.getDeclaredMethod("doDisabledProfiles", java.util.Set.class);
+				open.setAccessible(true);
+				display.timerExec(1500, look);
+				open.invoke(window, java.util.Set.of());
 				same("enabled again: all as before", count, rows.get().size());
-				same("the tab is gone, the first one shown", List.of(all, "Mine", problems, noImages) + "0", names.get() + tabs.getSelectionIndex());
 				same("and it is chosen", mine, chosen.get());
 				check("its file was not touched", Arrays.equals(conf, conf(p)));
 				same("nor its fields", fields, BulkUndo.fieldsOf(now(p)));
 
 				// removed while disabled: nothing is left of it
-				toggle.invoke(window);
+				disable.invoke(window, (Object)table.getSelectionIndices());
 				new ProfileRepository().remove(now(p), true, false, false);
 				same("a removed profile leaves nothing", java.util.Set.of(), new ProfileRepository().disabledIds());
 				ran[0] = true;
