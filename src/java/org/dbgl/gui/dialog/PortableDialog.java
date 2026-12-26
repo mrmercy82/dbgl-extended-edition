@@ -497,6 +497,7 @@ public final class PortableDialog {
 		size.y = Math.min(size.y, area.height);
 		dlg.setSize(size);
 		dlg.setLocation(Math.max(area.x, p.x + (p.width - size.x) / 2), Math.max(area.y, p.y + (p.height - size.y) / 2));
+		org.dbgl.gui.controls.ColumnWidths.remember(dlg, "portable");
 		dlg.open();
 		while (!dlg.isDisposed())
 			if (!display.readAndDispatch())

@@ -312,6 +312,7 @@ public final class DosboxDownload {
 		Point size = dlg.getSize();
 		dlg.setLocation(Math.max(area.x, Math.min(parent.x + (parent.width - size.x) / 2, area.x + area.width - size.x)),
 			Math.max(area.y, Math.min(parent.y + (parent.height - size.y) / 2, area.y + area.height - size.y)));
+		ColumnWidths.remember(dlg, "dosboxdownload");
 		dlg.open();
 		while (!dlg.isDisposed())
 			if (!display.readAndDispatch())

@@ -1012,6 +1012,54 @@ public final class Win9xSetup {
 	public record Linked(org.dbgl.model.aggregate.Profile profile, File file, boolean windows) {
 	}
 
+	/** alpha 59: whether the hard disk file of a game still fits the Windows it was made on; UNSURE: made by an older DBGL, and the times do not tell */
+	public enum Fit {
+		YES, NO, UNSURE
+	}
+
+	private static final long ZONES = 14 * 3600 * 1000L;
+
+	/** the checksum noted when a Windows was write-protected, null if there is none */
+	public static String notedChecksum(File base) {
+		try {
+			String[] parts = new String(java.nio.file.Files.readAllBytes(new File(base.getParentFile(), CHECKSUM).toPath()), StandardCharsets.US_ASCII).strip().split("\\s+");
+			return parts[0].length() == 64 ? parts[0].toLowerCase(Locale.ROOT): null;
+		} catch (IOException e) {
+			return null;
+		}
+	}
+
+	/**
+	 * alpha 59: the file of a game holds only what differs from its Windows: once that Windows is another one, the two no longer
+	 * fit. Told without reading the 2 GB of the Windows: by the checksum noted for the game against the one the Windows has
+	 * now; while the Windows is unlocked (it has none then) by whether it was written to since. A game of an older DBGL has
+	 * nothing noted: there by whether the Windows was written to after the game was made.
+	 */
+	public static Fit fits(File base, File game) {
+		String now = notedChecksum(base), then = Win9xStart.windowsOf(game);
+		if ((now != null) && (then != null))
+			return now.equals(then) ? Fit.YES: Fit.NO;
+		long written = base.lastModified(), noted = Win9xStart.windowsTimeOf(game);
+		if (noted != 0)
+			return Math.abs(written - noted) <= 2000 ? Fit.YES: Fit.NO;
+		// when it was made stands in the file itself (in seconds since 2000; whether in the time of the place or that of
+		// Greenwich is not certain) and in the folder (exact, but new for a copy): the latter if the two are about the same
+		long made = 0, inFolder = 0;
+		try (RandomAccessFile in = new RandomAccessFile(game, "r")) {
+			in.seek(in.length() - 512 + 24);
+			long seconds = in.readInt() & 0xFFFFFFFFL;
+			made = seconds == 0 ? 0: (seconds + 946684800L) * 1000;
+			inFolder = java.nio.file.Files.readAttributes(game.toPath(), java.nio.file.attribute.BasicFileAttributes.class).creationTime().toMillis();
+		} catch (IOException e) {
+			return Fit.UNSURE;
+		}
+		if (made == 0)
+			return Fit.UNSURE;
+		if (Math.abs(inFolder - made) <= ZONES + 60000)
+			return written > inFolder + 5000 ? Fit.NO: Fit.YES;
+		return written > made + ZONES ? Fit.NO: written < made - ZONES ? Fit.YES: Fit.UNSURE;
+	}
+
 	/** alpha 59: the bytes of the hard disk file of a game (or of a Windows) and of what DBGL keeps next to it: floppy disk, exchange drive, notes */
 	public static long bytesOf(File file) {
 		return file.length() + Win9xStart.floppyOf(file).length() + Win9xExchange.of(file).length() + Win9xStart.notesOf(file).length();
@@ -1175,11 +1223,20 @@ public final class Win9xSetup {
 			return false;
 		aside.delete();
 		Win9xStart.forgetAutostart(game);
+		Win9xStart.noteWindows(game, new File(folder, BASE));
 		return true;
 	}
 
 	/** the write protection off again (the checksum no longer holds and goes): for a Windows that is to be changed */
 	public static void unlock(File base) throws IOException {
+		// alpha 59: noted first with each game that fits it now, so that it can be told later whether it still does
+		for (File game: games(base))
+			if (isDiffVhd(game) && (fits(base, game) == Fit.YES))
+				try {
+					Win9xStart.noteWindows(game, base);
+				} catch (IOException e) {
+					// told by the times then
+				}
 		if (!base.setWritable(true))
 			throw new IOException(base.getPath());
 		new File(base.getParentFile(), CHECKSUM).delete();

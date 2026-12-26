@@ -91,7 +91,8 @@ public class CommandSearchDialog extends BaseDialog<Runnable> {
 		where.setWidth(250);
 		keys.setWidth(70);
 		// the name gets what is left, also when the window is made larger
-		table_.addListener(SWT.Resize, e -> name.setWidth(Math.max(150, table_.getClientArea().width - where.getWidth() - keys.getWidth())));
+		table_.addListener(SWT.Resize, e -> org.dbgl.gui.controls.ColumnWidths.set(name, Math.max(150, table_.getClientArea().width - where.getWidth() - keys.getWidth())));
+		org.dbgl.gui.controls.ColumnWidths.rememberTable(table_, "commandsearch");
 
 		search_.addListener(SWT.Modify, e -> fill());
 		search_.addListener(SWT.KeyDown, e -> {

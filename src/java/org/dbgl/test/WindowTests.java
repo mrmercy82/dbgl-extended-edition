@@ -271,13 +271,27 @@ public final class WindowTests {
 						ofGame.getId() + "=game.vhd", ofSecond.getId() + "=second.vhd", copy.getId() + "=game.vhd", "-=orphan.vhd")));
 		check("only the Windows starts it itself", linked.stream().filter(Win9xSetup.Linked::windows).count() == 1);
 		Integer[] chosen = new Integer[1];
+		int[][] widths = new int[1][];
+		String sum = "ab".repeat(32);
+		Files.writeString(new File(windows, Win9xSetup.CHECKSUM).toPath(), sum + " *base.vhd\n");
+		Win9xStart.noteWindows(game, base);
+		Files.writeString(new File(windows, Win9xSetup.CHECKSUM).toPath(), "cd".repeat(32) + " *base.vhd\n");
+		Win9xStart.noteWindows(second, base);
+		Files.writeString(new File(windows, Win9xSetup.CHECKSUM).toPath(), sum + " *base.vhd\n");
 		window("linked profiles", parent, () -> chosen[0] = new org.dbgl.gui.dialog.Win9xLinkedDialog(parent, base, linked, ofGame.getId()).open(), shell -> {
 			List<Control> controls = new ArrayList<>();
 			all(shell, controls);
 			org.eclipse.swt.widgets.Table t = (org.eclipse.swt.widgets.Table)controls.stream().filter(c -> c instanceof org.eclipse.swt.widgets.Table).findFirst().orElseThrow();
 			Button show = (Button)controls.stream().filter(c -> (c instanceof Button b) && b.getText().equals(text("dialog.win9xlinked.show"))).findFirst().orElseThrow();
 			check("the profile it was opened from is marked", t.getSelectionCount() == 1 && t.getSelection()[0].getText(0).equals(String.valueOf(ofGame.getId())));
-			check("a disabled one is told", java.util.Arrays.stream(t.getItems()).anyMatch(i -> i.getText(4).endsWith("second.vhd") && i.getText(2).contains(text("dialog.win9xlinked.disabled"))));
+			check("a disabled one is told", java.util.Arrays.stream(t.getItems()).anyMatch(i -> i.getText(5).endsWith("second.vhd") && i.getText(2).contains(text("dialog.win9xlinked.disabled"))));
+			check("a game made on a Windows since changed is marked, the other one is not", java.util.Arrays.stream(t.getItems())
+					.filter(i -> !i.getText(5).endsWith("base.vhd") && !i.getText(5).endsWith("orphan.vhd"))
+					.allMatch(i -> i.getText(3).equals(text(i.getText(5).endsWith("second.vhd") ? "dialog.win9xlinked.usable.no": "dialog.win9xlinked.usable.yes"))));
+			check("and what to do is said", texts(shell).stream().anyMatch(s -> s.startsWith(text("dialog.win9xlinked.broken").substring(0, 20))));
+			// one column made wider by the user, the others left as they are
+			widths[0] = java.util.stream.IntStream.range(0, t.getColumnCount()).map(i -> t.getColumn(i).getWidth()).toArray();
+			t.getColumn(1).setWidth(widths[0][1] + 77);
 			t.setSelection(4);
 			t.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
 			check("a file without a profile cannot be gone to", !show.isEnabled());
@@ -285,6 +299,20 @@ public final class WindowTests {
 			t.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
 			show.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
 		});
+		window("linked profiles again", parent, () -> new org.dbgl.gui.dialog.Win9xLinkedDialog(parent, base, linked, ofGame.getId()).open(), shell -> {
+			List<Control> controls = new ArrayList<>();
+			all(shell, controls);
+			org.eclipse.swt.widgets.Table t = (org.eclipse.swt.widgets.Table)controls.stream().filter(c -> c instanceof org.eclipse.swt.widgets.Table).findFirst().orElseThrow();
+			int[] now2 = java.util.stream.IntStream.range(0, t.getColumnCount()).map(i -> t.getColumn(i).getWidth()).toArray(), expected = widths[0].clone();
+			expected[1] += 77;
+			check("the columns are as wide as they were left: " + java.util.Arrays.toString(now2), java.util.Arrays.equals(expected, now2));
+			org.dbgl.gui.controls.ColumnWidths.set(t.getColumn(1), 60);
+			org.dbgl.gui.controls.ColumnWidths.set(t.getColumn(2), 60);
+			check("a window that fits its columns leaves that of the user alone", (t.getColumn(1).getWidth() == expected[1]) && (t.getColumn(2).getWidth() == 60));
+			t.getColumn(1).setWidth(widths[0][1]);
+		});
+		String keptWidths = SettingsService.getInstance().getValue("gui", "win9xlinkeddialog_0_columns6");
+		check("only a column the user changed is kept: " + keptWidths, "0 0 0 0 0 0".equals(keptWidths));
 		check("the profile chosen there is told", Integer.valueOf(ofWindows.getId()).equals(chosen[0]));
 		java.util.Map<org.dbgl.util.Win9xEquipment.What, String> has = new java.util.LinkedHashMap<>();
 		for (org.dbgl.util.Win9xEquipment.What what: org.dbgl.util.Win9xEquipment.What.values())

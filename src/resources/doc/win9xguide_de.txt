@@ -148,8 +148,9 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
     das gemeinsame Windows. Vorher Windows herunterfahren.
   - "Windows-95/98-Optionen", "Verknüpfte Profile...", am Windows und an
     jedem Spiel: zeigt das Windows, alle Spiele darauf und
-    Festplattendateien, zu denen es kein Profil gibt. Ein Doppelklick
-    springt zum Profil.
+    Festplattendateien, zu denen es kein Profil gibt. Die Spalte "Nutzbar"
+    sagt, ob ein Spiel noch zum Windows passt oder ob dieses inzwischen
+    verändert wurde. Ein Doppelklick springt zum Profil.
   - Am Profil des Windows selbst: Kontextmenü, "Windows-95/98-Optionen" mit
     "Spiel hinzufügen..." und "Windows prüfen...".
   - Das Windows selbst ändern: sein Profil starten, "Entsperren und starten".

@@ -183,6 +183,7 @@ public final class SavegamesPanel {
 			new TableColumn(table, SWT.LEFT).setText((key == null) || key.isEmpty() ? "": text.get(key));
 		table.getColumn(0).setResizable(false);
 		AlignedColumns.install(table, ALIGNED);
+		ColumnWidths.rememberTable(table, "savegamespanel");
 		tableData.widthHint = 400; // alpha 52: room for the wider buttons next to it
 		Composite buttons = new Composite(group, SWT.NONE);
 		buttons.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, false, false));

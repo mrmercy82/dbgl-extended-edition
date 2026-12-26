@@ -74,6 +74,8 @@ public final class Win9xStart {
 	public static final String DOS_BAT = "DBGLDOS.BAT";
 	/** in the notes of a game: the shortcut to start, as Windows names it ("C:\WINDOWS\...\Game.lnk"); empty: none */
 	static final String AUTOSTART = "autostart";
+	/** alpha 59: in the notes of a game: the checksum of the Windows it was made on, and when that was written to last */
+	private static final String WINDOWS = "windows", WINDOWS_TIME = "windowstime";
 
 	private Win9xStart() {
 	}
@@ -128,6 +130,24 @@ public final class Win9xStart {
 	/** the choice of what to start forgotten: DBGL asks again (the game was reset: nothing of it is in its Windows any more) */
 	public static void forgetAutostart(File game) throws IOException {
 		setProperty(game, AUTOSTART, null);
+	}
+
+	/** alpha 59: the Windows as it is now is the one the file of this game fits */
+	public static void noteWindows(File game, File base) throws IOException {
+		setProperty(game, WINDOWS, Win9xSetup.notedChecksum(base));
+		setProperty(game, WINDOWS_TIME, String.valueOf(base.lastModified()));
+	}
+
+	static String windowsOf(File game) {
+		return notes(game).getProperty(WINDOWS);
+	}
+
+	static long windowsTimeOf(File game) {
+		try {
+			return Long.parseLong(notes(game).getProperty(WINDOWS_TIME, "0").strip());
+		} catch (NumberFormatException e) {
+			return 0;
+		}
 	}
 
 	private static void setProperty(File game, String key, String link) throws IOException {

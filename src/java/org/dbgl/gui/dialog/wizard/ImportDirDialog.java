@@ -311,6 +311,7 @@ public class ImportDirDialog extends JobWizardDialog<Object> {
 
 	private void addColumn(String title, int colIndex, Listener sortListener) {
 		String width = "importdir_column_" + (colIndex + 1) + "width";
+		org.dbgl.gui.controls.ColumnWidths.leaveAlone(table_); // (keeps them itself)
 		TableColumn column = createTableColumn(table_, settings_.getIntValue("gui", width), title);
 		column.addControlListener(new ControlAdapter() {
 			@Override

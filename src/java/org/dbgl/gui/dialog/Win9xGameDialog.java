@@ -375,6 +375,11 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 				update();
 				return;
 			}
+			try {
+				org.dbgl.util.Win9xStart.noteWindows(file, base); // alpha 59: which Windows it fits
+			} catch (IOException e) {
+				// told by the times then
+			}
 			profile(file, dv);
 		});
 	}

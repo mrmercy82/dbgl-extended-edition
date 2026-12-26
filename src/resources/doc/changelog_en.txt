@@ -16,8 +16,9 @@ New
   CD drive E:.
 - Windows 95/98: "Linked profiles..." in its options shows which games are built
   on a Windows, for a game its Windows, with size and path, and files without a
-  profile. A double click goes there. The guide has tips for turbo, DirectX and
-  MIDI.
+  profile. The column "Usable" shows whether a game still fits its Windows or
+  whether that was changed in the meantime. A double click goes there. The
+  guide has tips for turbo, DirectX and MIDI.
 - Disabling profiles: with this in the context menu a profile is gone from all
   tabs, the random game, the TV mode and the check of all profiles; nothing is
   deleted. The window "Profiles > Disabled profiles..." lists them with date and
@@ -28,10 +29,16 @@ New
   package they get a folder of their own; the profile itself stays unchanged.
   What is outside of the game folder (e.g. a CD image) is not in the package;
   the export names it.
+- All windows with lists now remember changed column widths, not only the main
+  window.
+- Symbols of their own in the menu "Windows 3.x/9x integration" and for the
+  Windows options in the context menu.
 - Update with one click: DBGL can now check whether a new version was signed
   by the maintainer. This takes effect once his public key is in the program.
 
 Fixed
+- Unlocking a Windows 95/98: the question names the games concerned by their
+  titles, also those of disabled profiles.
 - Tabs above the profile list: after a change to "With problems", "Without
   pictures" or a filter of your own and back, the profile was no longer
   chosen.

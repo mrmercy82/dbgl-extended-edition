@@ -69,7 +69,11 @@ public abstract class SizeControlledDialog<T> extends BaseDialog<T> {
 			shell_.setSize(width < 200 ? 800: width, height < 150 ? 600: height);
 		}
 
-		shell_.addListener(SWT.Show, e -> shownAt_ = System.currentTimeMillis());
+		shell_.addListener(SWT.Show, e -> {
+			shownAt_ = System.currentTimeMillis();
+			if (!isMain()) // alpha 59: the columns as wide as the user left them (the main window sees to its own)
+				org.dbgl.gui.controls.ColumnWidths.remember(shell_, prefix_);
+		});
 		shell_.addControlListener(new ControlAdapter() {
 			@Override
 			public void controlMoved(ControlEvent event) {

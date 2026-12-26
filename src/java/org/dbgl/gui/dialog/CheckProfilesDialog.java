@@ -198,7 +198,7 @@ public class CheckProfilesDialog extends SizeControlledButtonDialog<Boolean> {
 		tree_.addListener(SWT.Resize, e -> { // the messages get the room the solutions do not need
 			int rest = tree_.getClientArea().width - solution.getWidth();
 			if (rest > 200)
-				problem.setWidth(rest);
+				org.dbgl.gui.controls.ColumnWidths.set(problem, rest);
 		});
 		// alpha 54 (TEST5, as asked): a message in one line as before; with the mouse over it the whole of it as a tooltip, wrapped
 		// (the box below still has it too)

@@ -2987,16 +2987,16 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		// games), the collections and programs, and the files of DBGL
 		Menu imports = createMenu(profilesMenu, "dialog.main.menu.importsub", ImageService.IMG_IMPORT);
 		// alpha 58: what there is to add or set up for Windows 3.x and 95/98, below "Import" (was in it): the games first
-		Menu windows = createMenu(profilesMenu, "dialog.main.menu.windowssub", ImageService.IMG_SETUP);
+		Menu windows = createMenu(profilesMenu, "dialog.main.menu.windowssub", ImageService.IMG_WINDOWS);
 		// alpha 55 (W3-1): a game of Windows 3.x with a Windows shared by many games (an overlay per profile)
-		MenuItem_.on(windows).key("dialog.main.menu.win3shared").image(ImageService.IMG_NEW).listen(new SelectionAdapter() {
+		MenuItem_.on(windows).key("dialog.main.menu.win3shared").image(ImageService.IMG_WIN3GAME).listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
 				doAddWin3SharedGame();
 			}
 		}).build();
 		// alpha 58: a game on such a Windows, with a hard disk file of its own that holds only its differences
-		MenuItem_.on(windows).key("dialog.main.menu.win9xgame").image(ImageService.IMG_NEW).listen(new SelectionAdapter() {
+		MenuItem_.on(windows).key("dialog.main.menu.win9xgame").image(ImageService.IMG_WIN9XGAME).listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
 				addWin9xGame(null);
@@ -3004,7 +3004,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		}).build();
 		MenuItem_.on(windows).build();
 		// alpha 57: a new Windows 3.x from the disks of the user, its setup without a question
-		MenuItem_.on(windows).key("dialog.main.menu.win3setup").image(ImageService.IMG_NEW).listen(new SelectionAdapter() {
+		MenuItem_.on(windows).key("dialog.main.menu.win3setup").image(ImageService.IMG_WIN3SETUP).listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
 				Profile profile = new Win3SetupDialog(shell_, dbversionsList_).open();
@@ -3013,7 +3013,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			}
 		}).build();
 		// alpha 58: a new Windows 95/98 from the CD of the user, on a hard disk image of its own (DOSBox-X only)
-		MenuItem_.on(windows).key("dialog.main.menu.win9xsetup").image(ImageService.IMG_NEW).listen(new SelectionAdapter() {
+		MenuItem_.on(windows).key("dialog.main.menu.win9xsetup").image(ImageService.IMG_WIN9XSETUP).listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
 				if (dbversionsList_.stream().noneMatch(org.dbgl.util.Win9xSetup::isDosboxX)) {
@@ -3386,14 +3386,14 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			}
 		}).build();
 		// alpha 57: how to set up a new Windows 3.x, step by step (doc/win3guide_de.txt, _en.txt)
-		MenuItem_.on(helpMenu).key("dialog.main.menu.win3guide").image(ImageService.IMG_WHATSNEW).listen(new SelectionAdapter() {
+		MenuItem_.on(helpMenu).key("dialog.main.menu.win3guide").image(ImageService.IMG_WIN3).listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
 				showDocument("win3guide", "dialog.main.menu.win3guide");
 			}
 		}).build();
 		// alpha 58: the same for Windows 95/98 and the games on it (doc/win9xguide_de.txt, _en.txt)
-		MenuItem_.on(helpMenu).key("dialog.main.menu.win9xguide").image(ImageService.IMG_WHATSNEW).listen(new SelectionAdapter() {
+		MenuItem_.on(helpMenu).key("dialog.main.menu.win9xguide").image(ImageService.IMG_WIN9X).listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
 				showDocument("win9xguide", "dialog.main.menu.win9xguide");
@@ -3992,16 +3992,10 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 					java.io.File win9xBase = win9xGame(prof) == null ? win9xBaseOf(prof): null;
 					if (win9xBase != null) { // alpha 58: the profile of a Windows 95/98 itself: a game onto it, its checksum
 						Menu baseMenu = new Menu(menu);
-						MenuItem_.on(baseMenu).key("dialog.win9xbase.addgame").image(ImageService.IMG_NEW).listen(new SelectionAdapter() {
+						MenuItem_.on(baseMenu).key("dialog.win9xbase.addgame").image(ImageService.IMG_WIN9XGAME).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
 								addWin9xGame(win9xBase);
-							}
-						}).build();
-						MenuItem_.on(baseMenu).txt(text_.get("dialog.win9xinfo.title") + "...").image(ImageService.IMG_COMPUTER).listen(new SelectionAdapter() { // alpha 59
-							@Override
-							public void widgetSelected(SelectionEvent evnt) {
-								showWin9xEquipment(win9xBase, prof);
 							}
 						}).build();
 						MenuItem_.on(baseMenu).txt(text_.get("dialog.win9xlinked.title") + "...").image(ImageService.IMG_LINKED).listen(new SelectionAdapter() { // alpha 59
@@ -4010,13 +4004,19 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 								showWin9xLinked(win9xBase, prof);
 							}
 						}).build();
+						MenuItem_.on(baseMenu).txt(text_.get("dialog.win9xinfo.title") + "...").image(ImageService.IMG_COMPUTER).listen(new SelectionAdapter() { // alpha 59
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								showWin9xEquipment(win9xBase, prof);
+							}
+						}).build();
 						MenuItem_.on(baseMenu).txt(win9xLabel("dialog.main.profile.win9xverify")).image(ImageService.IMG_CHECKPROFILES).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
 								verifyWin9x(win9xBase);
 							}
 						}).build();
-						windowsMenus.add(new Object[] {text_.get("dialog.main.profile.win9xoptions"), baseMenu});
+						windowsMenus.add(new Object[] {text_.get("dialog.main.profile.win9xoptions"), baseMenu, ImageService.IMG_WIN9X});
 					}
 					if (startsWin3(profileTable_.getSelectionIndex())) { // alpha 58: what there is for a Windows 3.x, in one place
 						Menu win3Menu = new Menu(menu);
@@ -4032,7 +4032,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 								doWin3Drivers();
 							}
 						}).build();
-						windowsMenus.add(new Object[] {text_.get("dialog.main.profile.win3options"), win3Menu});
+						windowsMenus.add(new Object[] {text_.get("dialog.main.profile.win3options"), win3Menu, ImageService.IMG_WIN3});
 					}
 					java.io.File win9xGame = win9xGame(prof);
 					if (win9xGame != null) { // alpha 58: its Windows without the game, and which program DBGL starts in it
@@ -4057,16 +4057,16 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 								org.dbgl.util.DiskUsage.forget(prof.getId()); // its size is another one now
 							}
 						}).build();
-						MenuItem_.on(win9xMenu).txt(text_.get("dialog.win9xinfo.title") + "...").image(ImageService.IMG_COMPUTER).listen(new SelectionAdapter() { // alpha 59
-							@Override
-							public void widgetSelected(SelectionEvent evnt) {
-								showWin9xEquipment(win9xGame, prof);
-							}
-						}).build();
 						MenuItem_.on(win9xMenu).txt(text_.get("dialog.win9xlinked.title") + "...").image(ImageService.IMG_LINKED).listen(new SelectionAdapter() { // alpha 59
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
 								showWin9xLinked(new java.io.File(win9xGame.getParentFile(), org.dbgl.util.Win9xSetup.BASE), prof);
+							}
+						}).build();
+						MenuItem_.on(win9xMenu).txt(text_.get("dialog.win9xinfo.title") + "...").image(ImageService.IMG_COMPUTER).listen(new SelectionAdapter() { // alpha 59
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								showWin9xEquipment(win9xGame, prof);
 							}
 						}).build();
 						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xverify")).image(ImageService.IMG_CHECKPROFILES).listen(new SelectionAdapter() {
@@ -4081,7 +4081,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 								resetWin9xGame(prof, win9xGame);
 							}
 						}).build();
-						windowsMenus.add(new Object[] {text_.get("dialog.main.profile.win9xoptions"), win9xMenu});
+						windowsMenus.add(new Object[] {text_.get("dialog.main.profile.win9xoptions"), win9xMenu, ImageService.IMG_WIN9X});
 						MenuItem_.on(menu).pos(0).key("dialog.main.profile.setup").image(ImageService.IMG_SETUP).listen(setupProfAdapter).build();
 					}
 					if (prof.hasSetup()) {
@@ -4098,7 +4098,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 						boolean lineBelow = (at < menu.getItemCount()) && ((menu.getItem(at).getStyle() & SWT.SEPARATOR) != 0);
 						windowsItems.add(MenuItem_.on(menu).pos(at++).build());
 						for (Object[] w: windowsMenus) {
-							MenuItem it = MenuItem_.on(menu).pos(at++).txt((String)w[0]).image(ImageService.IMG_SETUP).build();
+							MenuItem it = MenuItem_.on(menu).pos(at++).txt((String)w[0]).image((String)w[2]).build();
 							it.setMenu((Menu)w[1]);
 							windowsItems.add(it);
 						}
@@ -7510,8 +7510,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		java.io.File base = org.dbgl.util.Win9xSetup.baseOf(prof);
 		if ((base == null) || !org.dbgl.util.Win9xSetup.isFrozen(base))
 			return true;
-		List<java.io.File> games = org.dbgl.util.Win9xSetup.games(base);
-		String names = games.isEmpty() ? "-": games.stream().map(java.io.File::getName).collect(java.util.stream.Collectors.joining(", "));
+		List<String> games = win9xGamesOn(base);
+		String names = games.isEmpty() ? "-": "\n\n" + String.join("\n", games);
 		int choice = Mess_.on(shell_).key("dialog.win9xbase.locked", new Object[] {prof.getTitle(), names}).choose(prof.getTitle(), text_.get("dialog.win9xbase.addgame"),
 			text_.get("dialog.win9xbase.unlock"), text_.get("button.cancel"));
 		if (choice == SWT.YES) {
@@ -7520,7 +7520,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		}
 		if (choice != SWT.NO)
 			return false;
-		if (!games.isEmpty() && !Mess_.on(shell_).key("dialog.win9xbase.unlockconfirm", new Object[] {prof.getTitle(), String.join("\n", games.stream().map(java.io.File::getName).toList())}).confirm())
+		if (!games.isEmpty() && !Mess_.on(shell_).key("dialog.win9xbase.unlockconfirm", new Object[] {prof.getTitle(), String.join("\n", games)}).confirm())
 			return false;
 		try {
 			org.dbgl.util.Win9xSetup.unlock(base);
@@ -7528,6 +7528,18 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		} catch (IOException e) {
 			Mess_.on(shell_).exception(e).warning();
 			return false;
+		}
+	}
+
+	/** alpha 59: the games built on a Windows, by the titles of their profiles, disabled ones among them; a file without a profile by its name */
+	private List<String> win9xGamesOn(java.io.File base) {
+		try {
+			return org.dbgl.util.Win9xSetup.linked(base, new ProfileRepository().list("", null, dbversionsList_)).stream().filter(l -> !l.windows())
+					.map(l -> "- " + (l.profile() == null ? l.file().getName() + " (" + text_.get("dialog.win9xlinked.noprofile") + ")"
+							: l.profile().getTitle() + (l.profile().isDisabled() ? " (" + text_.get("dialog.win9xlinked.disabled") + ")": "")))
+					.toList();
+		} catch (SQLException | RuntimeException e) {
+			return org.dbgl.util.Win9xSetup.games(base).stream().map(f -> "- " + f.getName()).toList(); // by their files then
 		}
 	}
 

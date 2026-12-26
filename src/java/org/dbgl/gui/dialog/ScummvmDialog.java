@@ -341,6 +341,7 @@ public final class ScummvmDialog {
 		Rectangle area = parent.getMonitor().getClientArea(), p = parent.getBounds();
 		Point size = dlg.getSize();
 		dlg.setLocation(Math.max(area.x, p.x + (p.width - size.x) / 2), Math.max(area.y, p.y + (p.height - size.y) / 2));
+		org.dbgl.gui.controls.ColumnWidths.remember(dlg, "scummvm");
 		dlg.open();
 		while (!dlg.isDisposed())
 			if (!display.readAndDispatch())

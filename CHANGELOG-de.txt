@@ -16,7 +16,9 @@ Neu
   bekommen ein leeres CD-Laufwerk E:.
 - Windows 95/98: "Windows-95/98-Optionen > Verknüpfte Profile..." zeigt am
   Windows, welche Spiele darauf aufbauen, und an einem Spiel sein Windows,
-  mit Größe und Pfad, dazu Dateien ohne Profil. Ein Doppelklick springt hin.
+  mit Größe und Pfad, dazu Dateien ohne Profil. Die Spalte "Nutzbar" zeigt,
+  ob ein Spiel noch zu seinem Windows passt oder ob dieses inzwischen
+  verändert wurde. Ein Doppelklick springt hin.
   Die Anleitung hat Tipps zu Turbo, DirectX und MIDI.
 - Profile deaktivieren: Im Kontextmenü verschwindet ein Profil damit aus allen
   Reitern, dem Zufallsspiel, dem TV-Modus und der Prüfung aller Profile;
@@ -28,11 +30,17 @@ Neu
   liegen. Im Paket bekommen sie einen eigenen Ordner; das Profil selbst
   bleibt unverändert. Was außerhalb des Spielordners liegt (z. B. ein
   CD-Abbild), ist nicht im Paket, der Export nennt es.
+- Geänderte Spaltenbreiten merken sich jetzt alle Fenster mit Listen, nicht
+  nur das Hauptfenster.
+- Eigene Symbole im Menü "Windows-3.x/9x-Integration" und für die
+  Windows-Optionen im Kontextmenü.
 - Update mit einem Klick: DBGL kann jetzt prüfen, ob eine neue Version vom
   Betreuer signiert ist. Das wirkt, sobald sein öffentlicher Schlüssel im
   Programm steht.
 
 Behoben
+- Windows 95/98 entsperren: Die Rückfrage nennt die betroffenen Spiele mit
+  ihrem Titel, auch die von deaktivierten Profilen.
 - Reiter über der Profilliste: Nach einem Wechsel zu "Mit Problemen", "Ohne
   Bilder" oder einem eigenen Filter und zurück war das Profil nicht mehr
   ausgewählt.

@@ -340,7 +340,7 @@ public class ControllerDialog extends SizeControlledButtonDialog<Boolean> {
 				item.setText(keyLabel(k));
 				item.setData(k);
 			}
-		keys_.getColumn(0).pack();
+		org.dbgl.gui.controls.ColumnWidths.pack(keys_);
 		fillInputs();
 		baseButtons_.layout(true);
 		contents_.layout(true, true);
@@ -355,8 +355,7 @@ public class ControllerDialog extends SizeControlledButtonDialog<Boolean> {
 			item.setText(new String[] {inputLabel(input), key == null ? "": keyLabel(key)});
 			item.setData(input);
 		}
-		for (TableColumn c: inputs_.getColumns())
-			c.pack();
+		org.dbgl.gui.controls.ColumnWidths.pack(inputs_);
 		if (sel >= 0)
 			inputs_.setSelection(sel);
 	}

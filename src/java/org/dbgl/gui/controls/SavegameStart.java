@@ -151,6 +151,7 @@ public final class SavegameStart {
 		Point size = dlg.getSize();
 		dlg.setLocation(Math.max(area.x, pb.x + (pb.width - size.x) / 2), Math.max(area.y, pb.y + (pb.height - size.y) / 2));
 		start.setFocus();
+		ColumnWidths.remember(dlg, "savegamestart");
 		dlg.open();
 		while (!dlg.isDisposed())
 			if (!display.readAndDispatch())

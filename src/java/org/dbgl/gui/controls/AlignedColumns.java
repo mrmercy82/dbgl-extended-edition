@@ -62,9 +62,12 @@ public final class AlignedColumns {
 	public static void pack(Table table, Map<Integer, Integer> alignment) {
 		org.eclipse.swt.widgets.TableColumn[] columns = table.getColumns();
 		for (int i = 0; i < columns.length; i++) {
+			if (ColumnWidths.isKept(columns[i])) // alpha 59: as wide as the user made it
+				continue;
 			columns[i].pack();
 			if (alignment.containsKey(i))
 				columns[i].setWidth(columns[i].getWidth() + PADDING);
+			ColumnWidths.given(columns[i]);
 		}
 	}
 

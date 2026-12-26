@@ -11494,4 +11494,60 @@ public class Dbgl0102Tests {
 			org.apache.commons.io.FileUtils.deleteDirectory(tmp);
 		}
 	}
+
+	@Test
+	public void testWin9xGameStillFitsItsWindows() throws Exception {
+		File dir = Files.createTempDirectory("dbglfits").toFile();
+		try {
+			File base = new File(dir, org.dbgl.util.Win9xSetup.BASE), game = new File(dir, "game.vhd"), old = new File(dir, "old.vhd");
+			long now = System.currentTimeMillis() / 1000 * 1000, day = 86400000L;
+			Files.write(base.toPath(), vhdFooter(2, 0));
+			Files.write(game.toPath(), vhdFooter(4, now));
+			Files.write(old.toPath(), vhdFooter(4, now - 30 * day)); // made long ago, copied here now
+			assertTrue(base.setLastModified(now - 60 * day));
+			String sum = org.dbgl.util.Win9xSetup.freeze(base);
+			assertEquals(sum, org.dbgl.util.Win9xSetup.notedChecksum(base));
+			// nothing noted (an older DBGL): by the times
+			assertEquals(org.dbgl.util.Win9xSetup.Fit.YES, org.dbgl.util.Win9xSetup.fits(base, game));
+			assertEquals(org.dbgl.util.Win9xSetup.Fit.YES, org.dbgl.util.Win9xSetup.fits(base, old));
+			assertTrue(base.setWritable(true) && base.setLastModified(now - 30 * day + 3600000L));
+			assertEquals(org.dbgl.util.Win9xSetup.Fit.UNSURE, org.dbgl.util.Win9xSetup.fits(base, old)); // within the hours of the time zones
+			assertTrue(base.setLastModified(now - 10 * day));
+			assertEquals(org.dbgl.util.Win9xSetup.Fit.NO, org.dbgl.util.Win9xSetup.fits(base, old));
+			assertEquals(org.dbgl.util.Win9xSetup.Fit.YES, org.dbgl.util.Win9xSetup.fits(base, game));
+			// unlocking notes it with the games that fit; they do until the Windows is written to
+			org.dbgl.util.Win9xSetup.unlock(base);
+			assertNull(org.dbgl.util.Win9xSetup.notedChecksum(base));
+			assertEquals(org.dbgl.util.Win9xSetup.Fit.YES, org.dbgl.util.Win9xSetup.fits(base, game));
+			byte[] changed = Files.readAllBytes(base.toPath());
+			changed[7] = 1;
+			Files.write(base.toPath(), changed);
+			assertTrue(base.setLastModified(now));
+			assertEquals(org.dbgl.util.Win9xSetup.Fit.NO, org.dbgl.util.Win9xSetup.fits(base, game));
+			org.dbgl.util.Win9xSetup.freeze(base); // write-protected again: still another one
+			assertEquals(org.dbgl.util.Win9xSetup.Fit.NO, org.dbgl.util.Win9xSetup.fits(base, game));
+			// the old state back (from a backup), whatever its time: fits again
+			assertTrue(base.setWritable(true));
+			changed[7] = 0;
+			Files.write(base.toPath(), changed);
+			org.dbgl.util.Win9xSetup.freeze(base);
+			assertEquals(org.dbgl.util.Win9xSetup.Fit.YES, org.dbgl.util.Win9xSetup.fits(base, game));
+			// and a program to start noted or forgotten leaves it
+			org.dbgl.util.Win9xStart.forgetAutostart(game);
+			assertEquals(org.dbgl.util.Win9xSetup.Fit.YES, org.dbgl.util.Win9xSetup.fits(base, game));
+		} finally {
+			for (File f: dir.listFiles()) {
+				f.setWritable(true);
+				f.delete();
+			}
+			dir.delete();
+		}
+	}
+
+	private static byte[] vhdFooter(int type, long made) {
+		byte[] image = new byte[4096 + 512];
+		System.arraycopy("conectix".getBytes(StandardCharsets.US_ASCII), 0, image, 4096, 8);
+		java.nio.ByteBuffer.wrap(image).putInt(4096 + 60, type).putInt(4096 + 24, made == 0 ? 0: (int)(made / 1000 - 946684800L));
+		return image;
+	}
 }

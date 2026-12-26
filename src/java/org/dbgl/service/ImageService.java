@@ -68,6 +68,9 @@ public class ImageService {
 	public static final String IMG_ZOOM = "zoom.png";
 	public static final String IMG_DISABLE = "disable.png", IMG_ENABLE = "enable.png", IMG_LINKED = "linked.png", IMG_COMPUTER = "computer.png", IMG_EXPORT = "export.png",
 			IMG_EXCHANGE = "exchange.png"; // alpha 59
+	/** alpha 59: for what concerns Windows 3.x and 95/98; drawings of our own, not the marks of Windows */
+	public static final String IMG_WINDOWS = "windows.png", IMG_WIN3 = "win3.png", IMG_WIN9X = "win9x.png", IMG_WIN3GAME = "win3game.png", IMG_WIN9XGAME = "win9xgame.png",
+			IMG_WIN3SETUP = "win3setup.png", IMG_WIN9XSETUP = "win9xsetup.png";
 	public static final String IMG_NEW = "new.png";
 	public static final String IMG_EDIT = "edit.png";
 	public static final String IMG_DUPLICATE = "duplicate.png";

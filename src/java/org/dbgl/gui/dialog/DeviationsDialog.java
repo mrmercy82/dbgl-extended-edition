@@ -133,8 +133,7 @@ public class DeviationsDialog extends SizeControlledButtonDialog<Boolean> {
 			item.setText(text_.get("dialog.differences.none"));
 			item.setGrayed(true);
 		}
-		for (TableColumn col: table_.getColumns())
-			col.pack();
+		org.dbgl.gui.controls.ColumnWidths.pack(table_);
 		updateButton();
 	}
 

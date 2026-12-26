@@ -295,9 +295,10 @@ public final class StickReturnPreview {
 		// the sizes at the right edge, the text takes the rest: nothing to scroll sideways
 		sizeColumn.pack();
 		sizeColumn.setWidth(Math.max(sizeColumn.getWidth() + 16, 90));
+		ColumnWidths.rememberTable(table, "stickreturn");
 		Runnable fit = () -> {
 			if (!table.isDisposed())
-				column.setWidth(Math.max(200, table.getClientArea().width - sizeColumn.getWidth()));
+				ColumnWidths.set(column, Math.max(200, table.getClientArea().width - sizeColumn.getWidth()));
 		};
 		table.addListener(SWT.Resize, e -> fit.run());
 		long wholeSize = whole;

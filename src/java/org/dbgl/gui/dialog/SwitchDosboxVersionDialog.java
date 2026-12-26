@@ -759,8 +759,7 @@ public class SwitchDosboxVersionDialog extends SizeControlledButtonDialog<Boolea
 		colorReport();
 		reportShown();
 		if (preview) {
-			for (TableColumn col: choices_.getColumns())
-				col.pack();
+			org.dbgl.gui.controls.ColumnWidths.pack(choices_);
 		} else {
 			choices_.removeAll();
 			keep_.clear();

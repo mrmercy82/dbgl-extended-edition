@@ -212,7 +212,7 @@ public class Win9xFilesDialog extends SizeControlledButtonDialog<Boolean> {
 		fill();
 		target_.addModifyListener(e -> {
 			states(tree_.getItems());
-			tree_.getColumn(3).pack();
+			org.dbgl.gui.controls.ColumnWidths.pack(tree_, 3);
 		});
 
 		createOkCancelButtons(new SelectionAdapter() {

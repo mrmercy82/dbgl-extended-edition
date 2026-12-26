@@ -113,6 +113,7 @@ public final class SavestatesList {
 		notice.setVisible(false);
 		new Label(composite, SWT.NONE).setLayoutData(new GridData(0, 0)); // below the buttons
 
+		ColumnWidths.rememberTable(table, "savestateslist");
 		boolean[] locked = {false};
 		Runnable fill = () -> {
 			if (table.isDisposed())
@@ -140,8 +141,7 @@ public final class SavestatesList {
 				TableItem item = new TableItem(table, SWT.NONE);
 				item.setText(text.get("dialog.template.savestates.none"));
 			}
-			for (TableColumn c: table.getColumns())
-				c.pack();
+			ColumnWidths.pack(table);
 			delete.setEnabled(false);
 			if (changed)
 				composite.getParent().layout(true, true);

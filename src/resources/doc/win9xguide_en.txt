@@ -139,7 +139,9 @@ Windows CD as an image and your own product key.
     shared Windows is shown next to it. Shut Windows down before.
   - "Windows 95/98 options", "Linked profiles...", at the Windows and at
     each game: shows the Windows, all games on it, and hard disk files
-    without a profile. A double click goes to the profile.
+    without a profile. The column "Usable" tells whether a game still fits
+    the Windows or whether that was changed in the meantime. A double click
+    goes to the profile.
   - At the profile of the Windows itself: context menu, "Windows 95/98
     options" with "Add a game..." and "Check the Windows...".
   - Changing the Windows itself: start its profile, "Unlock and start".
