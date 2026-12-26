@@ -8,6 +8,10 @@ Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellco
 --------------------------
 
 Neu
+- Windows 95/98: "Windows-95/98-Optionen > Verknüpfte Profile..." zeigt am
+  Windows, welche Spiele darauf aufbauen, und an einem Spiel sein Windows,
+  dazu Festplattendateien ohne Profil. Ein Doppelklick springt zum Profil.
+  Die Anleitung hat Tipps zu Turbo, DirectX und MIDI.
 - Profile deaktivieren: Im Kontextmenü verschwindet ein Profil damit aus allen
   Reitern, dem Zufallsspiel, dem TV-Modus und der Prüfung aller Profile;
   gelöscht wird nichts. Das Fenster "Profile > Deaktivierte Profile..." listet

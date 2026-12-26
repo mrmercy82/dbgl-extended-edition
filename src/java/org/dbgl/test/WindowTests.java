@@ -258,6 +258,39 @@ public final class WindowTests {
 					check("the mapper file is greyed out and not ticked", !b.getEnabled() && !b.getSelection());
 		});
 
+		System.out.println("2a linked profiles");
+		File orphan = new File(windows, "orphan.vhd");
+		vhd(orphan, 4);
+		Profile ofWindows = profile(x, "Z the Windows itself", base, null), elsewhere = profile(x, "Elsewhere", above, null);
+		new ProfileRepository().setDisabled(List.of(ofSecond), true);
+		List<Win9xSetup.Linked> linked = Win9xSetup.linked(base, now.get());
+		check("the Windows first, its games by title, a file without a profile last: " + linked.stream().map(l -> (l.profile() == null ? "-": l.profile().getTitle()) + "=" + l.file().getName()).toList(),
+			linked.stream().map(l -> (l.profile() == null ? "-": String.valueOf(l.profile().getId())) + "=" + l.file().getName()).toList().equals(List.of(ofWindows.getId() + "=base.vhd",
+				ofGame.getId() + "=game.vhd", copy.getId() + "=game.vhd", ofSecond.getId() + "=second.vhd", "-=orphan.vhd"))
+					|| linked.stream().map(l -> (l.profile() == null ? "-": String.valueOf(l.profile().getId())) + "=" + l.file().getName()).toList().equals(List.of(ofWindows.getId() + "=base.vhd",
+						ofGame.getId() + "=game.vhd", ofSecond.getId() + "=second.vhd", copy.getId() + "=game.vhd", "-=orphan.vhd")));
+		check("only the Windows starts it itself", linked.stream().filter(Win9xSetup.Linked::windows).count() == 1);
+		Integer[] chosen = new Integer[1];
+		window("linked profiles", parent, () -> chosen[0] = new org.dbgl.gui.dialog.Win9xLinkedDialog(parent, base, linked, ofGame.getId()).open(), shell -> {
+			List<Control> controls = new ArrayList<>();
+			all(shell, controls);
+			org.eclipse.swt.widgets.Table t = (org.eclipse.swt.widgets.Table)controls.stream().filter(c -> c instanceof org.eclipse.swt.widgets.Table).findFirst().orElseThrow();
+			Button show = (Button)controls.stream().filter(c -> (c instanceof Button b) && b.getText().equals(text("dialog.win9xlinked.show"))).findFirst().orElseThrow();
+			check("the profile it was opened from is marked", t.getSelectionCount() == 1 && t.getSelection()[0].getText(0).equals(String.valueOf(ofGame.getId())));
+			check("a disabled one is told", java.util.Arrays.stream(t.getItems()).anyMatch(i -> i.getText(3).equals("second.vhd") && i.getText(2).contains(text("dialog.win9xlinked.disabled"))));
+			t.setSelection(4);
+			t.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+			check("a file without a profile cannot be gone to", !show.isEnabled());
+			t.setSelection(0);
+			t.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+			show.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+		});
+		check("the profile chosen there is told", Integer.valueOf(ofWindows.getId()).equals(chosen[0]));
+		new ProfileRepository().setDisabled(List.of(ofSecond), false);
+		new ProfileRepository().remove(ofWindows, false, false, false);
+		new ProfileRepository().remove(elsewhere, false, false, false);
+		Files.delete(orphan.toPath());
+
 		System.out.println("3 set up Windows 95/98");
 		File cd = new File(here.getParentFile(), "cd"), setup = new File(cd, "WIN98");
 		Files.createDirectories(setup.toPath());

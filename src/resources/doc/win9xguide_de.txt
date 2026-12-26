@@ -45,6 +45,9 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
     (Windows-Setup starten) wählen.
   - Die Einrichtung von Windows dauert etwa 30 bis 60 Minuten. Windows
     startet dabei mehrmals neu; DBGL wechselt von selbst zur Festplatte.
+    Während Windows kopiert, geht es mit dem Turbo von DOSBox-X schneller
+    (Menü "CPU", "Turbo"). Eine Taste beendet ihn; mit ihm gelingen
+    Doppelklicks kaum, deshalb nicht dauerhaft einschalten.
   - Schließt sich DOSBox-X zwischendurch: "Einrichtung fortsetzen".
   - Wenn der Desktop von Windows da ist: einmal die Diskette A: öffnen
     (Arbeitsplatz, 3,5-Diskette A:) und dort DBGLSET doppelklicken. Das
@@ -52,7 +55,11 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
     später in jedem Spiel auf diesem Windows das Spiel von selbst startet.
   - Ist Windows fertig und heruntergefahren: "Windows ist eingerichtet".
   - Treiber und Einstellungen, die alle Spiele haben sollen, jetzt in
-    diesem Windows vornehmen (über sein Profil starten).
+    diesem Windows vornehmen (über sein Profil starten), bevor das erste
+    Spiel dazukommt. Sinnvoll ist DirectX 9.0c. Wer in DOSBox-X MIDI
+    eingerichtet hat: Systemsteuerung, Multimedia, MIDI, "SB16 MIDI Out
+    [330]". QuickTime, WinG oder Visual C++ gehören dagegen in das Spiel,
+    das sie braucht.
 
 
 3. EIN SPIEL HINZUFÜGEN
@@ -131,6 +138,10 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
   - "Windows 95/98", "Spiel zurücksetzen...": legt die Festplattendatei des
     Spiels neu an. Installation und Savegames gehen verloren, das Profil
     bleibt.
+  - "Windows-95/98-Optionen", "Verknüpfte Profile...", am Windows und an
+    jedem Spiel: zeigt das Windows, alle Spiele darauf und
+    Festplattendateien, zu denen es kein Profil gibt. Ein Doppelklick
+    springt zum Profil.
   - Am Profil des Windows selbst: Kontextmenü, "Windows-95/98-Optionen" mit
     "Spiel hinzufügen..." und "Windows prüfen...".
   - Das Windows selbst ändern: sein Profil starten, "Entsperren und starten".

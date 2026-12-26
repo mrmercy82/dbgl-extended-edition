@@ -1008,6 +1008,49 @@ public final class Win9xSetup {
 		}
 	}
 
+	/** alpha 59: a profile on a Windows (or the one of the Windows itself) and its hard disk file; profile null: no profile uses the file */
+	public record Linked(org.dbgl.model.aggregate.Profile profile, File file, boolean windows) {
+	}
+
+	/**
+	 * alpha 59: the profiles that belong to a Windows: first those that start it itself, then those of its games, by title; last
+	 * the hard disk files of games in its folder no profile uses (any more)
+	 */
+	public static List<Linked> linked(File base, java.util.Collection<org.dbgl.model.aggregate.Profile> profiles) {
+		File windows = canonical(base);
+		List<Linked> result = new java.util.ArrayList<>();
+		java.util.Set<File> used = new java.util.HashSet<>();
+		for (org.dbgl.model.aggregate.Profile p: profiles) {
+			if (!namesVhd(p)) // without reading and combining the settings of each of maybe thousands of profiles
+				continue;
+			File c = driveC(p);
+			if (c == null)
+				continue;
+			File file = canonical(c);
+			if (file.equals(windows))
+				result.add(new Linked(p, file, true));
+			else if (windows.getParentFile().equals(file.getParentFile()) && isDiffVhd(file))
+				result.add(new Linked(p, file, false));
+			else
+				continue;
+			used.add(file);
+		}
+		result.sort(java.util.Comparator.comparing((Linked l) -> !l.windows()).thenComparing(l -> l.profile().getTitle(), String.CASE_INSENSITIVE_ORDER));
+		for (File f: games(windows))
+			if (isDiffVhd(f) && !used.contains(canonical(f)))
+				result.add(new Linked(null, f, false));
+		return result;
+	}
+
+	private static boolean namesVhd(org.dbgl.model.aggregate.Profile p) {
+		try {
+			return new String(java.nio.file.Files.readAllBytes(p.getConfigurationCanonicalFile().toPath()), java.nio.charset.StandardCharsets.ISO_8859_1).toLowerCase(Locale.ROOT)
+					.contains(".vhd");
+		} catch (IOException e) {
+			return false;
+		}
+	}
+
 	/** the hard disk files of the games built on a Windows: the other VHDs in its folder, by name */
 	public static List<File> games(File base) {
 		List<File> result = new java.util.ArrayList<>();

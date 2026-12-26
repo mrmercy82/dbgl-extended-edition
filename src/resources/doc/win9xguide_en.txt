@@ -43,6 +43,9 @@ Windows CD as an image and your own product key.
     Setup).
   - The setup of Windows takes about 30 to 60 minutes. Windows restarts
     several times; DBGL switches to the hard disk by itself.
+    While Windows copies, the turbo of DOSBox-X makes it faster (menu "CPU",
+    "Turbo"). A key ends it; double clicks hardly work with it, so do not
+    turn it on for good.
   - If DOSBox-X closes in between: "Continue the setup".
   - When the desktop of Windows is there: open the floppy disk A: once
     (My Computer, 3.5 Floppy A:) and double-click DBGLSET there. This puts
@@ -50,7 +53,10 @@ Windows CD as an image and your own product key.
     itself later in every game on this Windows.
   - When Windows is ready and shut down: "Windows is set up".
   - Install drivers and change settings that all games are to have now, in
-    this Windows (start it with its profile).
+    this Windows (start it with its profile), before the first game is
+    added. DirectX 9.0c makes sense. With MIDI set up in DOSBox-X: Control
+    Panel, Multimedia, MIDI, "SB16 MIDI Out [330]". QuickTime, WinG or
+    Visual C++ belong into the game that needs them.
 
 
 3. ADDING A GAME
@@ -123,6 +129,9 @@ Windows CD as an image and your own product key.
     frozen Windows with the one noted.
   - "Windows 95/98", "Reset the game...": creates the hard disk file of the
     game anew. Installation and savegames are lost, the profile stays.
+  - "Windows 95/98 options", "Linked profiles...", at the Windows and at
+    each game: shows the Windows, all games on it, and hard disk files
+    without a profile. A double click goes to the profile.
   - At the profile of the Windows itself: context menu, "Windows 95/98
     options" with "Add a game..." and "Check the Windows...".
   - Changing the Windows itself: start its profile, "Unlock and start".

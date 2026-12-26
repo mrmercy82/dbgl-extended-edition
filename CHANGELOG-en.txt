@@ -8,6 +8,10 @@ Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source cod
 ----------------------------
 
 New
+- Windows 95/98: "Windows 95/98 options > Linked profiles..." shows which games
+  are built on a Windows, for a game its Windows, and hard disk files without a
+  profile. A double click goes to the profile. The guide has tips for turbo,
+  DirectX and MIDI.
 - Disabling profiles: with this in the context menu a profile is gone from all
   tabs, the random game, the TV mode and the check of all profiles; nothing is
   deleted. The window "Profiles > Disabled profiles..." lists them with date and

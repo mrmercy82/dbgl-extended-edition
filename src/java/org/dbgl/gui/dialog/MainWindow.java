@@ -3998,6 +3998,12 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 								addWin9xGame(win9xBase);
 							}
 						}).build();
+						MenuItem_.on(baseMenu).txt(text_.get("dialog.win9xlinked.title") + "...").image(ImageService.IMG_ZOOM).listen(new SelectionAdapter() { // alpha 59
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								showWin9xLinked(win9xBase, prof);
+							}
+						}).build();
 						MenuItem_.on(baseMenu).txt(win9xLabel("dialog.main.profile.win9xverify")).image(ImageService.IMG_SETUP).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
@@ -4043,6 +4049,12 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 							public void widgetSelected(SelectionEvent evnt) {
 								createWin9xExchange(win9xGame);
 								org.dbgl.util.DiskUsage.forget(prof.getId()); // its size is another one now
+							}
+						}).build();
+						MenuItem_.on(win9xMenu).txt(text_.get("dialog.win9xlinked.title") + "...").image(ImageService.IMG_ZOOM).listen(new SelectionAdapter() { // alpha 59
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								showWin9xLinked(new java.io.File(win9xGame.getParentFile(), org.dbgl.util.Win9xSetup.BASE), prof);
 							}
 						}).build();
 						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xverify")).image(ImageService.IMG_SETUP).listen(new SelectionAdapter() {
@@ -4430,6 +4442,23 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		} catch (SQLException e) {
 			return Set.of();
 		}
+	}
+
+	/** alpha 59: which profiles belong to this Windows 95/98: its own and those of its games; one can be gone to from there */
+	private void showWin9xLinked(File base, Profile current) {
+		List<org.dbgl.util.Win9xSetup.Linked> linked;
+		shell_.setCursor(display_.getSystemCursor(SWT.CURSOR_WAIT));
+		try {
+			linked = org.dbgl.util.Win9xSetup.linked(base, new ProfileRepository().list("", null, dbversionsList_));
+		} catch (SQLException e) {
+			Mess_.on(shell_).exception(e).warning();
+			return;
+		} finally {
+			shell_.setCursor(null);
+		}
+		Integer id = new Win9xLinkedDialog(shell_, base, linked, current.getId()).open();
+		if (id != null)
+			showProfiles(Set.of(id));
 	}
 
 	/** alpha 49: the parts of the series of the chosen profile ("3. Space Quest III"), the chosen one marked; greyed without a series */
