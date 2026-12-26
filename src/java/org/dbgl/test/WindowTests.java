@@ -335,6 +335,38 @@ public final class WindowTests {
 		new ProfileRepository().remove(elsewhere, false, false, false);
 		Files.delete(orphan.toPath());
 
+		System.out.println("2b profiles on one Windows 3.x");
+		File w31 = new File(dosroot, "W31"), win31 = new File(w31, "WINDOWS"), changes = new File(dosroot, "WIN3OVL/GAME1");
+		Files.createDirectories(win31.toPath());
+		Files.createDirectories(changes.toPath());
+		Files.write(new File(win31, "WIN.COM").toPath(), new byte[100]);
+		Files.writeString(new File(win31, "SYSTEM.INI").toPath(), "[boot]\r\nshell=progman.exe\r\n");
+		Files.write(new File(changes, "GAME.INI").toPath(), new byte[10]);
+		String mountC = "mount C \"" + w31.getPath() + "\"";
+		List<Profile> three = new ArrayList<>();
+		for (String[] line: new String[][] {{"Z Windows 3.11", "", null}, {"Shared game", "D:\\GAME.EXE", "mount C \"" + changes.getPath() + "\" -t overlay"}, {"Direct game", "C:\\GAME.EXE", null}}) {
+			Profile p = ProfileFactory.create(x, (org.dbgl.model.aggregate.Template)null);
+			p.setTitle(line[0]);
+			p.getConfiguration().getAutoexec().addMount(mountC);
+			if (line[2] != null)
+				p.getConfiguration().getAutoexec().addMount(line[2]);
+			p.setAutoexecSettings(new File(win31, "WIN.COM").getPath(), line[1]);
+			three.add(new ProfileRepository().add(p));
+		}
+		List<Win9xSetup.Linked> linked3 = org.dbgl.util.Win3Shared.linked(win31, now.get());
+		check("the Windows first, then its games by title: " + linked3.stream().map(l -> l.profile().getTitle()).toList(),
+			linked3.stream().map(l -> l.profile().getTitle()).toList().equals(List.of("Z Windows 3.11", "Direct game", "Shared game")) && linked3.get(0).windows() && !linked3.get(1).windows());
+		window("linked profiles of a Windows 3.x", parent, () -> org.dbgl.gui.dialog.Win9xLinkedDialog.ofWindows3(parent, win31, linked3, three.get(1).getId()).open(), shell -> {
+			List<Control> controls = new ArrayList<>();
+			all(shell, controls);
+			org.eclipse.swt.widgets.Table t = (org.eclipse.swt.widgets.Table)controls.stream().filter(k -> k instanceof org.eclipse.swt.widgets.Table).findFirst().orElseThrow();
+			check("the game with a folder of its own, the one that writes to the Windows", t.getItem(2).getText(3).equals(text("dialog.win3linked.writes.own")) && t.getItem(2).getText(5).endsWith("GAME1")
+					&& t.getItem(1).getText(3).equals(text("dialog.win3linked.writes.windows")) && t.getItem(0).getText(2).equals("Windows 3.x"));
+			check("the profile it was opened from is marked there", t.getSelectionIndex() == 2);
+		});
+		for (Profile p: three)
+			new ProfileRepository().remove(p, false, false, false);
+
 		System.out.println("3 set up Windows 95/98");
 		File cd = new File(here.getParentFile(), "cd"), setup = new File(cd, "WIN98");
 		Files.createDirectories(setup.toPath());

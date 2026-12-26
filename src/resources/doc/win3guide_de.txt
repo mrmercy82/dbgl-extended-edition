@@ -124,6 +124,8 @@ gelten für die Fassungen oben.
     enthält den ganzen Windows-Ordner. Mit "Setup von Windows 3.x starten"
     im Kontextmenü des Profils (SETUP.EXE unter DOS) lässt sich die Grafik
     auf VGA zurückstellen.
+  - "Windows-3.x-Optionen", "Verknüpfte Profile...": zeigt, welche Profile zu
+    diesem Windows gehören und wohin sie schreiben.
   - "Windows 3.x starten" im Kontextmenü eines Spiels startet dessen Windows
     ohne das Spiel, zum Nachinstallieren und Einstellen.
   - Die Dateien der Disketten bleiben in C:\INSTALL: Windows findet sie

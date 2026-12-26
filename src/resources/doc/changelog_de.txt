@@ -37,13 +37,22 @@ Neu
 - Kontextmenü: Bei einem Windows-95/98-Spiel heißt "Setupdatei starten" jetzt
   "Windows 9x starten". Spiele unter Windows 3.x haben neu "Windows 3.x
   starten"; beides startet das Windows ohne das Spiel.
+- "Verknüpfte Profile..." gibt es auch in den Windows-3.x-Optionen. Die Spalte
+  "Schreibt in" zeigt, ob ein Spiel seinen eigenen Ordner für Änderungen hat
+  oder das gemeinsame Windows selbst verändert.
+- Passt ein Windows-95/98-Spiel nicht mehr zu seinem Windows, sagt DBGL das vor
+  dem Start.
 - Update mit einem Klick: DBGL kann jetzt prüfen, ob eine neue Version vom
   Betreuer signiert ist. Das wirkt, sobald sein öffentlicher Schlüssel im
   Programm steht.
 
 Behoben
 - Windows 95/98 entsperren: Die Rückfrage nennt die betroffenen Spiele mit
-  ihrem Titel, auch die von deaktivierten Profilen.
+  ihrem Titel, auch die von deaktivierten Profilen; beim Löschen ebenso.
+- Ein schreibgeschütztes Windows 95/98 ließ sich mit "Profil starten mit" und
+  im TV-Modus ohne Rückfrage starten.
+- "Spiel zurücksetzen" auf einem entsperrten Windows 95/98 setzt jetzt zuerst
+  dessen Schreibschutz wieder. Sonst passte das Spiel bald erneut nicht mehr.
 - Reiter über der Profilliste: Nach einem Wechsel zu "Mit Problemen", "Ohne
   Bilder" oder einem eigenen Filter und zurück war das Profil nicht mehr
   ausgewählt.

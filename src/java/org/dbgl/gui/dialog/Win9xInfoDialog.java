@@ -51,6 +51,11 @@ public class Win9xInfoDialog extends SizeControlledButtonDialog<Object> {
 	}
 
 	@Override
+	protected org.eclipse.swt.graphics.Point firstSize() {
+		return new org.eclipse.swt.graphics.Point(below_ == null ? 780: 960, 640);
+	}
+
+	@Override
 	protected String getDialogTitle() {
 		return text_.get("dialog.win9xinfo.title") + " - " + title_;
 	}

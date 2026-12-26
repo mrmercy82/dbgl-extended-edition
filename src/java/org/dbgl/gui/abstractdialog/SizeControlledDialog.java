@@ -66,7 +66,8 @@ public abstract class SizeControlledDialog<T> extends BaseDialog<T> {
 			// a window without a size of its own yet (e.g. a new one) opened tiny, almost like minimized
 			int width = settings_.hasValue("gui", prefix_ + "width") ? settings_.getIntValue("gui", prefix_ + "width"): 0;
 			int height = settings_.hasValue("gui", prefix_ + "height") ? settings_.getIntValue("gui", prefix_ + "height"): 0;
-			shell_.setSize(width < 200 ? 800: width, height < 150 ? 600: height);
+			org.eclipse.swt.graphics.Point first = firstSize();
+			shell_.setSize(width < 200 ? first.x: width, height < 150 ? first.y: height);
 		}
 
 		shell_.addListener(SWT.Show, e -> {
@@ -110,6 +111,11 @@ public abstract class SizeControlledDialog<T> extends BaseDialog<T> {
 				}
 			}
 		});
+	}
+
+	/** alpha 59: the size a window has as long as the user gave it none */
+	protected org.eclipse.swt.graphics.Point firstSize() {
+		return new org.eclipse.swt.graphics.Point(800, 600);
 	}
 
 	private boolean isMain() {

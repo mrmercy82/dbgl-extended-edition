@@ -219,9 +219,7 @@ public class DeleteProfilesDialog extends SizeControlledButtonDialog<List<Profil
 					boolean gamesGo = (deleteWin9xGames != null) && deleteWin9xGames.getSelection();
 					java.util.List<String> left = new java.util.ArrayList<>();
 					for (java.io.File base: win9xBases.values())
-						for (java.io.File game: org.dbgl.util.Win9xSetup.games(base))
-							if (!(gamesGo && win9xGames.containsValue(game)))
-								left.add("- " + game.getName().replaceFirst("(?i)\\.vhd$", "") + "  (" + base.getParentFile().getName() + ")");
+						left.addAll(gamesLeft(base, gamesGo ? win9xGames.values(): List.of()));
 					if (!left.isEmpty() && !Mess_.on(shell_).key("dialog.deleteprofiles.win9xbase.games", new Object[] {String.join("\n", left)}).confirm())
 						return;
 				}
@@ -353,13 +351,31 @@ public class DeleteProfilesDialog extends SizeControlledButtonDialog<List<Profil
 		if (!any)
 			return result;
 		try {
-			List<Profile> staying = new ProfileRepository().list(org.apache.commons.lang3.StringUtils.EMPTY, org.apache.commons.lang3.StringUtils.EMPTY,
-				new org.dbgl.model.repository.DosboxVersionRepository().listAll()).stream().filter(other -> !going.contains(other.getId())).toList();
-			return org.dbgl.util.Win9xSetup.usedBy(staying, overlaysDir);
+			return org.dbgl.util.Win9xSetup.usedBy(staying(going), overlaysDir);
 		} catch (SQLException | RuntimeException e) {
 			// not to be told: then as before
 		}
 		return result;
+	}
+
+	private static List<Profile> staying(java.util.Set<Integer> going) throws SQLException {
+		return new ProfileRepository().list(org.apache.commons.lang3.StringUtils.EMPTY, org.apache.commons.lang3.StringUtils.EMPTY,
+			new org.dbgl.model.repository.DosboxVersionRepository().listAll()).stream().filter(other -> !going.contains(other.getId())).toList();
+	}
+
+	/** alpha 59: the games that stay on a Windows to be deleted, by their titles (also of disabled profiles), files without a profile by their names */
+	private List<String> gamesLeft(java.io.File base, java.util.Collection<java.io.File> goingFiles) {
+		java.util.Set<java.io.File> gone = new java.util.HashSet<>();
+		goingFiles.forEach(f -> gone.add(org.dbgl.util.Win9xSetup.canonical(f)));
+		if (org.dbgl.util.Win9xSetup.games(base).stream().allMatch(g -> gone.contains(org.dbgl.util.Win9xSetup.canonical(g))))
+			return List.of();
+		try {
+			java.util.Set<Integer> going = new java.util.HashSet<>();
+			profilesToBeDeleted_.forEach(p -> going.add(p.getId()));
+			return org.dbgl.util.Win9xSetup.gamesOn(base, staying(going), text_, gone);
+		} catch (SQLException | RuntimeException e) {
+			return org.dbgl.util.Win9xSetup.games(base).stream().filter(g -> !gone.contains(org.dbgl.util.Win9xSetup.canonical(g))).map(g -> "- " + g.getName()).toList();
+		}
 	}
 
 	/** whether a profile that stays uses the file or folder too; noted then with the title of that profile */

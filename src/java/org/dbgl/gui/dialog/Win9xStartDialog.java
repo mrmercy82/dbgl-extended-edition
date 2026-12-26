@@ -75,7 +75,7 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(1, false));
-		String setup = text_.get("dialog.main.runprofilesetup").replace("&", "");
+		String setup = text_.get("dialog.main.profile.startwindows", new Object[] {"9x"});
 		String where = text_.get("dialog.win9xstart.where");
 		org.eclipse.swt.custom.StyledText info = ListText.create(contents_, text_.get("dialog.win9xstart.info", new Object[] {text_.get("dialog.win9xstart.shutdown"), setup, where}));
 		GridData infoData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);

@@ -461,7 +461,7 @@ public class EditFilterDialog extends SizeControlledTabbedDialog<Filter> {
 			meaning.setText(words != null ? words: StringUtils.isBlank(filterText.getText()) ? StringUtils.EMPTY: text_.get("dialog.filter.read.own"));
 			try {
 				List<Profile> tmpList = new ProfileRepository().list("", filterText.getText(), dbversionsList_);
-				results.setText(text_.get("dialog.filter.notice.results", new Object[] {tmpList.size()}));
+				results.setText(text_.get("dialog.filter.notice.results", new Object[] {tmpList.stream().filter(p -> !p.isDisabled()).count()}));
 				okButton_.setEnabled(true);
 			} catch (SQLException e) {
 				results.setText(text_.get("dialog.filter.error.invalidcondition"));

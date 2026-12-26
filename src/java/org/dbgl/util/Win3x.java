@@ -282,7 +282,7 @@ public final class Win3x {
 	}
 
 	/** what follows WIN and its switches ("/3 C:\\GAME\\GAME.EXE": the program with its parameters) */
-	private static String programAfter(String params) {
+	static String programAfter(String params) {
 		String p = StringUtils.defaultString(params).strip();
 		while (p.startsWith("/") || p.startsWith("-") || p.startsWith(":")) {
 			String[] parts = p.split("\\s+", 2);

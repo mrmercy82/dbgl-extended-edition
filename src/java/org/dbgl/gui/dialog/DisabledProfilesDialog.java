@@ -85,6 +85,11 @@ public class DisabledProfilesDialog extends SizeControlledButtonDialog<Set<Integ
 	}
 
 	@Override
+	protected org.eclipse.swt.graphics.Point firstSize() {
+		return new org.eclipse.swt.graphics.Point(900, 600);
+	}
+
+	@Override
 	protected String getDialogTitle() {
 		return text_.get("dialog.disabledprofiles.title");
 	}

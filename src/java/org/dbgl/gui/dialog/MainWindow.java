@@ -2055,6 +2055,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				for (Profile prof: new ProfileRepository().list("", null, versions)) {
 					if (display_.isDisposed())
 						return;
+					if (prof.isDisabled())
+						continue;
 					org.dbgl.util.ProfileWarnings.check(prof);
 					showWarningSign(prof); // also to take a sign away the list still showed from the last check
 				}
@@ -4018,7 +4020,10 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 						}).build();
 						windowsMenus.add(new Object[] {text_.get("dialog.main.profile.win9xoptions"), baseMenu, ImageService.IMG_WIN9X});
 					}
-					if (startsWin3(profileTable_.getSelectionIndex())) { // alpha 58: what there is for a Windows 3.x, in one place
+					// the configuration read once for all that follows
+					Profile read = loadedCopy(prof);
+					org.dbgl.util.Win3x.Started win3Started = read == null ? null: org.dbgl.util.Win3x.of(read);
+					if (win3Started != null) { // alpha 58: what there is for a Windows 3.x, in one place
 						Menu win3Menu = new Menu(menu);
 						MenuItem_.on(win3Menu).key("dialog.main.profile.win3programs").image(ImageService.IMG_DUPLICATE).listen(new SelectionAdapter() {
 							@Override
@@ -4030,6 +4035,12 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
 								doWin3Drivers();
+							}
+						}).build();
+						MenuItem_.on(win3Menu).txt(text_.get("dialog.win9xlinked.title") + "...").image(ImageService.IMG_LINKED).listen(new SelectionAdapter() { // alpha 59
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								showWin3Linked(win3Started.install().dir(), prof);
 							}
 						}).build();
 						windowsMenus.add(new Object[] {text_.get("dialog.main.profile.win3options"), win3Menu, ImageService.IMG_WIN3});
@@ -4085,7 +4096,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 						// alpha 59: called what it does: the Windows without the game (a setup file is not run there)
 						MenuItem_.on(menu).pos(0).txt(text_.get("dialog.main.profile.startwindows", new Object[] {"9x"})).image(ImageService.IMG_WIN9X).listen(setupProfAdapter).build();
 					}
-					org.dbgl.util.Win3x.Alone win3 = win9xGame == null ? org.dbgl.util.Win3x.alone(loadedCopy(prof)): org.dbgl.util.Win3x.Alone.NONE;
+					org.dbgl.util.Win3x.Alone win3 = win9xGame == null ? org.dbgl.util.Win3x.alone(read): org.dbgl.util.Win3x.Alone.NONE;
 					if (prof.hasSetup() && (win9xGame == null)) {
 						if (dbversionsList_.size() > 1)
 							MenuItem_.on(menu).pos(0).key("dialog.main.profile.setupwith").image(ImageService.IMG_SETUP).build().setMenu(createDosboxVersionsSubmenu(menu, ProfileRunMode.SETUP, false));
@@ -4127,7 +4138,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 							SystemUtils.openForEditing(prof.getConfigurationCanonicalFile(), getParent());
 						}
 					}).build();
-					if (startsWin3(profileTable_.getSelectionIndex())) { // (alpha 58: here instead of in the entry "Windows 3.x")
+					if (win3Started != null) { // (alpha 58: here instead of in the entry "Windows 3.x")
 						MenuItem_.on(profileViewSubMenu).key("dialog.main.profile.win3ini").image(ImageService.IMG_EDIT).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
@@ -4317,7 +4328,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	private void doSuggestSeries() {
 		List<org.dbgl.util.SeriesSuggester.Suggestion> suggestions;
 		try {
-			suggestions = org.dbgl.util.SeriesSuggester.suggest(new ProfileRepository().list("", "", dbversionsList_));
+			suggestions = org.dbgl.util.SeriesSuggester.suggest(new ProfileRepository().list("", "", dbversionsList_).stream().filter(p -> !p.isDisabled()).toList());
 		} catch (SQLException e) {
 			Mess_.on(shell_).exception(e).warning();
 			return;
@@ -4502,6 +4513,23 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			shell_.setCursor(null);
 		}
 		Integer id = new Win9xLinkedDialog(shell_, base, linked, current.getId()).open();
+		if (id != null)
+			showProfiles(Set.of(id));
+	}
+
+	/** alpha 59: the same for a Windows 3.x: the profiles that start it or a game in it */
+	private void showWin3Linked(File windows, Profile current) {
+		List<org.dbgl.util.Win9xSetup.Linked> linked;
+		shell_.setCursor(display_.getSystemCursor(SWT.CURSOR_WAIT));
+		try {
+			linked = org.dbgl.util.Win3Shared.linked(windows, new ProfileRepository().list("", null, dbversionsList_));
+		} catch (SQLException e) {
+			Mess_.on(shell_).exception(e).warning();
+			return;
+		} finally {
+			shell_.setCursor(null);
+		}
+		Integer id = Win9xLinkedDialog.ofWindows3(shell_, windows, linked, current.getId()).open();
 		if (id != null)
 			showProfiles(Set.of(id));
 	}
@@ -4973,7 +5001,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			String warningsLog = prof.resetAndLoadConfiguration();
 			if (StringUtils.isNotEmpty(warningsLog))
 				System.out.println(warningsLog);
-			if (!pendingWin3InstallAllows(prof))
+			if (!pendingWin3InstallAllows(prof) || !win9xBaseAllows(prof) || !win9xGameAllows(prof))
 				return;
 			ExecuteUtils.doRunProfile(ProfileRunMode.NORMAL, prof, false, display_);
 			new ProfileRepository().registerRun(prof);
@@ -5055,6 +5083,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 						if (StringUtils.isNotEmpty(warningsLog))
 							Mess_.on(shell_).txt(warningsLog).warning();
 						if (!pendingWin3InstallAllows(prof))
+							return;
+						if (!prepareOnly && (((mode == ProfileRunMode.NORMAL) && !win9xBaseAllows(prof)) || !win9xGameAllows(prof))) // alpha 59: here too
 							return;
 						ExecuteUtils.doRunProfile(mode, prof, dbVersion, prepareOnly, display_);
 					} catch (IOException e) {
@@ -6627,7 +6657,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	private void doFindDuplicates() {
 		List<org.dbgl.util.DuplicateProfiles.Group> groups;
 		try {
-			List<Profile> all = new ProfileRepository().list("", "", dbversionsList_);
+			List<Profile> all = new ProfileRepository().list("", "", dbversionsList_).stream().filter(p -> !p.isDisabled()).toList(); // (disabled ones are out of the way already)
 			java.util.concurrent.atomic.AtomicInteger done = new java.util.concurrent.atomic.AtomicInteger();
 			groups = org.dbgl.gui.controls.BusyTask.run(shell_, text_.get("dialog.duplicates.searching"), done, all.size(),
 				() -> org.dbgl.util.DuplicateProfiles.find(all, p -> done.incrementAndGet()));
@@ -7212,19 +7242,6 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		}
 	}
 
-	/** alpha 54: whether the profile at that index of the list starts Windows 3.x */
-	private boolean startsWin3(int index) {
-		if ((index < 0) || (index >= profilesList_.size()))
-			return false;
-		try {
-			Profile copy = org.dbgl.model.factory.ProfileFactory.create(profilesList_.get(index));
-			copy.resetAndLoadConfiguration();
-			return org.dbgl.util.Win3x.of(copy) != null;
-		} catch (IOException | RuntimeException ex) {
-			return false;
-		}
-	}
-
 	/** alpha 54: the INI files of the Windows 3.x the selected profile starts, to edit */
 	private void doWin3Ini() {
 		int index = profileTable_.getSelectionIndex();
@@ -7555,12 +7572,13 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	 * @return whether the profile is to be started
 	 */
 	private boolean win9xBaseAllows(Profile prof) {
+		Shell active = display_.getActiveShell(), parent = active != null ? active: shell_; // (the TV mode covers the main window)
 		java.io.File base = org.dbgl.util.Win9xSetup.baseOf(prof);
 		if ((base == null) || !org.dbgl.util.Win9xSetup.isFrozen(base))
 			return true;
 		List<String> games = win9xGamesOn(base);
 		String names = games.isEmpty() ? "-": "\n\n" + String.join("\n", games);
-		int choice = Mess_.on(shell_).key("dialog.win9xbase.locked", new Object[] {prof.getTitle(), names}).choose(prof.getTitle(), text_.get("dialog.win9xbase.addgame"),
+		int choice = Mess_.on(parent).key("dialog.win9xbase.locked", new Object[] {prof.getTitle(), names}).choose(prof.getTitle(), text_.get("dialog.win9xbase.addgame"),
 			text_.get("dialog.win9xbase.unlock"), text_.get("button.cancel"));
 		if (choice == SWT.YES) {
 			addWin9xGame(base);
@@ -7568,24 +7586,37 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		}
 		if (choice != SWT.NO)
 			return false;
-		if (!games.isEmpty() && !Mess_.on(shell_).key("dialog.win9xbase.unlockconfirm", new Object[] {prof.getTitle(), String.join("\n", games)}).confirm())
+		if (!games.isEmpty() && !Mess_.on(parent).key("dialog.win9xbase.unlockconfirm", new Object[] {prof.getTitle(), String.join("\n", games)}).confirm())
 			return false;
 		try {
 			org.dbgl.util.Win9xSetup.unlock(base);
 			return true;
 		} catch (IOException e) {
-			Mess_.on(shell_).exception(e).warning();
+			Mess_.on(parent).exception(e).warning();
 			return false;
 		}
+	}
+
+	/** the games whose Windows was changed that the user started all the same: asked once while DBGL runs */
+	private final Set<Integer> win9xAskedChanged_ = new HashSet<>();
+
+	/** alpha 59: a game on a Windows 95/98 that was changed since: said before it starts, as its files may be damaged */
+	private boolean win9xGameAllows(Profile prof) {
+		java.io.File game = org.dbgl.util.Win9xSetup.gameOf(prof);
+		if ((game == null) || win9xAskedChanged_.contains(prof.getId())
+				|| (org.dbgl.util.Win9xSetup.fits(new java.io.File(game.getParentFile(), org.dbgl.util.Win9xSetup.BASE), game) != org.dbgl.util.Win9xSetup.Fit.NO))
+			return true;
+		Shell active = display_.getActiveShell(), parent = active != null ? active: shell_;
+		if (!Mess_.on(parent).key("dialog.win9xgame.changed", new Object[] {prof.getTitle(), win9xLabel("dialog.main.profile.win9xreset").replace("...", "")}).confirm())
+			return false;
+		win9xAskedChanged_.add(prof.getId());
+		return true;
 	}
 
 	/** alpha 59: the games built on a Windows, by the titles of their profiles, disabled ones among them; a file without a profile by its name */
 	private List<String> win9xGamesOn(java.io.File base) {
 		try {
-			return org.dbgl.util.Win9xSetup.linked(base, new ProfileRepository().list("", null, dbversionsList_)).stream().filter(l -> !l.windows())
-					.map(l -> "- " + (l.profile() == null ? l.file().getName() + " (" + text_.get("dialog.win9xlinked.noprofile") + ")"
-							: l.profile().getTitle() + (l.profile().isDisabled() ? " (" + text_.get("dialog.win9xlinked.disabled") + ")": "")))
-					.toList();
+			return org.dbgl.util.Win9xSetup.gamesOn(base, new ProfileRepository().list("", null, dbversionsList_), text_);
 		} catch (SQLException | RuntimeException e) {
 			return org.dbgl.util.Win9xSetup.games(base).stream().map(f -> "- " + f.getName()).toList(); // by their files then
 		}
@@ -7670,6 +7701,21 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	private void resetWin9xGame(Profile prof, java.io.File game) {
 		if (!Mess_.on(shell_).key("dialog.win9xreset.confirm", new Object[] {prof.getTitle()}).confirm())
 			return;
+		// alpha 59: an unlocked Windows is write-protected again first, as for a new game: else its next start would change it
+		// and the game just made anew would not fit it either
+		java.io.File base = new java.io.File(game.getParentFile(), org.dbgl.util.Win9xSetup.BASE);
+		if (!org.dbgl.util.Win9xSetup.isFrozen(base)) {
+			if (!Mess_.on(shell_).key("dialog.win9xgame.freeze").confirm())
+				return;
+			try {
+				org.dbgl.gui.controls.BusyTask.run(shell_, text_.get("dialog.win9xgame.freezing"), () -> org.dbgl.util.Win9xSetup.freeze(base));
+			} catch (org.dbgl.gui.controls.BusyTask.Cancelled e) {
+				return;
+			} catch (Exception e) {
+				Mess_.on(shell_).exception(e).warning();
+				return;
+			}
+		}
 		boolean[] done = {false};
 		IOException[] failed = {null};
 		org.eclipse.swt.custom.BusyIndicator.showWhile(display_, () -> {
@@ -7690,7 +7736,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 
 	/** alpha 58: the exchange drive of a Windows 95/98 game, created from a folder (Win9xExchange) */
 	private void createWin9xExchange(java.io.File game) {
-		String setup = text_.get("dialog.main.runprofilesetup").replace("&", ""), where = text_.get("dialog.win9xstart.where");
+		String setup = text_.get("dialog.main.profile.startwindows", new Object[] {"9x"}), where = text_.get("dialog.win9xstart.where");
 		String info = text_.get("dialog.win9xexchange.info", new Object[] {setup, where});
 		if (info.lastIndexOf("\n- ") > 0)
 			info = info.substring(0, info.lastIndexOf("\n- "));
@@ -7805,7 +7851,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 						Mess_.on(shell_).txt(warningsLog).warning();
 					if (!pendingWin3InstallAllows(prof))
 						return;
-					if (!prepareOnly && (mode == ProfileRunMode.NORMAL) && !win9xBaseAllows(prof))
+					if (!prepareOnly && (((mode == ProfileRunMode.NORMAL) && !win9xBaseAllows(prof)) || !win9xGameAllows(prof)))
 						return;
 					if (!prepareOnly && (mode == ProfileRunMode.NORMAL))
 						win9xStartChoice(prof);

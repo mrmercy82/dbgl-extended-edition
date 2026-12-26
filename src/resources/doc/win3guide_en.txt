@@ -119,6 +119,8 @@ versions above.
     Windows folder. With "Start the setup of Windows 3.x" in the context
     menu of the profile (SETUP.EXE under DOS) you can set the display back
     to VGA.
+  - "Windows 3.x options", "Linked profiles...": shows which profiles belong
+    to this Windows and where they write to.
   - "Start Windows 3.x" in the context menu of a game starts its Windows
     without the game, to install or set something in it.
   - The files of the disks stay in C:\INSTALL: Windows finds them there

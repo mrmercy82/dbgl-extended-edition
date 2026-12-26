@@ -36,12 +36,21 @@ New
 - Context menu: for a Windows 95/98 game "Setup" is now called "Start Windows
   9x". Games in Windows 3.x newly have "Start Windows 3.x"; both start the
   Windows without the game.
+- "Linked profiles..." is now in the Windows 3.x options, too. The column
+  "Writes to" shows whether a game has its own folder for changes or changes
+  the shared Windows itself.
+- If a Windows 95/98 game no longer fits its Windows, DBGL says so before it
+  starts.
 - Update with one click: DBGL can now check whether a new version was signed
   by the maintainer. This takes effect once his public key is in the program.
 
 Fixed
 - Unlocking a Windows 95/98: the question names the games concerned by their
-  titles, also those of disabled profiles.
+  titles, also those of disabled profiles; the same when deleting one.
+- A write-protected Windows 95/98 could be started without a question with "Run
+  with" and in the TV mode.
+- "Reset the game" on an unlocked Windows 95/98 now write-protects that Windows
+  again first. Otherwise the game would soon not fit it again.
 - Tabs above the profile list: after a change to "With problems", "Without
   pictures" or a filter of your own and back, the profile was no longer
   chosen.

@@ -1095,6 +1095,19 @@ public final class Win9xSetup {
 		return result;
 	}
 
+	/** alpha 59: the games built on a Windows as a list to show: by the titles of their profiles, disabled ones told; a file without a profile by its name */
+	public static List<String> gamesOn(File base, java.util.Collection<org.dbgl.model.aggregate.Profile> profiles, org.dbgl.service.ITextService text) {
+		return gamesOn(base, profiles, text, java.util.Set.of());
+	}
+
+	/** @param without files that are not told */
+	public static List<String> gamesOn(File base, java.util.Collection<org.dbgl.model.aggregate.Profile> profiles, org.dbgl.service.ITextService text, java.util.Set<File> without) {
+		return linked(base, profiles).stream().filter(l -> !l.windows() && !without.contains(canonical(l.file())))
+				.map(l -> "- " + (l.profile() == null ? l.file().getName() + " (" + text.get("dialog.win9xlinked.noprofile") + ")"
+						: l.profile().getTitle() + (l.profile().isDisabled() ? " (" + text.get("dialog.win9xlinked.disabled") + ")": "")))
+				.toList();
+	}
+
 	private static boolean namesVhd(org.dbgl.model.aggregate.Profile p) {
 		try {
 			return new String(java.nio.file.Files.readAllBytes(p.getConfigurationCanonicalFile().toPath()), java.nio.charset.StandardCharsets.ISO_8859_1).toLowerCase(Locale.ROOT)

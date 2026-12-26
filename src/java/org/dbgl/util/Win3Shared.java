@@ -777,6 +777,34 @@ public final class Win3Shared {
 		return new File(org.dbgl.service.FileLocationService.getInstance().getDosroot(), OVERLAYS);
 	}
 
+	private static final java.util.regex.Pattern NAMES_WIN = java.util.regex.Pattern.compile("(?i)\\bwin(\\.com|\\.exe|\\.bat)?\\b");
+
+	/**
+	 * alpha 59: the profiles that belong to a Windows 3.x: first those that start just it, then those of its games, by title.
+	 * Each with the folder it writes to: its own folder for changes, or that of the Windows itself if it has none
+	 */
+	public static List<Win9xSetup.Linked> linked(File windows, java.util.Collection<Profile> profiles) {
+		File dir = Win9xSetup.canonical(windows);
+		List<Win9xSetup.Linked> result = new ArrayList<>();
+		for (Profile p: profiles) {
+			try {
+				// (without reading and combining the settings of each of maybe thousands of profiles)
+				if (!NAMES_WIN.matcher(new String(java.nio.file.Files.readAllBytes(p.getConfigurationCanonicalFile().toPath()), java.nio.charset.StandardCharsets.ISO_8859_1)).find())
+					continue;
+				p.resetAndLoadConfiguration();
+				Win3x.Started started = Win3x.of(p);
+				if ((started == null) || !Win9xSetup.canonical(started.install().dir()).equals(dir))
+					continue;
+				Shared shared = of(p);
+				result.add(new Win9xSetup.Linked(p, shared == null ? dir: Win9xSetup.canonical(shared.overlay()), (shared == null) && Win3x.programAfter(started.params()).isEmpty()));
+			} catch (java.io.IOException | RuntimeException e) {
+				// not to be read: not told
+			}
+		}
+		result.sort(java.util.Comparator.comparing((Win9xSetup.Linked l) -> !l.windows()).thenComparing(l -> l.profile().getTitle(), String.CASE_INSENSITIVE_ORDER));
+		return result;
+	}
+
 	/** the overlay of a profile that uses a shared Windows: the drive of Windows and its overlay folder */
 	public record Shared(File drive, File overlay) {
 	}
