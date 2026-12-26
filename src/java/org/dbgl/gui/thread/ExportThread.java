@@ -47,10 +47,11 @@ public class ExportThread extends UIThread<GamePackEntry> {
 
 		long bytes = 0;
 		for (GamePackEntry entry: gamePack.getEntries()) {
-			if (gamePack_.isCapturesAvailable())
+			if (gamePack_.isCapturesAvailable()) {
 				bytes += FileUtils.sizeOfDirectory(entry.getProfile().getCanonicalCaptures());
 				if (org.dbgl.util.Savestates.dir(entry.getProfile()).isDirectory()) // alpha 56: their own folder now
 					bytes += FileUtils.sizeOfDirectory(org.dbgl.util.Savestates.dir(entry.getProfile()));
+			}
 			if (gamePack_.isMapperfilesAvailable() && entry.getProfile().getCustomMapperFile() != null)
 				bytes += entry.getProfile().getCustomMapperFile().length();
 			if (gamePack_.isGamedataAvailable() && gamePack.getEntries().stream().noneMatch(x -> entry != x && entry.getGameDir().equals(x.getGameDir()) && (entry.getId() > x.getId())))

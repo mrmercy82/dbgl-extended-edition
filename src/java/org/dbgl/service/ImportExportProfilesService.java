@@ -153,9 +153,11 @@ public class ImportExportProfilesService {
 				if (nativecommands != null) {
 					NodeList cmds = nativecommands.getChildNodes();
 					for (int j = 0; j < cmds.getLength(); j++) {
-						Node node = cmds.item(i);
+						// alpha 59: item(j) (was item(i), the number of the profile: the commands of the first profile of a package were
+						// lost, another one got a command of its own several times)
+						Node node = cmds.item(j);
 						if (node instanceof Element) {
-							Element cmd = (Element)cmds.item(i);
+							Element cmd = (Element)node;
 							nativeCommands.add(new NativeCommand(XmlUtils.getTextValue(cmd, "command"), XmlUtils.getTextValue(cmd, "parameters"), XmlUtils.getTextValue(cmd, "cwd"),
 									Boolean.valueOf(XmlUtils.getTextValue(cmd, "waitfor")), Integer.valueOf(XmlUtils.getTextValue(cmd, "ordernr"))));
 						}

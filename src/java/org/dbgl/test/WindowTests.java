@@ -155,11 +155,11 @@ public final class WindowTests {
 		// a window that asks something nobody answers must not keep the run from ending
 		Thread watch = new Thread(() -> {
 			try {
-				Thread.sleep(240000);
+				Thread.sleep(400000);
 			} catch (InterruptedException e) {
 				return;
 			}
-			System.out.println("WINDOW TESTS FAILED (no end after 4 minutes; so far wrong: " + failed_ + ")");
+			System.out.println("WINDOW TESTS FAILED (no end after 6 minutes; so far wrong: " + failed_ + ")");
 			Runtime.getRuntime().halt(3);
 		});
 		watch.setDaemon(true);

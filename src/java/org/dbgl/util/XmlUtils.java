@@ -66,7 +66,15 @@ public class XmlUtils {
 		Node n = getNode(element, tagName);
 		if (n != null) {
 			Node child = n.getFirstChild();
-			return child == null ? StringUtils.EMPTY: child.getNodeValue();
+			if (child == null)
+				return StringUtils.EMPTY;
+			// alpha 59: a text with "]]>" in it is written as several CDATA sections, one after the other: all of them (only the
+			// first was read, the rest of the notes was lost). Between them may be line ends of the file, which are not of the text
+			StringBuilder cdata = null;
+			for (Node c = child; c != null; c = c.getNextSibling())
+				if (c.getNodeType() == Node.CDATA_SECTION_NODE)
+					cdata = (cdata == null ? new StringBuilder(): cdata).append(c.getNodeValue());
+			return cdata != null ? cdata.toString(): child.getNodeValue();
 		}
 		return null;
 	}

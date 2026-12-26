@@ -361,12 +361,12 @@ public final class BulkUndo {
 		return "-";
 	}
 
-	/** "[section] item" -> value, the [autoexec] as one entry */
+	/** "[section] item" -> value, the [autoexec] as one entry; alpha 59: read in the charset of the file (one in the code page of Windows left the preview empty) */
 	static Map<String, String> settingsOf(File conf) throws IOException {
 		Map<String, String> result = new LinkedHashMap<>();
 		String section = "";
 		StringBuilder autoexec = new StringBuilder();
-		for (String line: Files.readAllLines(conf.toPath(), java.nio.charset.Charset.defaultCharset())) {
+		for (String line: Files.readAllLines(conf.toPath(), ConfCharset.of(conf))) {
 			String l = line.trim();
 			if (l.startsWith("[") && l.endsWith("]")) {
 				section = l.substring(1, l.length() - 1).toLowerCase();

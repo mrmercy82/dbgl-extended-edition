@@ -1,0 +1,365 @@
+/*
+ *  Copyright (C) 2026  mrmercy82 (DBGL Extended Edition, written with the help of AI)
+ *  Part of a modified version of DBGL, Copyright (C) 2006-2025  Ronald Blankendaal
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ */
+package org.dbgl.test;
+
+import java.io.File;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.zip.ZipFile;
+import org.dbgl.gui.thread.ExportThread;
+import org.dbgl.gui.thread.ImportThread;
+import org.dbgl.model.GamePack;
+import org.dbgl.model.Link;
+import org.dbgl.model.NativeCommand;
+import org.dbgl.model.aggregate.DosboxVersion;
+import org.dbgl.model.aggregate.Profile;
+import org.dbgl.model.entity.GamePackEntry;
+import org.dbgl.model.factory.DosboxVersionFactory;
+import org.dbgl.model.factory.ProfileFactory;
+import org.dbgl.model.repository.DosboxVersionRepository;
+import org.dbgl.model.repository.ProfileRepository;
+import org.dbgl.service.FileLocationService;
+import org.dbgl.service.ImportExportProfilesService;
+import org.dbgl.service.SettingsService;
+import org.dbgl.util.BulkUndo;
+import org.dbgl.util.XmlUtils;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.ProgressBar;
+import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Text;
+
+
+/**
+ * alpha 59: checks of what changes or carries the data of the user, with a database and files of its own: undoing a change
+ * of many profiles (BulkUndo), and profiles exported to a package and imported again (the export and import threads the
+ * windows use). Started in an empty folder, which becomes a DBGL of its own, like {@link WindowTests}; prints a line per
+ * check and ends with 0 if all are right.
+ */
+public final class DataTests {
+
+	private static final List<String> failed_ = new ArrayList<>();
+	private static final String CONF = "[sdl]\noutput=surface\nmapperfile=mapper.map\n[dosbox]\nmemsize=16\n[cpu]\ncore=auto\ncycles=auto\n[autoexec]\n";
+	private static int checks_;
+	private static List<DosboxVersion> versions_;
+
+	private DataTests() {
+	}
+
+	private static void check(String what, boolean right) {
+		checks_++;
+		System.out.println((right ? "  ok      ": "  WRONG   ") + what);
+		if (!right)
+			failed_.add(what);
+	}
+
+	private static void same(String what, Object expected, Object actual) {
+		boolean right = java.util.Objects.equals(expected, actual);
+		check(right ? what: what + ": expected <" + expected + ">, is <" + actual + ">", right);
+	}
+
+	private static DosboxVersion dosbox(String title, String family, String version, String folder, String conf) throws Exception {
+		File dir = new File(folder).getCanonicalFile();
+		Files.createDirectories(dir.toPath());
+		Files.writeString(new File(dir, conf).toPath(), CONF);
+		Files.write(new File(dir, "dosbox").toPath(), new byte[] {1});
+		DosboxVersion v = new DosboxVersionRepository().add(
+			DosboxVersionFactory.create(title, family, version, title.equals("One"), true, false, new java.util.LinkedHashMap<>(), folder, "", "", folder + "/" + conf));
+		v.resetAndLoadConfiguration();
+		return v;
+	}
+
+	/** a profile with something in every field, its game in dosroot/&lt;folder&gt; */
+	private static Profile profile(DosboxVersion v, String title, String folder, NativeCommand... commands) throws Exception {
+		File game = new File(FileLocationService.getInstance().getDosroot(), folder);
+		Files.createDirectories(new File(game, "DATA").toPath());
+		Files.write(new File(game, "GAME.EXE").toPath(), (title + " program").getBytes(StandardCharsets.UTF_8));
+		Files.write(new File(game, "SETUP.EXE").toPath(), new byte[] {2});
+		Files.write(new File(game, "DATA/LEVEL.DAT").toPath(), new byte[] {0, 1, (byte)0xFF, 13, 10});
+		Profile p = ProfileFactory.create(v, (org.dbgl.model.aggregate.Template)null);
+		p.setTitle(title);
+		p.setDeveloper("Entwickler & Söhne");
+		p.setPublisher("Verlag <1>");
+		p.setGenre("Action");
+		p.setYear("1994");
+		p.setStatus("Done");
+		p.setFavorite(true);
+		p.setNotes("First line\nSecond line: ä ö ü ß é\n\nEnd ]]> of " + title);
+		p.setSetupFileLocation(folder + File.separator + "SETUP.EXE");
+		p.setSetupParams("/s");
+		p.setAltExeFileLocations(new String[] {folder + File.separator + "GAME.EXE", ""});
+		p.setAltExeParams(new String[] {"/alt", ""});
+		Link[] links = p.getLinks().clone();
+		links[0] = new Link("Manual", "https://example.org/a?b=1&c=2");
+		p.setLinks(links);
+		String[] custom = p.getCustomStrings().clone();
+		for (int i = 0; i < custom.length; i++)
+			custom[i] = "own " + i;
+		p.setCustomStrings(custom);
+		p.setCustomInts(new int[] {42, 7});
+		p.setSeries("A series", 3);
+		p.setStartHint("Hint at the start");
+		p.setGameVersion("1.2b");
+		p.setLanguages("de,en");
+		p.getConfiguration().getAutoexec().load(List.of("mount c \"" + folder + "\"", "c:", "GAME.EXE /go"), null, null);
+		p.setValue("cpu", "cycles", "12000");
+		List<NativeCommand> list = new ArrayList<>(Arrays.asList(commands));
+		NativeCommand.insertDosboxCommand(list);
+		p.setNativeCommands(list);
+		return new ProfileRepository().add(p);
+	}
+
+	private static Profile now(Profile p) throws Exception {
+		Profile found = new ProfileRepository().list("", "", versions_).stream().filter(x -> x.getId() == p.getId()).findFirst().orElseThrow();
+		found.resetAndLoadConfiguration();
+		return found;
+	}
+
+	private static byte[] conf(Profile p) throws Exception {
+		return Files.readAllBytes(p.getConfigurationCanonicalFile().toPath());
+	}
+
+	private static String commands(Profile p) {
+		return p.getNativeCommands().stream().map(c -> c.isDosboxCommand() ? "DOSBOX": c.getCommand().getPath() + "|" + c.getParameters() + "|" + c.isWaitFor() + "|" + c.getOrderNr()).toList().toString();
+	}
+
+	/** runs a thread of a window to its end, as the window does: the display goes on meanwhile */
+	private static void run(Thread t, Display display) {
+		t.start();
+		while (t.isAlive())
+			if (!display.readAndDispatch())
+				try {
+					Thread.sleep(5);
+				} catch (InterruptedException e) {
+					return;
+				}
+		while (display.readAndDispatch()) {
+			// what the thread left to do
+		}
+	}
+
+	private static void undo(DosboxVersion one, DosboxVersion two) throws Exception {
+		System.out.println("1 undo a change of several profiles");
+		ProfileRepository repo = new ProfileRepository();
+		Profile a = profile(one, "Undo A", "UNDOA"), b = profile(one, "Undo B", "UNDOB"), c = profile(one, "Undo C", "UNDOC");
+		BulkUndo.clearAll();
+		byte[] confA = conf(a), confB = conf(b), confC = conf(c);
+		java.util.Properties fieldsA = BulkUndo.fieldsOf(now(a)), fieldsB = BulkUndo.fieldsOf(now(b));
+		int[] told = {0};
+		BulkUndo.onChange(() -> told[0]++);
+
+		// a change of everything the undo keeps: settings, the DOSBox version, the fields of the database
+		BulkUndo.remember("Change\nof three", List.of(now(a), now(b), now(c)));
+		for (Profile p: List.of(now(a), now(b))) {
+			p.setTitle("changed " + p.getTitle());
+			p.setNotes("other notes");
+			p.setYear("2001");
+			p.setSeries("", 0);
+			p.setFavorite(false);
+			p.setGameVersion("");
+			p.setLinks(Arrays.stream(p.getLinks()).map(l -> new Link("", "")).toArray(Link[]::new));
+			p.setCustomInts(new int[] {0, 0});
+			p.setValue("cpu", "cycles", "max");
+			p.setDosboxVersion(two);
+			repo.update(p);
+		}
+		check("the change is in the files", !Arrays.equals(confA, conf(a)) && !Arrays.equals(confB, conf(b)));
+		same("one change remembered", 1, BulkUndo.count());
+		same("its name in one line, for three profiles", "Change of three/3", BulkUndo.last() == null ? null: BulkUndo.last().label() + "/" + BulkUndo.last().profiles());
+		String preview = BulkUndo.preview(versions_, 100);
+		check("the look before names the setting, the DOSBox version and the title", preview.contains("[cpu] cycles: max -> 12000") && preview.contains("DOSBox: Two -> One") && preview.contains("title: "));
+
+		// one of them first, the others stay remembered
+		same("only one of them brought back", List.of(a.getId()), BulkUndo.undo(versions_, Set.of(a.getId())));
+		check("its file is byte for byte as before", Arrays.equals(confA, conf(a)));
+		same("its fields are as before", fieldsA, BulkUndo.fieldsOf(now(a)));
+		same("its DOSBox version is as before", one.getId(), now(a).getDosboxVersion().getId());
+		check("the other one is still changed", !Arrays.equals(confB, conf(b)));
+		same("the others are still remembered", 2, BulkUndo.last() == null ? 0: BulkUndo.last().profiles());
+
+		// a profile that is gone does not stop the others
+		repo.remove(now(c), true, false, false);
+		same("the rest brought back, without the removed profile", List.of(b.getId()), BulkUndo.undo(versions_));
+		check("the second file is byte for byte as before", Arrays.equals(confB, conf(b)));
+		same("the second fields are as before", fieldsB, BulkUndo.fieldsOf(now(b)));
+		same("nothing left to undo", 0, BulkUndo.count());
+		check("the button was told of each step", told[0] >= 3);
+		check("the third was not touched before it was removed", confC.length > 0);
+
+		// several changes, the newest first; more than are kept
+		for (int i = 1; i <= BulkUndo.STEPS + 2; i++) {
+			BulkUndo.remember("step " + i, List.of(now(a)));
+			Profile p = now(a);
+			p.setValue("cpu", "cycles", String.valueOf(1000 * i));
+			repo.update(p);
+		}
+		same("as many changes kept as promised", BulkUndo.STEPS, BulkUndo.count());
+		same("the newest is the first to be undone", "step " + (BulkUndo.STEPS + 2), BulkUndo.last().label());
+		BulkUndo.undo(versions_);
+		same("one step back", String.valueOf(1000 * (BulkUndo.STEPS + 1)), now(a).getConfiguration().getValue("cpu", "cycles"));
+		BulkUndo.undo(versions_);
+		same("two steps back", String.valueOf(1000 * BulkUndo.STEPS), now(a).getConfiguration().getValue("cpu", "cycles"));
+
+		// a file in the old code page of Windows: as it was after the undo, and the look before shows it
+		BulkUndo.clearAll();
+		File file = b.getConfigurationCanonicalFile();
+		byte[] old = "[cpu]\r\ncycles=5000\r\n[autoexec]\r\nrem Größe\r\nmount c UNDOB\r\nc:\r\nGAME.EXE\r\n".getBytes(Charset.forName("windows-1252"));
+		Files.write(file.toPath(), old);
+		BulkUndo.remember("old code page", List.of(now(b)));
+		Files.write(file.toPath(), new String(old, Charset.forName("windows-1252")).replace("5000", "6000").getBytes(Charset.forName("windows-1252")));
+		String oldPreview = BulkUndo.preview(versions_, 100);
+		check("the look before works with a file in the code page of Windows: " + oldPreview.replace('\n', ' '), oldPreview.contains("[cpu] cycles: 6000 -> 5000"));
+		BulkUndo.undo(versions_);
+		check("that file is byte for byte as before", Arrays.equals(old, Files.readAllBytes(file.toPath())));
+		BulkUndo.onChange(null);
+	}
+
+	private static void exportAndImport(DosboxVersion one, Shell shell) throws Exception {
+		System.out.println("2 export profiles to a package and import them again");
+		Text log = new Text(shell, SWT.MULTI);
+		ProgressBar bar = new ProgressBar(shell, SWT.NONE);
+		Label status = new Label(shell, SWT.NONE);
+		Profile a = profile(one, "Export A", "EXPA", new NativeCommand("tools/before.bat", "/a", "tools", true, 0), new NativeCommand("tools/after.bat", "/b x", "tools", false, 2));
+		Profile b = profile(one, "Export B", "EXPB", new NativeCommand("tools/onlyb.bat", "", "tools", true, 0));
+		for (Profile p: List.of(a, b)) {
+			Files.createDirectories(p.getCanonicalCaptures().toPath());
+			Files.write(new File(p.getCanonicalCaptures(), "shot.png").toPath(), new byte[] {9, 8, 7});
+		}
+		// a mapper file of its own for the first
+		File mapper = new File(a.getConfigurationCanonicalFile().getPath().replace(".conf", ".map"));
+		Files.writeString(mapper.toPath(), "key_a \"key 4\"\n");
+		Profile withMapper = now(a);
+		withMapper.setValue("sdl", "mapperfile", mapper.getName());
+		new ProfileRepository().update(withMapper);
+		a = now(a);
+		b = now(b);
+		check("the mapper file is one of the profile", a.getCustomMapperFile() != null);
+		String commandsA = commands(a), commandsB = commands(b);
+
+		GamePack out = new GamePack();
+		out.getEntries().add(new GamePackEntry(0, a, out));
+		out.getEntries().add(new GamePackEntry(1, b, out));
+		out.setTitle("Package");
+		out.setAuthor("Tester");
+		out.setNotes("Notes ]]> of the package");
+		out.setCapturesAvailable(true);
+		out.setMapperfilesAvailable(true);
+		out.setNativecommandsAvailable(true);
+		out.setGamedataAvailable(true);
+		File zip = new File(new File(".").getCanonicalFile().getParentFile(), "package.dbgl.zip");
+		ExportThread export = new ExportThread(log, bar, status, out, zip);
+		run(export, shell.getDisplay());
+		check("the export went without an error", export.isEverythingOk());
+
+		GamePack in = new GamePack(zip);
+		try (ZipFile z = new ZipFile(zip)) {
+			ImportExportProfilesService.doImport(XmlUtils.getDocumentBuilder().parse(z.getInputStream(z.getEntry(ImportExportProfilesService.PROFILES_XML))), in);
+		}
+		same("title, author and notes of the package", "Package/Tester/Notes ]]> of the package", in.getTitle() + "/" + in.getAuthor() + "/" + in.getNotes());
+		same("two profiles", 2, in.getEntries().size());
+		same("one DOSBox version for both", 1, in.getDosboxVersions().size());
+		for (GamePackEntry e: in.getEntries()) {
+			e.getProfile().setDosboxVersion(one); // as the window does it with the version chosen
+			e.setBaseDir("IMPORTED");
+		}
+		int before = new ProfileRepository().list("", "", versions_).size();
+		ImportThread imp = new ImportThread(log, bar, status, in, false, false, true, true);
+		run(imp, shell.getDisplay());
+		check("the import went without an error", imp.isEverythingOk());
+		List<Profile> all = new ProfileRepository().list("", "", versions_);
+		same("two profiles more", before + 2, all.size());
+		Map<Profile, String> expected = new java.util.LinkedHashMap<>();
+		expected.put(a, commandsA);
+		expected.put(b, commandsB);
+		for (Map.Entry<Profile, String> e: expected.entrySet()) {
+			Profile from = e.getKey();
+			String folder = from == a ? "EXPA": "EXPB";
+			Profile to = now(all.stream().filter(p -> p.getTitle().equals(from.getTitle()) && (p.getId() != from.getId())).findFirst().orElseThrow());
+			java.util.Properties f = BulkUndo.fieldsOf(from), t = BulkUndo.fieldsOf(to);
+			for (String k: new java.util.TreeSet<>(f.stringPropertyNames()))
+				if (!k.equals("setup") && !k.matches("alt\\d")) // those two are paths: in the new folder now
+					same(from.getTitle() + ", " + k, f.getProperty(k), t.getProperty(k));
+			same(from.getTitle() + ", setup in the new folder", new File(new File("IMPORTED", folder), "SETUP.EXE").getPath(), to.getSetupString());
+			same(from.getTitle() + ", other program in the new folder", new File(new File("IMPORTED", folder), "GAME.EXE").getPath(), to.getAltExeStrings()[0]);
+			same(from.getTitle() + ", its commands before and after the game", e.getValue(), commands(to));
+			same(from.getTitle() + ", a setting of its own", "12000", to.getConfiguration().getValue("cpu", "cycles"));
+			same(from.getTitle() + ", its program", "GAME.EXE", new File(to.getConfiguration().getAutoexec().getMain()).getName());
+			File target = new File(FileLocationService.getInstance().getDosroot(), "IMPORTED/" + folder), source = new File(FileLocationService.getInstance().getDosroot(), folder);
+			for (String name: List.of("GAME.EXE", "SETUP.EXE", "DATA/LEVEL.DAT"))
+				check(from.getTitle() + ", the file " + name + " byte for byte", new File(target, name).isFile()
+						&& Arrays.equals(Files.readAllBytes(new File(source, name).toPath()), Files.readAllBytes(new File(target, name).toPath())));
+			check(from.getTitle() + ", its screenshot", new File(to.getCanonicalCaptures(), "shot.png").isFile());
+			check(from.getTitle() + ", a folder for screenshots of its own", !to.getCanonicalCaptures().equals(from.getCanonicalCaptures()));
+			if (from == a)
+				check("its mapper file", (to.getCustomMapperFile() != null) && !to.getCustomMapperFile().equals(from.getCustomMapperFile())
+						&& Files.readString(to.getCustomMapperFile().toPath()).startsWith("key_a"));
+		}
+		same("the profiles exported are as they were", commandsA + commandsB, commands(now(a)) + commands(now(b)));
+
+		// the list as an XML file (no package): written without an error, and well-formed
+		File xml = new File(zip.getParentFile(), "list.xml");
+		ImportExportProfilesService.export(List.of(now(a), now(b)), null, null, xml);
+		same("the list as XML has both profiles", 2, XmlUtils.getDocumentBuilder().parse(xml).getElementsByTagName("profile").getLength());
+	}
+
+	public static void main(String[] args) throws Exception {
+		Thread watch = new Thread(() -> {
+			try {
+				Thread.sleep(300000);
+			} catch (InterruptedException e) {
+				return;
+			}
+			System.out.println("DATA TESTS FAILED (no end after 5 minutes; so far wrong: " + failed_ + ")");
+			Runtime.getRuntime().halt(3);
+		});
+		watch.setDaemon(true);
+		watch.start();
+		String[] there = new File(".").getCanonicalFile().list();
+		if ((there != null) && (there.length > 0)) {
+			System.out.println("DataTests: start in an empty folder (it becomes a DBGL of its own)");
+			System.exit(2);
+		}
+		Files.createDirectories(FileLocationService.getInstance().getDosroot().toPath());
+		DosboxVersion one = dosbox("One", SettingsService.OFFICIAL_DOSBOX_FAM.title_, "0.74-3", "DOSBox-1", "dosbox.conf");
+		DosboxVersion two = dosbox("Two", SettingsService.DOSBOX_X_DOSBOX_FAM.title_, "2026.12.01", "DOSBox-2", "dosbox-x.conf");
+		versions_ = List.of(one, two);
+		Shell shell = new Shell(Display.getDefault());
+		try {
+			undo(one, two);
+		} catch (Exception e) {
+			e.printStackTrace();
+			check("undo: " + e, false);
+		}
+		try {
+			exportAndImport(one, shell);
+		} catch (Exception e) {
+			e.printStackTrace();
+			check("export and import: " + e, false);
+		}
+		System.out.println(failed_.isEmpty() ? "DATA TESTS OK (" + checks_ + " checks)": "DATA TESTS FAILED (" + failed_.size() + " of " + checks_ + "): " + failed_);
+		System.exit(failed_.isEmpty() ? 0: 1);
+	}
+}

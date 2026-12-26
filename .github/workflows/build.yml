@@ -52,6 +52,21 @@ jobs:
           mkdir -p testrun2
           cd testrun2
           $RUN java -Dfile.encoding=COMPAT -Ddbgl.testdata="$W/src/java/org/dbgl/test/data" -Ddbgl.officialconf="$W/src/dist/winshared/DOSBox-0.74-3/dosbox.conf" -cp "$CP" org.junit.runner.JUnitCore org.dbgl.test.OfflineTests
+      # alpha 59: the checks that need all of DBGL, each in an empty folder that becomes a DBGL of its own: the export for a USB
+      # stick and windows opened and read (WindowTests); undoing, exporting and importing profiles with a database (DataTests)
+      - name: Check windows and data
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then SEP=";"; LIBS="src/dist/shared/lib/* src/dist/winshared/lib/*"; RUN=""; else SEP=":"; LIBS="src/dist/shared/lib/* src/dist/linuxshared/lib/*"; RUN="xvfb-run -a"; fi
+          W="$GITHUB_WORKSPACE"
+          CP="$W/build_ant"
+          for j in $LIBS libtest/*; do CP="$CP$SEP$W/$j"; done
+          failed=""
+          for t in WindowTests DataTests; do
+            mkdir -p "$W/whole/$t/DBGL"
+            cd "$W/whole/$t/DBGL"
+            $RUN java -cp "$CP" org.dbgl.test.$t || failed="$failed $t"
+          done
+          if [ -n "$failed" ]; then echo "::error::failed:$failed"; exit 1; fi
       - uses: actions/upload-artifact@v6
         if: runner.os == 'Linux'
         with:

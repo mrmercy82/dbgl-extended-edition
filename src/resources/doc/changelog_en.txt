@@ -4,6 +4,32 @@ DBGL Extended Edition - Changes since 0.100 beta 17
 Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source code.
 
 
+0.101 alpha 59 (in progress)
+----------------------------
+
+New
+- Update with one click: DBGL can now check whether a new version was signed
+  by the maintainer. This takes effect once his public key is in the program.
+
+Fixed
+- Import of a game pack with native commands: those of the first profile were
+  lost, those of the following ones arrived several times.
+- Import and export: notes with "]]>" in them were cut off.
+- Import with a mapper file: the configuration still named the file of the
+  foreign profile.
+- Undo after changing several profiles: the preview was empty for
+  configuration files in the old Windows encoding.
+- About 1,600 texts that were still English in 16 languages are translated,
+  among them deleting, export and import in Danish and Russian. Many long
+  explanations of DOSBox settings are still English there.
+
+Internal
+- GitHub now also checks windows, export, import and undo, on Linux and
+  Windows. Packages for a release are only made if everything is green and the
+  version number fits.
+- New in the source: LICENSE and CONTRIBUTING.md.
+
+
 0.101 alpha 58 (2026-12-26)
 ---------------------------
 

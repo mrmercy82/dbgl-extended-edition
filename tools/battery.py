@@ -14,7 +14,8 @@ on Linux without a screen also xvfb-run):
   2 the build, as build.xml does it: all sources for Java 21, the class that starts DBGL for Java 8
   3 the unit tests without the internet, twice: the second time with the old character set of the system
     and the checks that need all of DBGL (org.dbgl.test.WindowTests, in an empty folder): the export for a USB stick from
-    the profile to the ZIP file, and windows opened and read (deleting profiles, Windows 3.x/9x, the menus)
+    the profile to the ZIP file, and windows opened and read (deleting profiles, Windows 3.x/9x, the menus); and
+    org.dbgl.test.DataTests: undoing a change of several profiles, profiles exported to a package and imported again
   4 the rules for the texts: the change logs and "what is new" equal to their copies in the program, line ends, the
     length of the lines of the section in work, the texts of all languages (keys, placeholders, apostrophes)
   5 all packages of a release that need no outside files, with tools/mkrelease.py as the build on GitHub uses it
@@ -93,20 +94,21 @@ def tests(tree, out, work, old_charset):
     return (result[-1] if result else 'no result'), ([] if any(l.startswith('OK (') for l in lines) else [l for l in lines if re.match(r'\d+\) ', l)] or lines[-10:])
 
 
-def windows(tree, out, work):
-    """the checks that need all of DBGL (org.dbgl.test.WindowTests): the export for a stick, windows opened and read"""
+def windows(tree, out, work, name='WindowTests', mark='WINDOW TESTS'):
+    """the checks that need all of DBGL: WindowTests (the export for a stick, windows opened and read), DataTests (undoing,
+    exporting and importing profiles)"""
     sep, cp = libs(tree)
     here = os.path.join(work, 'DBGL')
     os.makedirs(here, exist_ok=True)
-    cmd = screen() + ['java', '-Duser.home=' + os.path.join(work, 'home'), '-cp', out + sep + cp, 'org.dbgl.test.WindowTests']
+    cmd = screen() + ['java', '-Duser.home=' + os.path.join(work, 'home'), '-cp', out + sep + cp, 'org.dbgl.test.' + name]
     try:
         r = subprocess.run(cmd, env=ENV, cwd=here, capture_output=True, text=True, errors='replace', timeout=420)
     except subprocess.TimeoutExpired:
-        return 'no end after 7 minutes', ['WindowTests did not end']
+        return 'no end after 7 minutes', [name + ' did not end']
     lines = (r.stdout + r.stderr).splitlines()
-    result = [l for l in lines if l.startswith('WINDOW TESTS')]
+    result = [l for l in lines if l.startswith(mark)]
     wrong = [l.strip() for l in lines if l.startswith('  WRONG')]
-    ok = r.returncode == 0 and any(l.startswith('WINDOW TESTS OK') for l in lines)
+    ok = r.returncode == 0 and any(l.startswith(mark + ' OK') for l in lines)
     return (result[-1] if result else 'no result'), ([] if ok else wrong or lines[-10:])
 
 
@@ -234,6 +236,10 @@ def main():
             say('  ' + result)
             if problems:
                 fail('windows', problems)
+            result, problems = windows(tree, out, t + '/data', 'DataTests', 'DATA TESTS')
+            say('  ' + result)
+            if problems:
+                fail('data', problems)
         say('3 texts')
         result, problems = texts(tree)
         say('  ' + result)

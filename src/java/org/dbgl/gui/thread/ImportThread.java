@@ -175,6 +175,12 @@ public class ImportThread extends UIThread<GamePackEntry> {
 			try {
 				ZipUtils.extractDirInZip(entry.getMapperArchiveEntries(), entry.getGamePack().getArchive(), entry.getArchiveMapper(), dstFile, false, this);
 				messageLog_.append(PREFIX_OK).append(text_.get("dialog.import.notice.extractedmapperfile", new Object[] {dstFile})).append(StringUtils.LF);
+				// alpha 59: named after the configuration file the profile has now. The name set above is that of the file it had where
+				// it was exported: the imported profile pointed to the mapper file of another profile, or to none
+				if (!useExistingConf_ && !dstFile.getName().equals(prof.getConfiguration().getValue("sdl", "mapperfile"))) {
+					prof.setValue("sdl", "mapperfile", dstFile.getName());
+					prof.saveConfiguration();
+				}
 			} catch (IOException e) {
 				messageLog_.append(PREFIX_ERR).append(text_.get("dialog.import.error.mapperfileextraction", new Object[] {StringRelatedUtils.toString(e)})).append(StringUtils.LF);
 			}

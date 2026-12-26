@@ -108,7 +108,7 @@ Please compare the SHA-256 checksums of the downloads with those published next 
 
 ## License
 
-GNU General Public License version 2 or (at your option) any later version, like the original – see `src/dist/shared/COPYING`.
+GNU General Public License version 2 or (at your option) any later version, like the original – see [`LICENSE`](LICENSE).
 
 - The copyright notices of the original author are kept in every source file.
 - Every file changed since 0.100 beta 17 says so in its header ("Modified for the DBGL Extended Edition ... since <date>"); files added by the Extended Edition carry their own copyright line. What changed and when is listed in the changelogs, with a date for every version, and in the Git history.
@@ -118,4 +118,4 @@ Bundled libraries keep their own licenses (Eclipse SWT and Nebula Gallery: EPL; 
 
 ## Feedback
 
-News, questions, problems and bug reports: the [thread of the DBGL Extended Edition on VOGONS](https://www.vogons.org/viewtopic.php?t=113077), or open an issue here. Tested on Windows and Linux, and on an Intel Mac and a Mac with Apple silicon by a tester from VOGONS; reports from other Macs are welcome.
+News, questions, problems and bug reports: the [thread of the DBGL Extended Edition on VOGONS](https://www.vogons.org/viewtopic.php?t=113077), or open an issue here. Tested on Windows and Linux, and on an Intel Mac and a Mac with Apple silicon by a tester from VOGONS; reports from other Macs are welcome. To help with code, translations or games: [`CONTRIBUTING.md`](CONTRIBUTING.md).

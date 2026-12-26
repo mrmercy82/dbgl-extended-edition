@@ -29,9 +29,38 @@ on:
 
 permissions:
   contents: read
+  actions: read  # to look up the run of the workflow "Build" (alpha 59)
 
 jobs:
+  # alpha 59: nothing is built for a release before its tag fits the version in the source and the workflow "Build" was
+  # green for exactly this commit, on Linux and on Windows. Tests (a branch, a commit, or test_version set) are only told.
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Does the tag fit the version in the source?
+        if: inputs.test_version == ''
+        env:
+          REF: ${{ inputs.ref }}
+        run: python3 tools/check-release.py "$REF"
+      - name: Was the build of this commit green?
+        if: inputs.test_version == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ inputs.ref }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          green=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow build.yml --commit "$sha" --limit 50 --json conclusion --jq '[.[] | select(.conclusion == "success")] | length')
+          if [ "$green" -gt 0 ]; then echo "Build of $sha: green"; exit 0; fi
+          case "$REF" in
+            v[0-9]*|refs/tags/v[0-9]*) echo "::error::no green run of the workflow Build for $sha - wait for it, then start this again"; exit 1;;
+            *) echo "::warning::no green run of the workflow Build for $sha (packages for tests)";;
+          esac
+
   packages:
+    needs: check
     runs-on: ubuntu-24.04
     env:
       JRE_RELEASE: 'jdk-21.0.13.1+2'
