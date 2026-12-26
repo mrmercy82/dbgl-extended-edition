@@ -106,7 +106,7 @@ public final class RunProfile {
 			prof.resetAndLoadConfiguration();
 			// alpha 55: not while an installation under the shared Windows 3.x this profile uses is not finished (as in the main
 			// window, where it can be finished or given up; here it is only said)
-			if (heldBack(prof, display))
+			if (heldBack(prof, display) || !win9xAllows(prof, display))
 				return;
 			ExecuteUtils.doRunProfile(ProfileRunMode.NORMAL, prof, false, display);
 			new ProfileRepository().registerRun(prof);
@@ -151,6 +151,30 @@ public final class RunProfile {
 			e.printStackTrace();
 			return false; // the check is no reason not to start
 		}
+	}
+
+	/** alpha 59: a write-protected Windows 95/98 does not start this way, and a game that no longer fits its Windows only after a question */
+	private static boolean win9xAllows(Profile prof, Display display) {
+		org.eclipse.swt.widgets.Shell shell = null;
+		try {
+			org.dbgl.service.ITextService text = org.dbgl.service.TextService.getInstance();
+			File base = org.dbgl.util.Win9xSetup.baseOf(prof), game = base != null ? null: org.dbgl.util.Win9xSetup.gameOf(prof);
+			if ((base != null) && org.dbgl.util.Win9xSetup.isFrozen(base)) {
+				shell = new org.eclipse.swt.widgets.Shell(display);
+				org.dbgl.gui.controls.Mess_.on(shell).key("dialog.win9xbase.lockedrun", new Object[] {prof.getTitle()}).warning();
+				return false;
+			}
+			if ((game != null) && (org.dbgl.util.Win9xSetup.fits(new File(game.getParentFile(), org.dbgl.util.Win9xSetup.BASE), game) == org.dbgl.util.Win9xSetup.Fit.NO)) {
+				shell = new org.eclipse.swt.widgets.Shell(display);
+				return org.dbgl.gui.controls.Mess_.on(shell).key("dialog.win9xgame.changed", new Object[] {prof.getTitle(), org.dbgl.util.Win9xSetup.menuLabel(text, "dialog.main.profile.win9xreset").replace("...", "")}).confirm();
+			}
+		} catch (RuntimeException e) {
+			e.printStackTrace(); // the check is no reason not to start
+		} finally {
+			if (shell != null)
+				shell.dispose();
+		}
+		return true;
 	}
 
 	/** how Steam (or a shortcut) starts this DBGL with a profile: the program and its options */

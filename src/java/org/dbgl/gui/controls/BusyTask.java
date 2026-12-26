@@ -73,6 +73,8 @@ public final class BusyTask {
 				result.set(work.call());
 			} catch (Exception e) {
 				failure.set(e);
+			} catch (Error e) { // alpha 59: e.g. no memory left: was taken for done, without a result
+				failure.set(new java.util.concurrent.ExecutionException(e));
 			} finally {
 				synchronized (done) {
 					done[0] = true;

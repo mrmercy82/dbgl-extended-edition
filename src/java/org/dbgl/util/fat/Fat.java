@@ -143,7 +143,8 @@ final class Fat {
 		int count = 1;
 		long cluster = startCluster;
 		while (!isEofCluster(entries_[(int)cluster])) {
-			count++;
+			if (++count > entries_.length) // alpha 59: a damaged disk: the chain leads back into itself (DBGL would never end)
+				throw new IllegalStateException("endless chain of clusters from " + startCluster);
 			cluster = entries_[(int)cluster];
 		}
 		// Now create the chain
@@ -176,6 +177,18 @@ final class Fat {
 		}
 
 		return result;
+	}
+
+	/**
+	 * alpha 59: whether the Windows that used this disk last was shut down: it takes a mark in the second entry away when it
+	 * starts to write and sets it again at the end. (The one it starts ScanDisk by.)
+	 */
+	public boolean isCleanlyShutDown() {
+		return switch (fatType_) {
+			case FAT32 -> (entries_[1] & 0x08000000L) != 0;
+			case FAT16 -> (entries_[1] & 0x8000L) != 0;
+			default -> true;
+		};
 	}
 
 	@Override

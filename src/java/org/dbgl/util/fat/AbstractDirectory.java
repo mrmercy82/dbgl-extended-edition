@@ -78,6 +78,8 @@ public abstract class AbstractDirectory {
 	}
 
 	public final void read() throws IOException {
+		if (capacity_ > 1 << 20) // alpha 59: a damaged disk: no folder has a million entries (Windows allows 65,536)
+			throw new IOException("folder of " + capacity_ + " entries");
 		ByteBuffer data = ByteBuffer.allocate(capacity_ * FatDirectoryEntry.SIZE);
 
 		read(data);

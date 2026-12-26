@@ -41,6 +41,10 @@ New
   the shared Windows itself.
 - If a Windows 95/98 game no longer fits its Windows, DBGL says so before it
   starts.
+- "Write-protect..." in the options of a Windows 95/98 protects it without a new
+  game, too. DBGL says before if Windows was not shut down properly.
+- "Reset the game" offers to take savegames out before, and makes a savegame
+  backup if that is on for the game.
 - Update with one click: DBGL can now check whether a new version was signed
   by the maintainer. This takes effect once his public key is in the program.
 
@@ -48,7 +52,10 @@ Fixed
 - Unlocking a Windows 95/98: the question names the games concerned by their
   titles, also those of disabled profiles; the same when deleting one.
 - A write-protected Windows 95/98 could be started without a question with "Run
-  with" and in the TV mode.
+  with", in the TV mode and by a shortcut.
+- With a damaged hard disk image of Windows 95/98 DBGL could calculate forever
+  and stop responding.
+- Unlocking, write-protecting and resetting warn if DOSBox still runs.
 - "Reset the game" on an unlocked Windows 95/98 now write-protects that Windows
   again first. Otherwise the game would soon not fit it again.
 - Tabs above the profile list: after a change to "With problems", "Without

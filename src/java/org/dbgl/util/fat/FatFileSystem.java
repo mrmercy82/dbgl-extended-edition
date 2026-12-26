@@ -70,6 +70,11 @@ public final class FatFileSystem {
 		return bs_.getDataClusterCount() * bs_.getBytesPerCluster();
 	}
 
+	/** alpha 59: see {@link Fat#isCleanlyShutDown()} */
+	public boolean isCleanlyShutDown() {
+		return fat_.isCleanlyShutDown();
+	}
+
 	public FatLfnDirectory getRoot() {
 		return rootDir_;
 	}

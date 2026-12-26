@@ -123,7 +123,7 @@ public final class PortableDialog {
 		sizeCol.setWidth(90);
 		for (Profile p: all) {
 			TableItem item = new TableItem(table, SWT.NONE);
-			item.setText(new String[] {p.getTitle(), String.valueOf(p.getId()), ""});
+			item.setText(new String[] {p.isDisabled() ? p.getTitle() + " (" + text.get("dialog.win9xlinked.disabled") + ")": p.getTitle(), String.valueOf(p.getId()), ""}); // alpha 59
 			item.setData(p);
 			item.setChecked(chosen.contains(p.getId()));
 		}

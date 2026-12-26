@@ -155,6 +155,7 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
     "Spiel hinzufügen..." und "Windows prüfen...".
   - Das Windows selbst ändern: sein Profil starten, "Entsperren und starten".
     Danach passen die Spiele, die darauf aufbauen, womöglich nicht mehr.
+    Ist es fertig: "Windows-95/98-Optionen", "Schreibschutz setzen...".
   - Sichern: den ganzen Ordner des Windows kopieren. Das Windows, seine
     Spiele, ihre Disketten und Austauschlaufwerke liegen dort zusammen und
     funktionieren nur zusammen.

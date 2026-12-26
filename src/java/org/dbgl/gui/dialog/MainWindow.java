@@ -4012,6 +4012,14 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 								showWin9xEquipment(win9xBase, prof);
 							}
 						}).build();
+						MenuItem freeze = MenuItem_.on(baseMenu).txt(win9xLabel("dialog.main.profile.win9xfreeze")).image(ImageService.IMG_LOCK).listen(new SelectionAdapter() { // alpha 59
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								if (Win9xFreeze.notRunning(shell_, dbversionsList_) && Win9xFreeze.freeze(shell_, win9xBase))
+									Mess_.on(shell_).key("dialog.win9xfreeze.done", new Object[] {prof.getTitle()}).display();
+							}
+						}).build();
+						freeze.setEnabled(!org.dbgl.util.Win9xSetup.isFrozen(win9xBase)); // (unlocked it is when it is started)
 						MenuItem_.on(baseMenu).txt(win9xLabel("dialog.main.profile.win9xverify")).image(ImageService.IMG_CHECKPROFILES).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
@@ -7588,6 +7596,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			return false;
 		if (!games.isEmpty() && !Mess_.on(parent).key("dialog.win9xbase.unlockconfirm", new Object[] {prof.getTitle(), String.join("\n", games)}).confirm())
 			return false;
+		if (!Win9xFreeze.notRunning(parent, dbversionsList_)) // alpha 59: a game on it that runs would lose what it stands on
+			return false;
 		try {
 			org.dbgl.util.Win9xSetup.unlock(base);
 			return true;
@@ -7659,8 +7669,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 
 	/** the text of an entry without the "Windows 95/98: " it starts with, for the menu of that name */
 	private String win9xLabel(String key) {
-		String label = text_.get(key).replaceFirst("^Windows 95/98\\s*[:\uFF1A]\\s*", "");
-		return label.isEmpty() ? label: label.substring(0, 1).toUpperCase() + label.substring(1);
+		return org.dbgl.util.Win9xSetup.menuLabel(text_, key);
 	}
 
 	private long win9xSeenAt_;
@@ -7699,23 +7708,33 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 
 	/** alpha 58: the hard disk file of a Windows 95/98 game created anew, after a question */
 	private void resetWin9xGame(Profile prof, java.io.File game) {
-		if (!Mess_.on(shell_).key("dialog.win9xreset.confirm", new Object[] {prof.getTitle()}).confirm())
+		if (!Win9xFreeze.notRunning(shell_, dbversionsList_))
 			return;
+		java.io.File base = new java.io.File(game.getParentFile(), org.dbgl.util.Win9xSetup.BASE);
+		String question = text_.get("dialog.win9xreset.confirm", new Object[] {prof.getTitle()});
+		if (org.dbgl.util.Win9xSetup.fits(base, game) == org.dbgl.util.Win9xSetup.Fit.NO)
+			question += "\n\n" + text_.get("dialog.win9xreset.damaged");
+		// alpha 59: the savegames can be taken out right here, as often as wanted; then the question comes again
+		for (int choice = 0; choice != SWT.NO;) {
+			choice = Mess_.on(shell_).txt(question).choose(prof.getTitle(), win9xLabel("dialog.main.profile.win9xfiles"), win9xLabel("dialog.main.profile.win9xreset").replace("...", ""),
+				text_.get("button.cancel"));
+			if (choice == SWT.YES)
+				getWin9xFiles(prof, game);
+			else if (choice != SWT.NO)
+				return;
+		}
 		// alpha 59: an unlocked Windows is write-protected again first, as for a new game: else its next start would change it
 		// and the game just made anew would not fit it either
-		java.io.File base = new java.io.File(game.getParentFile(), org.dbgl.util.Win9xSetup.BASE);
-		if (!org.dbgl.util.Win9xSetup.isFrozen(base)) {
-			if (!Mess_.on(shell_).key("dialog.win9xgame.freeze").confirm())
-				return;
+		if (!org.dbgl.util.Win9xSetup.isFrozen(base) && !Win9xFreeze.freeze(shell_, base))
+			return;
+		// alpha 59: the savegames chosen for the backup before each start: those since the last start are in no backup yet
+		if ((org.dbgl.util.Win9xFiles.mirror(game) != null) && org.dbgl.util.SavegameBackup.load(prof).enabled())
 			try {
-				org.dbgl.gui.controls.BusyTask.run(shell_, text_.get("dialog.win9xgame.freezing"), () -> org.dbgl.util.Win9xSetup.freeze(base));
-			} catch (org.dbgl.gui.controls.BusyTask.Cancelled e) {
-				return;
-			} catch (Exception e) {
+				org.dbgl.util.SavegameBackup.backup(prof, null);
+			} catch (IOException | RuntimeException e) {
 				Mess_.on(shell_).exception(e).warning();
-				return;
+				return; // nothing reset yet
 			}
-		}
 		boolean[] done = {false};
 		IOException[] failed = {null};
 		org.eclipse.swt.custom.BusyIndicator.showWhile(display_, () -> {
@@ -7726,6 +7745,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			}
 		});
 		org.dbgl.util.DiskUsage.forget(prof.getId());
+		win9xAskedChanged_.remove(prof.getId());
 		if (failed[0] != null)
 			Mess_.on(shell_).exception(failed[0]).warning();
 		else if (done[0])

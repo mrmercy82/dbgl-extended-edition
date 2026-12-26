@@ -1095,6 +1095,12 @@ public final class Win9xSetup {
 		return result;
 	}
 
+	/** the text of an entry without the "Windows 95/98: " it starts with, as in the menu of that name */
+	public static String menuLabel(org.dbgl.service.ITextService text, String key) {
+		String label = text.get(key).replaceFirst("^Windows 95/98\\s*[:\uFF1A]\\s*", "");
+		return label.isEmpty() ? label: label.substring(0, 1).toUpperCase() + label.substring(1);
+	}
+
 	/** alpha 59: the games built on a Windows as a list to show: by the titles of their profiles, disabled ones told; a file without a profile by its name */
 	public static List<String> gamesOn(File base, java.util.Collection<org.dbgl.model.aggregate.Profile> profiles, org.dbgl.service.ITextService text) {
 		return gamesOn(base, profiles, text, java.util.Set.of());
@@ -1141,6 +1147,20 @@ public final class Win9xSetup {
 		if (!base.setReadOnly())
 			throw new IOException(base.getPath());
 		return sum;
+	}
+
+	/** alpha 59: whether the Windows of a hard disk file was shut down when it ran last; true if that cannot be told */
+	public static boolean wasShutDown(File image) {
+		try {
+			org.dbgl.util.fat.BlockDevice disk = org.dbgl.util.fat.VhdDisk.open(image);
+			try {
+				return new org.dbgl.util.fat.FatFileSystem(disk).isCleanlyShutDown();
+			} finally {
+				disk.close();
+			}
+		} catch (IOException | RuntimeException e) {
+			return true;
+		}
 	}
 
 	/** the SHA-256 of a file, in small hexadecimal digits */

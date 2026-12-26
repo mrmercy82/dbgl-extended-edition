@@ -280,6 +280,8 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 				job.run();
 			} catch (IOException e) {
 				failed_ = e;
+			} catch (RuntimeException e) { // alpha 59: went on as if it had worked
+				failed_ = new IOException(e);
 			}
 		}, name);
 		t.setDaemon(true);
@@ -323,12 +325,8 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 			makeFile(base);
 			return;
 		}
-		if (!Mess_.on(shell_).key("dialog.win9xgame.freeze").confirm())
-			return;
-		inBackground("checksum of the Windows image", text_.get("dialog.win9xgame.freezing"), () -> Win9xSetup.freeze(base), () -> {
-			if (!failed())
-				makeFile(base);
-		});
+		if (Win9xFreeze.notRunning(shell_, versions_) && Win9xFreeze.freeze(shell_, base))
+			makeFile(base);
 	}
 
 	private void makeFile(File base) {

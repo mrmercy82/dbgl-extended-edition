@@ -145,7 +145,8 @@ Windows CD as an image and your own product key.
   - At the profile of the Windows itself: context menu, "Windows 95/98
     options" with "Add a game..." and "Check the Windows...".
   - Changing the Windows itself: start its profile, "Unlock and start".
-    After that the games built on it may no longer fit.
+    After that the games built on it may no longer fit. When it is ready:
+    "Windows 95/98 options", "Write-protect...".
   - Backing up: copy the whole folder of the Windows. The Windows, its
     games, their floppy disks and exchange drives are there together and
     work only together.

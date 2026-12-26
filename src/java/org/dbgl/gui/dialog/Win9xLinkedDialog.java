@@ -142,8 +142,7 @@ public class Win9xLinkedDialog extends SizeControlledButtonDialog<Integer> {
 		total.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, true, false));
 
 		if (broken || unsure) {
-			String reset = text_.get("dialog.main.profile.win9xreset").replaceFirst("^Windows 95/98\\s*[:\uFF1A]\\s*", "").replaceFirst("\\.\\.\\.$", "");
-			reset = reset.isEmpty() ? reset: reset.substring(0, 1).toUpperCase() + reset.substring(1); // as in the menu
+			String reset = org.dbgl.util.Win9xSetup.menuLabel(text_, "dialog.main.profile.win9xreset").replace("...", ""); // as in the menu
 			Label why = new Label(contents_, SWT.WRAP);
 			why.setText(((broken ? text_.get("dialog.win9xlinked.broken", new Object[] {reset}): "") + (broken && unsure ? "\n": "") + (unsure ? text_.get("dialog.win9xlinked.unsure"): "")).replace("&", "&&"));
 			GridData whyData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);

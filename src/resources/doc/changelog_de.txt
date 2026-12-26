@@ -42,6 +42,11 @@ Neu
   oder das gemeinsame Windows selbst verändert.
 - Passt ein Windows-95/98-Spiel nicht mehr zu seinem Windows, sagt DBGL das vor
   dem Start.
+- "Schreibschutz setzen..." in den Optionen eines Windows 95/98 schützt es auch
+  ohne neues Spiel. DBGL sagt vorher, wenn Windows zuletzt nicht richtig
+  heruntergefahren wurde.
+- "Spiel zurücksetzen" bietet vorher an, Savegames herauszuholen, und legt noch
+  eine Savegame-Sicherung an, falls sie für das Spiel eingeschaltet ist.
 - Update mit einem Klick: DBGL kann jetzt prüfen, ob eine neue Version vom
   Betreuer signiert ist. Das wirkt, sobald sein öffentlicher Schlüssel im
   Programm steht.
@@ -49,8 +54,11 @@ Neu
 Behoben
 - Windows 95/98 entsperren: Die Rückfrage nennt die betroffenen Spiele mit
   ihrem Titel, auch die von deaktivierten Profilen; beim Löschen ebenso.
-- Ein schreibgeschütztes Windows 95/98 ließ sich mit "Profil starten mit" und
-  im TV-Modus ohne Rückfrage starten.
+- Ein schreibgeschütztes Windows 95/98 ließ sich mit "Profil starten mit", im
+  TV-Modus und über eine Verknüpfung ohne Rückfrage starten.
+- Bei einem beschädigten Festplattenabbild von Windows 95/98 konnte DBGL
+  endlos rechnen und nicht mehr reagieren.
+- Entsperren, Schreibschützen und Zurücksetzen warnen, wenn DOSBox noch läuft.
 - "Spiel zurücksetzen" auf einem entsperrten Windows 95/98 setzt jetzt zuerst
   dessen Schreibschutz wieder. Sonst passte das Spiel bald erneut nicht mehr.
 - Reiter über der Profilliste: Nach einem Wechsel zu "Mit Problemen", "Ohne

@@ -11585,4 +11585,49 @@ public class Dbgl0102Tests {
 		assertEquals(org.dbgl.util.Win3x.Alone.NONE, org.dbgl.util.Win3x.alone(p));
 		assertEquals(org.dbgl.util.Win3x.Alone.NONE, org.dbgl.util.Win3x.alone(null));
 	}
+
+	@Test
+	public void testWin9xDiskNotShutDownOrDamaged() throws Exception {
+		byte[] disk = Files.readAllBytes(unzipToTemp("win95-hdd.img.gz").toPath());
+		java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap(disk).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+		int partition = b.getInt(446 + 8) * 512, fat = partition + (b.getShort(partition + 14) & 0xffff) * 512;
+		boolean fat32 = b.getShort(partition + 22) == 0;
+		int second = fat + (fat32 ? 4: 2);
+		File image = Files.createTempFile("dbgldisk", ".img").toFile();
+		try {
+			if (fat32)
+				b.putInt(second, 0x0FFFFFFF);
+			else
+				b.putShort(second, (short)0xFFFF);
+			Files.write(image.toPath(), disk);
+			assertTrue(org.dbgl.util.Win9xSetup.wasShutDown(image));
+			if (fat32)
+				b.putInt(second, 0x07FFFFFF);
+			else
+				b.putShort(second, (short)0x7FFF);
+			Files.write(image.toPath(), disk);
+			assertFalse(org.dbgl.util.Win9xSetup.wasShutDown(image));
+			assertTrue(org.dbgl.util.Win9xSetup.wasShutDown(new File(image.getPath() + ".none"))); // not to be told: no question
+			// every chain of clusters leads back into itself, as on the disk of a game whose Windows was changed: an error, no endless loop
+			int entries = b.getShort(partition + 22) == 0 ? 4000: (b.getShort(partition + 22) & 0xffff) * 512 / 2;
+			for (int c = 2; c < entries; c++)
+				if (fat32 ? b.getInt(fat + c * 4) != 0: b.getShort(fat + c * 2) != 0)
+					if (fat32)
+						b.putInt(fat + c * 4, c);
+					else
+						b.putShort(fat + c * 2, (short)c);
+			Files.write(image.toPath(), disk);
+			Thread reader = new Thread(() -> {
+				org.dbgl.util.Win9x.read(image);
+				org.dbgl.util.Win9xStart.isSetUp(image);
+				org.dbgl.util.Win9xEquipment.read(image, "en", false);
+			});
+			reader.setDaemon(true);
+			reader.start();
+			reader.join(20000);
+			assertFalse("still reading a damaged disk", reader.isAlive());
+		} finally {
+			image.delete();
+		}
+	}
 }

@@ -47,7 +47,7 @@ import org.dbgl.util.fat.VhdDisk;
  */
 public final class Win9xFiles {
 
-	private static final int MAX_DEPTH = 24, MAX_FILES = 200000;
+	private static final int MAX_DEPTH = 24, MAX_FILES = 200000, MAX_FOLDERS = 50000;
 	private static final String SWAP = "win386.swp";
 
 	/**
@@ -109,8 +109,9 @@ public final class Win9xFiles {
 		return result;
 	}
 
-	private static void walk(FatLfnDirectory mine, FatLfnDirectory below, String path, int depth, String windir, List<Entry> result) throws IOException {
-		if ((depth > MAX_DEPTH) || (result.size() >= MAX_FILES))
+	private static void walk(FatLfnDirectory mine, FatLfnDirectory below, String path, int depth, String windir, List<Entry> result, int[] folders) throws IOException {
+		// (the number of folders: on a damaged disk a folder can lead back into one above it)
+		if ((depth > MAX_DEPTH) || (folders[0]++ > MAX_FOLDERS) || (result.size() >= MAX_FILES))
 			return;
 		Map<String, FatLfnDirectoryEntry> known = entries(below);
 		for (Iterator<FatLfnDirectoryEntry> it = mine.iterator(); it.hasNext();) {
@@ -133,7 +134,7 @@ public final class Win9xFiles {
 					} catch (IOException | RuntimeException ex) {
 						// as if it was not there
 					}
-				walk(sub, subBelow, full, depth + 1, windir, result);
+				walk(sub, subBelow, full, depth + 1, windir, result, folders);
 			} else if (e.isFile()) {
 				if ((depth == 0) && name(e).equalsIgnoreCase(SWAP))
 					continue;
@@ -162,7 +163,7 @@ public final class Win9xFiles {
 			BlockDevice below = VhdDisk.open(base);
 			try {
 				FatLfnDirectory root = new FatFileSystem(mine).getRoot();
-				walk(root, new FatFileSystem(below).getRoot(), "", 0, Win9x.windowsDir(root), result);
+				walk(root, new FatFileSystem(below).getRoot(), "", 0, Win9x.windowsDir(root), result, new int[1]);
 			} catch (RuntimeException e) {
 				throw new IOException(e);
 			} finally {
@@ -238,7 +239,7 @@ public final class Win9xFiles {
 		try {
 			BlockDevice disk = VhdDisk.open(image);
 			try {
-				walk(new FatFileSystem(disk).getRoot(), null, EXCHANGE.substring(0, 2), 0, "\u0000", result);
+				walk(new FatFileSystem(disk).getRoot(), null, EXCHANGE.substring(0, 2), 0, "\u0000", result, new int[1]);
 			} finally {
 				disk.close();
 			}
