@@ -522,7 +522,7 @@ public final class PortableExport {
 	}
 
 	/** the ways a folder is written in the paths of a profile (mounts, programs, links), the folder itself first */
-	private static Set<String> spellings(Profile p, File root) {
+	static Set<String> spellings(Profile p, File root) {
 		Set<String> result = new LinkedHashSet<>();
 		result.add(root.getPath());
 		List<String> paths = new ArrayList<>();

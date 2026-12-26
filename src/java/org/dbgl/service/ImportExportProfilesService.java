@@ -233,8 +233,13 @@ public class ImportExportProfilesService {
 
 		root.appendChild(createExportElement(doc, gamePack.getTitle(), gamePack.getAuthor(), gamePack.getNotes(), gamePack.isCapturesAvailable(), gamePack.isMapperfilesAvailable(),
 			gamePack.isNativecommandsAvailable(), gamePack.isGamedataAvailable()));
+		// alpha 59: games outside of the DOSroot get a folder in it, in the package; without the games all paths stay
+		if (gamePack.isGamedataAvailable())
+			org.dbgl.util.OutsideGame.place(gamePackEntries);
+		else
+			gamePackEntries.forEach(e -> e.setOutside(null));
 		for (GamePackEntry entry: gamePackEntries) {
-			root.appendChild(createProfileElement(doc, entry, entry.getProfile(), gamePack.isMapperfilesAvailable(), gamePack.isNativecommandsAvailable()));
+			root.appendChild(createProfileElement(doc, entry, entry.getProfileForPackage(), gamePack.isMapperfilesAvailable(), gamePack.isNativecommandsAvailable()));
 		}
 		doc.appendChild(root);
 
@@ -277,7 +282,7 @@ public class ImportExportProfilesService {
 			XmlUtils.addElement(config, "url", profile.getConfigurationFileUrl());
 		profEmt.appendChild(config);
 		if (entry != null) {
-			if (mapperFiles && profile.getCustomMapperFile() != null) {
+			if (mapperFiles && entry.getProfile().getCustomMapperFile() != null) {
 				XmlUtils.addNestedElement(profEmt, "keymapper-file", "raw", entry.getArchiveMapperAsDosString());
 			}
 			XmlUtils.addNestedElement(profEmt, "game-dir", "raw", entry.getGameDirAsDosString());

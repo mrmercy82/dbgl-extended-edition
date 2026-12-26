@@ -325,6 +325,115 @@ public final class DataTests {
 		same("the list as XML has both profiles", 2, XmlUtils.getDocumentBuilder().parse(xml).getElementsByTagName("profile").getLength());
 	}
 
+	/** alpha 59: games outside of the DOSroot, as a package and back */
+	private static void outsideGames(DosboxVersion one, Shell shell) throws Exception {
+		System.out.println("3 games outside of the DOSroot");
+		File top = new File(new File(".").getCanonicalFile().getParentFile(), "my games").getCanonicalFile(), dos = new File(top, "DOS");
+		String[] names = {"OWNMOUNT", "INMOUNT", "BYDOSBOX"};
+		for (String n: names) {
+			Files.createDirectories(new File(dos, n + "/DATA").toPath());
+			Files.writeString(new File(dos, n + "/GAME.EXE").toPath(), n);
+			Files.writeString(new File(dos, n + "/DATA/LEVEL.DAT").toPath(), "level of " + n);
+		}
+		Files.writeString(new File(dos, "OWNMOUNT/CD.ISO").toPath(), "cd in the game");
+		Files.writeString(new File(top, "ELSEWHERE.ISO").toPath(), "cd elsewhere");
+		// the third game is on a drive of the DOSBox version only
+		DosboxVersion mounting = dosbox("Mounting", SettingsService.OFFICIAL_DOSBOX_FAM.title_, "0.74-2", "DOSBox-3", "dosbox.conf");
+		Files.writeString(new File("DOSBox-3/dosbox.conf").toPath(), CONF + "mount c \"" + dos + "\"\n");
+		mounting.resetAndLoadConfiguration();
+		versions_ = java.util.stream.Stream.concat(versions_.stream(), java.util.stream.Stream.of(mounting)).toList();
+		String[][] lines = {
+				{"mount c \"" + new File(dos, names[0]) + "\"", "imgmount d \"" + new File(dos, "OWNMOUNT/CD.ISO") + "\" -t iso", "imgmount e \"" + new File(top, "ELSEWHERE.ISO") + "\" -t iso", "c:", "GAME.EXE"},
+				{"mount c \"" + dos + "\"", "c:", "cd \\INMOUNT", "GAME.EXE /x"}, {"c:", "cd \\BYDOSBOX", "GAME.EXE"}};
+		List<Profile> profiles = new ArrayList<>();
+		for (int i = 0; i < names.length; i++) {
+			DosboxVersion v = i == 2 ? mounting: one;
+			Profile p = ProfileFactory.create(v, (org.dbgl.model.aggregate.Template)null);
+			p.setTitle("Outside " + names[i]);
+			p.setSetupFileLocation(new File(dos, names[i] + "/GAME.EXE").getPath());
+			Link[] links = p.getLinks().clone();
+			links[0] = new Link("Data", new File(dos, names[i] + "/DATA/LEVEL.DAT").getPath());
+			links[1] = new Link("Page", "https://example.org/");
+			p.setLinks(links);
+			p.getConfiguration().getAutoexec().load(List.of(lines[i]), v.getConfiguration().getAutoexec().getMountingpoints(), null);
+			profiles.add(now(new ProfileRepository().add(p)));
+			Files.createDirectories(profiles.get(i).getCanonicalCaptures().toPath());
+		}
+		List<byte[]> before = new ArrayList<>();
+		List<java.util.Properties> fields = new ArrayList<>();
+		for (Profile p: profiles) {
+			before.add(conf(p));
+			fields.add(BulkUndo.fieldsOf(p));
+		}
+		// one folder in the DOSroot has the name of one outside
+		Profile inside = profile(one, "Inside", "OWNMOUNT");
+		GamePack out = new GamePack();
+		for (Profile p: profiles)
+			out.getEntries().add(new GamePackEntry(out.getEntries().size(), p, out));
+		out.getEntries().add(new GamePackEntry(out.getEntries().size(), now(inside), out));
+		Files.createDirectories(inside.getCanonicalCaptures().toPath());
+		for (String s: List.of("Title", "Author", "Notes")) {
+			out.setTitle(s);
+			out.setAuthor(s);
+			out.setNotes(s);
+		}
+		out.setGamedataAvailable(true);
+		Text log = new Text(shell, SWT.MULTI);
+		ProgressBar bar = new ProgressBar(shell, SWT.NONE);
+		Label status = new Label(shell, SWT.NONE);
+		File zip = new File(top.getParentFile(), "outside.dbgl.zip");
+		ExportThread export = new ExportThread(log, bar, status, out, zip);
+		run(export, shell.getDisplay());
+		check("the export went without an error", export.isEverythingOk());
+		check("told what is not in it: " + log.getText().replace('\n', ' '), log.getText().contains("ELSEWHERE.ISO") && !log.getText().contains("CD.ISO: "));
+		same("the places in the package", "[OWNMOUNT_2, DOS\\INMOUNT, DOS\\BYDOSBOX, OWNMOUNT]", out.getEntries().stream().map(GamePackEntry::getGameDirAsDosString).toList().toString());
+		for (int i = 0; i < names.length; i++) {
+			check(names[i] + ": the file of the profile here is as it was", Arrays.equals(before.get(i), conf(profiles.get(i))));
+			same(names[i] + ": the profile here is as it was", fields.get(i), BulkUndo.fieldsOf(now(profiles.get(i))));
+			same(names[i] + ": and as it is loaded, too", fields.get(i), BulkUndo.fieldsOf(profiles.get(i)));
+		}
+		GamePack in = new GamePack(zip);
+		try (ZipFile z = new ZipFile(zip)) {
+			String xml = new String(z.getInputStream(z.getEntry(ImportExportProfilesService.PROFILES_XML)).readAllBytes(), StandardCharsets.UTF_8);
+			same("the only path of this computer in the package is that of the image elsewhere", "", String.join("|", xml.lines().filter(l -> l.contains(top.getPath()) && !l.contains("ELSEWHERE.ISO") && !l.trim().equals("mount C \"" + dos + "\"")
+					&& !l.trim().equals("mount c \"" + dos + "\"")).toList()));
+			ImportExportProfilesService.doImport(XmlUtils.getDocumentBuilder().parse(z.getInputStream(z.getEntry(ImportExportProfilesService.PROFILES_XML))), in);
+		}
+		for (GamePackEntry e: in.getEntries()) {
+			e.getProfile().setDosboxVersion(e.getProfile().getTitle().endsWith("BYDOSBOX") ? mounting: one);
+			e.setBaseDir("BACK");
+		}
+		ImportThread imp = new ImportThread(log, bar, status, in, false, false, true, true);
+		run(imp, shell.getDisplay());
+		check("the import went without an error", imp.isEverythingOk());
+		File back = new File(FileLocationService.getInstance().getDosroot(), "BACK").getCanonicalFile();
+		String[] places = {"OWNMOUNT_2", "DOS/INMOUNT", "DOS/BYDOSBOX"};
+		List<Profile> all = new ProfileRepository().list("", "", versions_);
+		for (int i = 0; i < names.length; i++) {
+			int id = profiles.get(i).getId();
+			String title = profiles.get(i).getTitle();
+			Profile to = now(all.stream().filter(p -> p.getTitle().equals(title) && (p.getId() != id)).findFirst().orElseThrow());
+			File game = new File(back, places[i]);
+			same(names[i] + ": its program is the one of the package", new File(game, "GAME.EXE"), new File(FileLocationService.getInstance().getDosroot(), to.getConfiguration().getAutoexec().getGameMain()).getCanonicalFile());
+			same(names[i] + ": with its files", names[i] + "/level of " + names[i], Files.readString(new File(game, "GAME.EXE").toPath()) + "/" + Files.readString(new File(game, "DATA/LEVEL.DAT").toPath()));
+			check(names[i] + ": DOSBox reaches the program: " + to.getConfigurationString().replaceAll("\\s+", " "), !to.getConfiguration().getAutoexec().isIncomplete(to.getNettoMountingPoints()));
+			same(names[i] + ": started in the folder it was", i == 0 ? "cd \\": "cd \\" + names[i], to.getConfigurationString().lines().filter(l -> l.startsWith("cd ")).findFirst().orElse("-"));
+			same(names[i] + ": its setup", new File(game, "GAME.EXE"), new File(FileLocationService.getInstance().getDosroot(), to.getSetupString()).getCanonicalFile());
+			same(names[i] + ": its link", new File(game, "DATA/LEVEL.DAT"), new org.dbgl.model.FileLocation(to.getLinks()[0].getDestination(), FileLocationService.getInstance().dataRelative()).getCanonicalFile());
+			same(names[i] + ": the link to a page", "https://example.org/", to.getLinks()[1].getDestination());
+		}
+		String conf = now(all.stream().filter(p -> p.getTitle().endsWith("OWNMOUNT") && (p.getId() != profiles.get(0).getId())).findFirst().orElseThrow()).getConfigurationString();
+		check("the image in the game folder went along, the other one is still found here: " + conf, conf.contains("BACK" + File.separator + "OWNMOUNT_2" + File.separator + "CD.ISO") && conf.contains(new File(top, "ELSEWHERE.ISO").getPath()));
+
+		// without the games all paths stay as they are
+		out.setGamedataAvailable(false);
+		File only = new File(top.getParentFile(), "settings.dbgl.zip");
+		run(new ExportThread(log, bar, status, out, only), shell.getDisplay());
+		try (ZipFile z = new ZipFile(only)) {
+			check("only the settings: the paths stay", new String(z.getInputStream(z.getEntry(ImportExportProfilesService.PROFILES_XML)).readAllBytes(), StandardCharsets.UTF_8).contains(new File(dos, "OWNMOUNT").getPath()));
+		}
+	}
+
 	public static void main(String[] args) throws Exception {
 		Thread watch = new Thread(() -> {
 			try {
@@ -358,6 +467,12 @@ public final class DataTests {
 		} catch (Exception e) {
 			e.printStackTrace();
 			check("export and import: " + e, false);
+		}
+		try {
+			outsideGames(one, shell);
+		} catch (Exception e) {
+			e.printStackTrace();
+			check("games outside of the DOSroot: " + e, false);
 		}
 		System.out.println(failed_.isEmpty() ? "DATA TESTS OK (" + checks_ + " checks)": "DATA TESTS FAILED (" + failed_.size() + " of " + checks_ + "): " + failed_);
 		System.exit(failed_.isEmpty() ? 0: 1);

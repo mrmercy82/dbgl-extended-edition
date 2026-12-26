@@ -73,6 +73,10 @@ public class ExportThread extends UIThread<GamePackEntry> {
 
 		Profile prof = entry.getProfile();
 
+		if (gamePack_.isGamedataAvailable() && (entry.getOutside() != null))
+			for (File missing: entry.getOutside().missing())
+				messageLog_.append(PREFIX_OK).append(text_.get("dialog.export.notice.notincluded", new Object[] {missing})).append(org.apache.commons.lang3.StringUtils.LF);
+
 		if (gamePack_.isCapturesAvailable()) {
 			try {
 				// alpha 56: the save states of DOSBox-X are in their own folder now; in the package they go where they were before

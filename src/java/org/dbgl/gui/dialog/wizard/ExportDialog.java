@@ -139,11 +139,17 @@ public class ExportDialog extends JobWizardDialog<Object> {
 
 	private boolean isValidGameDirs() {
 		Mess_.Builder mess = Mess_.on(shell_);
+		try {
+			org.dbgl.util.OutsideGame.place(gamePack_.getEntries());
+		} catch (java.io.IOException e) {
+			Mess_.on(shell_).exception(e).warning();
+			return false;
+		}
 		for (GamePackEntry entry: gamePack_.getEntries()) {
 			if (!FilesUtils.isExistingDirectory(entry.getCanonicalGameDir())) {
 				mess.key("dialog.export.error.gamedirmissing", new Object[] {entry.getCanonicalGameDir()}).bind(profilesTable_);
 			}
-			if (entry.getGameDir().isAbsolute()) {
+			if (entry.getGameDir().isAbsolute() && (entry.getOutside() == null)) { // alpha 59: outside of the DOSroot is fine if it is mounted
 				mess.key("dialog.export.error.gamedirnotrelative", new Object[] {entry.getGameDir()}).bind(profilesTable_);
 			}
 			for (GamePackEntry entry2: gamePack_.getEntries()) {
@@ -185,13 +191,13 @@ public class ExportDialog extends JobWizardDialog<Object> {
 		titleColumn.setWidth(260);
 		titleColumn.setText(text_.get("dialog.main.profiles.column.title"));
 		TableColumn subdirColumn = new TableColumn(profilesTable_, SWT.NONE);
-		subdirColumn.setWidth(120);
+		subdirColumn.setWidth(240);
 		subdirColumn.setText(text_.get("dialog.export.column.gamedir")); 
 		for (GamePackEntry entry: gamePack_.getEntries()) {
 			TableItem item = new TableItem(profilesTable_, SWT.NONE);
 			item.setText(entry.getProfile().getTitle());
 			item.setText(1, entry.getGameDir().getPath());
-			item.setBackground(entry.getGameDir().getPath().contains(File.separator) 
+			item.setBackground(!entry.getGameDir().isAbsolute() && entry.getGameDir().getPath().contains(File.separator)
 				? suspiciousValueColor: regularValueColor);
 		}
 		profilesTable_.addMouseListener(new MouseAdapter() {
@@ -206,7 +212,7 @@ public class ExportDialog extends JobWizardDialog<Object> {
 					entry.setGameDir(result);
 					profilesTable_.getSelection()[0].setText(1, entry.getGameDir().getPath());
 					profilesTable_.getSelection()[0].setBackground(
-						entry.getGameDir().getPath().contains(File.separator)
+						!entry.getGameDir().isAbsolute() && entry.getGameDir().getPath().contains(File.separator)
 							? suspiciousValueColor: regularValueColor);
 				}
 			}

@@ -42,6 +42,7 @@ public class GamePackEntry extends Entity implements Comparable<GamePackEntry> {
 	private final String fullConfig_, incrConfig_;
 	private FileLocation baseDir_;
 	private ArchiveFileLocation gameDir_, capturesDir_, mapper_;
+	private org.dbgl.util.OutsideGame outside_; // alpha 59: its place in the package if the game is not in the DOSroot
 	private List<ZipEntry> gameArchiveEntries_, captureArchiveEntries_, mapperArchiveEntries_;
 
 	// Only used for converting
@@ -193,19 +194,42 @@ public class GamePackEntry extends Entity implements Comparable<GamePackEntry> {
 	}
 
 	public String getGameDirAsDosString() {
-		return gameDir_.getFileAsDosString();
+		return packedGameDir().getFileAsDosString();
+	}
+
+	/** where the game folder is in the DOSroot of the package */
+	private ArchiveFileLocation packedGameDir() {
+		return outside_ == null ? gameDir_: archived(outside_.path().getPath());
+	}
+
+	public org.dbgl.util.OutsideGame getOutside() {
+		return outside_;
+	}
+
+	public void setOutside(org.dbgl.util.OutsideGame outside) {
+		outside_ = outside;
+	}
+
+	/** the profile as it goes into a package */
+	public Profile getProfileForPackage() {
+		return outside_ == null ? profile_: outside_.profile();
 	}
 
 	public String getArchiveGameDirAsDosString() {
-		return gameDir_.getArchiveFileAsDosString();
+		return packedGameDir().getArchiveFileAsDosString();
 	}
 
 	public File getArchiveGameDir() {
-		return gameDir_.getArchiveFile();
+		return packedGameDir().getArchiveFile();
 	}
 
 	public void setGameDir(String gameDir) {
-		gameDir_ = new ArchiveFileLocation(gameDir, FileLocationService.getInstance().dosrootRelative(),
+		gameDir_ = archived(gameDir);
+		outside_ = null;
+	}
+
+	private ArchiveFileLocation archived(String gameDir) {
+		return new ArchiveFileLocation(gameDir, FileLocationService.getInstance().dosrootRelative(),
 				f -> new File(FileLocationService.DOSROOT_DIR_STRING, new File(String.valueOf(getId()), f.getPath()).getPath()));
 	}
 

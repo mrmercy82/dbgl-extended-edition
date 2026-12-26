@@ -8,6 +8,10 @@ Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source cod
 ----------------------------
 
 New
+- Exporting games now also works if they are outside of the "dosroot". In the
+  package they get a folder of their own; the profile itself stays unchanged.
+  What is outside of the game folder (e.g. a CD image) is not in the package;
+  the export names it.
 - Update with one click: DBGL can now check whether a new version was signed
   by the maintainer. This takes effect once his public key is in the program.
 
