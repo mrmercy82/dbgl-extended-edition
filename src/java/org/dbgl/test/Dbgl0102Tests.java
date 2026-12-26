@@ -10702,6 +10702,75 @@ public class Dbgl0102Tests {
 		return d;
 	}
 
+	private static byte[] sshString(byte[]... parts) {
+		int size = 0;
+		for (byte[] p: parts)
+			size += 4 + p.length;
+		java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(size);
+		for (byte[] p: parts)
+			b.putInt(p.length).put(p);
+		return b.array();
+	}
+
+	/** alpha 59: the signature of the sums of a release, as ssh-keygen makes it, and what the update takes */
+	@Test
+	public void testReleaseSignature() throws Exception {
+		java.security.KeyPair pair = java.security.KeyPairGenerator.getInstance("Ed25519").generateKeyPair(), stranger = java.security.KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
+		byte[] type = "ssh-ed25519".getBytes(StandardCharsets.US_ASCII), none = new byte[0], sha512 = "sha512".getBytes(StandardCharsets.US_ASCII);
+		java.util.function.Function<java.security.KeyPair, byte[]> blob = k -> {
+			byte[] x509 = k.getPublic().getEncoded();
+			return sshString(type, java.util.Arrays.copyOfRange(x509, x509.length - 32, x509.length));
+		};
+		interface Signer {
+			String sign(java.security.KeyPair k, String text, String namespace) throws Exception;
+		}
+		Signer signer = (k, text, namespace) -> {
+			byte[] space = namespace.getBytes(StandardCharsets.UTF_8), magic = "SSHSIG".getBytes(StandardCharsets.US_ASCII);
+			java.security.Signature s = java.security.Signature.getInstance("Ed25519");
+			s.initSign(k.getPrivate());
+			s.update(magic);
+			s.update(sshString(space, none, sha512, java.security.MessageDigest.getInstance("SHA-512").digest(text.getBytes(StandardCharsets.UTF_8))));
+			java.io.ByteArrayOutputStream all = new java.io.ByteArrayOutputStream();
+			all.write(magic);
+			all.write(new byte[] {0, 0, 0, 1});
+			all.write(sshString(blob.apply(k), space, none, sha512, sshString(type, s.sign())));
+			return "-----BEGIN SSH SIGNATURE-----\n" + java.util.Base64.getMimeEncoder(70, new byte[] {10}).encodeToString(all.toByteArray()) + "\n-----END SSH SIGNATURE-----\n";
+		};
+		String zip = "dbgl-0.101alpha60-update.zip", sums = "0123  " + zip + "\n", use = org.dbgl.util.ReleaseSignature.NAMESPACE;
+		List<String> keys = List.of("ssh-ed25519 " + java.util.Base64.getEncoder().encodeToString(blob.apply(pair)) + " a name");
+		String good = signer.sign(pair, sums, use);
+		byte[] text = sums.getBytes(StandardCharsets.UTF_8);
+		assertTrue(org.dbgl.util.ReleaseSignature.verify(text, good, use, keys));
+		assertTrue(org.dbgl.util.ReleaseSignature.verify(text, good.replace("\n", "\r\n"), use, keys));
+		// another text, another key, another use, no key, nothing, cut off, one bit
+		assertFalse(org.dbgl.util.ReleaseSignature.verify((sums + "4567  other.zip\n").getBytes(StandardCharsets.UTF_8), good, use, keys));
+		assertFalse(org.dbgl.util.ReleaseSignature.verify(text, signer.sign(stranger, sums, use), use, keys));
+		assertFalse(org.dbgl.util.ReleaseSignature.verify(text, signer.sign(pair, sums, "git"), use, keys));
+		assertFalse(org.dbgl.util.ReleaseSignature.verify(text, good, use, List.of()));
+		assertFalse(org.dbgl.util.ReleaseSignature.verify(text, "", use, keys));
+		String[] lines = good.split("\n");
+		assertFalse(org.dbgl.util.ReleaseSignature.verify(text, lines[0] + "\n" + lines[1] + "\n" + lines[lines.length - 1], use, keys));
+		byte[] raw = java.util.Base64.getMimeDecoder().decode(good.replaceAll("-----[^-]+-----", ""));
+		raw[raw.length - 1] ^= 1;
+		assertFalse(org.dbgl.util.ReleaseSignature.verify(text, lines[0] + "\n" + java.util.Base64.getEncoder().encodeToString(raw) + "\n" + lines[lines.length - 1], use, keys));
+		// what the update does with it: also the file of another version is refused, signed or not
+		java.lang.reflect.Method check = org.dbgl.util.EditionUpdater.class.getDeclaredMethod("checkSigned", String.class, String.class, String.class, String.class, List.class);
+		check.setAccessible(true);
+		check.invoke(null, sums, good, zip, "0.101 alpha 60", keys);
+		for (String[] wrong: new String[][] {{"", zip, "0.101 alpha 60"}, {good, zip, "0.101 alpha 61"}, {good, "other.zip", "0.101 alpha 60"}})
+			try {
+				check.invoke(null, sums, wrong[0], wrong[1], wrong[2], keys);
+				fail("taken: " + wrong[1] + ", " + wrong[2]);
+			} catch (java.lang.reflect.InvocationTargetException e) {
+				assertTrue(e.getCause() instanceof org.dbgl.util.EditionUpdater.NotSigned);
+				assertEquals(org.dbgl.service.TextService.getInstance().get("dialog.main.editionupdate.problem.signature"), org.dbgl.util.EditionUpdateChecker.describe(e.getCause()));
+			}
+		// the keys in the program: each one a key (none yet, or as in a .pub file)
+		assertNotNull("without the file nothing would be checked", org.dbgl.util.ReleaseSignature.class.getResource("/release-keys.txt"));
+		for (String key: org.dbgl.util.ReleaseSignature.keys())
+			assertTrue(key, key.matches("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI[A-Za-z0-9+/]{43}( .*)?"));
+	}
+
 	/** alpha 58: what a boot floppy is, read from its files */
 	@Test
 	public void testBootFloppyInspected() throws Exception {

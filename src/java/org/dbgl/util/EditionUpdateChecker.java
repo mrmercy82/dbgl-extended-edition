@@ -232,6 +232,8 @@ public final class EditionUpdateChecker {
 		for (Throwable t = e; t != null; t = t.getCause() == t ? null: t.getCause()) {
 			if (t instanceof EditionUpdater.ChecksumMismatch)
 				return text.get("dialog.main.editionupdate.problem.checksum");
+			if (t instanceof EditionUpdater.NotSigned)
+				return text.get("dialog.main.editionupdate.problem.signature");
 			if ((t instanceof java.net.http.HttpTimeoutException) || (t instanceof java.net.SocketTimeoutException))
 				return text.get("dialog.main.editionupdate.problem.timeout");
 			if (t instanceof javax.net.ssl.SSLException)

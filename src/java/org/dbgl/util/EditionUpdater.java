@@ -63,6 +63,15 @@ public final class EditionUpdater {
 		}
 	}
 
+	/** alpha 59: the sums of the release are not signed by the maintainer (no signature, or not a valid one) */
+	public static final class NotSigned extends IOException {
+		private static final long serialVersionUID = 1L;
+
+		public NotSigned(String message) {
+			super(message);
+		}
+	}
+
 	public record Prepared(File pending, File installDir, File dataBackup, File programBackup) {
 	}
 
@@ -288,7 +297,7 @@ public final class EditionUpdater {
 		org.apache.commons.io.FileUtils.deleteQuietly(work);
 		Files.createDirectories(work.toPath());
 		try {
-			return prepare(jar, work, zipUrl, sumsUrl, fromVersion, progress);
+			return prepare(jar, work, zipUrl, sumsUrl, fromVersion, toVersion, progress);
 		} catch (IOException | InterruptedException | java.sql.SQLException | RuntimeException e) {
 			// alpha 48: nothing of a failed or cancelled update stays behind (before, the download stayed until the next try)
 			org.apache.commons.io.FileUtils.deleteQuietly(work);
@@ -296,10 +305,37 @@ public final class EditionUpdater {
 		}
 	}
 
-	private static Prepared prepare(File jar, File work, String zipUrl, String sumsUrl, String fromVersion, AtomicInteger progress) throws IOException, InterruptedException,
+	/** the signature next to the sums; "" if the release has none */
+	private static String signatureOf(String sumsUrl) throws IOException, InterruptedException {
+		HttpResponse<String> r = client().send(HttpRequest.newBuilder(URI.create(sumsUrl + ReleaseSignature.EXTENSION)).timeout(Duration.ofSeconds(30)).header("User-Agent", "DBGL").GET().build(),
+			HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+		if (r.statusCode() == 404)
+			return "";
+		if (r.statusCode() != 200) // e.g. a limit of GitHub: no statement about the release
+			throw new IOException("HTTP " + r.statusCode() + ": " + sumsUrl + ReleaseSignature.EXTENSION);
+		return r.body();
+	}
+
+	/**
+	 * alpha 59: the sums must be signed by the maintainer, and the file must be that of the version offered (else an older
+	 * release, signed as well, could be passed off as a new one)
+	 */
+	static void checkSigned(String sums, String signature, String zipName, String toVersion, List<String> keys) throws NotSigned {
+		if (!ReleaseSignature.verify(sums.getBytes(StandardCharsets.UTF_8), signature, ReleaseSignature.NAMESPACE, keys))
+			throw new NotSigned(signature.isEmpty() ? "no signature": "the signature is not valid");
+		String version = toVersion.replaceAll("[\\s_-]", "").replaceFirst("^v", "");
+		if (!zipName.equalsIgnoreCase("dbgl-" + version + "-update.zip"))
+			throw new NotSigned(zipName + " is not the update to " + toVersion);
+	}
+
+	private static Prepared prepare(File jar, File work, String zipUrl, String sumsUrl, String fromVersion, String toVersion, AtomicInteger progress) throws IOException, InterruptedException,
 			java.sql.SQLException {
 		String zipName = zipUrl.substring(zipUrl.lastIndexOf('/') + 1);
-		String expected = sumOf(getText(sumsUrl), zipName);
+		String sums = getText(sumsUrl);
+		List<String> keys = ReleaseSignature.keys();
+		if (!keys.isEmpty())
+			checkSigned(sums, signatureOf(sumsUrl), zipName, toVersion, keys);
+		String expected = sumOf(sums, zipName);
 		if (expected == null)
 			throw new IOException("No SHA-256 sum for " + zipName);
 		File zip = new File(work, zipName);

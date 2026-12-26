@@ -1,0 +1,4 @@
+# The public keys a release of the DBGL Extended Edition may be signed with (alpha 59), one per line as in a .pub file of SSH:
+# ssh-ed25519 AAAA... name
+# With a key in here the one-click update takes only releases with a SHA256SUMS.txt.sig made with that key (or one of them):
+# see tools/sign-release.sh. Without one the update checks the SHA-256 sums only, as before.
