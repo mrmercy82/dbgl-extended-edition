@@ -450,7 +450,29 @@ public final class Win9xStart {
 	private static final String DOS_MODE = "msdosmode";
 
 	public static boolean isDosMode(File game) {
-		return !"false".equals(note(game, DOS_MODE)); // the mouse works there, and Windows does not get in the way of the game
+		return isDosMode(game, false);
+	}
+
+	/**
+	 * @param cd whether the profile has a CD: there is no drive for it in the MS-DOS mode (Windows has no driver of its own for one
+	 *           there), so that it is off then as long as the user did not choose; else on, as the mouse works there, and Windows
+	 *           does not get in the way of the game
+	 */
+	public static boolean isDosMode(File game, boolean cd) {
+		String chosen = note(game, DOS_MODE);
+		return StringUtils.isBlank(chosen) ? !cd: !"false".equals(chosen);
+	}
+
+	/** whether a profile (with its configuration read) has a CD, as an image or a folder */
+	public static boolean hasCd(org.dbgl.model.aggregate.Profile profile) {
+		return hasCd(profile.getNettoMountingPoints(), StringUtils.join(profile.getConfiguration().getAutoexec().getCustomSections(), "\n"));
+	}
+
+	private static final java.util.regex.Pattern CD = java.util.regex.Pattern.compile("(?im)^(?!\\s*(?:rem\\s|imgmount\\s+\\S+\\s+empty\\b)).*\\s-t\\s+(?:iso|cdrom)\\b");
+
+	/** @param own the lines of the user */
+	static boolean hasCd(java.util.List<org.dbgl.model.conf.mount.Mount> mounts, String own) {
+		return mounts.stream().anyMatch(m -> !m.isUnmounted() && CD.matcher(m.toString()).find()) || CD.matcher(StringUtils.defaultString(own)).find();
 	}
 
 	public static void setDosMode(File game, boolean on) throws IOException {

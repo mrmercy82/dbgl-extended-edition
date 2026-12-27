@@ -51,7 +51,10 @@ New
   MS-DOS mode, without a question. DBGL sets up the mouse for it by itself (the
   driver CuteMouse), also in a Windows that is there already. The
   shortcut is named after the profile. This can be turned off in the window
-  "Program to start...".
+  "Program to start...". For a game with a CD it is off there by default: the
+  MS-DOS mode has no CD drive.
+- CD images from the Mac (.toast and .cdr) can now be chosen wherever a CD
+  image is asked for, and are recognized by the import.
 - Shortcuts on the desktop now start every game by DBGL, with savegame backup
   and play time. That takes a moment longer. The icon of DOSBox stays. Existing
   shortcuts go on as before; create them again to get the new kind.

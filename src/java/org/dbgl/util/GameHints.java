@@ -491,7 +491,7 @@ public final class GameHints {
 		return new Problem("soundvariable", own ? s.line(): s.file(), game, profile, s.variable(), own ? "profile": "");
 	}
 
-	private static final List<String> CD_IMAGES = List.of("cue", "mds", "ccd", "ins", "inst", "iso", "chd");
+	private static final List<String> CD_IMAGES = List.of("cue", "mds", "ccd", "ins", "inst", "iso", "toast", "cdr", "chd");
 	private static final Pattern IMGMOUNT = Pattern.compile("(?i)\\bimgmount\\b|-t\\s+(?:cdrom|iso)\\b");
 
 	/** the first drive letter from D: on that no mount of the list uses, null if there is none */
@@ -548,7 +548,7 @@ public final class GameHints {
 					String text = new String(all, StandardCharsets.ISO_8859_1);
 					return ext.equals("ccd") ? text.contains("[CloneCD]"): CUE_FILE.matcher(text).find() && CUE_TRACK.matcher(text).find();
 				}
-				case "iso" -> {
+				case "iso", "toast", "cdr" -> {
 					// sector 16, with 2048 bytes a sector, or 2352 (16 or 24 bytes before the data)
 					for (long at: new long[] {16L * 2048 + 1, 16L * 2352 + 16 + 1, 16L * 2352 + 24 + 1})
 						if (startsWith(in, at, "CD001"))

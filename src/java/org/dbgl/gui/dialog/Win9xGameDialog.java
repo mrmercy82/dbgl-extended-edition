@@ -140,7 +140,7 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 		browse.addListener(SWT.Selection, e -> {
 			// several CDs of a game can be chosen at once; they go into drive D in the order of their names
 			org.eclipse.swt.widgets.FileDialog d = new org.eclipse.swt.widgets.FileDialog(shell_, SWT.OPEN | SWT.MULTI);
-			d.setFilterExtensions(new String[] {"*.cue;*.iso;*.bin;*.mds;*.ccd;*.zip;*.CUE;*.ISO;*.BIN;*.MDS;*.CCD;*.ZIP", "*"});
+			d.setFilterExtensions(new String[] {"*.cue;*.iso;*.bin;*.toast;*.cdr;*.mds;*.ccd;*.zip;*.CUE;*.ISO;*.BIN;*.TOAST;*.CDR;*.MDS;*.CCD;*.ZIP", "*"});
 			List<File> were = Win9xSetup.cdsOf(cd_.getText());
 			if (!were.isEmpty())
 				d.setFilterPath(were.get(0).isFile() ? were.get(0).getParent(): were.get(0).getPath());

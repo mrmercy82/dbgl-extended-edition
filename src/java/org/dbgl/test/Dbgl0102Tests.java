@@ -4610,6 +4610,9 @@ public class Dbgl0102Tests {
 			assertEquals(other, org.dbgl.util.Win9xSetup.cdOf(other));
 			assertEquals(gameCue, org.dbgl.util.Win9xSetup.cdOf(gameCue));
 			assertNull(org.dbgl.util.Win9xSetup.cdOf(null));
+			File gameToast = new File(dir, "Game.Toast"), macToast = new File(dir, "mac.toast");
+			assertEquals(gameCue.getName(), org.dbgl.util.Win9xSetup.cdOf(gameToast).getName());
+			assertEquals(macToast, org.dbgl.util.Win9xSetup.cdOf(macToast));
 			// a game on several CDs: all in drive D, in the order given, each as DOSBox-X is to get it
 			assertEquals(List.of(gameCue.getName(), other.getName()), org.dbgl.util.Win9xSetup.cdsOf(gameIso.getPath() + "; " + other.getPath() + ";").stream().map(File::getName).toList());
 			assertTrue(org.dbgl.util.Win9xSetup.cdsOf(" ").isEmpty() && org.dbgl.util.Win9xSetup.cdsOf(null).isEmpty());
@@ -9243,7 +9246,9 @@ public class Dbgl0102Tests {
 			System.arraycopy("\u0001CD001".getBytes(StandardCharsets.ISO_8859_1), 0, iso, 16 * 2048, 6);
 			Files.write(new File(game, "REAL.ISO").toPath(), iso);
 			assertEquals("REAL.ISO", org.dbgl.util.GameHints.unusedCdImage(bat, List.of(), List.of()));
-			assertTrue(new File(game, "REAL.ISO").delete());
+			assertTrue(new File(game, "REAL.ISO").renameTo(new File(game, "REAL.TOAST")));
+			assertEquals("REAL.TOAST", org.dbgl.util.GameHints.unusedCdImage(bat, List.of(), List.of()));
+			assertTrue(new File(game, "REAL.TOAST").delete());
 			Files.writeString(new File(game, "GAME.CUE").toPath(), "FILE \"game.bin\" BINARY\r\n  TRACK 01 MODE1/2352\r\n", StandardCharsets.ISO_8859_1);
 			assertEquals("GAME.CUE", org.dbgl.util.GameHints.unusedCdImage(bat, List.of(), List.of("echo hello")));
 			assertNull(org.dbgl.util.GameHints.unusedCdImage(bat, List.of(), List.of("imgmount D \"x.iso\" -t iso")));
@@ -11811,6 +11816,9 @@ public class Dbgl0102Tests {
 			assertTrue(org.dbgl.util.Win9xStart.isDos(game, link));
 			Files.write(game.toPath(), vhdOfBlocks(windows, played, 4, base.getPath(), ".\\base.vhd"));
 			assertTrue(org.dbgl.util.Win9xStart.isDosMode(game));
+			assertFalse(org.dbgl.util.Win9xStart.isDosMode(game, true)); // no CD drive in the MS-DOS mode: off for a game with a CD
+			org.dbgl.util.Win9xStart.setDosMode(game, true);
+			assertTrue(org.dbgl.util.Win9xStart.isDosMode(game, true)); // unless the user chose it
 			assertEquals(link, org.dbgl.util.Win9xStart.shortPath(game, link));
 			org.dbgl.util.Win9xStart.writeFloppy(game, link, "de", org.dbgl.util.Win9xStart.texts("de"));
 			java.util.Map<String, byte[]> files = new java.util.LinkedHashMap<>();
@@ -11863,5 +11871,37 @@ public class Dbgl0102Tests {
 		} finally {
 			org.apache.commons.io.FileUtils.deleteQuietly(dir);
 		}
+	}
+
+	/** alpha 59: CD images of the Mac (.toast, .cdr) are taken wherever an .iso is, and listed by the windows to choose a file */
+	@Test
+	public void testToastImages() throws Exception {
+		for (String name: List.of("Game.toast", "GAME.TOAST", "game.cdr")) {
+			assertTrue(org.dbgl.util.FilesUtils.isCdImageFile(name));
+			assertTrue(org.dbgl.util.FilesUtils.isMountableCdImage(name));
+			assertTrue(org.dbgl.util.FilesUtils.isDiskImage(name));
+		}
+		assertTrue(List.of(org.dbgl.util.FilesUtils.CDI_FILTER.split(";")).containsAll(List.of("*.iso", "*.toast", "*.TOAST", "*.cdr", "*.CDR")));
+		File dir = Files.createTempDirectory("dbgltoast").toFile();
+		try {
+			assertFalse(org.dbgl.util.UnlinkedGames.looksLikeOneGame(dir));
+			for (int i = 1; i <= 2; i++)
+				Files.write(new File(dir, "GAME_CD" + i + ".toast").toPath(), new byte[1]);
+			assertTrue(org.dbgl.util.UnlinkedGames.looksLikeOneGame(dir));
+			assertEquals(2, org.dbgl.util.FilesUtils.findImageSeries(new File(dir, "GAME_CD1.toast")).size());
+			String inside = new File(dir, "GAME_CD1.toast").getPath() + File.separator + "GO.EXE";
+			assertEquals(new File(dir, "GAME_CD1.toast"), org.dbgl.util.FilesUtils.determineMainFile(new File(inside)));
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+		// whether a profile has a CD: by its mounts and by lines of the user, an empty drive is none
+		java.lang.reflect.Method hasCd = org.dbgl.util.Win9xStart.class.getDeclaredMethod("hasCd", List.class, String.class);
+		hasCd.setAccessible(true);
+		for (String cd: List.of("imgmount d \"game.toast\" -t iso", "mount d \"cd\" -t cdrom", "imgmount d \"game.iso\" -t iso -ide 2m"))
+			assertEquals(cd, true, hasCd.invoke(null, List.of(org.dbgl.model.factory.MountFactory.create(cd)), ""));
+		for (String none: List.of("mount c \"game\"", "imgmount c \"game.vhd\" -t hdd", "imgmount a \"game.img\" -t floppy"))
+			assertEquals(none, false, hasCd.invoke(null, List.of(org.dbgl.model.factory.MountFactory.create(none)), ""));
+		assertEquals(true, hasCd.invoke(null, List.of(), "echo on\nimgmount d x.iso -t iso"));
+		assertEquals(false, hasCd.invoke(null, List.of(), "imgmount d empty -t iso -ide 2m\nrem imgmount d x.iso -t iso"));
 	}
 }

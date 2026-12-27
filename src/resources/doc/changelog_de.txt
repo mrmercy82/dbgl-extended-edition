@@ -52,7 +52,11 @@ Neu
 - Windows 95/98: DOS-Programme startet die Verknüpfung auf dem Desktop jetzt
   ohne Rückfrage im MS-DOS-Modus. Die Maus dafür richtet DBGL selbst ein
   (Treiber CuteMouse), auch in einem vorhandenen Windows. Die Verknüpfung
-  heißt wie das Profil. Abschaltbar im Fenster "Startprogramm wählen...".
+  heißt wie das Profil. Abschaltbar im Fenster "Startprogramm wählen...". Dort
+  ist es bei einem Spiel mit CD von sich aus aus: Im MS-DOS-Modus gibt es kein
+  CD-Laufwerk.
+- CD-Abbilder vom Mac (.toast und .cdr) lassen sich jetzt überall auswählen,
+  wo es um ein CD-Abbild geht, und werden beim Import erkannt.
 - Verknüpfungen auf dem Desktop starten jetzt jedes Spiel über DBGL, mit
   Savegame-Sicherung und Spielzeit. Das dauert einen Moment länger. Das Symbol
   von DOSBox bleibt. Bisherige Verknüpfungen laufen weiter wie bisher; wer das

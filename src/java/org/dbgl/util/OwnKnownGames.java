@@ -377,11 +377,11 @@ public final class OwnKnownGames {
 		onCd.forEach(e -> names.add(e.main().name().toUpperCase(Locale.ROOT)));
 		List<File> images = new ArrayList<>();
 		try (java.util.stream.Stream<java.nio.file.Path> walk = Files.walk(dir.toPath(), 4)) {
-			walk.filter(Files::isRegularFile).map(java.nio.file.Path::toFile).filter(f -> f.getName().toLowerCase(Locale.ROOT).matches(".*\\.(cue|iso|bin)")).limit(20).forEach(images::add);
+			walk.filter(Files::isRegularFile).map(java.nio.file.Path::toFile).filter(f -> f.getName().toLowerCase(Locale.ROOT).matches(".*\\.(cue|iso|toast|cdr|bin)")).limit(20).forEach(images::add);
 		} catch (IOException | java.io.UncheckedIOException e) {
 			return null;
 		}
-		images.sort(java.util.Comparator.comparingInt(f -> f.getName().toLowerCase(Locale.ROOT).endsWith(".cue") ? 0: f.getName().toLowerCase(Locale.ROOT).endsWith(".iso") ? 1: 2));
+		images.sort(java.util.Comparator.comparingInt(f -> f.getName().toLowerCase(Locale.ROOT).endsWith(".cue") ? 0: f.getName().toLowerCase(Locale.ROOT).matches(".*\\.(iso|toast|cdr)") ? 1: 2));
 		for (File image: images) {
 			try (org.dbgl.util.iso.ISO9660FileSystem iso = new org.dbgl.util.iso.ISO9660FileSystem(image)) {
 				Map<String, String> md5ByPath = new LinkedHashMap<>();

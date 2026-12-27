@@ -944,7 +944,7 @@ public final class ProfileChecks {
 				|| prof.getDosboxNettoMountingPoints().stream().anyMatch(ProfileChecks::relativeToConf);
 	}
 
-	private static final Set<String> CD_IMAGE_EXTENSIONS = Set.of("iso", "cue", "gog", "ins", "game", "inst", "mdf", "mds", "ccd", "chd");
+	private static final Set<String> CD_IMAGE_EXTENSIONS = Set.of("iso", "toast", "cdr", "cue", "gog", "ins", "game", "inst", "mdf", "mds", "ccd", "chd");
 
 	/**
 	 * The folder of the patch files of the Gravis Ultrasound (ultradir, C:\ULTRASND by default) if the GUS is on and the folder

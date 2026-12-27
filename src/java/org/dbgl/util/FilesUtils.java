@@ -62,9 +62,9 @@ public class FilesUtils {
 
 	/**
 	 * GOG ships CD images as .gog or .game (an ISO or BIN) with a .ins or .inst cue sheet; DOSBox reads them by their content,
-	 * not their name
+	 * not their name. Alpha 59: .toast (the CD program Toast on the Mac) and .cdr (Disk Utility there), both ISO images
 	 */
-	private static final String[] CDIMAGES = {".iso", ".cue", ".bin", ".gog", ".ins", ".game", ".inst"};
+	private static final String[] CDIMAGES = {".iso", ".cue", ".bin", ".gog", ".ins", ".game", ".inst", ".toast", ".cdr"};
 	private static final String[] EXECUTABLES = {".exe", ".com", ".bat"};
 	private static final String[] EXECUTABLES_UPPERCASE = {"EXE", "COM", "BAT"};
 	private static final String[] ARCHIVES = {".zip", ".7z"};
@@ -83,7 +83,7 @@ public class FilesUtils {
 	public static final String DBGLZIP_FILTER = "*.dbgl.zip;*.DBGL.ZIP";
 	public static final String BTR_FILTER = "*.cp2;*.CP2;*.dcf;*.DCF;*.img;*.IMG;*.jrc;*.JRC;*.td0;*.TD0;*.fdd;*.FDD;*.fdi;*.FDI;*.d88;*.D88;*.hdi;*.HDI;*.nhd;*.NHD;*.hdm;*.HDM";
 	public static final String HDI_FILTER = "*.hdi;*.HDI;*.nhd;*.NHD";
-	public static final String CDI_FILTER = "*.iso;*.ISO;*.cue;*.CUE;*.gog;*.GOG;*.ins;*.INS;*.game;*.GAME;*.inst;*.INST;*.mds;*.MDS;*.chd;*.CHD"; // alpha 56: .chd
+	public static final String CDI_FILTER = "*.iso;*.ISO;*.cue;*.CUE;*.gog;*.GOG;*.ins;*.INS;*.game;*.GAME;*.inst;*.INST;*.toast;*.TOAST;*.cdr;*.CDR;*.mds;*.MDS;*.chd;*.CHD"; // alpha 56: .chd
 	public static final String FATI_FILTER = "*.ima;*.IMA;*.img;*.IMG;*.fdi;*.FDI;*.d88;*.D88";
 	public static final String ALL_FILTER = "*";
 

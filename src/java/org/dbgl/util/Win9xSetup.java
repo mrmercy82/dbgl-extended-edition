@@ -142,8 +142,7 @@ public final class Win9xSetup {
 	}
 
 	private static boolean isCdName(String name) {
-		String n = name.toLowerCase(Locale.ROOT);
-		return FilesUtils.isCdImageFile(name) || n.endsWith(".toast") || n.endsWith(".cdr");
+		return FilesUtils.isCdImageFile(name);
 	}
 
 	/**
@@ -1377,12 +1376,12 @@ public final class Win9xSetup {
 	/** what stands between the CDs of a game in the field of the window */
 	public static final String CD_SEPARATOR = ";";
 
-	/** the CDs named in the field, each as DOSBox-X is to get it ({@link #cdOf}), in their order */
 	/** whether what was chosen for a game is its files (a folder or a ZIP file, for its exchange drive) and not a CD */
 	public static boolean isFiles(File chosen) {
 		return chosen.isDirectory() || chosen.getName().toLowerCase(Locale.ROOT).endsWith(".zip");
 	}
 
+	/** the CDs named in the field, each as DOSBox-X is to get it ({@link #cdOf}), in their order */
 	public static List<File> cdsOf(String field) {
 		List<File> result = new java.util.ArrayList<>();
 		for (String part: org.apache.commons.lang3.StringUtils.defaultString(field).split(CD_SEPARATOR))
@@ -1393,9 +1392,9 @@ public final class Win9xSetup {
 
 	/** the CD of a game as DOSBox-X is to get it: the .cue next to an .iso if there is one (only it tells the audio tracks) */
 	public static File cdOf(File chosen) {
-		if ((chosen == null) || !chosen.getName().toLowerCase(Locale.ROOT).endsWith(".iso"))
+		if ((chosen == null) || !chosen.getName().toLowerCase(Locale.ROOT).matches(".*\\.(iso|toast|cdr)"))
 			return chosen;
-		String stem = chosen.getName().substring(0, chosen.getName().length() - 4);
+		String stem = chosen.getName().substring(0, chosen.getName().lastIndexOf('.'));
 		File[] cues = chosen.getAbsoluteFile().getParentFile().listFiles(f -> f.isFile() && f.getName().equalsIgnoreCase(stem + ".cue"));
 		return (cues != null) && (cues.length > 0) ? cues[0]: chosen;
 	}

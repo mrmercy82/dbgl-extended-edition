@@ -56,7 +56,7 @@ public final class TextTitles {
 	private static final Pattern TEXT_NAME = Pattern.compile("(?i)(readme.*|read\\.me|read_me.*|liesmich.*|file_id\\.diz|.*\\.nfo|.*\\.txt|.*\\.doc|.*\\.1st|info|manual.*)");
 	private static final Pattern NOT_ABOUT_THE_GAME = Pattern.compile("(?i)(license|licence|copying|order|register|vendor|catalog|dos4gw|univbe|install|setup|sound.*|"
 			+ "midi.*|vesa.*|mouse|ems|xms|memory|help|faq|trouble.*|whatsnew|history|changes|patch.*|update.*|bugs?)\\..*");
-	private static final Pattern IMAGE_NAME = Pattern.compile("(?i).*\\.(iso|cue|bin|img|mdf)");
+	private static final Pattern IMAGE_NAME = Pattern.compile("(?i).*\\.(iso|toast|cdr|cue|bin|img|mdf)");
 
 	/** "Welcome to Wing Commander II", "Thank you for buying Ultima VII" */
 	private static final Pattern WELCOME = Pattern.compile("(?i)^(?:welcome to|thank you for (?:buying|purchasing|playing)|thanks for (?:buying|playing))\\s+(?:the\\s+)?(.+?)[.!:,]*$");
