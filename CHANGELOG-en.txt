@@ -56,7 +56,17 @@ Fixed
 - Shortcuts, Steam and LaunchBox now always start Windows 95/98 profiles by
   DBGL. Started directly the games had no exchange drive, start program and
   savegame backup. Please create existing shortcuts again.
+- Windows 95/98 games: the question for the program to start, asked once, now
+  comes by every way to start, also a shortcut, Steam, the TV mode and "Run
+  with". Without it a game installed that way never started by itself.
+- Start by a shortcut or Steam: if it failed or there was something to ask,
+  often nothing happened at all. Now the message is shown.
+- A start given up with "No" counted as a start.
+- A second DBGL, or a shortcut while DBGL is open: instead of a technical error
+  it now says what to do. In new installations the communication port is on
+  under Linux and macOS, too.
 - "Get files out" stopped at the first damaged file.
+- A damaged exchange drive was taken for an empty one and replaced unasked.
 - Export with game files: DBGL tells if Windows itself would go into the
   package.
 - With a damaged hard disk image of Windows 95/98 DBGL could calculate forever

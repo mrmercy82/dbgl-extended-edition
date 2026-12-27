@@ -237,19 +237,26 @@ public final class Win9xFiles {
 	 * there), each with a path that starts with EXCHANGE; none if the game has no such drive or it cannot be read.
 	 */
 	public static List<Entry> exchange(File game) {
+		try {
+			return readExchange(game);
+		} catch (IOException e) {
+			return new ArrayList<>();
+		}
+	}
+
+	/** alpha 59: the same, but a drive that is there and cannot be read is told: it was taken for an empty one and replaced */
+	public static List<Entry> readExchange(File game) throws IOException {
 		List<Entry> result = new ArrayList<>();
 		File image = Win9xExchange.of(game);
 		if (!image.isFile())
 			return result;
+		BlockDevice disk = VhdDisk.open(image);
 		try {
-			BlockDevice disk = VhdDisk.open(image);
-			try {
-				walk(new FatFileSystem(disk).getRoot(), null, EXCHANGE.substring(0, 2), 0, "\u0000", result, new int[1]);
-			} finally {
-				disk.close();
-			}
-		} catch (IOException | RuntimeException e) {
-			result.clear();
+			walk(new FatFileSystem(disk).getRoot(), null, EXCHANGE.substring(0, 2), 0, "\u0000", result, new int[1]);
+		} catch (RuntimeException e) {
+			throw new IOException(image.getPath() + ": " + e.getMessage(), e);
+		} finally {
+			disk.close();
 		}
 		return result;
 	}

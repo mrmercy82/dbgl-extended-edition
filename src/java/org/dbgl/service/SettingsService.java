@@ -660,7 +660,7 @@ public class SettingsService {
 		settings_.setValue("gui", "statuswindow_height", "440");
 		settings_.setValue("gui", "statuswindow_maximized", false);
 
-		settings_.setValue("communication", "port_enabled", SystemUtils.IS_WINDOWS);
+		settings_.setValue("communication", "port_enabled", true); // (alpha 59: on every system: shortcuts reach the DBGL that is open by it, since alpha 53 only from this computer)
 		settings_.setValue("communication", "port", "4740");
 
 		settings_.setValue("database", "connectionstring", "jdbc:hsqldb:file:./db/database");

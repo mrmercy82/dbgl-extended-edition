@@ -59,6 +59,19 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 		inside_ = inside;
 	}
 
+	/**
+	 * Before a game on a Windows 95/98 starts to play: once the game has shortcuts or programs in its Windows, the user is asked
+	 * once which of them DBGL is to start ("none" is an answer too). Alpha 59: by every way to start it, also a shortcut on the
+	 * desktop: there it was not asked, and the game never started by itself.
+	 *
+	 * @param prof with its configuration read
+	 */
+	public static void askFirst(Shell parent, org.dbgl.model.aggregate.Profile prof) {
+		Win9xStart.Inside inside = parent == null ? null: Win9xStart.toChooseFrom(prof);
+		if (inside != null)
+			new Win9xStartDialog(parent, prof.getTitle(), org.dbgl.util.Win9xSetup.gameOf(prof), inside).open();
+	}
+
 	@Override
 	protected String getDialogTitle() {
 		return text_.get("dialog.win9xstart.title") + " - " + title_;
@@ -114,6 +127,8 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 			links_.add(chosen);
 			select = links_.size() - 1;
 		}
+		if ((select == 0) && (links_.size() == 2) && (Win9xStart.autostart(game_) == null))
+			select = 1; // alpha 59: never answered, and there is just one: most likely that one is meant
 		list_.select(select);
 		nameColumn.pack();
 		nameColumn.setWidth(nameColumn.getWidth() + 24);

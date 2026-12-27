@@ -142,7 +142,7 @@ public class ExecuteUtils {
 				}
 			} catch (IOException e) {
 				if (!display_.isDisposed()) {
-					display_.syncExec(() -> Mess_.on(display_.getActiveShell()).exception(e).warning());
+					display_.syncExec(() -> Mess_.on(askingShell(display_)).exception(e).warning());
 				}
 			} finally {
 				if (!unpacked_.isEmpty())
@@ -390,6 +390,45 @@ public class ExecuteUtils {
 		return false;
 	}
 
+	/** alpha 59: the hidden window the questions of a start from outside (a shortcut, Steam) belong to, null else */
+	private static volatile org.eclipse.swt.widgets.Shell outside_;
+
+	/** a start from outside, in the thread of the windows: its questions come in windows of their own, in front of the other programs */
+	public static void fromOutside(Display display, Runnable start) {
+		org.eclipse.swt.widgets.Shell hidden = new org.eclipse.swt.widgets.Shell(display);
+		hidden.setData(org.dbgl.gui.abstractdialog.BaseDialog.ALONE, Boolean.TRUE);
+		outside_ = hidden;
+		try {
+			start.run();
+		} finally {
+			outside_ = null;
+			if (!hidden.isDisposed())
+				hidden.dispose();
+		}
+	}
+
+	/** whether a start from outside is under way */
+	public static boolean isFromOutside() {
+		return outside_ != null;
+	}
+
+	/**
+	 * the window a question or message of a start belongs to: the hidden one of a start from outside, else the window in front
+	 * (e.g. the TV mode), else one that is shown. Without one a question counted as "no" and a failed start said nothing
+	 */
+	public static org.eclipse.swt.widgets.Shell askingShell(Display display) {
+		org.eclipse.swt.widgets.Shell outside = outside_;
+		if ((outside != null) && !outside.isDisposed())
+			return outside;
+		org.eclipse.swt.widgets.Shell active = display.getActiveShell();
+		if (active != null)
+			return active;
+		for (org.eclipse.swt.widgets.Shell shell: display.getShells())
+			if (shell.isVisible() && ((shell.getStyle() & org.eclipse.swt.SWT.TOOL) == 0))
+				return shell;
+		return null;
+	}
+
 	public static void doRunProfile(ProfileRunMode mode, Profile prof, boolean prepareOnly, Display display) throws IOException {
 		doRunProfile(mode, prof, prof.getDosboxVersion(), prepareOnly, display);
 	}
@@ -410,7 +449,7 @@ public class ExecuteUtils {
 		if (!prepareOnly && !lowSpaceAccepted_ && (display != null) && !display.isDisposed()) {
 			File data = FileLocationService.getInstance().getDataDir();
 			if ((data != null) && (data.getTotalSpace() > 0L) && (data.getUsableSpace() < LOW_SPACE_BYTES)) {
-				if (!Mess_.on(display.getActiveShell()).key("general.confirm.lowdiskspace", new Object[] {data.getPath(), DiskUsage.format(data.getUsableSpace(), DiskUsage.uiLocale())}).confirm())
+				if (!Mess_.on(askingShell(display)).key("general.confirm.lowdiskspace", new Object[] {data.getPath(), DiskUsage.format(data.getUsableSpace(), DiskUsage.uiLocale())}).confirm())
 					return;
 				lowSpaceAccepted_ = true;
 			}
@@ -419,10 +458,10 @@ public class ExecuteUtils {
 		if (!prepareOnly && (mode != ProfileRunMode.INSTALLER) && (display != null) && !display.isDisposed()) {
 			// say which folder or image is missing, instead of DOSBox failing with a message that is hard to relate to it
 			List<String> missing = prof.listMissingPaths();
-			if (!missing.isEmpty() && !Mess_.on(display.getActiveShell()).key("general.confirm.missingpaths", new Object[] {String.join("\n", missing)}).confirm())
+			if (!missing.isEmpty() && !Mess_.on(askingShell(display)).key("general.confirm.missingpaths", new Object[] {String.join("\n", missing)}).confirm())
 				return;
 			// a PC-98 image (.hdi etc.) only works with DOSBox-X
-			if (prof.needsDosboxXForPc98() && !Mess_.on(display.getActiveShell()).key("dialog.profile.pc98needsdosboxx", new Object[] {prof.getDosboxVersion().getTitle()}).confirm())
+			if (prof.needsDosboxXForPc98() && !Mess_.on(askingShell(display)).key("dialog.profile.pc98needsdosboxx", new Object[] {prof.getDosboxVersion().getTitle()}).confirm())
 				return;
 			if (SettingsService.getInstance().getBooleanValue("dosbox", "checkbeforestart")) {
 				// values the DOSBox version does not know are ignored by DOSBox, often with a message that is easy to miss
@@ -430,7 +469,7 @@ public class ExecuteUtils {
 				if (!invalid.isEmpty()) {
 					StringBuilder list = new StringBuilder();
 					invalid.forEach(v -> list.append('[').append(v[0]).append("] ").append(v[1]).append('=').append(v[2]).append('\n'));
-					if (!Mess_.on(display.getActiveShell()).key("general.confirm.invalidvalues", new Object[] {list.toString().trim()}).confirm())
+					if (!Mess_.on(askingShell(display)).key("general.confirm.invalidvalues", new Object[] {list.toString().trim()}).confirm())
 						return;
 				}
 			}
@@ -438,7 +477,7 @@ public class ExecuteUtils {
 		// alpha 52: which state of the saved games is there now, and the chance to start with another backup (restored first)
 		if (mode == ProfileRunMode.NORMAL && !prepareOnly) {
 			// only from the thread of the windows (the one that can show it); started from elsewhere: as always, without it
-			org.dbgl.gui.controls.SavegameStart.Choice choice = (display != null) && (org.eclipse.swt.widgets.Display.getCurrent() == display)
+			org.dbgl.gui.controls.SavegameStart.Choice choice = (display != null) && (outside_ == null) && (org.eclipse.swt.widgets.Display.getCurrent() == display)
 					? org.dbgl.gui.controls.SavegameStart.ask(display.getActiveShell(), prof): null;
 			if ((choice != null) && !choice.start())
 				return;
@@ -600,7 +639,7 @@ public class ExecuteUtils {
 				registerPlayTime(playTimeProfileId, start, (System.nanoTime() - startNanos) / 1_000_000L);
 			} catch (IOException e) {
 				if ((display != null) && !display.isDisposed())
-					display.syncExec(() -> Mess_.on(display.getActiveShell()).exception(e).warning());
+					display.syncExec(() -> Mess_.on(askingShell(display)).exception(e).warning());
 			} finally {
 				if ((display != null) && !display.isDisposed())
 					display.wake(); // for "--run", which waits for the end
@@ -917,7 +956,7 @@ public class ExecuteUtils {
 								if (display.isDisposed())
 									return;
 								File data = FileLocationService.getInstance().getDataDir();
-								Mess_.on(display.getActiveShell()).key("general.notice.savestatefailed", new Object[] {data.getPath(), DiskUsage.format(data.getUsableSpace(), DiskUsage.uiLocale())}).display();
+								Mess_.on(askingShell(display)).key("general.notice.savestatefailed", new Object[] {data.getPath(), DiskUsage.format(data.getUsableSpace(), DiskUsage.uiLocale())}).display();
 							});
 					}
 				});

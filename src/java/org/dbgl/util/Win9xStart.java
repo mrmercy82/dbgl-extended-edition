@@ -645,6 +645,19 @@ public final class Win9xStart {
 	}
 
 	/**
+	 * alpha 59: what the user is to be asked about before this profile starts: a game on a Windows 95/98 whose program to start
+	 * was not chosen yet, with shortcuts or programs of its own by now; null if there is nothing to ask. Also where DBGLSET was
+	 * not run yet: the window says so and how, which is what the user needs to know then.
+	 */
+	public static Inside toChooseFrom(org.dbgl.model.aggregate.Profile prof) {
+		File game = Win9xSetup.gameOf(prof);
+		if ((game == null) || !mountsFloppy(prof, game) || (autostart(game) != null))
+			return null;
+		Inside inside = inside(game);
+		return (inside != null) && (!inside.shortcuts().isEmpty() || !inside.programs().isEmpty()) ? inside: null;
+	}
+
+	/**
 	 * Looks into the Windows of a game: whether DBGLSET was run in it (its script is in the Windows folder), and the
 	 * shortcuts the game added to those of the Windows it is built on (the candidates for "start this program").
 	 *

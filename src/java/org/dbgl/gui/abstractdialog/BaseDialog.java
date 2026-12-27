@@ -61,6 +61,9 @@ import org.eclipse.swt.widgets.Tree;
 
 public abstract class BaseDialog<T> extends Dialog {
 
+	/** alpha 59: set (as data) on a hidden shell whose windows are to stand for themselves */
+	public static final String ALONE = "dbgl.alone";
+
 	private static final int MIN_BUTTON_WIDTH = 80;
 	private static Integer averageCharacterWidth_;
 
@@ -101,7 +104,10 @@ public abstract class BaseDialog<T> extends Dialog {
 		if (!prepare())
 			return null;
 
-		shell_ = shellStyle_ == SWT.PRIMARY_MODAL ? getParent(): new Shell(getParent(), shellStyle_);
+		// alpha 59: a window that belongs to a hidden one (a start from outside) would have no button in the taskbar and could open
+		// behind the other programs: it stands for itself then, in front
+		boolean alone = (shellStyle_ != SWT.PRIMARY_MODAL) && (getParent().getData(ALONE) != null);
+		shell_ = shellStyle_ == SWT.PRIMARY_MODAL ? getParent(): alone ? new Shell(display_, shellStyle_ | SWT.ON_TOP): new Shell(getParent(), shellStyle_);
 		if (DarkTheme.forced()) {
 			shell_.setBackground(DarkTheme.dialogBackground);
 		}
@@ -118,6 +124,8 @@ public abstract class BaseDialog<T> extends Dialog {
 		placeShell();
 
 		shell_.open();
+		if (alone)
+			shell_.forceActive();
 
 		onShellOpened();
 

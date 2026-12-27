@@ -394,7 +394,7 @@ public final class Win9xExchange {
 		try {
 			File all = new File(temp.toFile(), "D");
 			Files.createDirectories(all.toPath());
-			List<Win9xFiles.Entry> there = Win9xFiles.exchange(game);
+			List<Win9xFiles.Entry> there = Win9xFiles.readExchange(game);
 			if (!there.isEmpty())
 				Win9xFiles.copy(game, there, temp.toFile()); // into the folder "D" (Win9xFiles.target)
 			if (source.isDirectory())

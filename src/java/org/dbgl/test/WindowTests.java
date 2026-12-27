@@ -353,6 +353,11 @@ public final class WindowTests {
 			check("and it does not start", !went[0]);
 			check("a shortcut goes by DBGL", org.dbgl.util.ExecuteUtils.shortcutNeedsDbgl(p));
 		}
+		org.dbgl.util.ExecuteUtils.fromOutside(parent.getDisplay(), () -> window("the program to start, from outside", parent,
+			() -> new org.dbgl.gui.dialog.Win9xStartDialog(org.dbgl.util.ExecuteUtils.askingShell(parent.getDisplay()), "A game", game,
+					new Win9xStart.Inside(true, "WINDOWS", List.of(), List.of("C:\\GAME\\GAME.EXE"))).open(),
+			shell -> check("it stands for itself, in front", (shell.getParent() == null) && ((shell.getStyle() & SWT.ON_TOP) != 0))));
+		check("afterwards questions belong to a window that is shown", org.dbgl.util.ExecuteUtils.askingShell(parent.getDisplay()) == parent);
 		new ProfileRepository().remove(ofWindows, false, false, false);
 
 		System.out.println("2b profiles on one Windows 3.x");

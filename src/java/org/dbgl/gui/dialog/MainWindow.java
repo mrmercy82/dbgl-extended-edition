@@ -4994,16 +4994,11 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				if (found.isEmpty())
 					return;
 				Thread before = ExecuteUtils.lastStarted();
-				outside_ = new Shell(display_);
-				runProfileFromTvMode(found.get(0));
+				ExecuteUtils.fromOutside(display_, () -> runProfileFromTvMode(found.get(0)));
 				game[0] = (ExecuteUtils.lastStarted() != before) ? ExecuteUtils.lastStarted(): null;
 				updateProfilesList(getSelectedProfileIds());
 			} catch (SQLException e) {
 				Mess_.on(shell_).exception(e).warning();
-			} finally {
-				if (outside_ != null)
-					outside_.dispose();
-				outside_ = null;
 			}
 		});
 		return game[0];
@@ -5014,12 +5009,14 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			String warningsLog = prof.resetAndLoadConfiguration();
 			if (StringUtils.isNotEmpty(warningsLog))
 				System.out.println(warningsLog);
-			if (!pendingWin3InstallAllows(prof) || !win9xBaseAllows(prof) || !win9xGameAllows(prof))
+			if (!startAllowed(prof, ProfileRunMode.NORMAL, false))
 				return;
+			Thread before = ExecuteUtils.lastStarted();
 			ExecuteUtils.doRunProfile(ProfileRunMode.NORMAL, prof, false, display_);
-			new ProfileRepository().registerRun(prof);
+			if (ExecuteUtils.lastStarted() != before) // (not if a question was answered with no)
+				new ProfileRepository().registerRun(prof);
 		} catch (IOException | SQLException e) {
-			Mess_.on(display_.getActiveShell()).exception(e).warning();
+			Mess_.on(askingShell()).exception(e).warning();
 		}
 	}
 
@@ -5095,9 +5092,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 						String warningsLog = prof.resetAndLoadConfiguration();
 						if (StringUtils.isNotEmpty(warningsLog))
 							Mess_.on(shell_).txt(warningsLog).warning();
-						if (!pendingWin3InstallAllows(prof))
-							return;
-						if (!prepareOnly && (((mode == ProfileRunMode.NORMAL) && !win9xBaseAllows(prof)) || !win9xGameAllows(prof))) // alpha 59: here too
+						if (!startAllowed(prof, mode, prepareOnly))
 							return;
 						ExecuteUtils.doRunProfile(mode, prof, dbVersion, prepareOnly, display_);
 					} catch (IOException e) {
@@ -7371,6 +7366,10 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			org.dbgl.util.Win3x.Started started = org.dbgl.util.Win3x.of(toStart);
 			if (started == null)
 				return true; // no Windows 3.x
+			if (ExecuteUtils.isFromOutside()) { // its questions belong to the main window: to be seen then
+				shell_.setMinimized(false);
+				shell_.forceActive();
+			}
 			// asked before any profile with Windows 3.x. With "Later" one that has nothing to do with the Windows of the
 			// installation is started; the profile being installed and every profile on that Windows are not, until the
 			// installation is finished or given up - also when only the program of the game is not chosen yet (test 34)
@@ -7612,19 +7611,9 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		}
 	}
 
-	/** set while a profile is started from outside (a shortcut, Steam): a hidden window */
-	private Shell outside_;
-
-	/**
-	 * what a question before a start belongs to: the window in front (the TV mode covers the main window); for a start from
-	 * outside a hidden one, as its question then comes in front of the other programs - with DBGL minimized or behind them it
-	 * was not to be seen
-	 */
 	private Shell askingShell() {
-		if ((outside_ != null) && !outside_.isDisposed())
-			return outside_;
-		Shell active = display_.getActiveShell();
-		return active != null ? active: shell_;
+		Shell shell = ExecuteUtils.askingShell(display_);
+		return shell != null ? shell: shell_;
 	}
 
 	/** the games whose Windows was changed that the user started all the same: asked once while DBGL runs */
@@ -7794,7 +7783,13 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		if ((dir == null) || !Win9xFreeze.notRunning(shell_, dbversionsList_)) // alpha 59: not below a Windows that uses it
 			return;
 		// with files on it already: to those, or in their place
-		int there = org.dbgl.util.Win9xFiles.exchange(game).size();
+		int there = 0;
+		try {
+			there = org.dbgl.util.Win9xFiles.readExchange(game).size();
+		} catch (IOException e) { // alpha 59: damaged: only in its place, and only if wanted
+			if (!Mess_.on(shell_).txt(org.dbgl.util.StringRelatedUtils.toString(e) + "\n\n" + text_.get("dialog.win9xexchange.replace") + "?").confirm())
+				return;
+		}
 		boolean adding = false;
 		if (there > 0) {
 			int what = Mess_.on(shell_).key("dialog.win9xexchange.existing", new Object[] {there}).choose(text_.get("dialog.main.profile.win9xexchange").replace("...", ""),
@@ -7867,17 +7862,22 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	}
 
 	/**
-	 * alpha 58: before a game on a Windows 95/98 starts to play: once DBGLSET was run in its Windows and the game has
-	 * shortcuts there, the user is asked once which of them DBGL is to start ("none" is an answer too).
+	 * alpha 59: what is asked before a profile starts, the same by every way: an installation under a Windows 3.x not finished, a
+	 * write-protected Windows 95/98, a game that no longer fits it, the program to start in it
+	 *
+	 * @return whether it is to be started
 	 */
-	private void win9xStartChoice(Profile prof) {
-		java.io.File game = win9xGame(prof);
-		if ((game == null) || !org.dbgl.util.Win9xStart.mountsFloppy(prof, game) || (org.dbgl.util.Win9xStart.autostart(game) != null))
-			return;
-		org.dbgl.util.Win9xStart.Inside inside = org.dbgl.util.Win9xStart.inside(game);
-		// also where DBGLSET was not run yet: the window says so and how, which is what the user needs to know then
-		if ((inside != null) && (!inside.shortcuts().isEmpty() || !inside.programs().isEmpty()))
-			new Win9xStartDialog(shell_, prof.getTitle(), game, inside).open();
+	private boolean startAllowed(Profile prof, ProfileRunMode mode, boolean prepareOnly) {
+		if (!pendingWin3InstallAllows(prof))
+			return false;
+		if (prepareOnly)
+			return true;
+		boolean play = mode == ProfileRunMode.NORMAL;
+		if ((play && !win9xBaseAllows(prof)) || !win9xGameAllows(prof))
+			return false;
+		if (play)
+			Win9xStartDialog.askFirst(askingShell(), prof);
+		return true;
 	}
 
 	private void doRunProfile(ProfileRunMode mode, boolean prepareOnly) {
@@ -7889,13 +7889,12 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 					String warningsLog = prof.resetAndLoadConfiguration();
 					if (StringUtils.isNotEmpty(warningsLog))
 						Mess_.on(shell_).txt(warningsLog).warning();
-					if (!pendingWin3InstallAllows(prof))
+					if (!startAllowed(prof, mode, prepareOnly))
 						return;
-					if (!prepareOnly && (((mode == ProfileRunMode.NORMAL) && !win9xBaseAllows(prof)) || !win9xGameAllows(prof)))
-						return;
-					if (!prepareOnly && (mode == ProfileRunMode.NORMAL))
-						win9xStartChoice(prof);
+					Thread before = ExecuteUtils.lastStarted();
 					ExecuteUtils.doRunProfile(mode, prof, prepareOnly, display_);
+					if (ExecuteUtils.lastStarted() == before)
+						return; // alpha 59: a question was answered with no: this counted as a start
 					if (mode == ProfileRunMode.NORMAL) {
 						prof = new ProfileRepository().registerRun(prof);
 					} else if (mode == ProfileRunMode.SETUP) {

@@ -221,6 +221,11 @@ public class DatabaseService {
 				Mess_.on(shell).key("database.error.olddatabase").fatal();
 				throw new RuntimeException();
 			}
+			if (isInUse(e)) { // alpha 59: said in words what to do; mostly a shortcut while DBGL is open
+				e.printStackTrace();
+				Mess_.on(shell).key("database.error.inuse", new Object[] {TextService.getInstance().get("dialog.settings.enableport")}).fatal();
+				throw new RuntimeException();
+			}
 			Mess_.on(shell).key("database.error.initconnection", StringRelatedUtils.toString(e)).exception(e).fatal();
 			throw new RuntimeException();
 		} catch (ClassNotFoundException e) {
@@ -241,10 +246,18 @@ public class DatabaseService {
 		return false;
 	}
 
+	/** alpha 59: another DBGL has the database open */
+	public static boolean isInUse(Throwable e) {
+		for (Throwable t = e; t != null; t = t.getCause())
+			if ((t.getMessage() != null) && t.getMessage().toLowerCase(java.util.Locale.ROOT).contains("lock acquisition failure"))
+				return true;
+		return false;
+	}
+
 	private void initializeIfNecessary() throws SQLException {
 		SQLException emptydatabase = testQuery();
-		if ((emptydatabase != null) && isOldFormat(emptydatabase))
-			throw emptydatabase; // alpha 51: not empty, only too old: nothing is created in it
+		if ((emptydatabase != null) && (isOldFormat(emptydatabase) || isInUse(emptydatabase)))
+			throw emptydatabase; // alpha 51: not empty, only too old (alpha 59: or in use): nothing is created in it
 		if (emptydatabase != null) {
 			// Probably empty database, fill it
 			try (Transaction transaction = startTransaction(); Statement stmt2 = transaction.createStatement()) {

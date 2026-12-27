@@ -11672,4 +11672,49 @@ public class Dbgl0102Tests {
 			org.apache.commons.io.FileUtils.deleteQuietly(dir);
 		}
 	}
+
+	@Test
+	public void testWin9xProgramToStartIsAskedForOnce() throws Exception {
+		File dir = Files.createTempDirectory("dbglask").toFile().getCanonicalFile();
+		try {
+			File base = new File(dir, org.dbgl.util.Win9xSetup.BASE), game = new File(dir, "game.vhd");
+			byte[] windows = Files.readAllBytes(unzipToTemp("win95-hdd.img.gz").toPath()), played = windows.clone();
+			byte[] fixed = Arrays.copyOf(windows, windows.length + 512);
+			System.arraycopy("conectix".getBytes(StandardCharsets.US_ASCII), 0, fixed, windows.length, 8);
+			java.nio.ByteBuffer.wrap(fixed).putLong(windows.length + 48, windows.length).putInt(windows.length + 60, 2);
+			Files.write(base.toPath(), fixed);
+			Files.write(game.toPath(), vhdOfBlocks(windows, played, 4, base.getPath(), ".\\base.vhd"));
+			org.dbgl.model.aggregate.DosboxVersion x = DosboxVersionFactory.create("DOSBox-X", SettingsService.DOSBOX_X_DOSBOX_FAM.title_, "2026.12.01", true, true, false,
+				new java.util.LinkedHashMap<>(), "x", "", "", "x/dosbox-x.conf");
+			org.dbgl.model.aggregate.Profile p = org.dbgl.model.factory.ProfileFactory.create(x, null);
+			p.getConfiguration().getAutoexec().load(org.dbgl.util.Win9xSetup.profileLines(game.getPath(), (String)null), null, null);
+			p.getConfiguration().getAutoexec().addMount(org.dbgl.util.Win9xStart.mountLine(org.dbgl.util.Win9xStart.floppyOf(game).getPath()));
+			assertNull("nothing installed: nothing to ask", org.dbgl.util.Win9xStart.toChooseFrom(p));
+			// a game for DOS copied into its Windows: no shortcut, but a program (here one renamed on the disk)
+			for (int at = 0; at < played.length - 32; at += 32)
+				if (new String(played, at, 11, StandardCharsets.US_ASCII).equals("SP2     EXE"))
+					System.arraycopy("DOSGAME ".getBytes(StandardCharsets.US_ASCII), 0, played, at, 8);
+			Files.write(game.toPath(), vhdOfBlocks(windows, played, 4, base.getPath(), ".\\base.vhd"));
+			org.dbgl.util.Win9xStart.Inside inside = org.dbgl.util.Win9xStart.toChooseFrom(p);
+			assertNotNull(inside);
+			assertEquals(List.of("C:\\MAKER\\SP2\\DOSGAME.EXE"), inside.programs());
+			// an exchange drive that cannot be read is no empty one: nothing is put in its place unasked
+			File exchange = org.dbgl.util.Win9xExchange.of(game);
+			Files.write(exchange.toPath(), new byte[5000]);
+			assertTrue(org.dbgl.util.Win9xFiles.exchange(game).isEmpty());
+			try {
+				org.dbgl.util.Win9xExchange.createAdding(game, dir.toPath().resolve("none").toFile());
+				fail("a damaged exchange drive was replaced");
+			} catch (IOException e) {
+				assertEquals(5000, exchange.length());
+			}
+			// answered, "none" too: not again; forgotten by a reset: asked again
+			org.dbgl.util.Win9xStart.setAutostart(game, "");
+			assertNull(org.dbgl.util.Win9xStart.toChooseFrom(p));
+			org.dbgl.util.Win9xStart.forgetAutostart(game);
+			assertNotNull(org.dbgl.util.Win9xStart.toChooseFrom(p));
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+	}
 }

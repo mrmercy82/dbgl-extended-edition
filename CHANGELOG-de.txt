@@ -60,7 +60,17 @@ Behoben
   über DBGL. Direkt gestartet fehlten den Spielen Austauschlaufwerk,
   Startprogramm und Savegame-Sicherung. Bisherige Verknüpfungen bitte neu
   anlegen.
+- Windows-95/98-Spiele: Die einmalige Frage nach dem Startprogramm kommt jetzt
+  bei jedem Startweg, auch über Verknüpfung, Steam, TV-Modus und "Profil
+  starten mit". Ohne sie startete ein so installiertes Spiel nie von selbst.
+- Start über Verknüpfung oder Steam: Schlug er fehl oder war etwas zu fragen,
+  passierte oft gar nichts. Jetzt kommt die Meldung.
+- Ein mit "Nein" abgebrochener Start zählte als Start.
+- Zweites DBGL oder Verknüpfung bei geöffnetem DBGL: Statt eines technischen
+  Fehlers steht jetzt da, was zu tun ist. Der Kommunikationsport ist bei neuen
+  Installationen auch unter Linux und macOS an.
 - "Dateien herausholen" brach bei der ersten beschädigten Datei ganz ab.
+- Ein beschädigtes Austauschlaufwerk galt als leer und wurde ohne Frage ersetzt.
 - Export mit Spieldateien: DBGL weist darauf hin, wenn Windows selbst mit ins
   Paket käme.
 - Bei einem beschädigten Festplattenabbild von Windows 95/98 konnte DBGL

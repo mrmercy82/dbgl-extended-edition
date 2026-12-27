@@ -108,12 +108,26 @@ public final class RunProfile {
 			// window, where it can be finished or given up; here it is only said)
 			if (heldBack(prof, display) || !win9xAllows(prof, display))
 				return;
-			ExecuteUtils.doRunProfile(ProfileRunMode.NORMAL, prof, false, display);
-			new ProfileRepository().registerRun(prof);
-			Thread game = ExecuteUtils.lastStarted();
-			while (game != null && game.isAlive())
-				if (!display.readAndDispatch())
-					display.sleep(); // the executor wakes the display when it ends (asyncExec)
+			Exception[] failed = {null};
+			ExecuteUtils.fromOutside(display, () -> { // alpha 59: with windows for its questions, until the game ends (it may fail to start)
+				try {
+					org.dbgl.gui.dialog.Win9xStartDialog.askFirst(ExecuteUtils.askingShell(display), prof);
+					ExecuteUtils.doRunProfile(ProfileRunMode.NORMAL, prof, false, display);
+					Thread game = ExecuteUtils.lastStarted();
+					if (game == null)
+						return; // not started: a question was answered with no
+					new ProfileRepository().registerRun(prof);
+					while (game.isAlive())
+						if (!display.readAndDispatch())
+							display.sleep(); // the executor wakes the display when it ends (asyncExec)
+				} catch (IOException | java.sql.SQLException e) {
+					failed[0] = e;
+				}
+			});
+			if (failed[0] instanceof IOException io)
+				throw io;
+			if (failed[0] instanceof java.sql.SQLException sql)
+				throw sql;
 		} catch (IOException | java.sql.SQLException | RuntimeException | LinkageError e) {
 			System.err.println("DBGL --run " + id + ": " + e);
 			e.printStackTrace();
