@@ -84,8 +84,8 @@ Fixed
   under Linux and macOS, too.
 - "Get files out" stopped at the first damaged file.
 - A damaged exchange drive was taken for an empty one and replaced unasked.
-- Export with game files: DBGL tells if Windows itself would go into the
-  package.
+- Export with game files: DBGL tells if Windows 3.x/9x itself would go into
+  the package.
 - With a damaged hard disk image of Windows 95/98 DBGL could calculate forever
   and stop responding.
 - Unlocking, write-protecting, resetting and the exchange drive warn if DOSBox

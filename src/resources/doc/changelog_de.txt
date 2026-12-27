@@ -88,8 +88,8 @@ Behoben
   Installationen auch unter Linux und macOS an.
 - "Dateien herausholen" brach bei der ersten beschädigten Datei ganz ab.
 - Ein beschädigtes Austauschlaufwerk galt als leer und wurde ohne Frage ersetzt.
-- Export mit Spieldateien: DBGL weist darauf hin, wenn Windows selbst mit ins
-  Paket käme.
+- Export mit Spieldateien: DBGL weist darauf hin, wenn Windows 3.x/9x selbst
+  mit ins Paket käme.
 - Bei einem beschädigten Festplattenabbild von Windows 95/98 konnte DBGL
   endlos rechnen und nicht mehr reagieren.
 - Entsperren, Schreibschützen, Zurücksetzen und das Austauschlaufwerk warnen,
