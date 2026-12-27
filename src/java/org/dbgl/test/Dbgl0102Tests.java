@@ -4257,6 +4257,8 @@ public class Dbgl0102Tests {
 				org.dbgl.util.Win9xStart.writeFloppy(f, null, "de", org.dbgl.util.Win9xStart.texts("de"));
 				org.dbgl.util.FloppyImage floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(f));
 				for (org.dbgl.util.FloppyImage.Entry e: floppy.files()) {
+					if (e.path().equals("CTMOUSE.EXE"))
+						continue;
 					String text = new String(floppy.read(e), "windows-1252");
 					assertEquals(name + " " + e.path(), name.equals("base.vhd"), text.contains("SourcePath"));
 					if (name.equals("base.vhd"))
@@ -4355,7 +4357,7 @@ public class Dbgl0102Tests {
 			org.dbgl.util.Win9xStart.writeFloppy(game, link, "de", texts);
 			org.dbgl.util.FloppyImage withStart = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
 			// (and each as a batch file, for a Windows without the Script Host: Windows 95, a Windows 98 without its accessories)
-			assertEquals(List.of("DBGLSET.BAT", "DBGLSET.VBS", "DBGLRUN.VBS", "DBGLRUN.BAT"), withStart.files().stream().map(e -> e.path()).toList());
+			assertEquals(List.of("DBGLSET.BAT", "DBGLSET.VBS", "DBGLRUN.VBS", "DBGLRUN.BAT", "CTMOUSE.EXE"), withStart.files().stream().map(e -> e.path()).toList());
 			String onDisk = new String(withStart.read(withStart.files().get(2)), "windows-1252");
 			assertTrue(onDisk, onDisk.contains("Startmen\u00fc"));
 			assertTrue(new String(withStart.read(withStart.files().get(1)), "windows-1252").contains("Fertig: \"\"Windows beenden\"\" liegt"));
@@ -4369,6 +4371,19 @@ public class Dbgl0102Tests {
 			String setBat = new String(withStart.read(withStart.files().get(0)), "IBM850");
 			assertTrue(setBat, setBat.startsWith("@echo off\r\n"));
 			assertTrue(setBat, setBat.contains("if exist %windir%\\wscript.exe goto wsh\r\n") && setBat.contains(":wsh\r\nstart a:\\dbglset.vbs\r\n:end\r\n"));
+			// the mouse for the MS-DOS mode: before the way parts for the Scripting Host, and once only
+			assertTrue(setBat, setBat.contains("copy a:\\ctmouse.exe %windir%\\ctmouse.exe > nul\r\n") && setBat.contains("find /i \"ctmouse\" %windir%\\dosstart.bat > nul\r\nif not errorlevel 1 goto mouse\r\n")
+					&& setBat.contains(":addmouse\r\necho %windir%\\ctmouse.exe /b>> %windir%\\dosstart.bat\r\n:mouse\r\n") && (setBat.indexOf("\r\n:mouse\r\n") < setBat.indexOf("wscript.exe")));
+			java.util.Set<String> labels = new java.util.HashSet<>();
+			for (String line: setBat.split("\r\n"))
+				if (line.startsWith(":"))
+					assertTrue(line, labels.add(line.substring(1)) && (line.length() <= 9)); // COMMAND.COM looks at eight letters
+			for (String line: setBat.split("\r\n"))
+				if (!line.startsWith("echo ") && line.contains("goto "))
+					assertTrue(line, labels.contains(line.substring(line.indexOf("goto ") + 5)));
+			byte[] driver = withStart.read(withStart.files().get(4));
+			assertEquals("54269b90198f3ad4390e8454ca24bba6ea775adea34f009ab8fd74c5981c49ff",
+				java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(driver))); // as src/ctmouse/DBGL-README.txt says
 			assertTrue(setBat, setBat.contains("echo if not exist a:\\dbglrun.bat goto end>> %windir%\\DBGLGO.BAT\r\n"));
 			assertTrue(setBat, setBat.contains("echo \"DBGL\"=\"start /m command.com /c dbglgo.bat\">> %windir%\\dbgl.reg\r\nregedit /s %windir%\\dbgl.reg\r\n"));
 			// and a batch file on the desktop that shuts Windows down, where the folder of the desktop is one DBGL knows
@@ -4402,7 +4417,7 @@ public class Dbgl0102Tests {
 			assertEquals("IBM852", org.dbgl.util.Win9xStart.oemCharset("pl").name());
 			assertEquals("IBM866", org.dbgl.util.Win9xStart.oemCharset("ru").name());
 			org.dbgl.util.Win9xStart.writeFloppy(game, "", "de", texts);
-			assertEquals(List.of("DBGLSET.BAT", "DBGLSET.VBS"), org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game)).files().stream().map(e -> e.path()).toList());
+			assertEquals(List.of("DBGLSET.BAT", "DBGLSET.VBS", "CTMOUSE.EXE"), org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game)).files().stream().map(e -> e.path()).toList());
 			assertFalse(new File(org.dbgl.util.Win9xStart.floppyOf(game).getPath() + ".part").exists());
 			// texts a Windows of that language cannot show: English instead
 			org.dbgl.util.Win9xStart.writeFloppy(game, null, "de", new String[] {"\u30b7\u30e3\u30c3\u30c8\u30c0\u30a6\u30f3", "\u5b8c\u4e86"});

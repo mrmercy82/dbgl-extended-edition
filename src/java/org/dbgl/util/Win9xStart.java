@@ -77,6 +77,33 @@ public final class Win9xStart {
 	/** alpha 59: in the notes of a game: the checksum of the Windows it was made on, and when that was written to last */
 	private static final String WINDOWS = "windows", WINDOWS_TIME = "windowstime";
 
+	/**
+	 * alpha 59: CuteMouse (GPL 2, its source is in src/ctmouse), the mouse for the MS-DOS mode: Windows 95/98 has none of its own
+	 * there. DBGLSET copies it into the folder of Windows and has DOSSTART.BAT load it, which Windows runs on its way to that mode
+	 */
+	public static final String MOUSE = "CTMOUSE.EXE", MOUSE_START = "DOSSTART.BAT";
+
+	/** the driver, null if it is not in this DBGL (then without) */
+	private static byte[] mouseDriver() {
+		try (java.io.InputStream in = Win9xStart.class.getResourceAsStream("/dos/" + MOUSE)) {
+			return in == null ? null: in.readAllBytes();
+		} catch (IOException e) {
+			return null;
+		}
+	}
+
+	/**
+	 * What DBGLSET does with it, for Windows with and without the Scripting Host. A second run adds nothing. The line comes last
+	 * in DOSSTART.BAT, with /b: a mouse driver of the user, loaded before it, stays the only one.
+	 */
+	static List<String> mouseLines() {
+		String driver = "%windir%\\" + MOUSE.toLowerCase(Locale.ROOT), start = "%windir%\\" + MOUSE_START.toLowerCase(Locale.ROOT);
+		return List.of("if not exist a:\\" + MOUSE.toLowerCase(Locale.ROOT) + " goto mouse", "copy a:\\" + MOUSE.toLowerCase(Locale.ROOT) + " " + driver + " > nul", "if not exist " + driver + " goto mouse",
+			"if not exist " + start + " goto addmouse", "find /i \"ctmouse\" " + start + " > nul", "if not errorlevel 1 goto mouse",
+			"echo.>> " + start, // (its last line may have no end)
+			":addmouse", "echo " + driver + " /b>> " + start, ":mouse");
+	}
+
 	private Win9xStart() {
 	}
 
@@ -308,8 +335,9 @@ public final class Win9xStart {
 	/** @param copying as with {@link #setupScript(String, String, String)}, null: nothing is copied */
 	public static String setupBatch(String done, String told, String copying) {
 		String go = "%windir%\\" + STUB_BAT, reg = "%windir%\\dbgl.reg", run = "%windir%\\dbglrun1.bat";
-		List<String> lines = new ArrayList<>(List.of("@echo off", "rem DBGL: sets up this Windows for games started from DBGL. To be run once in this Windows.",
-			"if exist %windir%\\wscript.exe goto wsh", "echo @echo off> " + go, "echo if not exist a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + " goto end>> " + go,
+		List<String> lines = new ArrayList<>(List.of("@echo off", "rem DBGL: sets up this Windows for games started from DBGL. To be run once in this Windows."));
+		lines.addAll(mouseLines());
+		lines.addAll(List.of("if exist %windir%\\wscript.exe goto wsh", "echo @echo off> " + go, "echo if not exist a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + " goto end>> " + go,
 			"echo copy a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + " " + run + ">> " + go, "echo del a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + ">> " + go, "echo call " + run + ">> " + go,
 			"echo :end>> " + go, "echo REGEDIT4> " + reg, "echo.>> " + reg, "echo [HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Run]>> " + reg,
 			"echo \"DBGL\"=\"start /m command.com /c " + STUB_BAT.toLowerCase(Locale.ROOT) + "\">> " + reg, "regedit /s " + reg, "echo."));
@@ -515,6 +543,9 @@ public final class Win9xStart {
 				files.put(DOS_BAT, own.getBytes(oem.newEncoder().canEncode(own) ? oem: StandardCharsets.ISO_8859_1));
 			}
 		}
+		byte[] mouse = mouseDriver();
+		if (mouse != null)
+			files.put(MOUSE, mouse);
 		File floppy = floppyOf(game), part = new File(floppy.getPath() + ".part");
 		Files.write(part.toPath(), FloppyWriter.fat12(files, "DBGL", Set.of(SET)));
 		Files.move(part.toPath(), floppy.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);

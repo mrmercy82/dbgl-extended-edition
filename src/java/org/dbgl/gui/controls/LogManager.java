@@ -124,8 +124,11 @@ public final class LogManager {
 		String[] heads = {text.get("dialog.logs.col.profile"), text.get("dialog.logs.col.type"), text.get("dialog.backups.col.date"), text.get("dialog.backups.col.size"), text.get("dialog.backups.col.file")};
 		int[] widths = {230, 260, 160, 90, 200};
 		int[] sort = {2, SWT.DOWN}; // the newest first
+		File logsDir = DosboxLog.logsDir();
+		// the profile only where there are logs of one: else it says the same in every row
+		int first = DosboxLog.list(logsDir).stream().anyMatch(e -> !e.profile().isEmpty()) ? 0: 1;
 		Runnable[] refill = new Runnable[1];
-		for (int i = 0; i < heads.length; i++) {
+		for (int i = first; i < heads.length; i++) {
 			int index = i;
 			TableColumn column = new TableColumn(table, i == 3 ? SWT.RIGHT: SWT.NONE);
 			column.setText(heads[i]);
@@ -172,7 +175,6 @@ public final class LogManager {
 			});
 		}
 
-		File logsDir = DosboxLog.logsDir();
 		List<Entry> shown = new ArrayList<>();
 		Runnable[] state = new Runnable[1];
 		Runnable fill = () -> {
@@ -182,13 +184,13 @@ public final class LogManager {
 			shown.clear();
 			shown.addAll(DosboxLog.list(logsDir));
 			shown.sort(order(text, sort[0], sort[1] == SWT.UP));
-			table.setSortColumn(table.getColumn(sort[0]));
+			table.setSortColumn(table.getColumn(sort[0] - first));
 			table.setSortDirection(sort[1]);
 			table.removeAll();
 			long sum = 0;
 			for (Entry e: shown) {
 				TableItem item = new TableItem(table, SWT.NONE);
-				item.setText(row(text, e, locale));
+				item.setText(java.util.Arrays.copyOfRange(row(text, e, locale), first, heads.length));
 				sum += e.size();
 				if (selected.contains(e.file()))
 					table.select(table.getItemCount() - 1);

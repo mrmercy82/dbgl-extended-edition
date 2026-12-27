@@ -105,6 +105,9 @@ Windows CD as an image and your own product key.
   - A program for DOS may ask for the MS-DOS mode: confirm once and restart
     Windows by hand. Such games are usually easier in a profile of DOSBox
     itself.
+  - Mouse in MS-DOS mode: DBGLSET sets up the driver CuteMouse for it. In a
+    Windows from before run DBGLSET once more. If it is write-protected
+    already, doing so in the Windows of the game is enough.
 
 
 5. FILES IN AND OUT

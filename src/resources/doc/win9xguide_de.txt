@@ -111,6 +111,9 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
   - Ein DOS-Programm verlangt womöglich den MS-DOS-Modus: einmal
     bestätigen und Windows von Hand neu starten. Solche Spiele laufen meist
     einfacher in einem Profil von DOSBox selbst.
+  - Maus im MS-DOS-Modus: DBGLSET richtet dafür den Treiber CuteMouse ein.
+    In einem Windows von früher DBGLSET noch einmal ausführen. Ist es schon
+    schreibgeschützt, genügt das im Windows des einzelnen Spiels.
 
 
 5. DATEIEN HINEIN UND HERAUS

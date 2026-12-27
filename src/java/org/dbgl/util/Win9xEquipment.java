@@ -42,7 +42,7 @@ public final class Win9xEquipment {
 
 	/** what is told, in this order; the names of the constants are those of the texts */
 	public enum What {
-		VERSION, EXPLORER, GRAPHICS, RESOLUTION, VOODOO, GLIDE, OPENGL, DIRECTX, SOUND, SCRIPTINGHOST, SETUPFILES, DBGLSET, FREE
+		VERSION, EXPLORER, GRAPHICS, RESOLUTION, VOODOO, GLIDE, OPENGL, DIRECTX, SOUND, SCRIPTINGHOST, SETUPFILES, DBGLSET, DOSMOUSE, FREE
 	}
 
 	/** the notes, the names in small letters are the ends of their texts */
@@ -122,6 +122,7 @@ public final class Win9xEquipment {
 				files = "C:\\" + folder;
 		}
 		v.put(What.SETUPFILES, files);
+		v.put(What.DOSMOUSE, has(windows, Win9xStart.MOUSE) ? YES: "");
 		v.put(What.DBGLSET, has(windows, Win9xStart.STUB) || has(windows, Win9xStart.STUB_BAT) ? YES: "");
 		v.put(What.FREE, free + "/" + total);
 
