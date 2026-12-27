@@ -4387,7 +4387,7 @@ public class Dbgl0102Tests {
 			assertEquals(0x22, raw[rootAt + 64 + 11]);
 			String setBat = new String(withStart.read(withStart.files().get(0)), "IBM850");
 			assertTrue(setBat, setBat.startsWith("@echo off\r\n"));
-			assertTrue(setBat, setBat.contains("if exist %windir%\\wscript.exe goto wsh\r\n") && setBat.contains(":wsh\r\nstart a:\\dbglset.vbs\r\n:end\r\n"));
+			assertTrue(setBat, setBat.contains("if exist %windir%\\wscript.exe goto wsh\r\n") && setBat.endsWith(":wsh\r\nstart a:\\dbglset.vbs\r\n:end\r\ncls\r\n"));
 			// the mouse for the MS-DOS mode: by the script where Windows has the Scripting Host, else here, and once only
 			assertTrue(setBat, setBat.contains("if not exist %windir%\\ctmouse.exe copy a:\\ctmouse.exe %windir%\\ctmouse.exe > nul\r\n") && setBat.contains("find /i \"ctmouse\" %windir%\\dosstart.bat > nul\r\nif not errorlevel 1 goto mouse\r\n")
 					&& setBat.contains(":addmouse\r\necho %windir%\\ctmouse.exe /b>> %windir%\\dosstart.bat\r\n:mouse\r\n") && (setBat.indexOf("\r\n:mouse\r\n") > setBat.indexOf("wscript.exe goto wsh"))

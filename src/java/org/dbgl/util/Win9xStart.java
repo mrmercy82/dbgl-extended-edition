@@ -354,7 +354,7 @@ public final class Win9xStart {
 	public static String setupBatch(String done, String told, String copying) {
 		String go = "%windir%\\" + STUB_BAT, reg = "%windir%\\dbgl.reg", run = "%windir%\\dbglrun1.bat";
 		List<String> lines = new ArrayList<>(List.of("@echo off", "rem DBGL: sets up this Windows for games started from DBGL. To be run once in this Windows.",
-			"echo DBGL", "if exist %windir%\\wscript.exe goto wsh")); // (the window says something at once; the script does the rest where it can)
+			"if exist %windir%\\wscript.exe goto wsh")); // (the script does all of it where it can)
 		lines.addAll(mouseLines());
 		lines.addAll(List.of("echo @echo off> " + go, "echo if not exist a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + " goto end>> " + go,
 			"echo copy a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + " " + run + ">> " + go, "echo del a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + ">> " + go, "echo call " + run + ">> " + go,
@@ -379,7 +379,7 @@ public final class Win9xStart {
 			lines.add(echo(line));
 		if (StringUtils.isNotBlank(told))
 			lines.add(echo(told));
-		lines.addAll(List.of("echo.", "pause", "goto end", ":wsh", "start a:\\" + SET.toLowerCase(Locale.ROOT), ":end", ""));
+		lines.addAll(List.of("echo.", "pause", "goto end", ":wsh", "start a:\\" + SET.toLowerCase(Locale.ROOT), ":end", "cls", "")); // (Windows 95/98 closes the window by itself if nothing is left in it)
 		return String.join("\r\n", lines);
 	}
 
