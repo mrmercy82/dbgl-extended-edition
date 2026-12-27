@@ -47,6 +47,14 @@ Neu
   heruntergefahren wurde.
 - "Spiel zurücksetzen" bietet vorher an, Savegames herauszuholen, und legt noch
   eine Savegame-Sicherung an, falls sie für das Spiel eingeschaltet ist.
+- Nach dem Installieren unter Windows 95/98 fragt DBGL gleich, welches Programm
+  künftig starten soll, sobald Windows beendet ist.
+- Verknüpfungen auf dem Desktop starten jetzt jedes Spiel über DBGL, mit
+  Savegame-Sicherung und Spielzeit. Das dauert einen Moment länger. Das Symbol
+  von DOSBox bleibt. Bisherige Verknüpfungen laufen weiter wie bisher; wer das
+  Neue möchte, legt sie neu an.
+- Während ein Spiel über Verknüpfung oder Steam läuft, lässt sich DBGL öffnen
+  und ein weiteres Spiel starten. Bisher war die Datenbank so lange gesperrt.
 - Update mit einem Klick: DBGL kann jetzt prüfen, ob eine neue Version vom
   Betreuer signiert ist. Das wirkt, sobald sein öffentlicher Schlüssel im
   Programm steht.
@@ -94,6 +102,8 @@ Behoben
 - Rund 1.600 Texte, die in 16 Sprachen noch englisch waren, sind übersetzt,
   darunter Löschen, Export und Import auf Dänisch und Russisch. Viele lange
   Erklärungen zu DOSBox-Einstellungen sind dort weiter englisch.
+- Linux: Verknüpfungen fanden DOSBox nicht, wenn es im Ordner von DBGL lag, und
+  blieben auf manchen Desktops unsichtbar.
 
 Intern
 - GitHub prüft jetzt auch Fenster, Export, Import und Rückgängig, unter Linux

@@ -45,6 +45,13 @@ New
   game, too. DBGL says before if Windows was not shut down properly.
 - "Reset the game" offers to take savegames out before, and makes a savegame
   backup if that is on for the game.
+- After installing under Windows 95/98, DBGL asks which program is to start from
+  now on as soon as Windows has ended.
+- Shortcuts on the desktop now start every game by DBGL, with savegame backup
+  and play time. That takes a moment longer. The icon of DOSBox stays. Existing
+  shortcuts go on as before; create them again to get the new kind.
+- While a game started by a shortcut or Steam runs, DBGL can be opened and
+  another game be started. So far the database was locked that long.
 - Update with one click: DBGL can now check whether a new version was signed
   by the maintainer. This takes effect once his public key is in the program.
 
@@ -90,6 +97,8 @@ Fixed
 - About 1,600 texts that were still English in 16 languages are translated,
   among them deleting, export and import in Danish and Russian. Many long
   explanations of DOSBox settings are still English there.
+- Linux: shortcuts did not find DOSBox if it was in the folder of DBGL, and
+  stayed invisible on some desktops.
 
 Internal
 - GitHub now also checks windows, export, import and undo, on Linux and

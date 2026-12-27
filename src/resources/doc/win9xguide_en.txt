@@ -90,9 +90,10 @@ Windows CD as an image and your own product key.
 4. STARTING THE GAME
 --------------------
   - Start the game with its own profile in the list of profiles.
-  - The first time DBGL asks which program to start: one of the shortcuts
-    the game created, or one of its programs. To change it later: context
-    menu, "Windows 95/98 options", "Program to start...".
+  - As soon as Windows has ended after installing, DBGL asks once which
+    program is to start from now on: one of the shortcuts the game created,
+    or one of its programs. To change it later: context menu, "Windows 95/98
+    options", "Program to start...".
   - New games run with the fast core of DOSBox-X (core = dynamic_x86). If a
     game or its setup crashes with it, set core = normal in the profile. On
     a Mac with an Apple chip normal is used.

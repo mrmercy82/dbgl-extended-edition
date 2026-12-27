@@ -71,7 +71,8 @@ public class ExecuteUtils {
 		private final Display display_;
 		private final int playTimeProfileId_;
 		private File saveDir_;
-		private Profile daumStatesOf_;
+		private Profile daumStatesOf_, askAfter_;
+		private boolean outsideStart_;
 
 		private List<ZipStart.Unpacked> unpacked_ = List.of();
 
@@ -85,6 +86,26 @@ public class ExecuteUtils {
 		ConfigurableExecutor saveDir(File saveDir) {
 			saveDir_ = saveDir;
 			return this;
+		}
+
+		/** alpha 59: a game on a Windows 95/98: asked for its program right after it was installed, not only before its next start */
+		ConfigurableExecutor askAfter(Profile profile) {
+			askAfter_ = profile;
+			outsideStart_ = isFromOutside();
+			return this;
+		}
+
+		private void askForProgram() {
+			// (the disk is read in this thread; nothing to ask as long as there is no program, or if one was chosen)
+			if ((askAfter_ == null) || display_.isDisposed() || (Win9xStart.toChooseFrom(askAfter_) == null))
+				return;
+			display_.syncExec(() -> {
+				Runnable ask = () -> org.dbgl.gui.dialog.Win9xStartDialog.askFirst(askingShell(display_), askAfter_);
+				if (outsideStart_ && !isFromOutside())
+					fromOutside(display_, ask); // in front, wherever the window of DBGL is
+				else
+					ask.run();
+			});
 		}
 
 		/** alpha 58: DOSBox SVN-Daum keeps the save states of this profile for the time of this start (see DaumStates), null: not */
@@ -148,6 +169,7 @@ public class ExecuteUtils {
 				if (!unpacked_.isEmpty())
 					ZipStart.finish(unpacked_, System.err);
 			}
+			askForProgram();
 		}
 	}
 
@@ -182,10 +204,41 @@ public class ExecuteUtils {
 		}
 	}
 
+	/** alpha 59: "dbgl --run" without an open DBGL: play times are only noted, the database is closed while the game runs */
+	private static volatile boolean notePlayTimeOnly_;
+
+	public static void notePlayTimeOnly(boolean only) {
+		notePlayTimeOnly_ = only;
+	}
+
+	/** the play times noted by games started from outside into the database; the list of this DBGL shows them then */
+	public static void takeOverPlayTimes() {
+		if (!PendingPlayTime.isAny())
+			return;
+		try {
+			java.util.Set<Integer> played = PendingPlayTime.takeOver();
+			writeStickState();
+			java.util.function.IntConsumer listener = playTimeListener_;
+			Display display = Display.getDefault();
+			if ((listener != null) && !display.isDisposed())
+				display.asyncExec(() -> played.forEach(listener::accept));
+		} catch (IOException | java.sql.SQLException e) {
+			e.printStackTrace(); // the next time
+		}
+	}
+
 	/** add the time DOSBox ran to the profile; very short runs are failed starts and don't count */
 	private static void registerPlayTime(int profileId, long start, long millis) {
 		if ((profileId < 0) || (millis < DosboxStatusWindow.QUICK_EXIT_MILLIS))
 			return;
+		if (notePlayTimeOnly_) { // alpha 59: the database is not open here (see PendingPlayTime)
+			try {
+				PendingPlayTime.note(profileId, start, millis / 1000);
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+			return;
+		}
 		try {
 			new org.dbgl.model.repository.ProfileRepository().addPlayTime(profileId, start, millis / 1000);
 			writeStickState();
@@ -568,7 +621,7 @@ public class ExecuteUtils {
 		else {
 			ConfigurableExecutor executor = new ConfigurableExecutor(preparedProfile, dosboxVersion, preparedProfile.getConfigurationCanonicalFile(), display,
 					(!prepareOnly && (mode != ProfileRunMode.SETUP)) ? prof.getId(): -1).saveDir(usesOwnSavestates(dosboxVersion) ? savestatesDir(prof): null)
-					.daumStatesOf((!prepareOnly && DaumStates.usesOwn(dosboxVersion)) ? prof: null).unpacked(unpacked);
+					.daumStatesOf((!prepareOnly && DaumStates.usesOwn(dosboxVersion)) ? prof: null).unpacked(unpacked).askAfter(!prepareOnly && (win9xGame != null) ? prof: null);
 			lastStarted_ = executor;
 			executor.start();
 			// alpha 54: the hint of the profile (e.g. how to change the CD), above the window of DOSBox for a while
@@ -670,7 +723,8 @@ public class ExecuteUtils {
 
 	/**
 	 * alpha 55: true if a shortcut of the profile has to start it by DBGL: a game in an archive, or one that starts Windows 3.x.
-	 * Alpha 58: also one of DOSBox SVN-Daum with save states of its own. Alpha 59: and all on a Windows 95/98
+	 * Alpha 58: also one of DOSBox SVN-Daum with save states of its own. Alpha 59: and all on a Windows 95/98. (Shortcuts on the
+	 * desktop go by DBGL always now; this is for Steam and LaunchBox, where the user can choose.)
 	 */
 	public static boolean shortcutNeedsDbgl(Profile profile) {
 		try {
@@ -702,8 +756,10 @@ public class ExecuteUtils {
 		// shared Windows). All others as before, by DOSBox itself.
 		String target = dbversion.getCanonicalExecutable().getPath();
 		File workDir = FileLocationService.getInstance().getDosroot();
-		if (shortcutNeedsDbgl(profile)) {
-			List<String> cmd = org.dbgl.gui.RunProfile.command(profile.getId());
+		// alpha 59: every profile now, as from Steam by default: with the savegame backup, the play time and all DBGL does before and
+		// after a game. Directly only if this DBGL cannot tell how it was started
+		List<String> cmd = org.dbgl.gui.RunProfile.command(profile.getId());
+		if (cmd.size() > 2) {
 			target = cmd.get(0);
 			workDir = org.dbgl.gui.RunProfile.startDir();
 			for (String arg: cmd.subList(1, cmd.size()))
@@ -732,6 +788,7 @@ public class ExecuteUtils {
 				vbsWriter.write("oLink.TargetPath = \"" + target + "\"" + SystemUtils.EOLN);
 				vbsWriter.write("oLink.Arguments = \"" + params.toString() + "\"" + SystemUtils.EOLN);
 				vbsWriter.write("oLink.Description = \"" + TextService.getInstance().get("general.shortcut.title", new Object[] {strictFilename}) + "\"" + SystemUtils.EOLN);
+				vbsWriter.write("oLink.IconLocation = \"" + dbversion.getCanonicalExecutable().getPath() + ",0\"" + SystemUtils.EOLN); // alpha 59: that of DOSBox, not of Java
 				vbsWriter.write("oLink.WorkingDirectory = \"" + workDir + "\"" + SystemUtils.EOLN);
 				vbsWriter.write("oLink.Save" + SystemUtils.EOLN);
 			}
@@ -758,8 +815,8 @@ public class ExecuteUtils {
 					desktopWriter.write("Type=Application" + SystemUtils.EOLN);
 					desktopWriter.write("Name=" + strictFilename + SystemUtils.EOLN);
 					desktopWriter.write("Comment=" + TextService.getInstance().get("general.shortcut.title", new Object[] {strictFilename}) + SystemUtils.EOLN);
-					desktopWriter.write("Icon=" + new File(dbversion.getExecutable().getParent(), "dosbox.ico").getPath() + SystemUtils.EOLN);
-					desktopWriter.write("TryExec=" + dbversion.getExecutable().getPath() + SystemUtils.EOLN);
+					desktopWriter.write("Icon=" + new File(dbversion.getCanonicalExecutable().getParent(), "dosbox.ico").getPath() + SystemUtils.EOLN);
+					desktopWriter.write("TryExec=" + dbversion.getCanonicalExecutable().getPath() + SystemUtils.EOLN);
 					boolean viaDbgl = !target.equals(dbversion.getCanonicalExecutable().getPath());
 					desktopWriter.write("Exec=" + (viaDbgl ? (target.contains(" ") ? "\"" + target + "\"": target): dbversion.getExecutable().getPath()) + " "
 							+ Strings.CS.replace(params.toString(), "\"\"", "\"") + SystemUtils.EOLN);

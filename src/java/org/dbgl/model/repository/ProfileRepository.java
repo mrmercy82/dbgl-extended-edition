@@ -741,22 +741,34 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 		}
 	}
 
+	/** a time a profile was played: when it began, and how long */
+	public record Session(int profileId, long startedMillis, long seconds) {
+	}
+
 	/** add to the time the profile was played, in seconds, and keep this time as a play session (started at 'startedMillis') */
 	public void addPlayTime(int profileId, long startedMillis, long seconds) throws SQLException {
-		if (seconds <= 0)
-			return; // nothing played (or the clock was set back)
-		seconds = Math.min(seconds, MAX_SESSION_SECONDS);
+		addPlayTimes(List.of(new Session(profileId, startedMillis, seconds)));
+	}
+
+	/** alpha 59: several, all or none of them; those of profiles that are gone are left out */
+	public void addPlayTimes(List<Session> sessions) throws SQLException {
 		try (Transaction transaction = dbService_.startTransaction()) {
-			try (PreparedStatement stmt = transaction.prepareStatement(ADD_PLAYTIME_QRY)) {
-				stmt.setLong(1, seconds);
-				stmt.setInt(2, profileId);
-				stmt.executeUpdate();
-			}
-			try (PreparedStatement stmt = transaction.prepareStatement(ADD_SESSION_QRY)) {
-				stmt.setInt(1, profileId);
-				stmt.setTimestamp(2, new java.sql.Timestamp(startedMillis));
-				stmt.setLong(3, seconds);
-				stmt.executeUpdate();
+			for (Session s: sessions) {
+				if (s.seconds() <= 0)
+					continue; // nothing played (or the clock was set back)
+				long seconds = Math.min(s.seconds(), MAX_SESSION_SECONDS);
+				try (PreparedStatement stmt = transaction.prepareStatement(ADD_PLAYTIME_QRY)) {
+					stmt.setLong(1, seconds);
+					stmt.setInt(2, s.profileId());
+					if (stmt.executeUpdate() == 0)
+						continue;
+				}
+				try (PreparedStatement stmt = transaction.prepareStatement(ADD_SESSION_QRY)) {
+					stmt.setInt(1, s.profileId());
+					stmt.setTimestamp(2, new java.sql.Timestamp(s.startedMillis()));
+					stmt.setLong(3, seconds);
+					stmt.executeUpdate();
+				}
 			}
 			transaction.commit();
 		}

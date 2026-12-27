@@ -277,6 +277,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			int filterIdx = Math.min(settings_.getIntValue("gui", "filtertab"), filtersList_.size() - 1);
 			filterClause_ = filtersList_.get(filterIdx).getFilter();
 
+			ExecuteUtils.takeOverPlayTimes(); // alpha 59: of games started from outside meanwhile
 			profilesList_ = listProfiles();
 		} catch (Exception e) {
 			Mess_.on(new Shell()).exception(e).warning();
@@ -2246,8 +2247,18 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		SystemUtils.openForBrowsing(r.url(), shell_);
 	}
 
+	/** alpha 59: a game started by a shortcut runs: the DBGL that waits for its end uses the files the update replaces */
+	private boolean gameHoldsDbgl() {
+		if (!org.dbgl.util.PendingPlayTime.isGameRunning())
+			return false;
+		Mess_.on(shell_).key("dialog.main.editionupdate.gameruns").warning();
+		return true;
+	}
+
 	/** download and check the update, make the backups, then end DBGL: a helper copies the new files and starts DBGL again */
 	private void installEditionUpdate(org.dbgl.util.EditionUpdateChecker.Release r, boolean withJava) {
+		if (gameHoldsDbgl())
+			return;
 		// first, if the user wants it: everything backed up, also the DOSBox versions, the program folder and the games
 		File programDir = org.dbgl.util.EditionUpdater.runningJar() != null ? org.dbgl.util.EditionUpdater.runningJar().getParentFile(): null;
 		org.dbgl.gui.controls.UpdateBackupQuestion.Answer backup = org.dbgl.gui.controls.UpdateBackupQuestion.ask(shell_, new ArrayList<>(dbversionsList_), programDir,
@@ -2294,6 +2305,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		// one empty line between the backups (alpha 48)
 		String backups = "\n" + prepared.programBackup().getPath() + (fullBackup != null ? "\n\n" + fullBackup.getPath(): "");
 		if (!Mess_.on(shell_).txt(text_.get("dialog.main.editionupdate.ready", new Object[] {r.version(), prepared.dataBackup().getPath(), backups}) + javaNote).confirm())
+			return;
+		if (gameHoldsDbgl())
 			return;
 		if (!org.dbgl.util.EditionUpdater.launchInstaller(prepared, newJre)) {
 			Mess_.on(shell_).key("dialog.main.editionupdate.failed", new Object[] {"installer"}).warning();

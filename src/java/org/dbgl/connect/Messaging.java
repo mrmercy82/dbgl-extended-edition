@@ -75,6 +75,15 @@ public class Messaging extends Thread {
 				} catch (IOException e) {
 					first = null;
 				}
+				if (org.dbgl.gui.RunProfile.PLAYTIME.equals(first)) { // alpha 59
+					try (Socket client = accepted) {
+						org.dbgl.util.ExecuteUtils.takeOverPlayTimes();
+						client.getOutputStream().write((org.dbgl.gui.RunProfile.DONE + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+					} catch (IOException e) {
+						System.err.println(text_.get("communication.error.io"));
+					}
+					continue;
+				}
 				if (first != null && first.startsWith(org.dbgl.gui.RunProfile.RUN_PROFILE)) {
 					String id = first.substring(org.dbgl.gui.RunProfile.RUN_PROFILE.length()).trim();
 					Thread t = new Thread(() -> {

@@ -47,6 +47,8 @@ public final class RunProfile {
 
 	public static final String RUN_PROFILE = "runprofile ";
 	public static final String DONE = "done";
+	/** alpha 59: play times were noted (PendingPlayTime): the DBGL that is open takes them over */
+	public static final String PLAYTIME = "playtime";
 	public static final String ARG = "--run";
 
 	private RunProfile() {
@@ -74,10 +76,14 @@ public final class RunProfile {
 
 	/** @return false if no DBGL answers on the port */
 	static boolean byRunningDbgl(int port, int id) {
+		return tellRunningDbgl(port, RUN_PROFILE + id);
+	}
+
+	private static boolean tellRunningDbgl(int port, String message) {
 		try (Socket socket = new Socket(java.net.InetAddress.getLoopbackAddress(), port); // alpha 53: as DBGL listens, only on this computer
 				PrintWriter out = new PrintWriter(new java.io.OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8), true);
 				BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8))) {
-			out.println(RUN_PROFILE + id);
+			out.println(message);
 			for (String line; (line = in.readLine()) != null;)
 				if (line.startsWith(DONE))
 					return true;
@@ -94,6 +100,7 @@ public final class RunProfile {
 		org.dbgl.util.OutputLog.start(org.dbgl.util.OutputLog.RUN_NAME);
 		System.out.println("DBGL --run " + id + " in " + new File(".").getAbsolutePath());
 		Display display = Display.getDefault();
+		boolean[] open = {true};
 		try {
 			List<DosboxVersion> versions = new DosboxVersionRepository().listAll();
 			List<Profile> found = new ProfileRepository().list("", "GAM.ID = " + id, versions);
@@ -109,6 +116,7 @@ public final class RunProfile {
 			if (heldBack(prof, display) || !win9xAllows(prof, display))
 				return;
 			Exception[] failed = {null};
+			ExecuteUtils.notePlayTimeOnly(true);
 			ExecuteUtils.fromOutside(display, () -> { // alpha 59: with windows for its questions, until the game ends (it may fail to start)
 				try {
 					org.dbgl.gui.dialog.Win9xStartDialog.askFirst(ExecuteUtils.askingShell(display), prof);
@@ -117,9 +125,16 @@ public final class RunProfile {
 					if (game == null)
 						return; // not started: a question was answered with no
 					new ProfileRepository().registerRun(prof);
-					while (game.isAlive())
-						if (!display.readAndDispatch())
-							display.sleep(); // the executor wakes the display when it ends (asyncExec)
+					// alpha 59: the database closed while the game runs: DBGL can be opened, another game started
+					try (java.io.Closeable running = org.dbgl.util.PendingPlayTime.gameRuns()) {
+						try {
+							DatabaseService.getInstance().shutdown();
+							open[0] = false;
+						} catch (java.sql.SQLException e) {
+							e.printStackTrace(); // the game runs: it stays open then
+						}
+						waitFor(game, display);
+					}
 				} catch (IOException | java.sql.SQLException e) {
 					failed[0] = e;
 				}
@@ -128,17 +143,31 @@ public final class RunProfile {
 				throw io;
 			if (failed[0] instanceof java.sql.SQLException sql)
 				throw sql;
+			if (org.dbgl.util.PendingPlayTime.isAny()) {
+				SettingsService settings = SettingsService.getInstance();
+				if (!settings.getBooleanValue("communication", "port_enabled") || !tellRunningDbgl(settings.getIntValue("communication", "port"), PLAYTIME)) {
+					open[0] = true;
+					ExecuteUtils.takeOverPlayTimes(); // open in a DBGL that does not listen: that one does it at its next start
+				}
+			}
 		} catch (IOException | java.sql.SQLException | RuntimeException | LinkageError e) {
 			System.err.println("DBGL --run " + id + ": " + e);
 			e.printStackTrace();
 			failed(display, e);
 		} finally {
-			try {
-				DatabaseService.getInstance().shutdown();
-			} catch (java.sql.SQLException e) {
-				// nothing to do
-			}
+			if (open[0])
+				try {
+					DatabaseService.getInstance().shutdown();
+				} catch (java.sql.SQLException e) {
+					// nothing to do
+				}
 		}
+	}
+
+	private static void waitFor(Thread game, Display display) {
+		while (game.isAlive())
+			if (!display.readAndDispatch())
+				display.sleep(); // the executor wakes the display when it ends (asyncExec)
 	}
 
 	private static void failed(Display display, Throwable e) {

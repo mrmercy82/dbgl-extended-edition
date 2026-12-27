@@ -452,6 +452,53 @@ public final class DataTests {
 	}
 
 	/** alpha 59: the tabs above the list in the real main window: the choice comes back; and the disabled profiles */
+	/** alpha 59: games started from outside: the database is free while they run, their play time comes in later */
+	private static void playTimes(DosboxVersion one) throws Exception {
+		System.out.println("3b play times of games started from outside");
+		ProfileRepository repo = new ProfileRepository();
+		Profile a = profile(one, "Played A", "PLAYEDA"), b = profile(one, "Played B", "PLAYEDB");
+		int sessions = repo.listPlaySessions().size();
+		File pending = new File(FileLocationService.getInstance().getDataDir(), "db/playtime-pending.txt"), work = new File(pending.getPath() + ".work");
+		check("nothing noted", !org.dbgl.util.PendingPlayTime.isAny() && org.dbgl.util.PendingPlayTime.takeOver().isEmpty());
+		long began = System.currentTimeMillis() - 7200000;
+		org.dbgl.util.PendingPlayTime.note(a.getId(), began, 600);
+		Files.move(pending.toPath(), work.toPath()); // a DBGL that ended before it was done
+		org.dbgl.util.PendingPlayTime.note(b.getId(), began, 60);
+		org.dbgl.util.PendingPlayTime.note(a.getId(), began + 900000, 30);
+		org.dbgl.util.PendingPlayTime.note(999999, began, 30); // deleted meanwhile
+		Files.writeString(pending.toPath(), "12 3", java.nio.file.StandardOpenOption.APPEND); // cut off
+		java.util.Set<Integer> played = org.dbgl.util.PendingPlayTime.takeOver();
+		check("those played: " + played, played.containsAll(List.of(a.getId(), b.getId())));
+		same("the time of the first", 630, (int)now(a).getProfileStats().getPlayTime());
+		same("the time of the second", 60, (int)now(b).getProfileStats().getPlayTime());
+		same("a session for each, none for a profile that is gone", sessions + 3, repo.listPlaySessions().size());
+		check("the files are gone", !pending.exists() && !work.exists());
+		org.dbgl.util.PendingPlayTime.takeOver();
+		same("nothing counts twice", 630, (int)now(a).getProfileStats().getPlayTime());
+
+		check("no game from outside runs", !org.dbgl.util.PendingPlayTime.isGameRunning());
+		try (java.io.Closeable running = org.dbgl.util.PendingPlayTime.gameRuns()) {
+			check("one runs: no update meanwhile", org.dbgl.util.PendingPlayTime.isGameRunning());
+		}
+		check("it ended", !org.dbgl.util.PendingPlayTime.isGameRunning());
+
+		org.dbgl.service.DatabaseService.getInstance().shutdown();
+		File[] locks = pending.getParentFile().listFiles((d, n) -> n.endsWith(".lck"));
+		check("the database is free while the game runs", (locks == null) || (locks.length == 0));
+		same("and can be opened again after it", "Played A", now(a).getTitle());
+
+		if (org.dbgl.util.SystemUtils.IS_LINUX) {
+			File desktop = new File(System.getProperty("user.home"), "Desktop"); // (a home of its own here; not made if there is none)
+			if (desktop.isDirectory() && (desktop.list().length == 0)) {
+				org.dbgl.util.ExecuteUtils.createShortcut(now(a));
+				String shortcut = Files.readString(desktop.listFiles()[0].toPath());
+				check("a shortcut starts the game by DBGL: " + shortcut, shortcut.contains("--run") && shortcut.contains(String.valueOf(a.getId())) && !shortcut.contains("-conf"));
+			}
+		}
+		repo.remove(a, false, false, false);
+		repo.remove(b, false, false, false);
+	}
+
 	private static void mainWindow() throws Exception {
 		System.out.println("4 the tabs of the main window");
 		java.lang.reflect.Field fresh = null;
@@ -648,6 +695,12 @@ public final class DataTests {
 		} catch (Exception e) {
 			e.printStackTrace();
 			check("games outside of the DOSroot: " + e, false);
+		}
+		try {
+			playTimes(one);
+		} catch (Exception e) {
+			e.printStackTrace();
+			check("play times: " + e, false);
 		}
 		try {
 			mainWindow();
