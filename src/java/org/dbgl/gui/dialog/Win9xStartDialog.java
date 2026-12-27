@@ -87,7 +87,7 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 		// a program for DOS goes another way in Windows: said once, when it is chosen
 		if (isDos(link)) {
 			if (dosMode_.getSelection())
-				tell(text_.get("dialog.win9xstart.dosmode.done", new Object[] {Win9xStart.dosModeName(link)}));
+				tell(text_.get("dialog.win9xstart.dosmode.done", new Object[] {Win9xStart.dosModeName(title_, link, Win9xStart.language(game_))}));
 			else
 				tell(text_.get("dialog.win9xstart.dos"));
 		}

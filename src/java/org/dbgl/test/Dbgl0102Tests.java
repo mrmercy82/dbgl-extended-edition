@@ -11818,7 +11818,7 @@ public class Dbgl0102Tests {
 			for (org.dbgl.util.FloppyImage.Entry e: floppy.files())
 				files.put(e.path(), floppy.read(e));
 			assertEquals(java.util.Set.of("DBGLSET.BAT", "DBGLSET.VBS", "DBGLRUN.VBS", "DBGLRUN.BAT", "DBGLDOS.PIF", "CTMOUSE.EXE"), files.keySet());
-			org.junit.Assert.assertArrayEquals(org.dbgl.util.PifFile.msdosMode("DOSGAME", link), files.get("DBGLDOS.PIF"));
+			org.junit.Assert.assertArrayEquals(org.dbgl.util.PifFile.msdosMode("DOSGAME (MS-DOS)", link), files.get("DBGLDOS.PIF"));
 			String script = new String(files.get("DBGLRUN.VBS"), "windows-1252"), batch = new String(files.get("DBGLRUN.BAT"), "IBM850");
 			assertTrue(script, script.contains("f.CopyFile \"A:\\DBGLDOS.PIF\", d & \"\\" + name + "\", True\r\n") && script.contains("If Right(t, 10) = \"\\START.EXE\" Then\r\nf.DeleteFile o, True\r\nEnd If"));
 			// and the mouse, also in a Windows where DBGLSET was run by an older DBGL
@@ -11833,6 +11833,24 @@ public class Dbgl0102Tests {
 			assertEquals(script, 0, open);
 			assertTrue(batch, batch.contains("copy a:\\ctmouse.exe %windir%\\ctmouse.exe > nul\r\n") && (batch.indexOf("\r\n:mouse\r\n") < batch.indexOf("dbgldos.pif")));
 			assertTrue(batch, batch.contains("if exist %windir%\\Desktop\\nul copy a:\\dbgldos.pif \"%windir%\\Desktop\\" + name + "\" > nul\r\n"));
+			// with the title of the profile, as far as that Windows can write it; the one with the name before goes
+			assertEquals("Spa\u00df (Teil 2) (MS-DOS)", org.dbgl.util.Win9xStart.dosModeName("Spa\u00df: (Teil 2)?", link, "de"));
+			assertEquals("Spass Cafe (MS-DOS)", org.dbgl.util.Win9xStart.dosModeName("Spa\u00df Caf\u00e9", link, ""));
+			assertEquals("DOSGAME (MS-DOS)", org.dbgl.util.Win9xStart.dosModeName("\u6e38\u620f", link, "de"));
+			assertEquals("DOSGAME (MS-DOS)", org.dbgl.util.Win9xStart.dosModeName(" ?* ", link, "de"));
+			assertEquals(60 + 9, org.dbgl.util.Win9xStart.dosModeName("x".repeat(200), link, "de").length());
+			for (String[] step: new String[][] {{"First \"title\"", "DOSGAME (MS-DOS)"}, {"Second", "First title (MS-DOS)"}}) {
+				org.dbgl.util.Win9xStart.writeFloppy(game, link, "de", org.dbgl.util.Win9xStart.texts("de"), step[0]);
+				floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
+				String now = step[0].replace("\"", "") + " (MS-DOS)";
+				for (org.dbgl.util.FloppyImage.Entry e: floppy.files()) {
+					String text = new String(floppy.read(e), StandardCharsets.ISO_8859_1);
+					if (e.path().equals("DBGLRUN.VBS"))
+						assertTrue(text, text.contains("d & \"\\" + now + ".pif\", True\r\n") && text.contains("f.DeleteFile d & \"\\" + step[1] + ".pif\", True\r\n") && !text.contains("DeleteFile d & \"\\" + now));
+					if (e.path().equals("DBGLRUN.BAT"))
+						assertTrue(text, text.contains("\\" + now + ".pif\" > nul\r\n") && text.contains(" del \"%windir%\\Desktop\\" + step[1] + ".pif\"\r\n") && !text.contains(" del \"%windir%\\Desktop\\" + now));
+				}
+			}
 			org.dbgl.util.Win9xStart.setDosMode(game, false);
 			org.dbgl.util.Win9xStart.writeFloppy(game, link, "de", org.dbgl.util.Win9xStart.texts("de"));
 			floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));

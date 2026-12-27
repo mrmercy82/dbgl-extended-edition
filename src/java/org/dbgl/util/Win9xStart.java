@@ -424,6 +424,11 @@ public final class Win9xStart {
 	 * folder of the program as the one it works in (see {@link #runScript}), or a copy of the shortcut Windows keeps (.pif).
 	 */
 	public static String deskScript(String link) {
+		return deskScript(link, List.of());
+	}
+
+	/** @param before the names of the shortcut for the MS-DOS mode, if that was chosen before: it goes */
+	static String deskScript(String link, java.util.Collection<String> before) {
 		String lower = link.toLowerCase(Locale.ROOT), name = deskName(link);
 		List<String> lines = new ArrayList<>(List.of("' DBGL: puts a shortcut to the program for DOS of this profile onto the desktop. Written anew at each start.", ONCE[0], ONCE[1], ONCE[2],
 			"Set s = CreateObject(\"WScript.Shell\")", "Set f = CreateObject(\"Scripting.FileSystemObject\")", "d = s.SpecialFolders(\"Desktop\")", "On Error Resume Next"));
@@ -434,7 +439,8 @@ public final class Win9xStart {
 			lines.addAll(List.of("Set l = s.CreateShortcut(d & " + vbs("\\" + name + ".lnk") + ")", "l.TargetPath = s.ExpandEnvironmentStrings(\"%WINDIR%\") & \"\\COMMAND\\START.EXE\"",
 				"l.Arguments = " + vbs("\"" + link + "\""), "l.WorkingDirectory = " + vbs(folder.length() == 2 ? folder + "\\": folder), "l.WindowStyle = 7", "l.Save"));
 		}
-		lines.add("f.DeleteFile d & " + vbs("\\" + dosModeName(link) + ".pif") + ", True"); // that of the MS-DOS mode, if it was chosen before
+		for (String old: before)
+			lines.add("f.DeleteFile d & " + vbs("\\" + old + ".pif") + ", True");
 		lines.add("");
 		return String.join("\r\n", lines);
 	}
@@ -451,14 +457,41 @@ public final class Win9xStart {
 		setNote(game, DOS_MODE, String.valueOf(on));
 	}
 
-	/** its name on the desktop: not that of a shortcut the game may have put there itself */
-	public static String dosModeName(String link) {
-		return deskName(link) + " (MS-DOS)";
+	/** in the notes of a game: the name DBGL gave that shortcut last, to take it away when the profile gets another title */
+	private static final String DOS_NAME = "msdosshortcut";
+	private static final int NAME_MAX = 60;
+
+	/**
+	 * Its name on the desktop: the title of the profile, else that of the program; not that of a shortcut the game may have put
+	 * there itself.
+	 *
+	 * @param language of the Windows, for the characters it can show; blank: not known
+	 */
+	public static String dosModeName(String title, String link, String language) {
+		String name = plainQuotes(StringUtils.defaultString(title)).replaceAll("[\\\\/:*?\"<>|%\\p{Cntrl}]", " ").replaceAll(" {2,}", " ").strip();
+		if (!shown(name, language))
+			name = java.text.Normalizer.normalize(name.replace("\u00DF", "ss"), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+		name = StringUtils.left(name, NAME_MAX).strip();
+		return (name.isEmpty() || !shown(name, language) ? deskName(link): name) + " (MS-DOS)";
+	}
+
+	private static boolean shown(String name, String language) {
+		return name.chars().allMatch(c -> (c >= 32) && (c < 127))
+				|| (StringUtils.isNotBlank(language) && charset(language).newEncoder().canEncode(name) && oemCharset(language).newEncoder().canEncode(name));
+	}
+
+	/** the names such a shortcut may have there from before */
+	private static java.util.Set<String> dosModeNames(File game, String title, String link, String language) {
+		java.util.Set<String> names = new java.util.LinkedHashSet<>(List.of(dosModeName(title, link, language), dosModeName(null, link, language)));
+		String last = note(game, DOS_NAME);
+		if (StringUtils.isNotBlank(last) && shown(last, language))
+			names.add(last);
+		return names;
 	}
 
 	/** null if there can be none: then the shortcut as before */
-	static byte[] dosModePif(File game, String link, String shortPath) {
-		return link.toLowerCase(Locale.ROOT).endsWith(".pif") ? PifFile.withMsdosMode((link.length() > 3) ? Win9xFiles.head(game, link.substring(3), 65536): null): PifFile.msdosMode(deskName(link), shortPath);
+	static byte[] dosModePif(File game, String title, String link, String shortPath) {
+		return link.toLowerCase(Locale.ROOT).endsWith(".pif") ? PifFile.withMsdosMode((link.length() > 3) ? Win9xFiles.head(game, link.substring(3), 65536): null): PifFile.msdosMode(title, shortPath);
 	}
 
 	/** the same as {@link #mouseLines()} for the script: no second run of DBGLSET is needed in a Windows set up by an older DBGL */
@@ -468,19 +501,22 @@ public final class Win9xStart {
 		"Set t = f.OpenTextFile(w & \"\\" + MOUSE_START + "\", 8, True)", "t.WriteLine \"\"", "t.WriteLine w & \"\\ctmouse.exe /b\"", "t.Close", "End If", "End If");
 
 	/** sets up the mouse and puts it onto the desktop; the shortcut DBGL put there before for this program goes (only that one: it starts START.EXE) */
-	public static String dosModeScript(String link) {
+	public static String dosModeScript(String link, String name, java.util.Collection<String> before) {
 		return String.join("\r\n", "' DBGL: puts a shortcut to the program for DOS of this profile onto the desktop. Written anew at each start.", ONCE[0], ONCE[1], ONCE[2],
 			"Set s = CreateObject(\"WScript.Shell\")", "Set f = CreateObject(\"Scripting.FileSystemObject\")", "d = s.SpecialFolders(\"Desktop\")", "On Error Resume Next", String.join("\r\n", MOUSE_SCRIPT),
-			"f.CopyFile \"A:\\" + DOS_PIF + "\", d & " + vbs("\\" + dosModeName(link) + ".pif") + ", True", "t = \"\"", "o = d & " + vbs("\\" + deskName(link) + ".lnk"), "If f.FileExists(o) Then",
+			"f.CopyFile \"A:\\" + DOS_PIF + "\", d & " + vbs("\\" + name + ".pif") + ", True", before.stream().filter(n -> !n.equalsIgnoreCase(name)).map(n -> "f.DeleteFile d & " + vbs("\\" + n + ".pif") + ", True\r\n").collect(Collectors.joining()) + "t = \"\"", "o = d & " + vbs("\\" + deskName(link) + ".lnk"), "If f.FileExists(o) Then",
 			"t = UCase(s.CreateShortcut(o).TargetPath)", "End If", "If Right(t, 10) = \"\\START.EXE\" Then", "f.DeleteFile o, True", "End If", "");
 	}
 
-	public static String dosModeBatch(String link) {
+	public static String dosModeBatch(String link, String name, java.util.Collection<String> before) {
 		List<String> lines = new ArrayList<>(List.of("@echo off", "rem DBGL: puts a shortcut to the program for DOS of this profile onto the desktop."));
 		lines.addAll(mouseLines());
 		for (String desktop: DESKTOPS) {
 			String on = "%windir%\\" + desktop + "\\";
-			lines.add("if exist " + on + "nul copy a:\\" + DOS_PIF.toLowerCase(Locale.ROOT) + " \"" + on + dosModeName(link) + ".pif\" > nul");
+			lines.add("if exist " + on + "nul copy a:\\" + DOS_PIF.toLowerCase(Locale.ROOT) + " \"" + on + name + ".pif\" > nul");
+			for (String n: before)
+				if (!n.equalsIgnoreCase(name))
+					lines.add("if exist \"" + on + n + ".pif\" del \"" + on + n + ".pif\"");
 			lines.add("if exist \"" + on + deskName(link) + ".bat\" del \"" + on + deskName(link) + ".bat\"");
 		}
 		lines.add("");
@@ -489,13 +525,18 @@ public final class Win9xStart {
 
 	/** the same without the Scripting Host: DBGLDOS.BAT of the floppy disk copied onto the desktop, under the name of the program */
 	public static String deskBatch(String link) {
+		return deskBatch(link, List.of());
+	}
+
+	static String deskBatch(String link, java.util.Collection<String> before) {
 		List<String> lines = new ArrayList<>(List.of("@echo off", "rem DBGL: puts a batch file that starts the program for DOS of this profile onto the desktop."));
 		for (String desktop: DESKTOPS)
 			lines.add("if exist %windir%\\" + desktop + "\\nul copy a:\\" + DOS_BAT.toLowerCase(Locale.ROOT) + " \"%windir%\\" + desktop + "\\" + deskName(link) + ".bat\" > nul");
-		for (String desktop: DESKTOPS) {
-			String pif = "\"%windir%\\" + desktop + "\\" + dosModeName(link) + ".pif\"";
-			lines.add("if exist " + pif + " del " + pif);
-		}
+		for (String desktop: DESKTOPS)
+			for (String old: before) {
+				String pif = "\"%windir%\\" + desktop + "\\" + old + ".pif\"";
+				lines.add("if exist " + pif + " del " + pif);
+			}
 		lines.add("");
 		return String.join("\r\n", lines);
 	}
@@ -579,6 +620,11 @@ public final class Win9xStart {
 	 *                 DBGL; if that Windows cannot show one of them, both in English
 	 */
 	public static void writeFloppy(File game, String link, String language, String[] texts) throws IOException {
+		writeFloppy(game, link, language, texts, null);
+	}
+
+	/** @param title of the profile, for the name of the shortcut to a program for DOS */
+	public static void writeFloppy(File game, String link, String language, String[] texts, String title) throws IOException {
 		Charset cs = charset(language);
 		// plain quotation marks: the message boxes of Windows 95/98 show the typographic ones as bars
 		String shutdown = plainQuotes(texts[0]), done = plainQuotes(texts[1]);
@@ -607,13 +653,17 @@ public final class Win9xStart {
 		if (StringUtils.isNotBlank(link)) {
 			boolean dos = isDos(game, link);
 			String shortPath = shortPath(game, link);
-			byte[] pif = dos && isDosMode(game) ? dosModePif(game, link, shortPath): null;
-			files.put(RUN, (pif != null ? dosModeScript(link): dos ? deskScript(link): runScript(link)).getBytes(cs));
-			String batch = pif != null ? dosModeBatch(link): dos ? deskBatch(link): runBatch(link, shortPath);
+			byte[] pif = dos && isDosMode(game) ? dosModePif(game, dosModeName(title, link, language), link, shortPath): null;
+			String name = dosModeName(title, link, language);
+			java.util.Set<String> names = dosModeNames(game, title, link, language);
+			files.put(RUN, (pif != null ? dosModeScript(link, name, names): dos ? deskScript(link, names): runScript(link)).getBytes(cs));
+			String batch = pif != null ? dosModeBatch(link, name, names): dos ? deskBatch(link, names): runBatch(link, shortPath);
 			files.put(RUN_BAT, batch.getBytes(oem.newEncoder().canEncode(batch) ? oem: StandardCharsets.ISO_8859_1));
-			if (pif != null)
+			if (pif != null) {
 				files.put(DOS_PIF, pif);
-			else if (dos) {
+				if (!name.equals(note(game, DOS_NAME)))
+					setNote(game, DOS_NAME, name);
+			} else if (dos) {
 				String own = dosBatch(link, shortPath);
 				files.put(DOS_BAT, own.getBytes(oem.newEncoder().canEncode(own) ? oem: StandardCharsets.ISO_8859_1));
 			}
@@ -647,7 +697,7 @@ public final class Win9xStart {
 	}
 
 	/** the texts of the setup script in the language of DBGL: the name of the shortcut that shuts Windows down, and what the script says at its end */
-	private static String language(File game) {
+	public static String language(File game) {
 		return Win9xSetup.info(new File(game.getParentFile(), Win9xSetup.BASE))[1];
 	}
 
@@ -685,7 +735,7 @@ public final class Win9xStart {
 		if ((game == null) || !mountsFloppy(profile, game))
 			return;
 		try {
-			writeFloppy(game, play ? autostart(game): null, language(game), texts(language(game)));
+			writeFloppy(game, play ? autostart(game): null, language(game), texts(language(game)), profile.getTitle());
 		} catch (IOException | RuntimeException e) {
 			// the disk as it was
 		}

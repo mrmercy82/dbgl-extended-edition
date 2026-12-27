@@ -51,8 +51,8 @@ Neu
   künftig starten soll, sobald Windows beendet ist.
 - Windows 95/98: DOS-Programme startet die Verknüpfung auf dem Desktop jetzt
   ohne Rückfrage im MS-DOS-Modus. Die Maus dafür richtet DBGL selbst ein
-  (Treiber CuteMouse), auch in einem vorhandenen Windows. Abschaltbar im
-  Fenster "Startprogramm wählen...".
+  (Treiber CuteMouse), auch in einem vorhandenen Windows. Die Verknüpfung
+  heißt wie das Profil. Abschaltbar im Fenster "Startprogramm wählen...".
 - Verknüpfungen auf dem Desktop starten jetzt jedes Spiel über DBGL, mit
   Savegame-Sicherung und Spielzeit. Das dauert einen Moment länger. Das Symbol
   von DOSBox bleibt. Bisherige Verknüpfungen laufen weiter wie bisher; wer das
