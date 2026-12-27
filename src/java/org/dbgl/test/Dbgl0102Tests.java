@@ -11817,7 +11817,10 @@ public class Dbgl0102Tests {
 			Files.write(game.toPath(), vhdOfBlocks(windows, played, 4, base.getPath(), ".\\base.vhd"));
 			assertTrue(org.dbgl.util.Win9xStart.isDosMode(game));
 			assertFalse(org.dbgl.util.Win9xStart.isDosMode(game, true)); // no CD drive in the MS-DOS mode: off for a game with a CD
-			org.dbgl.util.Win9xStart.setDosMode(game, true);
+			org.dbgl.util.Win9xStart.setDosMode(game, true, false);
+			assertTrue(org.dbgl.util.Win9xStart.isDosMode(game) && !org.dbgl.util.Win9xStart.isDosMode(game, true)); // noted without a thought of a CD
+			org.dbgl.util.Win9xStart.setDosMode(game, true, true);
+			assertTrue(org.dbgl.util.Win9xStart.isDosMode(game));
 			assertTrue(org.dbgl.util.Win9xStart.isDosMode(game, true)); // unless the user chose it
 			assertEquals(link, org.dbgl.util.Win9xStart.shortPath(game, link));
 			org.dbgl.util.Win9xStart.writeFloppy(game, link, "de", org.dbgl.util.Win9xStart.texts("de"));
@@ -11848,7 +11851,7 @@ public class Dbgl0102Tests {
 			assertEquals("DOSGAME (MS-DOS)", org.dbgl.util.Win9xStart.dosModeName(" ?* ", link, "de"));
 			assertEquals(60 + 9, org.dbgl.util.Win9xStart.dosModeName("x".repeat(200), link, "de").length());
 			for (String[] step: new String[][] {{"First \"title\"", "DOSGAME (MS-DOS)"}, {"Second", "First title (MS-DOS)"}}) {
-				org.dbgl.util.Win9xStart.writeFloppy(game, link, "de", org.dbgl.util.Win9xStart.texts("de"), step[0]);
+				org.dbgl.util.Win9xStart.writeFloppy(game, link, "de", org.dbgl.util.Win9xStart.texts("de"), step[0], false);
 				floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
 				String now = step[0].replace("\"", "") + " (MS-DOS)";
 				for (org.dbgl.util.FloppyImage.Entry e: floppy.files()) {
@@ -11859,7 +11862,7 @@ public class Dbgl0102Tests {
 						assertTrue(text, text.contains("\\" + now + ".pif\" > nul\r\n") && text.contains(" del \"%windir%\\Desktop\\" + step[1] + ".pif\"\r\n") && !text.contains(" del \"%windir%\\Desktop\\" + now));
 				}
 			}
-			org.dbgl.util.Win9xStart.setDosMode(game, false);
+			org.dbgl.util.Win9xStart.setDosMode(game, false, false);
 			org.dbgl.util.Win9xStart.writeFloppy(game, link, "de", org.dbgl.util.Win9xStart.texts("de"));
 			floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
 			files.clear();
@@ -11899,6 +11902,16 @@ public class Dbgl0102Tests {
 		hasCd.setAccessible(true);
 		for (String cd: List.of("imgmount d \"game.toast\" -t iso", "mount d \"cd\" -t cdrom", "imgmount d \"game.iso\" -t iso -ide 2m"))
 			assertEquals(cd, true, hasCd.invoke(null, List.of(org.dbgl.model.factory.MountFactory.create(cd)), ""));
+		// as DBGL writes them itself for a game on a Windows 95/98: without -t, but for those DOSBox-X does not know by their ending
+		for (String cd: List.of("my game.iso", "game.cue", "game.CHD", "game.toast", "game.cdr")) {
+			org.dbgl.model.conf.Autoexec own = new org.dbgl.model.conf.Autoexec();
+			own.load(org.dbgl.util.Win9xSetup.profileLines("game.vhd", List.of(cd, "second.iso")), null, null);
+			assertEquals(cd, true, hasCd.invoke(null, own.getMountingpoints(), ""));
+			assertEquals(cd, cd.matches(".*(toast|cdr)"), own.toString(false, null).contains("-t iso"));
+		}
+		org.dbgl.model.conf.Autoexec noCd = new org.dbgl.model.conf.Autoexec();
+		noCd.load(org.dbgl.util.Win9xSetup.profileLines("game.iso.vhd", (String)null), null, null);
+		assertEquals(false, hasCd.invoke(null, noCd.getMountingpoints(), ""));
 		for (String none: List.of("mount c \"game\"", "imgmount c \"game.vhd\" -t hdd", "imgmount a \"game.img\" -t floppy"))
 			assertEquals(none, false, hasCd.invoke(null, List.of(org.dbgl.model.factory.MountFactory.create(none)), ""));
 		assertEquals(true, hasCd.invoke(null, List.of(), "echo on\nimgmount d x.iso -t iso"));

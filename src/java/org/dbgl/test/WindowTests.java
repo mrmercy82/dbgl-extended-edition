@@ -365,7 +365,8 @@ public final class WindowTests {
 					Button dosMode = (Button)controls.stream().filter(c -> (c instanceof Button b) && ((b.getStyle() & SWT.CHECK) != 0)).findFirst().get();
 					String noCd = org.dbgl.service.TextService.getInstance().get("dialog.win9xstart.dosmode.nocd");
 					check("MS-DOS mode is off by default just with a CD", dosMode.getSelection() != cd);
-					check("and there it says why", controls.stream().anyMatch(c -> (c instanceof org.eclipse.swt.widgets.Label l) && l.getText().equals(noCd)) == cd);
+					check("and there it can say why, once a program for DOS is chosen",
+						controls.stream().filter(c -> (c instanceof org.eclipse.swt.widgets.Label l) && l.getText().equals(noCd) && !l.getVisible()).count() == (cd ? 1: 0));
 				});
 		check("afterwards questions belong to a window that is shown", org.dbgl.util.ExecuteUtils.askingShell(parent.getDisplay()) == parent);
 		new ProfileRepository().remove(ofWindows, false, false, false);

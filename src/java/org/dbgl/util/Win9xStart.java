@@ -447,7 +447,7 @@ public final class Win9xStart {
 
 	/** alpha 59: the shortcut that starts a program for DOS in the MS-DOS mode (see {@link PifFile}), and whether the user wants it */
 	public static final String DOS_PIF = "DBGLDOS.PIF";
-	private static final String DOS_MODE = "msdosmode";
+	private static final String DOS_MODE = "msdosmode", WITH_CD = "withcd";
 
 	public static boolean isDosMode(File game) {
 		return isDosMode(game, false);
@@ -460,7 +460,7 @@ public final class Win9xStart {
 	 */
 	public static boolean isDosMode(File game, boolean cd) {
 		String chosen = note(game, DOS_MODE);
-		return StringUtils.isBlank(chosen) ? !cd: !"false".equals(chosen);
+		return cd ? WITH_CD.equals(chosen): !"false".equals(chosen); // ("true" was noted for a game with a CD too, before it was off for those)
 	}
 
 	/** whether a profile (with its configuration read) has a CD, as an image or a folder */
@@ -468,15 +468,17 @@ public final class Win9xStart {
 		return hasCd(profile.getNettoMountingPoints(), StringUtils.join(profile.getConfiguration().getAutoexec().getCustomSections(), "\n"));
 	}
 
-	private static final java.util.regex.Pattern CD = java.util.regex.Pattern.compile("(?im)^(?!\\s*(?:rem\\s|imgmount\\s+\\S+\\s+empty\\b)).*\\s-t\\s+(?:iso|cdrom)\\b");
+	private static final java.util.regex.Pattern CD = java.util.regex.Pattern.compile("(?im)^(?!\\s*(?:rem\\s|imgmount\\s+\\S+\\s+empty\\b)).*(?:\\s-t\\s+(?:iso|cdrom)\\b"
+			// without -t, as DBGL writes it itself: by the ending of the file, as DOSBox-X does
+			+ "|\\bimgmount\\s+[a-z]\\s(?!.*\\s-t\\s).*\\.(?:iso|cue|bin|gog|ins|inst|game|toast|cdr|chd|mds|mdf|ccd)\"?(?:\\s|$))");
 
 	/** @param own the lines of the user */
 	static boolean hasCd(java.util.List<org.dbgl.model.conf.mount.Mount> mounts, String own) {
 		return mounts.stream().anyMatch(m -> !m.isUnmounted() && CD.matcher(m.toString()).find()) || CD.matcher(StringUtils.defaultString(own)).find();
 	}
 
-	public static void setDosMode(File game, boolean on) throws IOException {
-		setNote(game, DOS_MODE, String.valueOf(on));
+	public static void setDosMode(File game, boolean on, boolean cd) throws IOException {
+		setNote(game, DOS_MODE, on && cd ? WITH_CD: String.valueOf(on));
 	}
 
 	/** in the notes of a game: the name DBGL gave that shortcut last, to take it away when the profile gets another title */
@@ -642,11 +644,14 @@ public final class Win9xStart {
 	 *                 DBGL; if that Windows cannot show one of them, both in English
 	 */
 	public static void writeFloppy(File game, String link, String language, String[] texts) throws IOException {
-		writeFloppy(game, link, language, texts, null);
+		writeFloppy(game, link, language, texts, null, false);
 	}
 
-	/** @param title of the profile, for the name of the shortcut to a program for DOS */
-	public static void writeFloppy(File game, String link, String language, String[] texts, String title) throws IOException {
+	/**
+	 * @param title of the profile, for the name of the shortcut to a program for DOS
+	 * @param cd    whether the profile has a CD, see {@link #isDosMode(File, boolean)}
+	 */
+	public static void writeFloppy(File game, String link, String language, String[] texts, String title, boolean cd) throws IOException {
 		Charset cs = charset(language);
 		// plain quotation marks: the message boxes of Windows 95/98 show the typographic ones as bars
 		String shutdown = plainQuotes(texts[0]), done = plainQuotes(texts[1]);
@@ -675,7 +680,7 @@ public final class Win9xStart {
 		if (StringUtils.isNotBlank(link)) {
 			boolean dos = isDos(game, link);
 			String shortPath = shortPath(game, link);
-			byte[] pif = dos && isDosMode(game) ? dosModePif(game, dosModeName(title, link, language), link, shortPath): null;
+			byte[] pif = dos && isDosMode(game, cd) ? dosModePif(game, dosModeName(title, link, language), link, shortPath): null;
 			String name = dosModeName(title, link, language);
 			java.util.Set<String> names = dosModeNames(game, title, link, language);
 			files.put(RUN, (pif != null ? dosModeScript(link, name, names): dos ? deskScript(link, names): runScript(link)).getBytes(cs));
@@ -757,7 +762,7 @@ public final class Win9xStart {
 		if ((game == null) || !mountsFloppy(profile, game))
 			return;
 		try {
-			writeFloppy(game, play ? autostart(game): null, language(game), texts(language(game)), profile.getTitle());
+			writeFloppy(game, play ? autostart(game): null, language(game), texts(language(game)), profile.getTitle(), hasCd(profile));
 		} catch (IOException | RuntimeException e) {
 			// the disk as it was
 		}

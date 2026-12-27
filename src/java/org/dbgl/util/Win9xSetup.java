@@ -568,7 +568,7 @@ public final class Win9xSetup {
 		List<String> lines = new java.util.ArrayList<>();
 		lines.add("imgmount c \"" + image + "\"");
 		if (!cds.isEmpty())
-			lines.add("imgmount d \"" + String.join("\" \"", cds) + "\"");
+			lines.add("imgmount d \"" + String.join("\" \"", cds) + "\"" + (cds.get(0).toLowerCase(Locale.ROOT).matches(".*\\.(toast|cdr|game)") ? " -ide 2m -t iso": "")); // (these DOSBox-X would take for a hard disk)
 		lines.add("boot c:");
 		return lines;
 	}
