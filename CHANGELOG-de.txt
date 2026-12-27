@@ -115,6 +115,8 @@ Behoben
   Erklärungen zu DOSBox-Einstellungen sind dort weiter englisch.
 - Hilfetexte (Anleitungen, neue Funktionen, Änderungen, Tasten) waren dunkel auf
   dunkel, wenn das System dunkel und DBGL auf hell eingestellt war (macOS).
+- Windows 95/98: Manche DOS-Programme hielt DBGL für Windows-Programme und
+  startete sie von selbst in einem Fenster.
 - Windows 95/98 ohne Scripting Host: Manche Spiele starteten nicht von selbst,
   weil DBGL ihren kurzen Dateinamen falsch las.
 - Linux: Verknüpfungen fanden DOSBox nicht, wenn es im Ordner von DBGL lag, und

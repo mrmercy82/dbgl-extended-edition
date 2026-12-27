@@ -4075,6 +4075,23 @@ public class Dbgl0102Tests {
 			assertFalse(org.dbgl.util.Win9xStart.isDosExe(mz));
 			mz[0x40] = 'X';
 			assertTrue(org.dbgl.util.Win9xStart.isDosExe(mz));
+			// a small program for DOS has something of its own at the place that tells of the header for Windows
+			for (int[] junk: new int[][] {{0x34, 0x12, 0, 0}, {0x21, 0xCD, 0x4C, 0xB4}, {0xFF, 0xFF, 0xFF, 0xFF}, {0, 0, 0, 0x80}, {0x7F, 0, 0, 0}, {0x02, 0, 0, 0}}) {
+				for (int i = 0; i < 4; i++)
+					mz[0x3C + i] = (byte)junk[i];
+				assertTrue(Arrays.toString(junk), org.dbgl.util.Win9xStart.isDosExe(mz));
+			}
+			for (String kind: List.of("PE0", "NE2", "NE4", "NE0", "NE1", "NE5", "LE0", "LX0")) { // the last: OS/2 and DOS extenders
+				byte[] file = new byte[0x100];
+				file[0] = 'M';
+				file[1] = 'Z';
+				file[0x3C] = 0x40;
+				file[0x40] = (byte)kind.charAt(0);
+				file[0x41] = (byte)kind.charAt(1);
+				file[0x40 + 0x36] = (byte)(kind.charAt(2) - '0');
+				assertEquals(kind, !List.of("PE0", "NE2", "NE4", "NE0").contains(kind), org.dbgl.util.Win9xStart.isDosExe(file));
+			}
+			assertTrue(org.dbgl.util.Win9xStart.isDosExe(new byte[] {(byte)0xE9, 0, 0, 0})); // DOS runs that as a .com file
 			assertFalse(org.dbgl.util.Win9xStart.isDosExe(null));
 			assertTrue(org.dbgl.util.Win9xStart.isDos(withFiles, "C:\\X\\GO.BAT") && org.dbgl.util.Win9xStart.isDos(withFiles, "C:\\WINDOWS\\Start Menu\\Go.pif"));
 			assertFalse(org.dbgl.util.Win9xStart.isDos(withFiles, "C:\\WINDOWS\\Start Menu\\Go.lnk"));
@@ -11777,6 +11794,21 @@ public class Dbgl0102Tests {
 			// a program for DOS: its shortcut starts it in the MS-DOS mode, unless the user does not want that
 			String link = "C:\\MAKER\\SP2\\DOSGAME.EXE", name = "DOSGAME (MS-DOS).pif";
 			assertTrue(org.dbgl.util.Win9xStart.isDos(game, link));
+			// the same with something at 3Ch that points behind its end, as a small program for DOS may have it
+			byte[] other = played.clone();
+			java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap(other).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+			int partition = b.getInt(446 + 8) * 512, entry = 0;
+			while (!new String(other, entry, 11, StandardCharsets.US_ASCII).equals("DOSGAME EXE"))
+				entry += 32;
+			int start = partition + (b.getShort(partition + 14) + other[partition + 16] * (b.getShort(partition + 22) & 0xFFFF)) * 512 + (b.getShort(partition + 17) & 0xFFFF) * 32
+					+ ((b.getShort(entry + 26) & 0xFFFF) - 2) * other[partition + 13] * 512;
+			other[start] = 'M';
+			other[start + 1] = 'Z';
+			b.putInt(start + 0x3C, 0x1234);
+			Files.write(game.toPath(), vhdOfBlocks(windows, other, 4, base.getPath(), ".\\base.vhd"));
+			assertEquals("MZ", new String(org.dbgl.util.Win9xFiles.head(game, link.substring(3), 2), StandardCharsets.US_ASCII));
+			assertTrue(org.dbgl.util.Win9xStart.isDos(game, link));
+			Files.write(game.toPath(), vhdOfBlocks(windows, played, 4, base.getPath(), ".\\base.vhd"));
 			assertTrue(org.dbgl.util.Win9xStart.isDosMode(game));
 			assertEquals(link, org.dbgl.util.Win9xStart.shortPath(game, link));
 			org.dbgl.util.Win9xStart.writeFloppy(game, link, "de", org.dbgl.util.Win9xStart.texts("de"));

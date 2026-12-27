@@ -213,19 +213,37 @@ public final class Win9xStart {
 			return true;
 		if (!lower.endsWith(".exe") || (link.length() < 4) || (link.charAt(1) != ':'))
 			return false;
-		return isDosExe(Win9xFiles.head(game, link.substring(3), 4096));
+		byte[] head = Win9xFiles.head(game, link.substring(3), HEAD);
+		long next = nextHeader(head);
+		if ((head != null) && (head.length == HEAD) && (next + 0x40 > HEAD) && (next < MAX_STUB)) // a large part for DOS in front
+			head = Win9xFiles.head(game, link.substring(3), (int)next + 0x40);
+		return isDosExe(head);
 	}
 
+	private static final int HEAD = 4096, MAX_STUB = 16 << 20;
+
+	/** where the header of a program for Windows would be; a program for DOS may have anything at that place; -1: nowhere */
+	private static long nextHeader(byte[] head) {
+		return (head == null) || (head.length < 0x40) || (head[0] != 'M') || (head[1] != 'Z') ? -1
+				: (head[0x3C] & 0xFFL) | ((head[0x3D] & 0xFFL) << 8) | ((head[0x3E] & 0xFFL) << 16) | ((head[0x3F] & 0xFFL) << 24);
+	}
+
+	/**
+	 * @param head the file as far as to the header of a program for Windows, or all of it. Alpha 59: without such a header it is
+	 *             one for DOS, also if the place where that would be is behind the end (it was taken for one for Windows: a
+	 *             small program has its own data at 3Ch). So is one with the header of a DOS extender: "LE" or "LX" (DOS/4GW), or "NE"
+	 *             that names another system than Windows (its byte 36h: 2 and 4 are Windows, 0 is not told)
+	 */
 	public static boolean isDosExe(byte[] head) {
-		if ((head == null) || (head.length < 2) || (head[0] != 'M') || (head[1] != 'Z'))
-			return false; // not read or not a program: nothing to say
-		if (head.length < 0x40)
+		if ((head == null) || (head.length < 2))
+			return false; // not read: nothing to say
+		int next = (int)Math.min(Integer.MAX_VALUE - 2, nextHeader(head));
+		if ((next < 0) || (next + 2 > head.length))
 			return true;
-		int next = (head[0x3C] & 0xFF) | ((head[0x3D] & 0xFF) << 8) | ((head[0x3E] & 0xFF) << 16) | ((head[0x3F] & 0xFF) << 24);
-		if ((next < 0x40) || (next + 2 > head.length))
-			return next < 0x40; // no further header: DOS; one too far in to be read here: taken as one for Windows
-		String sign = "" + (char)head[next] + (char)head[next + 1];
-		return !(sign.equals("PE") || sign.equals("NE") || sign.equals("LE") || sign.equals("LX"));
+		if (head[next + 1] != 'E')
+			return true;
+		int system = next + 0x36 < head.length ? head[next + 0x36]: 0;
+		return (head[next] != 'P') && ((head[next] != 'N') || ((system != 0) && (system != 2) && (system != 4)));
 	}
 
 	public static String plainQuotes(String text) {
