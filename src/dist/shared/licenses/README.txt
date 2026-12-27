@@ -37,7 +37,8 @@ in dbgl.jar - CuteMouse 2.1 beta 4, a mouse driver for DOS (dos/CTMOUSE.EXE)
   GNU General Public License version 2, see COPYING in the main folder.
   DBGL hands it to a Windows 95/98 for its MS-DOS mode, unchanged from
   https://github.com/davidebreso/ctmouse - its complete source is in
-  src/ctmouse of the source of DBGL Extended Edition.
+  src/ctmouse of the source of DBGL Extended Edition, and next to each
+  release as source-ctmouse-2.1b4.zip.
 
 Windows package only:
 DOSBox-0.74-3 - DOSBox 0.74-3 by the DOSBox Team, with SDL and SDL_net

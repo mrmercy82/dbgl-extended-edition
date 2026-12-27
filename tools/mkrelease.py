@@ -452,7 +452,11 @@ def main():
     # the source of what the macOS packages bring of others (DOSBox SVN, SDL_sound), next to them
     if svn_mac:
         for src in svn_sources:
-            shutil.copyfile(src, OUT + '/source-' + os.path.basename(src))
+            shutil.copyfile(src, OUT + '/source-' + os.path.basename(src).lower())
+    # alpha 59: that of the mouse driver in dbgl.jar (CuteMouse, GPL) by itself too; it is also in the source of DBGL (src/ctmouse)
+    if os.path.isdir(T + '/src/ctmouse'):
+        with open(OUT + '/source-ctmouse-2.1b4.zip', 'wb') as f:
+            f.write(git('archive', '--format=zip', '--prefix=ctmouse-2.1b4/', commit + ':src/ctmouse'))
 
     # 7. sums
     with open(OUT + '/SHA256SUMS.txt', 'w') as f:
