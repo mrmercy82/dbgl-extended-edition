@@ -4364,7 +4364,7 @@ public class Dbgl0102Tests {
 			assertTrue(set, set.contains("s.SpecialFolders(\"Desktop\") & \"\\\" & \"Windows  beenden\" & \".lnk\")")); // no characters a file name cannot have
 			assertTrue(set, set.contains("If f.FileExists(\"C:\\WIN95\\dbgl.inf\") Or f.FileExists(\"C:\\WIN98\\dbgl.inf\") Then\r\nk = \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Applets\\Check Drive\\Settings\"\r\nn = &H3B1\r\n")
 					&& set.contains("s.RegWrite k, n And Not &H100, \"REG_BINARY\"\r\nOn Error GoTo 0\r\ns.Run \"scandskw.exe c: /n\", 1, True\r\nOn Error Resume Next\r\ns.RegWrite k, n, \"REG_BINARY\"\r\n")
-					&& set.contains("ProgramFilesDir\") & \"\\!$!$!$!$.acr\"\r\nIf f.FolderExists(p) Then If f.GetFolder(p).Size = 0 Then f.DeleteFolder p, True\r\nOn Error GoTo 0\r\nEnd If\r\nMsgBox "));
+					&& set.contains("ProgramFilesDir\") & \"\\!$!$!$!$.acr\"\r\nIf f.FolderExists(p) Then If f.GetFolder(p).Size = 0 Then f.DeleteFolder p, True\r\nOn Error GoTo 0\r\nEnd If\r\nOn Error Resume Next\r\nw = "));
 			assertTrue(set, set.contains("MsgBox \"Fertig.\" & vbCrLf & \"\"\"Windows beenden\"\" liegt auf dem Desktop.\", 64, \"DBGL\""));
 			for (String line: set.split("\r\n")) // every line has its quotes in pairs
 				assertEquals(line, 0, line.chars().filter(c -> c == '"').count() % 2);
@@ -4388,9 +4388,10 @@ public class Dbgl0102Tests {
 			String setBat = new String(withStart.read(withStart.files().get(0)), "IBM850");
 			assertTrue(setBat, setBat.startsWith("@echo off\r\n"));
 			assertTrue(setBat, setBat.contains("if exist %windir%\\wscript.exe goto wsh\r\n") && setBat.contains(":wsh\r\nstart a:\\dbglset.vbs\r\n:end\r\n"));
-			// the mouse for the MS-DOS mode: before the way parts for the Scripting Host, and once only
-			assertTrue(setBat, setBat.contains("copy a:\\ctmouse.exe %windir%\\ctmouse.exe > nul\r\n") && setBat.contains("find /i \"ctmouse\" %windir%\\dosstart.bat > nul\r\nif not errorlevel 1 goto mouse\r\n")
-					&& setBat.contains(":addmouse\r\necho %windir%\\ctmouse.exe /b>> %windir%\\dosstart.bat\r\n:mouse\r\n") && (setBat.indexOf("\r\n:mouse\r\n") < setBat.indexOf("wscript.exe")));
+			// the mouse for the MS-DOS mode: by the script where Windows has the Scripting Host, else here, and once only
+			assertTrue(setBat, setBat.contains("if not exist %windir%\\ctmouse.exe copy a:\\ctmouse.exe %windir%\\ctmouse.exe > nul\r\n") && setBat.contains("find /i \"ctmouse\" %windir%\\dosstart.bat > nul\r\nif not errorlevel 1 goto mouse\r\n")
+					&& setBat.contains(":addmouse\r\necho %windir%\\ctmouse.exe /b>> %windir%\\dosstart.bat\r\n:mouse\r\n") && (setBat.indexOf("\r\n:mouse\r\n") > setBat.indexOf("wscript.exe goto wsh"))
+					&& new String(withStart.read(withStart.files().get(1)), "windows-1252").contains("If InStr(UCase(b), \"CTMOUSE\") = 0 Then\r\n"));
 			java.util.Set<String> labels = new java.util.HashSet<>();
 			for (String line: setBat.split("\r\n"))
 				if (line.startsWith(":"))

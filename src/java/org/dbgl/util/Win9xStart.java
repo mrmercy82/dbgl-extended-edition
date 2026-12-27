@@ -93,12 +93,12 @@ public final class Win9xStart {
 	}
 
 	/**
-	 * What DBGLSET does with it, for Windows with and without the Scripting Host. A second run adds nothing. The line comes last
+	 * What DBGLSET does with it in a Windows without the Scripting Host (else {@link #MOUSE_SCRIPT}). A second run adds nothing. The line comes last
 	 * in DOSSTART.BAT, with /b: a mouse driver of the user, loaded before it, stays the only one.
 	 */
 	static List<String> mouseLines() {
 		String driver = "%windir%\\" + MOUSE.toLowerCase(Locale.ROOT), start = "%windir%\\" + MOUSE_START.toLowerCase(Locale.ROOT);
-		return List.of("if not exist a:\\" + MOUSE.toLowerCase(Locale.ROOT) + " goto mouse", "copy a:\\" + MOUSE.toLowerCase(Locale.ROOT) + " " + driver + " > nul", "if not exist " + driver + " goto mouse",
+		return List.of("if not exist a:\\" + MOUSE.toLowerCase(Locale.ROOT) + " goto mouse", "if not exist " + driver + " copy a:\\" + MOUSE.toLowerCase(Locale.ROOT) + " " + driver + " > nul", "if not exist " + driver + " goto mouse",
 			"if not exist " + start + " goto addmouse", "find /i \"ctmouse\" " + start + " > nul", "if not errorlevel 1 goto mouse",
 			"echo.>> " + start, // (its last line may have no end)
 			":addmouse", "echo " + driver + " /b>> " + start, ":mouse");
@@ -298,7 +298,7 @@ public final class Win9xStart {
 			"If Err.Number = 0 Then If a(3) < 128 Then n = a(0) + 256 * a(1) + 65536 * a(2) + 16777216 * a(3)", "Err.Clear", "s.RegWrite k, n And Not &H100, \"REG_BINARY\"", "On Error GoTo 0",
 			"s.Run \"scandskw.exe c: /n\", 1, True", "On Error Resume Next", "s.RegWrite k, n, \"REG_BINARY\"",
 			"p = s.RegRead(\"HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\ProgramFilesDir\") & \"\\!$!$!$!$.acr\"",
-			"If f.FolderExists(p) Then If f.GetFolder(p).Size = 0 Then f.DeleteFolder p, True", "On Error GoTo 0", "End If", copy + "MsgBox " + vbs(done) + ", 64, \"DBGL\"", "");
+			"If f.FolderExists(p) Then If f.GetFolder(p).Size = 0 Then f.DeleteFolder p, True", "On Error GoTo 0", "End If", "On Error Resume Next", String.join("\r\n", MOUSE_SCRIPT), "On Error GoTo 0", copy + "MsgBox " + vbs(done) + ", 64, \"DBGL\"", "");
 	}
 
 	/** the character set the DOS of a Windows 95/98 of a language reads its batch files in (its OEM code page) */
@@ -353,9 +353,10 @@ public final class Win9xStart {
 	/** @param copying as with {@link #setupScript(String, String, String)}, null: nothing is copied */
 	public static String setupBatch(String done, String told, String copying) {
 		String go = "%windir%\\" + STUB_BAT, reg = "%windir%\\dbgl.reg", run = "%windir%\\dbglrun1.bat";
-		List<String> lines = new ArrayList<>(List.of("@echo off", "rem DBGL: sets up this Windows for games started from DBGL. To be run once in this Windows."));
+		List<String> lines = new ArrayList<>(List.of("@echo off", "rem DBGL: sets up this Windows for games started from DBGL. To be run once in this Windows.",
+			"echo DBGL", "if exist %windir%\\wscript.exe goto wsh")); // (the window says something at once; the script does the rest where it can)
 		lines.addAll(mouseLines());
-		lines.addAll(List.of("if exist %windir%\\wscript.exe goto wsh", "echo @echo off> " + go, "echo if not exist a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + " goto end>> " + go,
+		lines.addAll(List.of("echo @echo off> " + go, "echo if not exist a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + " goto end>> " + go,
 			"echo copy a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + " " + run + ">> " + go, "echo del a:\\" + RUN_BAT.toLowerCase(Locale.ROOT) + ">> " + go, "echo call " + run + ">> " + go,
 			"echo :end>> " + go, "echo REGEDIT4> " + reg, "echo.>> " + reg, "echo [HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Run]>> " + reg,
 			"echo \"DBGL\"=\"start /m command.com /c " + STUB_BAT.toLowerCase(Locale.ROOT) + "\">> " + reg, "regedit /s " + reg, "echo."));
