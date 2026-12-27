@@ -87,10 +87,24 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 		// a program for DOS goes another way in Windows: said once, when it is chosen
 		if (isDos(link)) {
 			if (dosMode_.getSelection())
-				Mess_.on(shell_).key("dialog.win9xstart.dosmode.done", new Object[] {Win9xStart.dosModeName(link)}).display();
+				tell(text_.get("dialog.win9xstart.dosmode.done", new Object[] {Win9xStart.dosModeName(link)}));
 			else
-				Mess_.on(shell_).key("dialog.win9xstart.dos").display();
+				tell(text_.get("dialog.win9xstart.dos"));
 		}
+	}
+
+	/** with where to find DBGLSET, if it was not run in this Windows yet: without it there is no shortcut and no mouse */
+	private void tell(String text) {
+		Mess_.on(shell_).txt(isSetUp() ? text: text + "\n\n" + notSetUp()).display();
+	}
+
+	private boolean isSetUp() {
+		return (inside_ != null) && inside_.setUp();
+	}
+
+	private String notSetUp() {
+		return text_.get("dialog.win9xstart.nothooked",
+			new Object[] {text_.get("dialog.main.profile.startwindows", new Object[] {"9x"}), text_.get("dialog.win9xstart.where"), text_.get("dialog.win9xstart.floppypath")});
 	}
 
 	/** read once from the hard disk file */
@@ -160,7 +174,7 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 		showDosMode();
 
 		Label state = new Label(contents_, SWT.WRAP);
-		state.setText(((inside_ != null) && inside_.setUp()) ? text_.get("dialog.win9xstart.hooked"): text_.get("dialog.win9xstart.nothooked", new Object[] {setup, where, text_.get("dialog.win9xstart.floppypath")}));
+		state.setText(isSetUp() ? text_.get("dialog.win9xstart.hooked"): notSetUp());
 		GridData stateData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
 		stateData.widthHint = 600;
 		state.setLayoutData(stateData);

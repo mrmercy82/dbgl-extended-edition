@@ -113,9 +113,9 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
     MS-DOS-Modus, danach fährt Windows wieder hoch. Ohne Häkchen läuft es
     in einem DOS-Fenster von Windows. DOS-Spiele laufen meist einfacher in
     einem Profil von DOSBox selbst.
-  - Maus im MS-DOS-Modus: DBGLSET richtet dafür den Treiber CuteMouse ein.
-    In einem Windows von früher DBGLSET noch einmal ausführen. Ist es schon
-    schreibgeschützt, genügt das im Windows des einzelnen Spiels.
+  - Die Maus im MS-DOS-Modus (Treiber CuteMouse) richtet DBGL dabei selbst
+    ein. Voraussetzung ist nur, dass DBGLSET in diesem Windows einmal
+    ausgeführt wurde (Schritt 2).
 
 
 5. DATEIEN HINEIN UND HERAUS

@@ -107,9 +107,8 @@ Windows CD as an image and your own product key.
     Windows starts again after it. Without the check mark it runs in a DOS
     window of Windows. DOS games are usually easier in a profile of DOSBox
     itself.
-  - Mouse in MS-DOS mode: DBGLSET sets up the driver CuteMouse for it. In a
-    Windows from before run DBGLSET once more. If it is write-protected
-    already, doing so in the Windows of the game is enough.
+  - DBGL sets up the mouse in MS-DOS mode (the driver CuteMouse) by itself.
+    All it needs is that DBGLSET was run once in this Windows (step 2).
 
 
 5. FILES IN AND OUT

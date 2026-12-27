@@ -460,16 +460,23 @@ public final class Win9xStart {
 		return link.toLowerCase(Locale.ROOT).endsWith(".pif") ? PifFile.withMsdosMode((link.length() > 3) ? Win9xFiles.head(game, link.substring(3), 65536): null): PifFile.msdosMode(deskName(link), shortPath);
 	}
 
-	/** puts it onto the desktop; the shortcut DBGL put there before for this program goes (only that one: it starts START.EXE) */
+	/** the same as {@link #mouseLines()} for the script: no second run of DBGLSET is needed in a Windows set up by an older DBGL */
+	private static final List<String> MOUSE_SCRIPT = List.of("w = s.ExpandEnvironmentStrings(\"%WINDIR%\")", "If f.FileExists(\"A:\\" + MOUSE + "\") Then",
+		"If Not f.FileExists(w & \"\\" + MOUSE + "\") Then f.CopyFile \"A:\\" + MOUSE + "\", w & \"\\" + MOUSE + "\"", "b = \"\"", "If f.FileExists(w & \"\\" + MOUSE_START + "\") Then",
+		"Set t = f.OpenTextFile(w & \"\\" + MOUSE_START + "\", 1)", "b = t.ReadAll", "t.Close", "End If", "If InStr(UCase(b), \"CTMOUSE\") = 0 Then",
+		"Set t = f.OpenTextFile(w & \"\\" + MOUSE_START + "\", 8, True)", "t.WriteLine \"\"", "t.WriteLine w & \"\\ctmouse.exe /b\"", "t.Close", "End If", "End If");
+
+	/** sets up the mouse and puts it onto the desktop; the shortcut DBGL put there before for this program goes (only that one: it starts START.EXE) */
 	public static String dosModeScript(String link) {
 		return String.join("\r\n", "' DBGL: puts a shortcut to the program for DOS of this profile onto the desktop. Written anew at each start.", ONCE[0], ONCE[1], ONCE[2],
-			"Set s = CreateObject(\"WScript.Shell\")", "Set f = CreateObject(\"Scripting.FileSystemObject\")", "d = s.SpecialFolders(\"Desktop\")", "On Error Resume Next",
+			"Set s = CreateObject(\"WScript.Shell\")", "Set f = CreateObject(\"Scripting.FileSystemObject\")", "d = s.SpecialFolders(\"Desktop\")", "On Error Resume Next", String.join("\r\n", MOUSE_SCRIPT),
 			"f.CopyFile \"A:\\" + DOS_PIF + "\", d & " + vbs("\\" + dosModeName(link) + ".pif") + ", True", "t = \"\"", "o = d & " + vbs("\\" + deskName(link) + ".lnk"), "If f.FileExists(o) Then",
 			"t = UCase(s.CreateShortcut(o).TargetPath)", "End If", "If Right(t, 10) = \"\\START.EXE\" Then", "f.DeleteFile o, True", "End If", "");
 	}
 
 	public static String dosModeBatch(String link) {
 		List<String> lines = new ArrayList<>(List.of("@echo off", "rem DBGL: puts a shortcut to the program for DOS of this profile onto the desktop."));
+		lines.addAll(mouseLines());
 		for (String desktop: DESKTOPS) {
 			String on = "%windir%\\" + desktop + "\\";
 			lines.add("if exist " + on + "nul copy a:\\" + DOS_PIF.toLowerCase(Locale.ROOT) + " \"" + on + dosModeName(link) + ".pif\" > nul");

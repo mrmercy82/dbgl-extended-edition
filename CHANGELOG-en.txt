@@ -47,12 +47,10 @@ New
   backup if that is on for the game.
 - After installing under Windows 95/98, DBGL asks which program is to start from
   now on as soon as Windows has ended.
-- Windows 95/98: DBGLSET sets up the mouse driver CuteMouse for the MS-DOS mode,
-  which has no mouse of its own. In a Windows that is there already, run DBGLSET
-  once more for it.
 - Windows 95/98: the shortcut on the desktop now starts programs for DOS in the
-  MS-DOS mode, without a question. This can be turned off in the window "Program
-  to start...".
+  MS-DOS mode, without a question. DBGL sets up the mouse for it by itself (the
+  driver CuteMouse), also in a Windows that is there already. This
+  can be turned off in the window "Program to start...".
 - Shortcuts on the desktop now start every game by DBGL, with savegame backup
   and play time. That takes a moment longer. The icon of DOSBox stays. Existing
   shortcuts go on as before; create them again to get the new kind.

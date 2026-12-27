@@ -49,12 +49,10 @@ Neu
   eine Savegame-Sicherung an, falls sie für das Spiel eingeschaltet ist.
 - Nach dem Installieren unter Windows 95/98 fragt DBGL gleich, welches Programm
   künftig starten soll, sobald Windows beendet ist.
-- Windows 95/98: DBGLSET richtet den Maustreiber CuteMouse für den
-  MS-DOS-Modus ein, der von sich aus keine Maus hat. In einem vorhandenen
-  Windows DBGLSET dafür noch einmal ausführen.
 - Windows 95/98: DOS-Programme startet die Verknüpfung auf dem Desktop jetzt
-  ohne Rückfrage im MS-DOS-Modus. Abschaltbar im Fenster "Startprogramm
-  wählen...".
+  ohne Rückfrage im MS-DOS-Modus. Die Maus dafür richtet DBGL selbst ein
+  (Treiber CuteMouse), auch in einem vorhandenen Windows. Abschaltbar im
+  Fenster "Startprogramm wählen...".
 - Verknüpfungen auf dem Desktop starten jetzt jedes Spiel über DBGL, mit
   Savegame-Sicherung und Spielzeit. Das dauert einen Moment länger. Das Symbol
   von DOSBox bleibt. Bisherige Verknüpfungen laufen weiter wie bisher; wer das

@@ -11820,6 +11820,17 @@ public class Dbgl0102Tests {
 			org.junit.Assert.assertArrayEquals(org.dbgl.util.PifFile.msdosMode("DOSGAME", link), files.get("DBGLDOS.PIF"));
 			String script = new String(files.get("DBGLRUN.VBS"), "windows-1252"), batch = new String(files.get("DBGLRUN.BAT"), "IBM850");
 			assertTrue(script, script.contains("f.CopyFile \"A:\\DBGLDOS.PIF\", d & \"\\" + name + "\", True\r\n") && script.contains("If Right(t, 10) = \"\\START.EXE\" Then\r\nf.DeleteFile o, True\r\nEnd If"));
+			// and the mouse, also in a Windows where DBGLSET was run by an older DBGL
+			assertTrue(script, script.contains("f.CopyFile \"A:\\CTMOUSE.EXE\", w & \"\\CTMOUSE.EXE\"\r\n") && script.contains("If InStr(UCase(b), \"CTMOUSE\") = 0 Then\r\nSet t = f.OpenTextFile(w & \"\\DOSSTART.BAT\", 8, True)\r\n")
+					&& script.contains("t.WriteLine w & \"\\ctmouse.exe /b\"\r\n"));
+			int open = 0;
+			for (String line: script.split("\r\n")) {
+				assertEquals(line, 0, line.chars().filter(c -> c == '"').count() % 2);
+				open += line.startsWith("If ") && line.endsWith(" Then") ? 1: line.equals("End If") ? -1: 0;
+				assertTrue(script, open >= 0);
+			}
+			assertEquals(script, 0, open);
+			assertTrue(batch, batch.contains("copy a:\\ctmouse.exe %windir%\\ctmouse.exe > nul\r\n") && (batch.indexOf("\r\n:mouse\r\n") < batch.indexOf("dbgldos.pif")));
 			assertTrue(batch, batch.contains("if exist %windir%\\Desktop\\nul copy a:\\dbgldos.pif \"%windir%\\Desktop\\" + name + "\" > nul\r\n"));
 			org.dbgl.util.Win9xStart.setDosMode(game, false);
 			org.dbgl.util.Win9xStart.writeFloppy(game, link, "de", org.dbgl.util.Win9xStart.texts("de"));
