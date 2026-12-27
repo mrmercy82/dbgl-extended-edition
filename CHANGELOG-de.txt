@@ -52,6 +52,9 @@ Neu
 - Windows 95/98: DBGLSET richtet den Maustreiber CuteMouse für den
   MS-DOS-Modus ein, der von sich aus keine Maus hat. In einem vorhandenen
   Windows DBGLSET dafür noch einmal ausführen.
+- Windows 95/98: DOS-Programme startet die Verknüpfung auf dem Desktop jetzt
+  ohne Rückfrage im MS-DOS-Modus. Abschaltbar im Fenster "Startprogramm
+  wählen...".
 - Verknüpfungen auf dem Desktop starten jetzt jedes Spiel über DBGL, mit
   Savegame-Sicherung und Spielzeit. Das dauert einen Moment länger. Das Symbol
   von DOSBox bleibt. Bisherige Verknüpfungen laufen weiter wie bisher; wer das
@@ -112,6 +115,8 @@ Behoben
   Erklärungen zu DOSBox-Einstellungen sind dort weiter englisch.
 - Hilfetexte (Anleitungen, neue Funktionen, Änderungen, Tasten) waren dunkel auf
   dunkel, wenn das System dunkel und DBGL auf hell eingestellt war (macOS).
+- Windows 95/98 ohne Scripting Host: Manche Spiele starteten nicht von selbst,
+  weil DBGL ihren kurzen Dateinamen falsch las.
 - Linux: Verknüpfungen fanden DOSBox nicht, wenn es im Ordner von DBGL lag, und
   blieben auf manchen Desktops unsichtbar.
 

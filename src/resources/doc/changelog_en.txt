@@ -50,6 +50,9 @@ New
 - Windows 95/98: DBGLSET sets up the mouse driver CuteMouse for the MS-DOS mode,
   which has no mouse of its own. In a Windows that is there already, run DBGLSET
   once more for it.
+- Windows 95/98: the shortcut on the desktop now starts programs for DOS in the
+  MS-DOS mode, without a question. This can be turned off in the window "Program
+  to start...".
 - Shortcuts on the desktop now start every game by DBGL, with savegame backup
   and play time. That takes a moment longer. The icon of DOSBox stays. Existing
   shortcuts go on as before; create them again to get the new kind.
@@ -107,6 +110,8 @@ Fixed
   explanations of DOSBox settings are still English there.
 - Help texts (guides, new features, changelog, keys) were dark on dark when the
   system was dark and DBGL set to light (macOS).
+- Windows 95/98 without the Scripting Host: some games did not start by
+  themselves, as DBGL read their short file names wrongly.
 - Linux: shortcuts did not find DOSBox if it was in the folder of DBGL, and
   stayed invisible on some desktops.
 

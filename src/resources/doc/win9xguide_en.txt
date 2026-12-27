@@ -101,9 +101,11 @@ Windows CD as an image and your own product key.
     game, to install more and to change settings.
   - A program for DOS chosen as the start program is not started by DBGL:
     Windows comes up to its desktop, where from the next start on there is
-    a shortcut to the program (a batch file without the Scripting Host).
-  - A program for DOS may ask for the MS-DOS mode: confirm once and restart
-    Windows by hand. Such games are usually easier in a profile of DOSBox
+    a shortcut to the program.
+  - "Start in MS-DOS mode" (window "Program to start...", on by default):
+    the shortcut starts the DOS game in MS-DOS mode without a question;
+    Windows starts again after it. Without the check mark it runs in a DOS
+    window of Windows. DOS games are usually easier in a profile of DOSBox
     itself.
   - Mouse in MS-DOS mode: DBGLSET sets up the driver CuteMouse for it. In a
     Windows from before run DBGLSET once more. If it is write-protected

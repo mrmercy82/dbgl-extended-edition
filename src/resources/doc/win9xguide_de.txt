@@ -107,10 +107,12 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
     Spiel, zum Nachinstallieren und Einstellen.
   - Ein DOS-Programm als Startprogramm startet DBGL nicht von selbst:
     Windows kommt bis zum Desktop, dort liegt ab dem nächsten Start eine
-    Verknüpfung zum Programm (ohne Scripting Host eine Stapeldatei).
-  - Ein DOS-Programm verlangt womöglich den MS-DOS-Modus: einmal
-    bestätigen und Windows von Hand neu starten. Solche Spiele laufen meist
-    einfacher in einem Profil von DOSBox selbst.
+    Verknüpfung zum Programm.
+  - "Im MS-DOS-Modus starten" (Fenster "Startprogramm wählen...", von sich
+    aus an): Die Verknüpfung startet das DOS-Spiel ohne Rückfrage im
+    MS-DOS-Modus, danach fährt Windows wieder hoch. Ohne Häkchen läuft es
+    in einem DOS-Fenster von Windows. DOS-Spiele laufen meist einfacher in
+    einem Profil von DOSBox selbst.
   - Maus im MS-DOS-Modus: DBGLSET richtet dafür den Treiber CuteMouse ein.
     In einem Windows von früher DBGLSET noch einmal ausführen. Ist es schon
     schreibgeschützt, genügt das im Windows des einzelnen Spiels.

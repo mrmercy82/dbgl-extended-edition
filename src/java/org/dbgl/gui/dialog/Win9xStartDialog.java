@@ -51,6 +51,8 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 	private final Win9xStart.Inside inside_;
 	private final List<String> links_ = new ArrayList<>(); // "" for none
 	private org.eclipse.swt.widgets.Table list_;
+	private org.eclipse.swt.widgets.Button dosMode_;
+	private final java.util.Map<String, Boolean> dos_ = new java.util.HashMap<>();
 
 	public Win9xStartDialog(Shell parent, String profileTitle, File game, Win9xStart.Inside inside) {
 		super(parent, "win9xstartdialog");
@@ -80,9 +82,24 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 	private void store() throws IOException {
 		String link = links_.get(Math.max(0, list_.getSelectionIndex()));
 		Win9xStart.setAutostart(game_, link);
+		if (dosMode_.isEnabled())
+			Win9xStart.setDosMode(game_, dosMode_.getSelection());
 		// a program for DOS goes another way in Windows: said once, when it is chosen
-		if (!link.isEmpty() && Win9xStart.isDos(game_, link))
-			Mess_.on(shell_).key("dialog.win9xstart.dos").display();
+		if (isDos(link)) {
+			if (dosMode_.getSelection())
+				Mess_.on(shell_).key("dialog.win9xstart.dosmode.done", new Object[] {Win9xStart.dosModeName(link)}).display();
+			else
+				Mess_.on(shell_).key("dialog.win9xstart.dos").display();
+		}
+	}
+
+	/** read once from the hard disk file */
+	private boolean isDos(String link) {
+		return !link.isEmpty() && dos_.computeIfAbsent(link, l -> Win9xStart.isDos(game_, l));
+	}
+
+	private void showDosMode() {
+		dosMode_.setEnabled(isDos(links_.get(Math.max(0, list_.getSelectionIndex()))));
 	}
 
 	@Override
@@ -133,6 +150,14 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 		nameColumn.pack();
 		nameColumn.setWidth(nameColumn.getWidth() + 24);
 		placeColumn.pack();
+
+		// alpha 59: a program for DOS in the MS-DOS mode, without its question: there the mouse DBGLSET set up works
+		dosMode_ = new org.eclipse.swt.widgets.Button(contents_, SWT.CHECK);
+		dosMode_.setText(text_.get("dialog.win9xstart.dosmode"));
+		dosMode_.setToolTipText(text_.get("dialog.win9xstart.dosmode.tooltip"));
+		dosMode_.setSelection(Win9xStart.isDosMode(game_));
+		list_.addListener(SWT.Selection, e -> showDosMode());
+		showDosMode();
 
 		Label state = new Label(contents_, SWT.WRAP);
 		state.setText(((inside_ != null) && inside_.setUp()) ? text_.get("dialog.win9xstart.hooked"): text_.get("dialog.win9xstart.nothooked", new Object[] {setup, where, text_.get("dialog.win9xstart.floppypath")}));

@@ -11701,6 +11701,39 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** alpha 59: the .pif file for the MS-DOS mode, by the places a Windows 98 SE puts it all */
+	@Test
+	public void testPifForMsdosMode() throws Exception {
+		byte[] pif = org.dbgl.util.PifFile.msdosMode("GO", "C:\\GAMES\\GO.EXE");
+		java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap(pif).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+		assertEquals(967, pif.length);
+		assertEquals("GO                            ", new String(pif, 2, 30, StandardCharsets.US_ASCII));
+		assertEquals("C:\\GAMES\\GO.EXE\0", new String(pif, 0x24, 16, StandardCharsets.US_ASCII));
+		assertEquals("C:\\GAMES\0", new String(pif, 0x65, 9, StandardCharsets.US_ASCII));
+		assertEquals("MICROSOFT PIFEX\0", new String(pif, 0x171, 16, StandardCharsets.US_ASCII));
+		assertEquals("WINDOWS 386 3.0\0", new String(pif, 0x187, 16, StandardCharsets.US_ASCII));
+		assertEquals("WINDOWS VMM 4.0\0", new String(pif, 0x205, 16, StandardCharsets.US_ASCII));
+		assertEquals(0x10821002, b.getInt(0x1AD)); // MS-DOS mode, no warning
+		assertEquals("C:\\\0", new String(org.dbgl.util.PifFile.msdosMode("GO", "C:\\GO.EXE"), 0x65, 4, StandardCharsets.US_ASCII));
+		// one Windows wrote: only the two settings are added
+		b.putInt(0x1AD, 0x00021002);
+		byte[] added = org.dbgl.util.PifFile.withMsdosMode(pif);
+		org.junit.Assert.assertArrayEquals(org.dbgl.util.PifFile.msdosMode("GO", "C:\\GAMES\\GO.EXE"), added);
+		// none: too long a path, no short names, no such file, one with a configuration of its own, one that runs in circles
+		assertNull(org.dbgl.util.PifFile.msdosMode("GO", null));
+		assertNull(org.dbgl.util.PifFile.msdosMode("GO", "C:\\MY GAMES\\GO.EXE"));
+		assertNull(org.dbgl.util.PifFile.msdosMode("GO", "C:\\" + "ABCDEFGH\\".repeat(7) + "GO.EXE"));
+		assertNull(org.dbgl.util.PifFile.withMsdosMode(null));
+		assertNull(org.dbgl.util.PifFile.withMsdosMode(new byte[100]));
+		byte[] own = pif.clone();
+		System.arraycopy("AUTOEXECBAT 4.0".getBytes(StandardCharsets.US_ASCII), 0, own, 0x205, 15);
+		assertNull(org.dbgl.util.PifFile.withMsdosMode(own));
+		byte[] circle = pif.clone();
+		circle[0x205 + 0x10] = (byte)0x87;
+		circle[0x205 + 0x11] = 1;
+		assertNotNull(org.dbgl.util.PifFile.withMsdosMode(circle)); // it ends
+	}
+
 	@Test
 	public void testWin9xProgramToStartIsAskedForOnce() throws Exception {
 		File dir = Files.createTempDirectory("dbglask").toFile().getCanonicalFile();
@@ -11741,6 +11774,30 @@ public class Dbgl0102Tests {
 			assertNull(org.dbgl.util.Win9xStart.toChooseFrom(p));
 			org.dbgl.util.Win9xStart.forgetAutostart(game);
 			assertNotNull(org.dbgl.util.Win9xStart.toChooseFrom(p));
+			// a program for DOS: its shortcut starts it in the MS-DOS mode, unless the user does not want that
+			String link = "C:\\MAKER\\SP2\\DOSGAME.EXE", name = "DOSGAME (MS-DOS).pif";
+			assertTrue(org.dbgl.util.Win9xStart.isDos(game, link));
+			assertTrue(org.dbgl.util.Win9xStart.isDosMode(game));
+			assertEquals(link, org.dbgl.util.Win9xStart.shortPath(game, link));
+			org.dbgl.util.Win9xStart.writeFloppy(game, link, "de", org.dbgl.util.Win9xStart.texts("de"));
+			java.util.Map<String, byte[]> files = new java.util.LinkedHashMap<>();
+			org.dbgl.util.FloppyImage floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
+			for (org.dbgl.util.FloppyImage.Entry e: floppy.files())
+				files.put(e.path(), floppy.read(e));
+			assertEquals(java.util.Set.of("DBGLSET.BAT", "DBGLSET.VBS", "DBGLRUN.VBS", "DBGLRUN.BAT", "DBGLDOS.PIF", "CTMOUSE.EXE"), files.keySet());
+			org.junit.Assert.assertArrayEquals(org.dbgl.util.PifFile.msdosMode("DOSGAME", link), files.get("DBGLDOS.PIF"));
+			String script = new String(files.get("DBGLRUN.VBS"), "windows-1252"), batch = new String(files.get("DBGLRUN.BAT"), "IBM850");
+			assertTrue(script, script.contains("f.CopyFile \"A:\\DBGLDOS.PIF\", d & \"\\" + name + "\", True\r\n") && script.contains("If Right(t, 10) = \"\\START.EXE\" Then\r\nf.DeleteFile o, True\r\nEnd If"));
+			assertTrue(batch, batch.contains("if exist %windir%\\Desktop\\nul copy a:\\dbgldos.pif \"%windir%\\Desktop\\" + name + "\" > nul\r\n"));
+			org.dbgl.util.Win9xStart.setDosMode(game, false);
+			org.dbgl.util.Win9xStart.writeFloppy(game, link, "de", org.dbgl.util.Win9xStart.texts("de"));
+			floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
+			files.clear();
+			for (org.dbgl.util.FloppyImage.Entry e: floppy.files())
+				files.put(e.path(), floppy.read(e));
+			assertTrue(files.containsKey("DBGLDOS.BAT") && !files.containsKey("DBGLDOS.PIF"));
+			script = new String(files.get("DBGLRUN.VBS"), "windows-1252");
+			assertTrue(script, script.contains("CreateShortcut(d & \"\\DOSGAME.lnk\")") && script.contains("f.DeleteFile d & \"\\" + name + "\", True"));
 		} finally {
 			org.apache.commons.io.FileUtils.deleteQuietly(dir);
 		}

@@ -415,6 +415,48 @@ public final class Win9xStart {
 			lines.addAll(List.of("Set l = s.CreateShortcut(d & " + vbs("\\" + name + ".lnk") + ")", "l.TargetPath = s.ExpandEnvironmentStrings(\"%WINDIR%\") & \"\\COMMAND\\START.EXE\"",
 				"l.Arguments = " + vbs("\"" + link + "\""), "l.WorkingDirectory = " + vbs(folder.length() == 2 ? folder + "\\": folder), "l.WindowStyle = 7", "l.Save"));
 		}
+		lines.add("f.DeleteFile d & " + vbs("\\" + dosModeName(link) + ".pif") + ", True"); // that of the MS-DOS mode, if it was chosen before
+		lines.add("");
+		return String.join("\r\n", lines);
+	}
+
+	/** alpha 59: the shortcut that starts a program for DOS in the MS-DOS mode (see {@link PifFile}), and whether the user wants it */
+	public static final String DOS_PIF = "DBGLDOS.PIF";
+	private static final String DOS_MODE = "msdosmode";
+
+	public static boolean isDosMode(File game) {
+		return !"false".equals(note(game, DOS_MODE)); // the mouse works there, and Windows does not get in the way of the game
+	}
+
+	public static void setDosMode(File game, boolean on) throws IOException {
+		setNote(game, DOS_MODE, String.valueOf(on));
+	}
+
+	/** its name on the desktop: not that of a shortcut the game may have put there itself */
+	public static String dosModeName(String link) {
+		return deskName(link) + " (MS-DOS)";
+	}
+
+	/** null if there can be none: then the shortcut as before */
+	static byte[] dosModePif(File game, String link, String shortPath) {
+		return link.toLowerCase(Locale.ROOT).endsWith(".pif") ? PifFile.withMsdosMode((link.length() > 3) ? Win9xFiles.head(game, link.substring(3), 65536): null): PifFile.msdosMode(deskName(link), shortPath);
+	}
+
+	/** puts it onto the desktop; the shortcut DBGL put there before for this program goes (only that one: it starts START.EXE) */
+	public static String dosModeScript(String link) {
+		return String.join("\r\n", "' DBGL: puts a shortcut to the program for DOS of this profile onto the desktop. Written anew at each start.", ONCE[0], ONCE[1], ONCE[2],
+			"Set s = CreateObject(\"WScript.Shell\")", "Set f = CreateObject(\"Scripting.FileSystemObject\")", "d = s.SpecialFolders(\"Desktop\")", "On Error Resume Next",
+			"f.CopyFile \"A:\\" + DOS_PIF + "\", d & " + vbs("\\" + dosModeName(link) + ".pif") + ", True", "t = \"\"", "o = d & " + vbs("\\" + deskName(link) + ".lnk"), "If f.FileExists(o) Then",
+			"t = UCase(s.CreateShortcut(o).TargetPath)", "End If", "If Right(t, 10) = \"\\START.EXE\" Then", "f.DeleteFile o, True", "End If", "");
+	}
+
+	public static String dosModeBatch(String link) {
+		List<String> lines = new ArrayList<>(List.of("@echo off", "rem DBGL: puts a shortcut to the program for DOS of this profile onto the desktop."));
+		for (String desktop: DESKTOPS) {
+			String on = "%windir%\\" + desktop + "\\";
+			lines.add("if exist " + on + "nul copy a:\\" + DOS_PIF.toLowerCase(Locale.ROOT) + " \"" + on + dosModeName(link) + ".pif\" > nul");
+			lines.add("if exist \"" + on + deskName(link) + ".bat\" del \"" + on + deskName(link) + ".bat\"");
+		}
 		lines.add("");
 		return String.join("\r\n", lines);
 	}
@@ -424,6 +466,10 @@ public final class Win9xStart {
 		List<String> lines = new ArrayList<>(List.of("@echo off", "rem DBGL: puts a batch file that starts the program for DOS of this profile onto the desktop."));
 		for (String desktop: DESKTOPS)
 			lines.add("if exist %windir%\\" + desktop + "\\nul copy a:\\" + DOS_BAT.toLowerCase(Locale.ROOT) + " \"%windir%\\" + desktop + "\\" + deskName(link) + ".bat\" > nul");
+		for (String desktop: DESKTOPS) {
+			String pif = "\"%windir%\\" + desktop + "\\" + dosModeName(link) + ".pif\"";
+			lines.add("if exist " + pif + " del " + pif);
+		}
 		lines.add("");
 		return String.join("\r\n", lines);
 	}
@@ -461,7 +507,7 @@ public final class Win9xStart {
 					FatLfnDirectoryEntry e = (dir == null) ? null: Win9x.find(dir, parts[i]);
 					if (e == null)
 						return null;
-					shortened.append('\\').append(e.getShortNameAsString().toUpperCase(Locale.ROOT));
+					shortened.append('\\').append(Win9x.shortName(e).toUpperCase(Locale.ROOT));
 					dir = (i < parts.length - 1) && e.isDirectory() ? e.getDirectory(): null;
 				}
 				return shortened.toString().matches("[A-Z0-9_:.~!#$&'()@^`{}\\\\-]+") ? shortened.toString(): null;
@@ -534,11 +580,14 @@ public final class Win9xStart {
 		files.put(SET, setupScript(shutdown, done, copying).getBytes(cs));
 		if (StringUtils.isNotBlank(link)) {
 			boolean dos = isDos(game, link);
-			files.put(RUN, (dos ? deskScript(link): runScript(link)).getBytes(cs));
 			String shortPath = shortPath(game, link);
-			String batch = dos ? deskBatch(link): runBatch(link, shortPath);
+			byte[] pif = dos && isDosMode(game) ? dosModePif(game, link, shortPath): null;
+			files.put(RUN, (pif != null ? dosModeScript(link): dos ? deskScript(link): runScript(link)).getBytes(cs));
+			String batch = pif != null ? dosModeBatch(link): dos ? deskBatch(link): runBatch(link, shortPath);
 			files.put(RUN_BAT, batch.getBytes(oem.newEncoder().canEncode(batch) ? oem: StandardCharsets.ISO_8859_1));
-			if (dos) {
+			if (pif != null)
+				files.put(DOS_PIF, pif);
+			else if (dos) {
 				String own = dosBatch(link, shortPath);
 				files.put(DOS_BAT, own.getBytes(oem.newEncoder().canEncode(own) ? oem: StandardCharsets.ISO_8859_1));
 			}
