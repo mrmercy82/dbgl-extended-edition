@@ -221,7 +221,12 @@ public final class Win9xFiles {
 		List<Entry> all = new ArrayList<>(own(game));
 		all.addAll(exchange(game));
 		List<Entry> todo = all.stream().filter(e -> paths.contains(e.path().toLowerCase(Locale.ROOT)) && (state(dir, e) != 2)).toList();
-		return todo.isEmpty() ? 0: copy(game, todo, dir);
+		try {
+			return todo.isEmpty() ? 0: copy(game, todo, dir);
+		} catch (PartlyCopied e) { // the others are worth a backup all the same
+			System.err.println("Savegame backup of " + game.getName() + ": " + e.getMessage());
+			return e.copied();
+		}
 	}
 
 	/** how the path of a file on the exchange drive of a game starts (the other paths are of its hard disk file) */
@@ -332,15 +337,87 @@ public final class Win9xFiles {
 	 * replaced.
 	 *
 	 * @return the number of files copied (a file no longer in the image is left out)
+	 * @throws PartlyCopied if some could not be read; the others are copied then
 	 */
 	public static int copy(File game, List<Entry> files, File dir) throws IOException {
 		// first those of the hard disk file, then those of the exchange drive
 		List<Entry> onExchange = files.stream().filter(e -> e.path().startsWith(EXCHANGE)).toList();
-		int done = copy(game, files.stream().filter(e -> !e.path().startsWith(EXCHANGE)).toList(), dir, 0);
-		return onExchange.isEmpty() ? done: done + copy(Win9xExchange.of(game), onExchange, dir, EXCHANGE.length());
+		List<String> failed = new ArrayList<>();
+		int done = copy(game, files.stream().filter(e -> !e.path().startsWith(EXCHANGE)).toList(), dir, 0, failed);
+		if (!onExchange.isEmpty())
+			done += copy(Win9xExchange.of(game), onExchange, dir, EXCHANGE.length(), failed);
+		if (!failed.isEmpty())
+			throw new PartlyCopied(done, failed);
+		return done;
 	}
 
-	private static int copy(File image, List<Entry> files, File dir, int skip) throws IOException {
+	/** a failure to write, told apart from one to read the image */
+	private static final class WriteFailed extends RuntimeException {
+		private static final long serialVersionUID = 1L;
+
+		private WriteFailed(IOException cause) {
+			super(cause);
+		}
+	}
+
+	private static OutputStream checked(OutputStream out) {
+		return new java.io.FilterOutputStream(out) {
+			@Override
+			public void write(byte[] b, int off, int len) {
+				try {
+					out.write(b, off, len);
+				} catch (IOException e) {
+					throw new WriteFailed(e);
+				}
+			}
+
+			@Override
+			public void write(int b) {
+				write(new byte[] {(byte)b}, 0, 1);
+			}
+		};
+	}
+
+	private static FatLfnDirectoryEntry find(FatLfnDirectory root, String path) throws IOException {
+		FatLfnDirectory at = root;
+		FatLfnDirectoryEntry found = null;
+		String[] parts = path.split("\\\\");
+		for (int i = 0; (i < parts.length) && (at != null); i++) {
+			found = null;
+			for (Iterator<FatLfnDirectoryEntry> it = at.iterator(); it.hasNext();) {
+				FatLfnDirectoryEntry e = it.next();
+				if (!e.isDeleted() && name(e).equalsIgnoreCase(parts[i])) {
+					found = e;
+					break;
+				}
+			}
+			at = ((found != null) && found.isDirectory() && (i < parts.length - 1)) ? found.getDirectory(): null;
+		}
+		return found;
+	}
+
+	/** alpha 59: some files could not be read (a damaged disk); all others were copied */
+	public static final class PartlyCopied extends IOException {
+		private static final long serialVersionUID = 1L;
+		private final int copied_;
+		private final List<String> failed_;
+
+		PartlyCopied(int copied, List<String> failed) {
+			super("not to be read: " + String.join(", ", failed));
+			copied_ = copied;
+			failed_ = List.copyOf(failed);
+		}
+
+		public int copied() {
+			return copied_;
+		}
+
+		public List<String> failed() {
+			return failed_;
+		}
+	}
+
+	private static int copy(File image, List<Entry> files, File dir, int skip, List<String> failed) throws IOException {
 		int done = 0;
 		if (files.isEmpty())
 			return done;
@@ -348,30 +425,28 @@ public final class Win9xFiles {
 		try {
 			FatLfnDirectory root = new FatFileSystem(disk).getRoot();
 			for (Entry entry: files) {
-				FatLfnDirectory at = root;
-				FatLfnDirectoryEntry found = null;
-				String[] parts = entry.path().substring(skip).split("\\\\");
-				for (int i = 0; (i < parts.length) && (at != null); i++) {
-					found = null;
-					for (Iterator<FatLfnDirectoryEntry> it = at.iterator(); it.hasNext();) {
-						FatLfnDirectoryEntry e = it.next();
-						if (!e.isDeleted() && name(e).equalsIgnoreCase(parts[i])) {
-							found = e;
-							break;
-						}
-					}
-					at = ((found != null) && found.isDirectory() && (i < parts.length - 1)) ? found.getDirectory(): null;
+				FatLfnDirectoryEntry found;
+				try {
+					found = find(root, entry.path().substring(skip));
+				} catch (IOException | RuntimeException e) {
+					failed.add(entry.path());
+					continue;
 				}
 				if ((found == null) || !found.isFile())
 					continue;
 				File out = target(dir, entry.path());
 				Files.createDirectories(out.getParentFile().toPath());
 				File part = new File(out.getPath() + ".part");
-				try (OutputStream os = Files.newOutputStream(part.toPath())) {
+				OutputStream to = checked(Files.newOutputStream(part.toPath())); // (not to be opened: told as it is)
+				try (OutputStream os = to) {
 					found.copyTo(os);
+				} catch (WriteFailed e) { // the disk of the host is full: no use in going on
+					Files.deleteIfExists(part.toPath());
+					throw (IOException)e.getCause();
 				} catch (IOException | RuntimeException e) {
 					Files.deleteIfExists(part.toPath());
-					throw (e instanceof IOException io) ? io: new IOException(entry.path(), e);
+					failed.add(entry.path());
+					continue;
 				}
 				Files.move(part.toPath(), out.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
 				if (entry.time() != null)

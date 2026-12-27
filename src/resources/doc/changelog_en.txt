@@ -53,9 +53,16 @@ Fixed
   titles, also those of disabled profiles; the same when deleting one.
 - A write-protected Windows 95/98 could be started without a question with "Run
   with", in the TV mode and by a shortcut.
+- Shortcuts, Steam and LaunchBox now always start Windows 95/98 profiles by
+  DBGL. Started directly the games had no exchange drive, start program and
+  savegame backup. Please create existing shortcuts again.
+- "Get files out" stopped at the first damaged file.
+- Export with game files: DBGL tells if Windows itself would go into the
+  package.
 - With a damaged hard disk image of Windows 95/98 DBGL could calculate forever
   and stop responding.
-- Unlocking, write-protecting and resetting warn if DOSBox still runs.
+- Unlocking, write-protecting, resetting and the exchange drive warn if DOSBox
+  still runs.
 - "Reset the game" on an unlocked Windows 95/98 now write-protects that Windows
   again first. Otherwise the game would soon not fit it again.
 - Tabs above the profile list: after a change to "With problems", "Without

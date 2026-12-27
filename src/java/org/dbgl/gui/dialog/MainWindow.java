@@ -4994,11 +4994,16 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				if (found.isEmpty())
 					return;
 				Thread before = ExecuteUtils.lastStarted();
+				outside_ = new Shell(display_);
 				runProfileFromTvMode(found.get(0));
 				game[0] = (ExecuteUtils.lastStarted() != before) ? ExecuteUtils.lastStarted(): null;
 				updateProfilesList(getSelectedProfileIds());
 			} catch (SQLException e) {
 				Mess_.on(shell_).exception(e).warning();
+			} finally {
+				if (outside_ != null)
+					outside_.dispose();
+				outside_ = null;
 			}
 		});
 		return game[0];
@@ -7580,7 +7585,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	 * @return whether the profile is to be started
 	 */
 	private boolean win9xBaseAllows(Profile prof) {
-		Shell active = display_.getActiveShell(), parent = active != null ? active: shell_; // (the TV mode covers the main window)
+		Shell parent = askingShell();
 		java.io.File base = org.dbgl.util.Win9xSetup.baseOf(prof);
 		if ((base == null) || !org.dbgl.util.Win9xSetup.isFrozen(base))
 			return true;
@@ -7607,6 +7612,21 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		}
 	}
 
+	/** set while a profile is started from outside (a shortcut, Steam): a hidden window */
+	private Shell outside_;
+
+	/**
+	 * what a question before a start belongs to: the window in front (the TV mode covers the main window); for a start from
+	 * outside a hidden one, as its question then comes in front of the other programs - with DBGL minimized or behind them it
+	 * was not to be seen
+	 */
+	private Shell askingShell() {
+		if ((outside_ != null) && !outside_.isDisposed())
+			return outside_;
+		Shell active = display_.getActiveShell();
+		return active != null ? active: shell_;
+	}
+
 	/** the games whose Windows was changed that the user started all the same: asked once while DBGL runs */
 	private final Set<Integer> win9xAskedChanged_ = new HashSet<>();
 
@@ -7616,7 +7636,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		if ((game == null) || win9xAskedChanged_.contains(prof.getId())
 				|| (org.dbgl.util.Win9xSetup.fits(new java.io.File(game.getParentFile(), org.dbgl.util.Win9xSetup.BASE), game) != org.dbgl.util.Win9xSetup.Fit.NO))
 			return true;
-		Shell active = display_.getActiveShell(), parent = active != null ? active: shell_;
+		Shell parent = askingShell();
 		if (!Mess_.on(parent).key("dialog.win9xgame.changed", new Object[] {prof.getTitle(), win9xLabel("dialog.main.profile.win9xreset").replace("...", "")}).confirm())
 			return false;
 		win9xAskedChanged_.add(prof.getId());
@@ -7731,9 +7751,9 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		if ((org.dbgl.util.Win9xFiles.mirror(game) != null) && org.dbgl.util.SavegameBackup.load(prof).enabled())
 			try {
 				org.dbgl.util.SavegameBackup.backup(prof, null);
-			} catch (IOException | RuntimeException e) {
-				Mess_.on(shell_).exception(e).warning();
-				return; // nothing reset yet
+			} catch (IOException | RuntimeException e) { // (a damaged game is often why it is reset: that must stay possible)
+				if (!Mess_.on(shell_).key("dialog.win9xreset.nobackup", new Object[] {org.dbgl.util.StringRelatedUtils.toString(e)}).confirm())
+					return;
 			}
 		boolean[] done = {false};
 		IOException[] failed = {null};
@@ -7771,7 +7791,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			dir = zip.open();
 		} else
 			return;
-		if (dir == null)
+		if ((dir == null) || !Win9xFreeze.notRunning(shell_, dbversionsList_)) // alpha 59: not below a Windows that uses it
 			return;
 		// with files on it already: to those, or in their place
 		int there = org.dbgl.util.Win9xFiles.exchange(game).size();

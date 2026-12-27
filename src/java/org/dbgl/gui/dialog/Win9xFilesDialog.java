@@ -257,6 +257,11 @@ public class Win9xFilesDialog extends SizeControlledButtonDialog<Boolean> {
 						failed[0] = e;
 					}
 				});
+				if (failed[0] instanceof Win9xFiles.PartlyCopied partly) { // alpha 59: the window stays, with the files as they are there now
+					Mess_.on(shell_).key("dialog.win9xfiles.partly", new Object[] {partly.copied(), to.getPath(), "- " + String.join("\n- ", partly.failed().stream().limit(15).toList())}).warning();
+					states(tree_.getItems());
+					return;
+				}
 				if (failed[0] != null) {
 					Mess_.on(shell_).exception(failed[0]).warning();
 					return;

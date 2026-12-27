@@ -56,9 +56,17 @@ Behoben
   ihrem Titel, auch die von deaktivierten Profilen; beim Löschen ebenso.
 - Ein schreibgeschütztes Windows 95/98 ließ sich mit "Profil starten mit", im
   TV-Modus und über eine Verknüpfung ohne Rückfrage starten.
+- Verknüpfungen, Steam und LaunchBox starten Windows-95/98-Profile jetzt immer
+  über DBGL. Direkt gestartet fehlten den Spielen Austauschlaufwerk,
+  Startprogramm und Savegame-Sicherung. Bisherige Verknüpfungen bitte neu
+  anlegen.
+- "Dateien herausholen" brach bei der ersten beschädigten Datei ganz ab.
+- Export mit Spieldateien: DBGL weist darauf hin, wenn Windows selbst mit ins
+  Paket käme.
 - Bei einem beschädigten Festplattenabbild von Windows 95/98 konnte DBGL
   endlos rechnen und nicht mehr reagieren.
-- Entsperren, Schreibschützen und Zurücksetzen warnen, wenn DOSBox noch läuft.
+- Entsperren, Schreibschützen, Zurücksetzen und das Austauschlaufwerk warnen,
+  wenn DOSBox noch läuft.
 - "Spiel zurücksetzen" auf einem entsperrten Windows 95/98 setzt jetzt zuerst
   dessen Schreibschutz wieder. Sonst passte das Spiel bald erneut nicht mehr.
 - Reiter über der Profilliste: Nach einem Wechsel zu "Mit Problemen", "Ohne

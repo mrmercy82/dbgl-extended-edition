@@ -331,9 +331,29 @@ public final class WindowTests {
 		withCd.resetAndLoadConfiguration();
 		check("an empty CD drive only without a CD", "imgmount d empty -t iso -ide 2m".equals(Win9xStart.emptyCdLine(loaded)) && (Win9xStart.emptyCdLine(withCd) == null));
 		new ProfileRepository().setDisabled(List.of(ofSecond), false);
-		new ProfileRepository().remove(ofWindows, false, false, false);
 		new ProfileRepository().remove(elsewhere, false, false, false);
 		Files.delete(orphan.toPath());
+
+		System.out.println("2c a start by a shortcut");
+		java.lang.reflect.Method allows = org.dbgl.gui.RunProfile.class.getDeclaredMethod("win9xAllows", Profile.class, Display.class);
+		allows.setAccessible(true);
+		Profile locked = new ProfileRepository().list("", "GAM.ID = " + ofWindows.getId(), versions).get(0), changedGame = profileOf(now.get(), ofSecond);
+		locked.resetAndLoadConfiguration();
+		check("a shortcut to the Windows goes by DBGL", org.dbgl.util.ExecuteUtils.shortcutNeedsDbgl(locked)); // (its message is a box of the system: not to be read here)
+		for (Profile p: List.of(changedGame)) {
+			p.resetAndLoadConfiguration();
+			boolean[] went = {true};
+			window("a shortcut to " + p.getTitle(), parent, () -> {
+				try {
+					went[0] = (Boolean)allows.invoke(null, p, parent.getDisplay());
+				} catch (ReflectiveOperationException e) {
+					throw new IllegalStateException(e);
+				}
+			}, shell -> check("its message is there", shell.isVisible() && ((shell.getStyle() & SWT.ON_TOP) != 0)));
+			check("and it does not start", !went[0]);
+			check("a shortcut goes by DBGL", org.dbgl.util.ExecuteUtils.shortcutNeedsDbgl(p));
+		}
+		new ProfileRepository().remove(ofWindows, false, false, false);
 
 		System.out.println("2b profiles on one Windows 3.x");
 		File w31 = new File(dosroot, "W31"), win31 = new File(w31, "WINDOWS"), changes = new File(dosroot, "WIN3OVL/GAME1");

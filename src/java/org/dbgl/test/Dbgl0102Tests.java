@@ -11630,4 +11630,46 @@ public class Dbgl0102Tests {
 			image.delete();
 		}
 	}
+
+	@Test
+	public void testWin9xStartsByDbglAndDamagedFilesLeaveTheOthers() throws Exception {
+		File dir = Files.createTempDirectory("dbglw9x").toFile().getCanonicalFile(), out = new File(dir, "out");
+		try {
+			File base = new File(dir, org.dbgl.util.Win9xSetup.BASE), game = new File(dir, "game.vhd");
+			Files.write(base.toPath(), vhdFooter(2, 0));
+			Files.write(game.toPath(), vhdFooter(4, 0));
+			org.dbgl.model.aggregate.DosboxVersion x = DosboxVersionFactory.create("DOSBox-X", SettingsService.DOSBOX_X_DOSBOX_FAM.title_, "2026.12.01", true, true, false,
+				new java.util.LinkedHashMap<>(), "x", "", "", "x/dosbox-x.conf");
+			for (File image: new File[] {base, game}) { // a shortcut or Steam would pass by the write protection and the exchange drive
+				org.dbgl.model.aggregate.Profile p = org.dbgl.model.factory.ProfileFactory.create(x, null);
+				p.getConfiguration().getAutoexec().load(org.dbgl.util.Win9xSetup.profileLines(image.getPath(), (String)null), null, null);
+				assertTrue(image.getName(), org.dbgl.util.ExecuteUtils.shortcutNeedsDbgl(p));
+			}
+			// one file whose clusters lead nowhere: told, the others are copied
+			byte[] disk = Files.readAllBytes(unzipToTemp("win95-hdd.img.gz").toPath());
+			Files.write(game.toPath(), disk);
+			List<org.dbgl.util.Win9xFiles.Entry> all = new java.util.ArrayList<>();
+			for (String path: List.of("WINDOWS\\WIN.INI", "WINDOWS\\SYSTEM.INI"))
+				if (org.dbgl.util.Win9xFiles.head(game, path, 10) != null)
+					all.add(new org.dbgl.util.Win9xFiles.Entry(path, 10, null, true, true));
+			assertFalse(all.isEmpty());
+			assertEquals(all.size(), org.dbgl.util.Win9xFiles.copy(game, all, out));
+			java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap(disk).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+			int partition = b.getInt(446 + 8) * 512, fat = partition + (b.getShort(partition + 14) & 0xffff) * 512, sectors = b.getShort(partition + 22) & 0xffff;
+			int data = fat + b.get(partition + 16) * sectors * 512;
+			for (int at = data; at < data + (1 << 20); at += 32) // the entry of WIN.INI: its first cluster far behind the end
+				if (new String(disk, at, 11, StandardCharsets.US_ASCII).equals("WIN     INI"))
+					b.putShort(at + 26, (short)0xFFF0);
+			Files.write(game.toPath(), disk);
+			try {
+				org.dbgl.util.Win9xFiles.copy(game, all, new File(dir, "out2"));
+				fail("a damaged file was not told");
+			} catch (org.dbgl.util.Win9xFiles.PartlyCopied e) {
+				assertEquals(List.of("WINDOWS\\WIN.INI"), e.failed());
+				assertEquals(all.size() - 1, e.copied());
+			}
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+	}
 }

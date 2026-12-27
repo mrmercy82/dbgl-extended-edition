@@ -159,7 +159,12 @@ public class ExportDialog extends JobWizardDialog<Object> {
 				}
 			}
 		}
-		return mess.valid();
+		if (!mess.valid())
+			return false;
+		// alpha 59: the folder of a game in Windows is that of the Windows, for a 95/98 with all games on it
+		List<String> windows = gamePack_.getEntries().stream().filter(e -> (org.dbgl.util.Win3Shared.windowsDir(e.getCanonicalGameDir()) != null)
+				|| org.dbgl.util.Win9xSetup.isBase(new File(e.getCanonicalGameDir(), org.dbgl.util.Win9xSetup.BASE))).map(e -> "- " + e.getProfile().getTitle()).toList();
+		return windows.isEmpty() || Mess_.on(shell_).key("dialog.export.confirm.windows", new Object[] {String.join("\n", windows)}).confirm();
 	}
 
 	@Override

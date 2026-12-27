@@ -631,7 +631,7 @@ public class ExecuteUtils {
 
 	/**
 	 * alpha 55: true if a shortcut of the profile has to start it by DBGL: a game in an archive, or one that starts Windows 3.x.
-	 * Alpha 58: also one of DOSBox SVN-Daum with save states of its own
+	 * Alpha 58: also one of DOSBox SVN-Daum with save states of its own. Alpha 59: and all on a Windows 95/98
 	 */
 	public static boolean shortcutNeedsDbgl(Profile profile) {
 		try {
@@ -642,6 +642,10 @@ public class ExecuteUtils {
 			if (profile.getConfiguration().getAutoexec().getMountingpoints().isEmpty())
 				profile.resetAndLoadConfiguration();
 			if (profile.getNettoMountingPoints().stream().anyMatch(ZipStart::isArchiveMount))
+				return true;
+			// alpha 59: also a Windows 95/98 and the games on it: whether it is write-protected or still fits is only asked by
+			// DBGL, which gives the game its exchange drive, its program to start and its savegame backup, too
+			if ((Win9xSetup.baseOf(profile) != null) || (Win9xSetup.gameOf(profile) != null))
 				return true;
 			return Win3x.of(profile) != null;
 		} catch (IOException | RuntimeException e) {
