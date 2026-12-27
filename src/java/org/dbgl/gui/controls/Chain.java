@@ -390,11 +390,11 @@ public class Chain {
 	private void updateLabelColor() {
 
 		if (hasChangedValue()) {
-			Color color = DarkTheme.forced() ? DarkTheme.changedForeground: Display.getDefault().getSystemColor(SWT.COLOR_RED);
+			Color color = DarkTheme.darkWindows(Display.getDefault()) ? DarkTheme.changedForeground: Display.getDefault().getSystemColor(SWT.COLOR_RED);
 			getLabel().setForeground(color);
 			getLabel().setToolTipText(TextService.getInstance().get("dialog.multiprofile.title.alteredvalue"));
 		} else if (conflictingValues_) {
-			Color color = DarkTheme.forced() ? DarkTheme.conflictingForeground: Display.getDefault().getSystemColor(SWT.COLOR_DARK_RED);
+			Color color = DarkTheme.darkWindows(Display.getDefault()) ? DarkTheme.conflictingForeground: Display.getDefault().getSystemColor(SWT.COLOR_DARK_RED);
 			getLabel().setForeground(color);
 			getLabel().setToolTipText(TextService.getInstance().get("dialog.multiprofile.title.conflictingvalues"));
 		} else {

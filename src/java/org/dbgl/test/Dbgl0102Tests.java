@@ -9461,6 +9461,19 @@ public class Dbgl0102Tests {
 		assertTrue(org.dbgl.util.OldFiles.isDiagnostic("window-tour-20261117-062743.zip"));
 		assertTrue(org.dbgl.util.OldFiles.isDiagnostic("restart-output.txt"));
 		assertFalse(org.dbgl.util.OldFiles.isDiagnostic("window-tour-mine.zip"));
+		// alpha 59: what each kind of file is, in every language; the output of a start from outside is listed too
+		java.util.Map<String, String> kinds = java.util.Map.ofEntries(java.util.Map.entry("window-tour-20261117-062743.zip", "pictures"), java.util.Map.entry("restart-output.txt", "restart"),
+			java.util.Map.entry("dbgl-output.txt", "output"), java.util.Map.entry("dbgl-output-previous.txt", "previous"), java.util.Map.entry("dbgl-run-output.txt", "run"),
+			java.util.Map.entry("freeze-20261117-062743.txt", "freeze"), java.util.Map.entry("update-log-20261117-062743.txt", "update"),
+			java.util.Map.entry("updater-output-20261117-062743.txt", "updater"), java.util.Map.entry("menubar-check.txt", "menubar"), java.util.Map.entry("toolbar-metrics.txt", "toolbar"));
+		kinds.forEach((file, kind) -> {
+			assertTrue(file, org.dbgl.util.OldFiles.isDiagnostic(file));
+			assertEquals(kind, org.dbgl.util.OldFiles.logType(file));
+			assertFalse(kind, org.dbgl.service.TextService.getInstance().get("dialog.logs.type." + kind).contains("dialog.logs"));
+		});
+		org.dbgl.util.DosboxLog.Entry ofGame = new org.dbgl.util.DosboxLog.Entry(new File("2026-11-17_06-27-43.log"), "Game (1)", 1L, 1L);
+		assertEquals(org.dbgl.service.TextService.getInstance().get("dialog.logs.type.dosbox"),
+			org.dbgl.gui.controls.LogManager.row(org.dbgl.service.TextService.getInstance(), ofGame, java.util.Locale.ENGLISH)[1]);
 		assertFalse(org.dbgl.util.OldFiles.isDiagnostic("window-tour-20261117-062743.zip.bak"));
 		assertFalse(org.dbgl.util.OldFiles.isDiagnostic("holiday.zip"));
 		File logs = Files.createTempDirectory("dbgl-tour").toFile();

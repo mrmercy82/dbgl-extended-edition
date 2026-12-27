@@ -170,7 +170,7 @@ public class ExportDialog extends JobWizardDialog<Object> {
 	@Override
 	protected void onShellCreated() {
 		Color regularValueColor = DarkTheme.forced() ? DarkTheme.inputBackground: Display.getDefault().getSystemColor(SWT.COLOR_LIST_BACKGROUND);
-		Color suspiciousValueColor = DarkTheme.forced() ? DarkTheme.tableHighlightedBackground: Display.getDefault().getSystemColor(SWT.COLOR_YELLOW);
+		Color suspiciousValueColor = DarkTheme.darkWindows(Display.getDefault()) ? DarkTheme.tableHighlightedBackground: Display.getDefault().getSystemColor(SWT.COLOR_YELLOW);
 
 		Group group1 = Group_.on(shell_).layout(new GridLayout(2, false)).key("dialog.export.step1").build();
 

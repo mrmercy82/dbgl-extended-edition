@@ -82,8 +82,8 @@ public final class PortableDialog {
 		if (DarkTheme.forced())
 			dlg.setBackground(DarkTheme.dialogBackground);
 		dlg.setLayout(new GridLayout(3, false));
-		Color dim = DarkTheme.forced() ? DarkTheme.dimForeground: display.getSystemColor(SWT.COLOR_DARK_GRAY);
-		Color warn = DarkTheme.forced() ? new Color(255, 140, 120): display.getSystemColor(SWT.COLOR_DARK_RED);
+		Color dim = DarkTheme.darkWindows(display) ? DarkTheme.dimForeground: display.getSystemColor(SWT.COLOR_DARK_GRAY);
+		Color warn = DarkTheme.darkWindows(display) ? new Color(255, 140, 120): display.getSystemColor(SWT.COLOR_DARK_RED);
 
 		Label info = new Label(dlg, SWT.WRAP);
 		info.setText(text.get("dialog.portable.info"));

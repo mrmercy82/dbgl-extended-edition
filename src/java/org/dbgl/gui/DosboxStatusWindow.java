@@ -148,8 +148,12 @@ public class DosboxStatusWindow {
 		profileId_ = profileId;
 	}
 
-	private DosboxStatusWindow(Display display, String commandLine) {
+	/** alpha 59: shown in the taskbar only, until DOSBox has ended */
+	private final boolean minimized_;
+
+	private DosboxStatusWindow(Display display, String commandLine, boolean minimized) {
 		display_ = display;
+		minimized_ = minimized;
 		commandLine_ = commandLine;
 	}
 
@@ -159,10 +163,18 @@ public class DosboxStatusWindow {
 	 * @return the window, or null if there is no user interface to show it in
 	 */
 	public static DosboxStatusWindow open(String commandLine) {
+		return open(commandLine, false);
+	}
+
+	/**
+	 * @param minimized alpha 59: for a game started by a shortcut or Steam while DBGL is open: DBGL is not the program in front
+	 *                  then, and its status window stayed on top of the game
+	 */
+	public static DosboxStatusWindow open(String commandLine, boolean minimized) {
 		Display display = Display.getDefault();
 		if ((display == null) || display.isDisposed())
 			return null;
-		DosboxStatusWindow window = new DosboxStatusWindow(display, commandLine);
+		DosboxStatusWindow window = new DosboxStatusWindow(display, commandLine, minimized);
 		if (display.getThread() == Thread.currentThread())
 			window.create();
 		else
@@ -336,6 +348,12 @@ public class DosboxStatusWindow {
 		restoreBounds();
 		shell_.addListener(SWT.Move, e -> rememberBounds());
 		shell_.addListener(SWT.Resize, e -> rememberBounds());
+		if (minimized_) {
+			shell_.setMinimized(true); // before it is shown: it does not become the active window
+			shell_.setVisible(true);
+			shownAt_ = System.currentTimeMillis();
+			return;
+		}
 		shell_.open(); // in front of DBGL; the DOSBox window appears on top of it moments later
 		shownAt_ = System.currentTimeMillis();
 		if (SettingsService.getInstance().getBooleanValue("gui", "statuswindow_maximized"))
@@ -634,7 +652,8 @@ public class DosboxStatusWindow {
 		if ((exitCode != 0) || quick) {
 			shell_.setMinimized(false);
 			shell_.forceActive();
-		}
+		} else if (minimized_)
+			shell_.setMinimized(false); // "keep open"
 	}
 
 	private void updateTitle(Integer exitCode) {

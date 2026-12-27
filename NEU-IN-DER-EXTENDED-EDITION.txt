@@ -31,8 +31,8 @@ DAS NEUESTE IN 0.101 ALPHA 58
     herausholen, Austauschlaufwerk füllen, Windows prüfen, Spiel
     zurücksetzen. Savegames lassen sich vor jedem Start sichern.
   - Hilfe > "Windows 95/98 einrichten (Anleitung)...". Erprobt ist das
-    bisher nur unter Windows; Rückmeldungen von Linux und macOS sind
-    willkommen.
+    unter Windows, das Einrichten von Windows 98 auch unter macOS;
+    Rückmeldungen von Linux sind willkommen.
   - Alles zu Windows 3.x und 95/98 steht jetzt zusammen unter Profile >
     Windows-3.x/9x-Integration (bisher unter Importieren).
   - Savestates von DOSBox SVN-Daum sind je Spiel getrennt und stehen im

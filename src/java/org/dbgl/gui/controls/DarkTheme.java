@@ -207,6 +207,14 @@ public class DarkTheme {
 		return (0.2126 * bg.red + 0.7152 * bg.green + 0.0722 * bg.blue) < 100;
 	}
 
+	/**
+	 * alpha 59: whether texts need the light colours: DBGL in dark mode, or the windows dark without it (macOS in dark mode, DBGL
+	 * on light: the help texts were dark on dark there)
+	 */
+	public static boolean darkWindows(org.eclipse.swt.widgets.Display display) {
+		return forced() || darkBackground(display);
+	}
+
 	/** alpha 54 (TEST27): a warning below a setting: dark red in light mode, orange in dark mode (red was hard to read there) */
 	public static Color warningColor(org.eclipse.swt.widgets.Display display) {
 		if (!forced() && !darkBackground(display))

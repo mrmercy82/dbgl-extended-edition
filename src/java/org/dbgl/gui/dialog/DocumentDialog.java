@@ -152,7 +152,7 @@ public class DocumentDialog extends SizeControlledButtonDialog<Object> {
 		org.eclipse.swt.widgets.Link link = new org.eclipse.swt.widgets.Link(page, SWT.WRAP);
 		link.setText(sb.toString().replace("&", "&&"));
 		link.addListener(SWT.Selection, e -> org.dbgl.util.SystemUtils.openForBrowsing(e.text, shell_));
-		if (DarkTheme.forced())
+		if (DarkTheme.darkWindows(page.getDisplay()))
 			link.setLinkForeground(DarkTheme.linkForeground);
 		return link;
 	}
@@ -177,7 +177,7 @@ public class DocumentDialog extends SizeControlledButtonDialog<Object> {
 		layout.horizontalSpacing = 8;
 		layout.verticalSpacing = 3;
 		page.setLayout(layout);
-		boolean dark = DarkTheme.forced();
+		boolean dark = DarkTheme.darkWindows(shell_.getDisplay());
 		Color strong = dark ? new Color(255, 255, 255): new Color(0, 0, 0);
 		Color normal = dark ? new Color(200, 200, 200): new Color(70, 70, 70);
 		Color warn = dark ? new Color(255, 110, 110): new Color(200, 0, 0);

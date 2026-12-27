@@ -311,7 +311,7 @@ public final class ConfTakeoverDialog {
 					item.setChecked(row.preselected());
 					item.setGrayed(!row.selectable());
 					if (!row.selectable())
-						item.setForeground(display.getSystemColor(DarkTheme.forced() ? SWT.COLOR_GRAY: SWT.COLOR_DARK_GRAY));
+						item.setForeground(display.getSystemColor(DarkTheme.darkWindows(display) ? SWT.COLOR_GRAY: SWT.COLOR_DARK_GRAY));
 				}
 			}
 			showCount.run();

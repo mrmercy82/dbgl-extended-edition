@@ -3130,7 +3130,7 @@ public abstract class EditConfigurableDialog<T> extends SizeControlledPagedDialo
 		unknownLinesText_.setText(sb.length() == 0 ? text_.get("dialog.template.unknownlines.none"): sb.toString().stripTrailing());
 		if (places.isEmpty())
 			return;
-		org.eclipse.swt.graphics.Color grey = org.dbgl.gui.controls.DarkTheme.forced() ? new org.eclipse.swt.graphics.Color(150, 150, 150): new org.eclipse.swt.graphics.Color(105, 105, 105);
+		org.eclipse.swt.graphics.Color grey = org.dbgl.gui.controls.DarkTheme.darkWindows(org.eclipse.swt.widgets.Display.getDefault()) ? new org.eclipse.swt.graphics.Color(150, 150, 150): new org.eclipse.swt.graphics.Color(105, 105, 105);
 		for (int[] p: places)
 			unknownLinesText_.setStyleRange(new org.eclipse.swt.custom.StyleRange(p[0], p[1], grey, null));
 	}

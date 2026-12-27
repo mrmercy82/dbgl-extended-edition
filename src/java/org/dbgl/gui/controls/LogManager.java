@@ -58,17 +58,22 @@ public final class LogManager {
 	private LogManager() {
 	}
 
-	/** the cells of a row: profile, date, size, file */
+	private static String type(ITextService text, Entry e) {
+		return text.get("dialog.logs.type." + (e.profile().isEmpty() ? org.dbgl.util.OldFiles.logType(e.file().getName()): "dosbox"));
+	}
+
+	/** the cells of a row: profile, what it is (alpha 59), date, size, file */
 	public static String[] row(ITextService text, Entry e, Locale locale) {
-		return new String[] {e.profile().isEmpty() ? text.get("dialog.logs.own"): e.profile(), DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.MEDIUM, locale).format(new Date(e.when())),
+		return new String[] {e.profile().isEmpty() ? text.get("dialog.logs.own"): e.profile(), type(text, e), DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.MEDIUM, locale).format(new Date(e.when())),
 				DiskUsage.format(e.size(), locale), e.file().getName()};
 	}
 
 	public static java.util.Comparator<Entry> order(ITextService text, int column, boolean ascending) {
 		java.util.Comparator<Entry> c = switch (column) {
 			case 0 -> java.util.Comparator.comparing((Entry e) -> (e.profile().isEmpty() ? text.get("dialog.logs.own"): e.profile()).toLowerCase(Locale.ROOT));
-			case 2 -> java.util.Comparator.comparingLong(Entry::size);
-			case 3 -> java.util.Comparator.comparing((Entry e) -> e.file().getName().toLowerCase(Locale.ROOT));
+			case 1 -> java.util.Comparator.comparing((Entry e) -> type(text, e).toLowerCase(Locale.ROOT));
+			case 3 -> java.util.Comparator.comparingLong(Entry::size);
+			case 4 -> java.util.Comparator.comparing((Entry e) -> e.file().getName().toLowerCase(Locale.ROOT));
 			default -> java.util.Comparator.comparingLong(Entry::when);
 		};
 		c = ascending ? c: c.reversed();
@@ -106,7 +111,7 @@ public final class LogManager {
 		Table table = new Table(dlg, SWT.BORDER | SWT.V_SCROLL | SWT.H_SCROLL | SWT.FULL_SELECTION | SWT.MULTI);
 		GridData tableData = new GridData(SWT.FILL, SWT.FILL, true, true);
 		tableData.heightHint = 380;
-		tableData.widthHint = 760;
+		tableData.widthHint = 960;
 		table.setLayoutData(tableData);
 		table.setHeaderVisible(true);
 		table.setLinesVisible(!DarkTheme.forced());
@@ -116,17 +121,17 @@ public final class LogManager {
 			table.setHeaderBackground(DarkTheme.tableHeaderBackground);
 			table.setHeaderForeground(DarkTheme.tableHeaderForeground);
 		}
-		String[] heads = {text.get("dialog.logs.col.profile"), text.get("dialog.backups.col.date"), text.get("dialog.backups.col.size"), text.get("dialog.backups.col.file")};
-		int[] widths = {300, 160, 90, 190};
-		int[] sort = {1, SWT.DOWN}; // the newest first
+		String[] heads = {text.get("dialog.logs.col.profile"), text.get("dialog.logs.col.type"), text.get("dialog.backups.col.date"), text.get("dialog.backups.col.size"), text.get("dialog.backups.col.file")};
+		int[] widths = {230, 260, 160, 90, 200};
+		int[] sort = {2, SWT.DOWN}; // the newest first
 		Runnable[] refill = new Runnable[1];
 		for (int i = 0; i < heads.length; i++) {
 			int index = i;
-			TableColumn column = new TableColumn(table, i == 2 ? SWT.RIGHT: SWT.NONE);
+			TableColumn column = new TableColumn(table, i == 3 ? SWT.RIGHT: SWT.NONE);
 			column.setText(heads[i]);
 			column.setWidth(widths[i]);
 			column.addListener(SWT.Selection, e -> {
-				sort[1] = (sort[0] == index) && (sort[1] == SWT.UP) ? SWT.DOWN: (sort[0] == index) ? SWT.UP: (index == 1 || index == 2) ? SWT.DOWN: SWT.UP;
+				sort[1] = (sort[0] == index) && (sort[1] == SWT.UP) ? SWT.DOWN: (sort[0] == index) ? SWT.UP: (index == 2 || index == 3) ? SWT.DOWN: SWT.UP;
 				sort[0] = index;
 				refill[0].run();
 			});

@@ -55,6 +55,11 @@ Neu
   Neue möchte, legt sie neu an.
 - Während ein Spiel über Verknüpfung oder Steam läuft, lässt sich DBGL öffnen
   und ein weiteres Spiel starten. Bisher war die Datenbank so lange gesperrt.
+- "Logdateien verwalten" sagt in der neuen Spalte "Art", was jede Datei ist.
+  Auch die Meldungen von Starts über Verknüpfung oder Steam stehen jetzt dort.
+- "Alle Fenster abfotografieren" (für Fehlerberichte) nimmt auch die Hilfetexte,
+  den Assistenten vom ersten Start, die Fenster für Windows 3.x und 95/98 und
+  weitere auf.
 - Update mit einem Klick: DBGL kann jetzt prüfen, ob eine neue Version vom
   Betreuer signiert ist. Das wirkt, sobald sein öffentlicher Schlüssel im
   Programm steht.
@@ -102,6 +107,8 @@ Behoben
 - Rund 1.600 Texte, die in 16 Sprachen noch englisch waren, sind übersetzt,
   darunter Löschen, Export und Import auf Dänisch und Russisch. Viele lange
   Erklärungen zu DOSBox-Einstellungen sind dort weiter englisch.
+- Hilfetexte (Anleitungen, neue Funktionen, Änderungen, Tasten) waren dunkel auf
+  dunkel, wenn das System dunkel und DBGL auf hell eingestellt war (macOS).
 - Linux: Verknüpfungen fanden DOSBox nicht, wenn es im Ordner von DBGL lag, und
   blieben auf manchen Desktops unsichtbar.
 

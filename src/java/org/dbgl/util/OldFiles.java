@@ -48,7 +48,7 @@ public final class OldFiles {
 	private static final Pattern UPDATE_LOG = Pattern.compile("update(?:-log|r-output)-\\d{8}-\\d{6}\\.txt");
 	/** alpha 51: what DBGL wrote after it started itself again (e.g. for another theme) */
 	public static final String RESTART_OUTPUT = "restart-output.txt";
-	private static final List<String> DIAGNOSTICS = List.of("menubar-check.txt", "toolbar-metrics.txt", RESTART_OUTPUT, OutputLog.NAME, OutputLog.PREVIOUS);
+	private static final List<String> DIAGNOSTICS = List.of("menubar-check.txt", "toolbar-metrics.txt", RESTART_OUTPUT, OutputLog.NAME, OutputLog.PREVIOUS, OutputLog.RUN_NAME);
 
 	private OldFiles() {
 	}
@@ -56,6 +56,25 @@ public final class OldFiles {
 	/** alpha 50: is this the name of a diagnostic file DBGL writes into its folder "logs"? */
 	public static boolean isDiagnostic(String name) {
 		return DIAGNOSTICS.contains(name) || FREEZE.matcher(name).matches() || WINDOW_TOUR.matcher(name).matches() || UPDATE_LOG.matcher(name).matches();
+	}
+
+	/** alpha 59: what a file of the folder "logs" holds: the end of its text key dialog.logs.type.* */
+	public static String logType(String name) {
+		if (FREEZE.matcher(name).matches())
+			return "freeze";
+		if (WINDOW_TOUR.matcher(name).matches())
+			return "pictures";
+		if (UPDATE_LOG.matcher(name).matches())
+			return name.startsWith("updater") ? "updater": "update";
+		return switch (name) {
+			case OutputLog.NAME -> "output";
+			case OutputLog.PREVIOUS -> "previous";
+			case OutputLog.RUN_NAME -> "run";
+			case RESTART_OUTPUT -> "restart";
+			case "menubar-check.txt" -> "menubar";
+			case "toolbar-metrics.txt" -> "toolbar";
+			default -> "dosbox";
+		};
 	}
 
 	private static Map<String, String> docs() {

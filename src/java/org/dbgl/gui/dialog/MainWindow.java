@@ -8219,8 +8219,61 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		}
 		steps.add(new org.dbgl.gui.controls.WindowTour.Step("shortcuts", none, () -> new ShortcutsDialog(shell_, text_.get("dialog.shortcuts.title"), text_.get("dialog.shortcuts.text")).open()));
 		steps.add(new org.dbgl.gui.controls.WindowTour.Step("changelog", none, () -> showDocument("changelog", "dialog.main.menu.changelog")));
+		// alpha 59: the texts of the help menu, the first start, and the windows for Windows 3.x and 95/98 and the disabled profiles,
+		// with made-up lines where there may be nothing to show (nothing is read from or written to a hard disk image)
+		steps.add(new org.dbgl.gui.controls.WindowTour.Step("whats-new", none, () -> showDocument("whatsnew", "dialog.main.menu.newfeatures")));
+		steps.add(new org.dbgl.gui.controls.WindowTour.Step("guide-windows3", none, () -> showDocument("win3guide", "dialog.main.menu.win3guide")));
+		steps.add(new org.dbgl.gui.controls.WindowTour.Step("guide-windows9x", none, () -> showDocument("win9xguide", "dialog.main.menu.win9xguide")));
+		steps.add(new org.dbgl.gui.controls.WindowTour.Step("welcome", none, () -> WelcomeWizard.open(shell_, idleWelcome())));
+		steps.add(new org.dbgl.gui.controls.WindowTour.Step("disabled-profiles", none, () -> new DisabledProfilesDialog(shell_, dbversionsList_, Set.of()).open()));
+		if (version != null) {
+			steps.add(new org.dbgl.gui.controls.WindowTour.Step("windows3-setup", none, () -> new Win3SetupDialog(shell_, dbversionsList_).open()));
+			steps.add(new org.dbgl.gui.controls.WindowTour.Step("windows3-game", none, () -> new Win3SharedDialog(shell_, dbversionsList_).open()));
+		}
+		steps.add(new org.dbgl.gui.controls.WindowTour.Step("windows3-programs", none, () -> new Win3ProgramsDialog(shell_, "Example",
+			List.of(new org.dbgl.util.Win3x.GroupItem("Games", "Example", "C:\\GAME\\GAME.EXE", "C:\\GAME"), new org.dbgl.util.Win3x.GroupItem("Games", "Setup", "C:\\GAME\\SETUP.EXE", "C:\\GAME")),
+			List.of(false, true)).open()));
+		if (dbversionsList_.stream().anyMatch(org.dbgl.util.Win9xSetup::isDosboxX)) {
+			steps.add(new org.dbgl.gui.controls.WindowTour.Step("windows9x-setup", none, () -> new Win9xSetupDialog(shell_, dbversionsList_).open()));
+			if (!org.dbgl.util.Win9xSetup.allBases(FileLocationService.getInstance().getDosroot()).isEmpty())
+				steps.add(new org.dbgl.gui.controls.WindowTour.Step("windows9x-game", none, () -> new Win9xGameDialog(shell_, dbversionsList_, null).open()));
+		}
+		File example = new File(new File(FileLocationService.getInstance().getDosroot(), "EXAMPLE"), "game.vhd");
+		steps.add(new org.dbgl.gui.controls.WindowTour.Step("windows9x-equipment", none, () -> {
+			java.util.Map<org.dbgl.util.Win9xEquipment.What, String> values = new java.util.EnumMap<>(org.dbgl.util.Win9xEquipment.What.class);
+			for (org.dbgl.util.Win9xEquipment.What w: org.dbgl.util.Win9xEquipment.What.values())
+				values.put(w, "");
+			values.put(org.dbgl.util.Win9xEquipment.What.VERSION, "Windows 98");
+			values.put(org.dbgl.util.Win9xEquipment.What.FREE, (1L << 30) + "/" + (2L << 30));
+			org.dbgl.util.Win9xEquipment.Report report = new org.dbgl.util.Win9xEquipment.Report(values, List.of(org.dbgl.util.Win9xEquipment.Hint.values()));
+			new Win9xInfoDialog(shell_, "Example", report, report).open();
+		}));
+		steps.add(new org.dbgl.gui.controls.WindowTour.Step("windows9x-files", none, () -> new Win9xFilesDialog(shell_, "Example", example,
+			List.of(new org.dbgl.util.Win9xFiles.Entry("GAMES\\Example\\SAVE1.DAT", 2048, java.time.LocalDateTime.of(2026, 1, 1, 12, 0), true, false),
+				new org.dbgl.util.Win9xFiles.Entry("GAMES\\Example\\GAME.CFG", 120, null, false, false))).open()));
+		steps.add(new org.dbgl.gui.controls.WindowTour.Step("windows9x-program", none, () -> new Win9xStartDialog(shell_, "Example", example,
+			new org.dbgl.util.Win9xStart.Inside(true, "WINDOWS", List.of(), List.of("C:\\GAMES\\EXAMPLE\\GAME.EXE"))).open()));
+		if (prof != null) {
+			List<org.dbgl.util.Win9xSetup.Linked> linked = List.of(new org.dbgl.util.Win9xSetup.Linked(prof, example, false));
+			steps.add(new org.dbgl.gui.controls.WindowTour.Step("windows9x-linked", none, () -> new Win9xLinkedDialog(shell_, new File(example.getParentFile(), org.dbgl.util.Win9xSetup.BASE), linked, prof.getId()).open()));
+			steps.add(new org.dbgl.gui.controls.WindowTour.Step("windows3-linked", none, () -> Win9xLinkedDialog.ofWindows3(shell_, new File(example.getParentFile(), "WINDOWS"), linked, prof.getId()).open()));
+			steps.add(new org.dbgl.gui.controls.WindowTour.Step("delete-profile", none, () -> new DeleteProfilesDialog(shell_, List.of(prof)).open()));
+		}
+		steps.add(new org.dbgl.gui.controls.WindowTour.Step("new-image", none, () -> new NewImageDialog(shell_, FileLocationService.getInstance().getDosroot()).open()));
+		steps.add(new org.dbgl.gui.controls.WindowTour.Step("drive", none, () -> new EditMountDialog(shell_, null, 'C').open()));
+		steps.add(new org.dbgl.gui.controls.WindowTour.Step("native-command", none, () -> new EditNativeCommandDialog(shell_, null).open()));
+		steps.add(new org.dbgl.gui.controls.WindowTour.Step("languages", none, () -> new LanguagesDialog(shell_, "").open()));
+		steps.add(new org.dbgl.gui.controls.WindowTour.Step("activity-log", none, () -> new LogDialog(shell_).open()));
 		steps.add(new org.dbgl.gui.controls.WindowTour.Step("about", none, () -> new AboutDialog(shell_).open()));
 		return steps;
+	}
+
+	/** alpha 59: for the picture of the window of the first start: it finds nothing, and none of its buttons does anything */
+	private static WelcomeWizard.Actions idleWelcome() {
+		return (WelcomeWizard.Actions)java.lang.reflect.Proxy.newProxyInstance(WelcomeWizard.class.getClassLoader(), new Class<?>[] {WelcomeWizard.Actions.class}, (proxy, method, args) -> {
+			Class<?> type = method.getReturnType();
+			return type == boolean.class ? (Object)false: type == int.class ? (Object)0: type == List.class ? List.of(): null;
+		});
 	}
 
 	private void startWindowTour(List<org.dbgl.gui.controls.WindowTour.Step> steps) {

@@ -145,6 +145,7 @@ public class ExecuteUtils {
 		public void run() {
 			LINK_PROFILE.set(templateOrProfile_ instanceof Profile p ? p.getId(): -1);
 			LINK_TITLE.set(templateOrProfile_ instanceof Profile p ? p.getTitle(): "");
+			FROM_OUTSIDE.set(outsideStart_);
 			try {
 				for (NativeCommand cmd: templateOrProfile_.getNativeCommands()) {
 					if (cmd.isDosboxCommand()) {
@@ -174,6 +175,8 @@ public class ExecuteUtils {
 	}
 
 	/** the profile DOSBox is started for in this thread, so the status window can link its messages to the profile's settings */
+	/** alpha 59: the start of this thread came from a shortcut or Steam: the game in front, the status window only in the taskbar */
+	private static final ThreadLocal<Boolean> FROM_OUTSIDE = ThreadLocal.withInitial(() -> false);
 	private static final ThreadLocal<Integer> LINK_PROFILE = ThreadLocal.withInitial(() -> -1);
 	/** its title, for the folder of its DOSBox logs (see {@link DosboxLog}) */
 	private static final ThreadLocal<String> LINK_TITLE = ThreadLocal.withInitial(() -> "");
@@ -964,7 +967,7 @@ public class ExecuteUtils {
 		Process proc = pb.start();
 		if (dosbox)
 			PIDS.put(Thread.currentThread(), proc.pid());
-		DosboxStatusWindow statusWindow = showStatusWindow ? DosboxStatusWindow.open(StringUtils.join(execCommands, ' ')): null;
+		DosboxStatusWindow statusWindow = showStatusWindow ? DosboxStatusWindow.open(StringUtils.join(execCommands, ' '), FROM_OUTSIDE.get()): null;
 		int linkProfile = LINK_PROFILE.get();
 		if (statusWindow != null)
 			statusWindow.setProfileId(linkProfile);

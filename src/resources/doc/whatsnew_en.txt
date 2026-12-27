@@ -29,8 +29,9 @@ THE LATEST IN 0.101 ALPHA 58
   - Context menu "Windows 95/98 options": choose the program to start, get
     files out, fill the exchange drive, check the Windows, reset the game.
     Savegames can be backed up before each start.
-  - Help > "Setting up Windows 95/98 (guide)...". So far this has been tried
-    on Windows only; feedback from Linux and macOS is welcome.
+  - Help > "Setting up Windows 95/98 (guide)...". This has been tried on
+    Windows, setting up Windows 98 also on macOS; feedback from Linux is
+    welcome.
   - Everything for Windows 3.x and 95/98 is now together in Profiles >
     Windows 3.x/9x integration (in Import so far).
   - Saved states of DOSBox SVN-Daum are separate for each game and shown in

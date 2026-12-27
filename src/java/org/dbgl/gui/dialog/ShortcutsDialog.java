@@ -76,7 +76,7 @@ public class ShortcutsDialog extends SizeControlledButtonDialog<Object> {
 		layout.horizontalSpacing = 18;
 		layout.verticalSpacing = 3;
 		page.setLayout(layout);
-		boolean dark = DarkTheme.forced();
+		boolean dark = DarkTheme.darkWindows(shell_.getDisplay());
 		Color keyColor = dark ? new Color(255, 255, 255): new Color(0, 0, 0);
 		Color textColor = dark ? new Color(200, 200, 200): new Color(70, 70, 70);
 		Font base = page.getFont();

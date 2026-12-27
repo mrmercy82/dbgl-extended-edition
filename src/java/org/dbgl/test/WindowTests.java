@@ -459,6 +459,15 @@ public final class WindowTests {
 		window("add a Windows 3.x game", parent, () -> new org.dbgl.gui.dialog.Win3SharedDialog(parent, versions).open(),
 			shell -> check("its title is that of its entry", (shell.getText() + "...").equals(text("dialog.main.menu.win3shared"))));
 
+		org.dbgl.gui.DosboxStatusWindow[] status = {null};
+		Shell[] front = {null};
+		status[0] = org.dbgl.gui.DosboxStatusWindow.open("dosbox", true);
+		front[0] = parent.getDisplay().getActiveShell();
+		check("the status window of a game started by a shortcut is not the active window", (status[0] != null) && ((front[0] == null) || !front[0].getText().startsWith(org.dbgl.gui.DosboxStatusWindow.TITLE)));
+		for (Shell s: parent.getDisplay().getShells())
+			if (!s.isDisposed() && s.getText().startsWith(org.dbgl.gui.DosboxStatusWindow.TITLE))
+				s.close();
+
 		System.out.println("5 the menus of the main window");
 		window("main window", parent, () -> new org.dbgl.gui.dialog.MainWindow().open(), shell -> {
 			Menu bar = shell.getMenuBar();

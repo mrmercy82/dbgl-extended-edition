@@ -76,6 +76,7 @@ public final class RunProfile {
 
 	/** @return false if no DBGL answers on the port */
 	static boolean byRunningDbgl(int port, int id) {
+		org.dbgl.util.Foreground.passOn();
 		return tellRunningDbgl(port, RUN_PROFILE + id);
 	}
 

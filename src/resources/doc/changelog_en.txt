@@ -52,6 +52,11 @@ New
   shortcuts go on as before; create them again to get the new kind.
 - While a game started by a shortcut or Steam runs, DBGL can be opened and
   another game be started. So far the database was locked that long.
+- "Manage log files" says in the new column "Kind" what each file is. The
+  messages of starts by a shortcut or Steam are listed there now, too.
+- "Take pictures of all windows" (for error reports) now includes the help
+  texts, the wizard of the first start, the windows for Windows 3.x and 95/98
+  and some more.
 - Update with one click: DBGL can now check whether a new version was signed
   by the maintainer. This takes effect once his public key is in the program.
 
@@ -97,6 +102,8 @@ Fixed
 - About 1,600 texts that were still English in 16 languages are translated,
   among them deleting, export and import in Danish and Russian. Many long
   explanations of DOSBox settings are still English there.
+- Help texts (guides, new features, changelog, keys) were dark on dark when the
+  system was dark and DBGL set to light (macOS).
 - Linux: shortcuts did not find DOSBox if it was in the folder of DBGL, and
   stayed invisible on some desktops.
 
