@@ -12107,7 +12107,25 @@ public class Dbgl0102Tests {
 		List<org.dbgl.model.conf.mount.Mount> mounts = List.of(org.dbgl.model.factory.MountFactory.create("mount C \"" + new File(dir, "C").getPath() + "\""),
 			org.dbgl.model.factory.MountFactory.create("mount C \"" + over.getPath() + "\" -t overlay"));
 		List<File> layers = org.dbgl.util.GameHints.overlaysOf(main, mounts);
-		assertEquals(List.of(new File(over.getCanonicalFile(), "GAME")), layers);
+		assertEquals(List.of(new File(over, "GAME").getCanonicalFile()), layers.stream().map(f -> f.toPath().toFile()).map(f -> {
+			try {
+				return f.getCanonicalFile(); // Windows on GitHub: the temporary folder has a short name (RUNNER~1)
+			} catch (java.io.IOException e) {
+				return f;
+			}
+		}).toList());
+		try { // the same folder under two names: the mount by a link (as with a short name on Windows), the game by its own, and the other way round
+			File link = new File(dir, "LINK");
+			Files.createSymbolicLink(link.toPath(), new File(dir, "C").toPath());
+			assertEquals(1, org.dbgl.util.GameHints.overlaysOf(main, List.of(org.dbgl.model.factory.MountFactory.create("mount C \"" + link.getPath() + "\""), mounts.get(1))).size());
+			assertEquals(1, org.dbgl.util.GameHints.overlaysOf(new File(link, "GAME/GAME.EXE"), mounts).size());
+			// a game folder that is a link itself and leads out of the mounted one
+			Files.createDirectories(new File(dir, "ELSEWHERE").toPath());
+			Files.createSymbolicLink(new File(dir, "C/GAME2").toPath(), new File(dir, "ELSEWHERE").toPath());
+			assertEquals("GAME2", org.dbgl.util.GameHints.overlaysOf(new File(dir, "C/GAME2/GAME.EXE"), mounts).get(0).getName());
+		} catch (java.io.IOException | UnsupportedOperationException e) {
+			// Windows without the right to make links
+		}
 		assertEquals("I7", org.dbgl.util.GameHints.soundOf(main, layers).get(0).blaster()); // nothing in the overlay yet
 		Files.writeString(new File(over, "GAME/sound/dig.ini").toPath(), "DRIVER SBPRO2.DIG\nIRQ 5\n");
 		assertEquals(1, org.dbgl.util.GameHints.soundOf(main, layers).size());

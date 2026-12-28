@@ -444,13 +444,25 @@ public final class GameHints {
 			for (Mount b: mounts)
 				if ((b instanceof org.dbgl.model.conf.mount.DirMount base) && !(b instanceof org.dbgl.model.conf.mount.OverlayMount) && (base.getPath() != null)
 						&& (Character.toUpperCase(b.getDrive()) == Character.toUpperCase(m.getDrive()))) {
-					java.nio.file.Path root = base.getCanonicalPath().toPath();
-					java.nio.file.Path of = canonical(dir).toPath();
-					if (of.startsWith(root))
-						result.add(new File(over.getCanonicalPath(), root.relativize(of).toString()));
+					String below = below(base.getCanonicalPath(), dir);
+					if (below != null)
+						result.add(new File(over.getCanonicalPath(), below));
 				}
 		}
 		return result;
+	}
+
+	/**
+	 * the path of a folder from another one that has it, null if it is not in there: as the paths are written (a folder of a
+	 * game may be a link that leads elsewhere), else with links and short names (RUNNER~1) resolved in both
+	 */
+	private static String below(File root, File dir) {
+		java.nio.file.Path r = root.toPath().toAbsolutePath().normalize(), d = dir.toPath().toAbsolutePath().normalize();
+		if (d.startsWith(r))
+			return r.relativize(d).toString();
+		r = canonical(root).toPath();
+		d = canonical(dir).toPath();
+		return d.startsWith(r) ? r.relativize(d).toString(): null;
 	}
 
 	private static File canonical(File f) {
