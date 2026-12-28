@@ -24,6 +24,9 @@ New
   Ultima VII, and the music of games with HMI, Build or by Origin.
 - "Check profiles": where the right value is the one the DOSBox version has, the
   line of the profile is removed now instead of writing the value into it.
+- "Check profiles" now looks at profiles of ScummVM, too: does the profile start
+  another game than its title says, does ScummVM not know the game (any more), or
+  is the folder of the game missing?
 - "Export for the developer..." also tells what small settings files of the
   games say about sound, so that DBGL can learn more games. Umlauts in it are
   right now.

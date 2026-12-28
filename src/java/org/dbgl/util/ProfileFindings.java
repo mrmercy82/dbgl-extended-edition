@@ -211,7 +211,7 @@ public final class ProfileFindings {
 	public static final String EXODOS = "exodos";
 
 	/** what ProfileChecks finds that is only for information */
-	private static final Set<String> HINTS = Set.of("gusnopatches", "cohortoptional", "lurecm32l", "dm2sbpro", "paw1942jemmex", "sounddeviceoff", "soundcardtype", "gamemidiport", "gamewantsmt32", "cdimageunused", "gameadvice", "soundmismatch", "win3start", "win3startsound", "autoexecmissing", "win16inwindows", "win3programs", "win3itemsgone", "win9xstartup", "win9xprograms", "win9xgone", "runpcap", "runmkdir", "runbadvalue", "runbadvaluedb", "shortsessions", "runmt32");
+	private static final Set<String> HINTS = Set.of("gusnopatches", "cohortoptional", "lurecm32l", "dm2sbpro", "paw1942jemmex", "scummvmsame", "scummvmother", "sounddeviceoff", "soundcardtype", "gamemidiport", "gamewantsmt32", "cdimageunused", "gameadvice", "soundmismatch", "win3start", "win3startsound", "autoexecmissing", "win16inwindows", "win3programs", "win3itemsgone", "win9xstartup", "win9xprograms", "win9xgone", "runpcap", "runmkdir", "runbadvalue", "runbadvaluedb", "shortsessions", "runmt32");
 
 	private static final Fix REWRITE = fix((p, v) -> {
 		// nothing to change: saving writes it as DOSBox needs it
@@ -324,6 +324,7 @@ public final class ProfileFindings {
 		}
 
 		Map<Profile, List<String>> shared = ProfileChecks.sharedConfigurations(all);
+		Map<Profile, List<ProfileChecks.Problem>> scummvm = ScummvmChecks.problems(all); // alpha 60
 		Map<Integer, List<Integer>> sessions = sessionsPerProfile(); // alpha 53: for "only short sessions"
 		for (Profile prof: profiles) {
 			List<Finding> list = new ArrayList<>();
@@ -331,6 +332,9 @@ public final class ProfileFindings {
 			Object[] shortArgs = shortSessions(sessions.get(prof.getId()));
 			if ((shortArgs != null) && !hidden("shortsessions"))
 				told.accept("shortsessions", shortArgs);
+			for (ProfileChecks.Problem pr: scummvm.getOrDefault(prof, List.of()))
+				if (!hidden(pr.key()))
+					list.add(scummvmFinding(prof, pr, text));
 			if (shared.containsKey(prof))
 				told.accept("sharedconf", new Object[] {prof.getConfigurationCanonicalFile().getPath(), String.join(", ", shared.get(prof))});
 			try {
@@ -477,6 +481,17 @@ public final class ProfileFindings {
 				progress.accept(++done);
 		}
 		return new Result(forVersions, byProfile, missing, missingLinks, dosboxX);
+	}
+
+	/** which game a profile of ScummVM starts: for information, with the right one as the solution where it is known */
+	private static Finding scummvmFinding(Profile prof, ProfileChecks.Problem pr, ITextService text) {
+		String shown = text.get("dialog.checkprofiles." + pr.key(), pr.args());
+		boolean hint = HINTS.contains(pr.key());
+		if (!pr.key().equals("scummvmother") || (pr.args().length != 3))
+			return new Finding(prof, prof.getDosboxVersion(), pr.key(), pr.args(), shown, hint, null, null, false);
+		String target = String.valueOf(pr.args()[2]);
+		return new Finding(prof, prof.getDosboxVersion(), pr.key(), pr.args(), shown, hint, "setscummvm",
+			fix((p, vs) -> p.getConfiguration().setValue(Scummvm.SECTION, "target", target), (p, t) -> t.set(Scummvm.SECTION, "target", target)), false);
 	}
 
 	private static Finding plain(Profile prof, String kind, Object[] args, String text) {

@@ -12011,6 +12011,43 @@ public class Dbgl0102Tests {
 		assertEquals(false, hasCd.invoke(null, List.of(), "imgmount d empty -t iso -ide 2m\nrem imgmount d x.iso -t iso"));
 	}
 
+	/** alpha 60: which game a profile of ScummVM starts */
+	@Test
+	public void testScummvmChecks() throws Exception {
+		File dir = Files.createTempDirectory("dbgl-scummvm").toFile(), games = new File(dir, "games"), ini = new File(dir, "scummvm.ini");
+		assertTrue(games.mkdir());
+		StringBuilder text = new StringBuilder("[scummvm]\nversioninfo=2026.4.0\n\n");
+		String[][] list = {{"queen", "queen", "Flight of the Amazon Queen (Floppy/DOS/German)"}, {"dreamweb-de", "dreamweb", "DreamWeb (CD/DOS/German)"}, {"ecoquest2-de", "ecoquest2", "EcoQuest II: Lost Secret of the Rainforest (Floppy/DOS/German)"},
+			{"monkey", "monkey", "The Secret of Monkey Island (CD/DOS/English)"}, {"monkey-1", "monkey", "Mein Monkey auf Deutsch"}, {"sword1", "sword1", "Broken Sword: The Shadow of the Templars (DOS/German)"}};
+		for (String[] g: list)
+			text.append("[" + g[0] + "]\ngameid=" + g[1] + "\ndescription=" + g[2] + "\npath=" + (g[0].equals("sword1") ? new File(dir, "gone"): games).getPath() + "\n\n");
+		Files.writeString(ini.toPath(), text);
+		List<org.dbgl.util.Scummvm.Game> known = org.dbgl.util.Scummvm.readIni(ini);
+		String[][] profiles = {
+			{"DreamWeb", "queen", "scummvmother[Flight of the Amazon Queen (Floppy/DOS/German), queen, dreamweb-de]"},
+			{"Flight of the Amazon Queen", "queen", ""},
+			{"EcoQuest: The Search for Cetus", "ecoquest2-de", "scummvmsame[EcoQuest II: Lost Secret of the Rainforest (Floppy/DOS/German), ecoquest2-de, EcoQuest II: Lost Secret of the Rainforest]"},
+			{"EcoQuest II: Lost Secret of the Rainforest", "ecoquest2-de", ""},
+			{"The Secret of Monkey Island", "monkey-1", ""}, // the same game, named by the user
+			{"The Secret of Monkey Island (CD)", "monkey", ""},
+			{"Baphomets Fluch", "sword1", "scummvmpath[Broken Sword: The Shadow of the Templars (DOS/German), " + new File(dir, "gone").getPath() + "]"}, // another language: not told for its title
+			{"Loom", "loom-fm", "scummvmnotarget[loom-fm, " + ini.getPath() + "]"}};
+		Class<?> checks = Class.forName("org.dbgl.util.ScummvmChecks"), entry = Class.forName("org.dbgl.util.ScummvmChecks$Entry");
+		java.lang.reflect.Constructor<?> make = entry.getDeclaredConstructor(String.class, String.class, File.class, List.class);
+		make.setAccessible(true);
+		List<Object> all = new java.util.ArrayList<>();
+		for (String[] p: profiles)
+			all.add(make.newInstance(p[0], p[1], ini, known));
+		java.lang.reflect.Method check = checks.getDeclaredMethod("check", entry, List.class);
+		check.setAccessible(true);
+		for (int i = 0; i < profiles.length; i++) {
+			StringBuilder told = new StringBuilder();
+			for (Object o: (List<?>)check.invoke(null, all.get(i), all))
+				told.append(((org.dbgl.util.ProfileChecks.Problem)o).key()).append(Arrays.toString(((org.dbgl.util.ProfileChecks.Problem)o).args()));
+			assertEquals(profiles[i][0], profiles[i][2], told.toString());
+		}
+	}
+
 	/** alpha 60: a solution does not write what the DOSBox version has anyway */
 	@Test
 	public void testSolutionLeavesOutDefaults() {

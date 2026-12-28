@@ -460,16 +460,17 @@ public final class GameHints {
 		java.nio.file.Path r = root.toPath().toAbsolutePath().normalize(), d = dir.toPath().toAbsolutePath().normalize();
 		if (d.startsWith(r))
 			return r.relativize(d).toString();
-		r = canonical(root).toPath();
-		d = canonical(dir).toPath();
+		r = real(root);
+		d = real(dir);
 		return d.startsWith(r) ? r.relativize(d).toString(): null;
 	}
 
-	private static File canonical(File f) {
+	/** (getCanonicalFile of Java 21 resolves short names on Windows, but no links there) */
+	private static java.nio.file.Path real(File f) {
 		try {
-			return f.getCanonicalFile();
-		} catch (java.io.IOException e) {
-			return f.getAbsoluteFile();
+			return f.toPath().toRealPath();
+		} catch (java.io.IOException e) { // not there
+			return f.toPath().toAbsolutePath().normalize();
 		}
 	}
 
