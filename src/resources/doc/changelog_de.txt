@@ -18,7 +18,11 @@ Neu
   auch aus dem Ordner für Änderungen (Overlay) des Profils. Neue Hinweise: Das
   Spiel nutzt General MIDI oder AdLib, im Profil ist es aber ausgeschaltet; das
   Spiel sucht MIDI an einem anderen Port; das Spiel ist auf eine Sound Blaster
-  16 eingestellt, das Profil hat eine ältere Karte.
+  16 eingestellt, das Profil hat eine ältere Karte. Außerdem versteht DBGL die
+  Sound-Einstellungen von mehr Spielen, z. B. Descent, Command & Conquer,
+  Battle Isle II, Syndicate, Theme Park, Stonekeep, Jagged Alliance, X-COM,
+  Schicksalsklinge und Sternenschweif, Eye of the Beholder III, Ultima VII, und
+  bei Spielen mit HMI, Build oder von Origin auch die Musik.
 - "Für den Entwickler exportieren..." nennt zusätzlich, was in kleinen
   Einstellungsdateien der Spiele zum Sound steht, damit DBGL mehr Spiele
   versteht. Umlaute darin stimmen jetzt.

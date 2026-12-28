@@ -49,11 +49,20 @@ public final class CheckExport {
 	private static final Pattern USER_DIR = Pattern.compile("(?i)(?:[A-Z]:[\\\\/](?:Users|Documents and Settings)|/home|/Users)[\\\\/](?!<)[^\\\\/\"<>|\\r\\n]+");
 	private static final Pattern EMAIL = Pattern.compile("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}");
 
+	/** worked out once for an export */
+	private static volatile Map<String, String> replaced_;
+
 	private CheckExport() {
 	}
 
 	/** the text, already anonymous */
 	public static String text(List<Profile> profiles, ProfileFindings.Result result, List<DosboxVersion> versions) {
+		return text(profiles, result, versions, new java.util.concurrent.atomic.AtomicInteger());
+	}
+
+	/** @param done counts the profiles that are through */
+	public static String text(List<Profile> profiles, ProfileFindings.Result result, List<DosboxVersion> versions, java.util.concurrent.atomic.AtomicInteger done) {
+		replaced_ = replacements();
 		StringBuilder sb = new StringBuilder();
 		sb.append("# DBGL check export (anonymous)\n");
 		sb.append("# ").append(Constants.PROGRAM_NAME_SHORT).append(' ').append(Constants.PROGRAM_VERSION).append(", ").append(System.getProperty("os.name")).append(", Java ")
@@ -96,8 +105,9 @@ public final class CheckExport {
 			} catch (RuntimeException e) {
 				sb.append("--- game files not readable\n");
 			}
+			done.incrementAndGet();
 		}
-		return anonymous(sb.toString(), replacements());
+		return anonymous(sb.toString(), replaced_);
 	}
 
 	/** UTF-8 if it is that (as DOSBox Staging and DOSBox-X have it): else umlauts were garbled, and a folder with one not replaced */
@@ -109,10 +119,13 @@ public final class CheckExport {
 		}
 	}
 
-	private static final Pattern SOUND_LINE = Pattern.compile("(?i)sound|snd|sfx|digi|music|midi|mpu|blaster|adlib|\\bopl|roland|mt-?32|gravis|ultra|\\bgus|\\birq|\\bdma|interrupt|speech|voice|fxdevice"
+	private static final Pattern SOUND_LINE = Pattern.compile("(?i)sound|snd|sfx|\\bdigi(?!t)|digital(?!axes)|music|midi|mpu|blaster|adlib|\\bopl|roland|mt-?32|gravis|ultra|\\bgus|\\birq|\\bdma|interrupt|speech|voice|fxdevice"
 			+ "|\\b(?:0x)?(?:2[2468]0|3[03]0)h?\\b|\\bA2[2468]0\\b");
 	/** files that are read by people or made by others than the setup of a game */
-	private static final java.util.Set<String> NO_SETTINGS = java.util.Set.of("txt", "doc", "diz", "nfo", "me", "1st", "hlp", "htm", "html", "pdf", "log", "conf", "map", "url", "lst", "for", "wri", "rtf");
+	private static final java.util.Set<String> NO_SETTINGS = java.util.Set.of("txt", "doc", "diz", "nfo", "me", "1st", "hlp", "htm", "html", "pdf", "log", "conf", "map", "url", "lst", "for", "wri", "rtf",
+		"exe", "com", "dll", "ovl", "drv", "adv", "mdi", "dig", "bnk", "snd", "tab", "voc", "wav", "mid", "xmi", "hmi", "hmp", "raw", "cmd");
+	/** files with much about sound in them that say nothing about the settings of the game: patch lists, those of Windows */
+	private static final Pattern NOISE = Pattern.compile("(?i)ultramid\\.ini|patches\\.ini|um20.*\\.ini|(?:system|win|control|progman|winfile|mplayer|qtw)\\.ini|readme|read|help|quotes");
 	private static final java.util.Set<String> SETTINGS = java.util.Set.of("cfg", "ini", "set", "cnf", "inf", "opt", "prf", "bat");
 	private static final Pattern SETTINGS_NAME = Pattern.compile("(?i).*(?:sound|snd|setup|config|cfg|midi|music|blaster).*");
 	private static final int MAX_FILE = 16 * 1024, MAX_LINES = 30, MAX_FILES = 12, MAX_LINE = 120, MAX_BINARY = 256, MAX_HEX = 96;
@@ -131,16 +144,19 @@ public final class CheckExport {
 
 	static String soundFiles(File main, List<File> overlays) {
 		StringBuilder sb = new StringBuilder();
-		for (GameHints.Sound s: GameHints.soundOf(main, overlays))
+		List<GameHints.GameFile> all = GameHints.files(main, overlays);
+		for (GameHints.Sound s: GameHints.soundOf(main, all, true))
 			sb.append("sound understood: ").append(oneLine(s.file())).append(" = ").append((s.device() + " " + s.blaster()).strip()).append('\n');
 		int files = 0;
-		for (GameHints.GameFile gf: GameHints.files(main, overlays)) {
+		for (GameHints.GameFile gf: all) {
 			String ext = org.apache.commons.io.FilenameUtils.getExtension(gf.name()).toLowerCase(Locale.ROOT);
-			long size = gf.file().length();
-			if ((size == 0) || (size > MAX_FILE) || NO_SETTINGS.contains(ext) || !gf.file().isFile() || (ext.equals("bat") && !gf.name().equalsIgnoreCase(main.getName())))
+			if (NO_SETTINGS.contains(ext) || (ext.equals("bat") && !gf.name().equalsIgnoreCase(main.getName())) || NOISE.matcher(gf.name()).matches())
 				continue;
 			boolean settings = SETTINGS.contains(ext) || SETTINGS_NAME.matcher(gf.name()).matches();
 			if (!settings && !ext.isEmpty() && !ext.equals("dat"))
+				continue;
+			long size = gf.file().length();
+			if ((size == 0) || (size > MAX_FILE) || !gf.file().isFile())
 				continue;
 			byte[] bytes;
 			try {
@@ -148,7 +164,7 @@ public final class CheckExport {
 			} catch (IOException e) {
 				continue;
 			}
-			String content = isText(bytes) ? soundLines(new String(bytes, StandardCharsets.ISO_8859_1)): settings && (size <= MAX_BINARY) ? hex(bytes): "";
+			String content = isText(bytes) ? soundLines(new String(bytes, StandardCharsets.ISO_8859_1)): settings && (size <= MAX_BINARY) && hasSound(bytes) ? hex(bytes): "";
 			if (content.isEmpty())
 				continue;
 			if (++files > MAX_FILES) {
@@ -158,6 +174,16 @@ public final class CheckExport {
 			sb.append("sound file: ").append(gf.shown()).append(" (").append(size).append(")\n").append(content);
 		}
 		return sb.toString();
+	}
+
+	/** a file of numbers: with the port of a sound card or an MPU-401 in it, a number of HMI, or the name of a driver */
+	private static boolean hasSound(byte[] b) {
+		for (int i = 0; i + 1 < b.length; i++) {
+			int v = (b[i] & 0xFF) | ((b[i + 1] & 0xFF) << 8);
+			if ((v == 0x220) || (v == 0x240) || (v == 0x330) || (v == 0x300) || (v == 0x388) || ((v >= 0xE000) && (v <= 0xE02A)) || ((v >= 0xA001) && (v <= 0xA00A)))
+				return true;
+		}
+		return new String(b, StandardCharsets.ISO_8859_1).toLowerCase(Locale.ROOT).matches("(?s).*\\.(?:adv|dll|dig|mdi|sdr|drv).*");
 	}
 
 	private static boolean isText(byte[] bytes) {
@@ -197,7 +223,7 @@ public final class CheckExport {
 	/** the first bytes as numbers; nothing where a name of this computer or its user is in them (it could not be replaced) */
 	private static String hex(byte[] bytes) {
 		String text = new String(bytes, StandardCharsets.ISO_8859_1);
-		if (!anonymous(text, replacements()).equals(text))
+		if (!anonymous(text, replaced_ == null ? replacements(): replaced_).equals(text))
 			return "";
 		StringBuilder sb = new StringBuilder("  hex");
 		for (int i = 0; i < Math.min(bytes.length, MAX_HEX); i++)

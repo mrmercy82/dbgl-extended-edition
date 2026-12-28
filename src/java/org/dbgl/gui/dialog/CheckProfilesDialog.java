@@ -292,9 +292,19 @@ public class CheckProfilesDialog extends SizeControlledButtonDialog<Boolean> {
 			public void widgetSelected(SelectionEvent event) {
 				if (result_found_ == null)
 					return;
-				String[] content = new String[1]; // alpha 60: it looks into the folders of the games, too
-				org.eclipse.swt.custom.BusyIndicator.showWhile(shell_.getDisplay(), () -> content[0] = org.dbgl.util.CheckExport.text(profiles_, result_found_, dbversions_));
-				new DifferencesDialog(shell_, text_.get("dialog.checkprofiles.export.title"), content[0], org.dbgl.util.CheckExport.fileName(), "checkexportdialog").open();
+				String content;
+				try { // alpha 60: it looks into the folders of the games, too: with a bar
+					java.util.concurrent.atomic.AtomicInteger done = new java.util.concurrent.atomic.AtomicInteger();
+					org.dbgl.util.ProfileFindings.Result found = result_found_;
+					content = org.dbgl.gui.controls.BusyTask.run(shell_, text_.get("dialog.checkprofiles.export.working"), done, profiles_.size(),
+						() -> org.dbgl.util.CheckExport.text(profiles_, found, dbversions_, done));
+				} catch (org.dbgl.gui.controls.BusyTask.Cancelled e) {
+					return;
+				} catch (Exception e) {
+					Mess_.on(shell_).exception(e).warning();
+					return;
+				}
+				new DifferencesDialog(shell_, text_.get("dialog.checkprofiles.export.title"), content, org.dbgl.util.CheckExport.fileName(), "checkexportdialog").open();
 			}
 		}).ctrl();
 		Button_.on(otherButtons_).text().key("dialog.switchdosbox.savereport").listen(new SelectionAdapter() {

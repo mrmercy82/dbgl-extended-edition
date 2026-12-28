@@ -18,7 +18,10 @@ New
   from the folder for changes (overlay) of the profile. New notes: the game uses
   General MIDI or AdLib, but the profile has it turned off; the game looks for
   MIDI at another port; the game is set to a Sound Blaster 16, the profile has
-  an older card.
+  an older card. DBGL also understands the sound settings of more games, e.g.
+  Descent, Command & Conquer, Battle Isle II, Syndicate, Theme Park, Stonekeep,
+  Jagged Alliance, X-COM, Realms of Arkania 1 and 2, Eye of the Beholder III,
+  Ultima VII, and the music of games with HMI, Build or by Origin.
 - "Export for the developer..." also tells what small settings files of the
   games say about sound, so that DBGL can learn more games. Umlauts in it are
   right now.

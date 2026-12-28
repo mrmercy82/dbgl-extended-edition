@@ -12011,6 +12011,58 @@ public class Dbgl0102Tests {
 		assertEquals(false, hasCd.invoke(null, List.of(), "imgmount d empty -t iso -ide 2m\nrem imgmount d x.iso -t iso"));
 	}
 
+	/** alpha 60: more files of games about sound, with their contents as the setup of the games writes them */
+	@Test
+	public void testSoundFormats() throws Exception {
+		File dir = Files.createTempDirectory("dbgl-formats").toFile();
+		File main = new File(dir, "GAME.EXE");
+		String ssi = "3003ffffffffffff69002002070001000100660001006d7433326d70752e61647600000073626469672e6164760000000000030003000600020000";
+		String[][] files = {
+			{"DESCENT.CFG", "DigiDeviceID=0xe016\nDigiPort=0x220\nDigiIrq=7\nDigiDma=1\nMidiDeviceID=0xa001\nMidiPort=0x330\n", "midi A330, sb A220 I7 D1 (16)"},
+			{"HMISET.CFG", "[DIGITAL]\nDeviceIRQ = 7\nDeviceDMA = 1\nDevicePort = 0x220\nDeviceID = 0xe001\n[MIDI]\nDeviceName = Sound Blaster 16\nDevicePort = 0x388\nDeviceID = 0xa009\n", "adlib, sb A220 I7 D1"},
+			{"CONFIG.INI", "SoundCard=0xe016\nSoundPort=0x220\nSoundIRQ=7\nSoundDMA=1\nMusicCard=0xa001\nMusicPort=0x330\n", "midi A330, sb A220 I7 D1 (16)"},
+			{"CONQUER.INI", "[Sound]\nName=119\nCard=e017\nPort=220\nIRQ=7\nDMA=5\n", "sb A220 I7 H5 (16)"},
+			{"CONFIG", "sound=E016\nmusic=A001\nsoundio=220\nmusicio=330\ndma=1\nirq=7\n#MUSIC_DISABLED\n", "sb A220 I7 D1 (16), midi A330"},
+			{"RESOURCE.CFG", "soundDrv  = ADL.DRV\n[SoundFX]\nDriver#=E015\nDMA=1\nIRQ=7\nPortAddress=220\n[Music]\nDriver#=A001\nPortAddress=330\n", "midi A330, sb A220 I7 D1 (16)"},
+			{"DUKE3D.CFG", "[Sound Setup]\nFXDevice = 6\nMusicDevice = 4\nMidiPort = 0x330\nBlasterInterrupt = 7\n", "sb, midi A330"},
+			{"SW.CFG", "[Sound Setup]\nFXDevice = 13\nMusicDevice = 13\n", ""},
+			{"SETUP.CFG", "[Sound Setup]\nFXDevice = 0\nMusicDevice = 0\n", "adlib, sb"},
+			{"COTS.INI", "[midi]\nport=816\ndriver=D:\\AUDIO\\MT32.MDV\n[digital]\nHDMA=5\nDMA=1\nIRQ=7\nport=544\ndriver=D:\\AUDIO\\SB16.SDV\n", "sb A220 I7 D1 H5 (16), midi A330"},
+			{"SC2000.CFG", "[Musik]\nMUSICNAME=MPU-401 General MIDI\nMUSICADDRESS=*\n[Sound Effekte]\nSFXDRIVER=A32SBPDG.DLL\nSFXADDRESS=220\nSFXIRQ=7\nSFXDMA=1\n", "midi, sb A220 I7 D1"},
+			{"LEGEND.INI", "MUSIC=MPU401.MDI GM\nSOUND=SB16.DIG\n", "midi, sb (16)"},
+			{"SNDSETUP.INF", "SOUNDFX = SB16 220 7 1\nMUSIC = GENERAL 330 0 0\n", "sb A220 I7 D1 (16), midi A330"},
+			{"U7.CFG", "R\n220 7 1\n", "sb A220 I7 D1"},
+			{"UW.CFG", "6 -1 -1 -1 sound\n2 7 220 1 speech\n", "sb A220 I7 D1"},
+			{"GAME.CFG", "[WAVEDRV]\nSBWAVE 220 07 1\n", "sb A220 I7 D1"},
+			{"ARMADA.CFG", "=data.tre\n-mg330\n-ds271\n", "midi A330, sb A220 I7 D1"},
+			{"SOUND.ROT", "; 8  -  General Midi\nMusicMode          8\nMidiAddress        $330\n", "midi A330"},
+			{"SOUND.CFG", ssi, "midi A330, sb A220 I7 D1"},
+			{"SNDSTUP.DAT", "4d5433324d50552e4144560000003003ffffffffffff5342504449472e414456000000002002070001 00ffff".replace(" ", ""), "midi A330, sb A220 I7 D1"},
+			{"SOUND.CFG", "2002070001 00ffff0000000000000000000000000000000003 00736231362e6469670000000000003003ffffffffffff000000000000000000000000000000000800 6d70753430312e6d64690000000001 00".replace(" ", ""),
+				"sb A220 I7 D1 (16), midi A330"},
+			{"SOUND.CFG", "16e02002070101a0300313000500", "sb A220 I7 D1 (16), midi A330"},
+			{"SOUND.CFG", "16e02002070100002002", "sb A220 I7 D1 (16)"},
+			{"SOUND.CFG", "18e0200207000500000000000000", "sb A220 I7 H5 (16)"},
+			{"SOUND.CFG", "000020020700010003003003080000000000", "sb A220 I7 D1, midi A330"},
+			{"SOUND.CFG", "0200ffffffffffff0200ffff080000000000", "gus"},
+			{"SOUND.CFG", "cdcdcdcd20020700000000000000000000000000", "sb A220 I7"},
+			{"SOUND.CFG", "4755532e53445200000000000000", "gus"},
+			{"SOUND.CFG", "00000000000000000000000000000000000000ff", ""},
+			{"GAME.INI", "[Sound]\nCard=5\nPort=80\nIRQ=7\n[Music]\nname=x\n", ""}};
+		for (String[] f: files) {
+			File file = new File(dir, f[0]);
+			byte[] bytes = f[1].matches("(?:[0-9a-f]{2})+") ? java.util.HexFormat.of().parseHex(f[1]): f[1].getBytes(StandardCharsets.ISO_8859_1);
+			Files.write(file.toPath(), bytes);
+			assertEquals(f[0] + ' ' + f[1], f[2], org.dbgl.util.GameHints.soundOf(main).stream().map(s -> (s.device() + " " + s.blaster()).trim() + (s.sb16() ? " (16)": "")).distinct()
+				.collect(java.util.stream.Collectors.joining(", ")));
+			Files.delete(file.toPath());
+		}
+		File bat = new File(dir, "GO.BAT");
+		Files.writeString(bat.toPath(), "@gmain >nul: /iirq7  /idma1 /iio$220\r\n@A -sa:220 -si:7 -sd:1 -ma:330 -mq:2 -md:1 -ssbdig.adv -mgenmidi.adv\r\n");
+		assertEquals("sb A220 I7 D1, sb A220 I7 D1, midi A330",
+			org.dbgl.util.GameHints.soundOf(bat).stream().map(s -> (s.device() + " " + s.blaster()).trim()).collect(java.util.stream.Collectors.joining(", ")));
+	}
+
 	/** alpha 60: General MIDI, AdLib, the port of the MPU-401; the files in an overlay before those of the game; the export */
 	@Test
 	public void testSoundMidiOverlayExport() throws Exception {

@@ -86,7 +86,7 @@ public final class GameHints {
 		return String.join(" ", parts);
 	}
 
-	private static Integer number(String s, int radix) {
+	static Integer number(String s, int radix) {
 		if (s == null)
 			return null;
 		String t = s.trim().toLowerCase(Locale.ROOT);
@@ -181,7 +181,7 @@ public final class GameHints {
 	/** RESOURCE.CFG of the games of Sierra: "soundDrv = MT32.DRV" (MTBLAST.DRV, MTPRO.DRV: with a sound card for speech) */
 	public static Sound sierraCfg(String file, String text) {
 		Matcher m = SCI_SOUND.matcher(text);
-		if (m.find()) {
+		if (m.find() && !HMI_MUSIC_DRIVER.matcher(text).find()) { // Aces of the Deep has both: it plays with that of HMI
 			String driver = m.group(1).toUpperCase(Locale.ROOT);
 			driver = driver.substring(Math.max(driver.lastIndexOf('\\'), driver.lastIndexOf('/')) + 1);
 			if (SCI_MT32.contains(driver))
@@ -196,7 +196,7 @@ public final class GameHints {
 
 	private static final Pattern HMI_SECTION = Pattern.compile("(?is)^\\s*\\[SoundFX\\]\\s*$(.*?)(?=^\\s*\\[|\\z)", Pattern.MULTILINE);
 	/** the numbers of the Sound Blaster and the Sound Blaster 16 (8 and 16 bit, mono and stereo) as SOUNDDRV.INI of Dynamix lists them */
-	private static final Set<String> HMI_SB = Set.of("e000", "e001", "e015", "e016", "e017", "e018");
+	static final Set<String> HMI_SB = Set.of("e000", "e001", "e015", "e016", "e017", "e018");
 
 	/**
 	 * The sound system of HMI, as the setup of Dynamix writes it into RESOURCE.CFG (Aces of the Deep): "[SoundFX]",
@@ -227,6 +227,13 @@ public final class GameHints {
 		return hmiValues(file, m.find() ? m.group(1): text);
 	}
 
+	/** e015 to e018 are the Sound Blaster 16 (8 and 16 bit, mono and stereo) */
+	static boolean isHmiSb16(String id) {
+		return id.compareTo("e015") >= 0;
+	}
+
+	private static final Pattern HMI_MUSIC_DRIVER = Pattern.compile("(?im)^\\s*Driver#\\s*=\\s*A0");
+
 	private static Sound hmiValues(String file, String text) {
 		Map<String, String> values = new LinkedHashMap<>();
 		for (String line: text.split("\\R")) {
@@ -241,7 +248,7 @@ public final class GameHints {
 			return null;
 		Integer dma = number(first(values, "devicedma", "sounddma", "dma"), 10);
 		boolean high = id.equals("e017") || id.equals("e018");
-		return new Sound(file, SB, number(first(values, "deviceport", "soundport", "portaddress"), 16), number(first(values, "deviceirq", "soundirq", "irq"), 10), high ? null: dma, high ? dma: null, null, null, high);
+		return new Sound(file, SB, number(first(values, "deviceport", "soundport", "portaddress"), 16), number(first(values, "deviceirq", "soundirq", "irq"), 10), high ? null: dma, high ? dma: null, null, null, isHmiSb16(id));
 	}
 
 	private static final Pattern BLASTER_ENTRY = Pattern.compile("(?im)^\\s*BLASTER\\s*=\\s*(A[0-9a-f]{3}\\b.*)$");
@@ -455,19 +462,25 @@ public final class GameHints {
 	}
 
 	public static List<Sound> soundOf(File main, List<File> overlays) {
+		return main == null ? new ArrayList<>(): soundOf(main, files(main, overlays), true);
+	}
+
+	/** @param files those of the game, as files(...) gives them (to list its folder only once) */
+	static List<Sound> soundOf(File main, List<GameFile> files, boolean listed) {
 		List<Sound> result = new ArrayList<>();
-		if (main == null)
-			return result;
-		for (GameFile gf: files(main, overlays)) {
+		for (GameFile gf: files) {
 			String upper = gf.name().toUpperCase(Locale.ROOT), shown = gf.shown();
 			boolean top = gf.folder().isEmpty();
 			boolean miles = upper.equals("DIG.INI") || upper.equals("MDI.INI"), doom = DOOM_FILES.contains(upper), sierra = upper.equals("RESOURCE.CFG"),
 					hmi = upper.equals("HMISET.CFG"), other = !miles && (top && (upper.endsWith(".CFG") || upper.endsWith(".INI")));
-			if (!miles && !doom && !sierra && !other && !hmi)
+			boolean more60 = SoundFormats.isCandidate(upper);
+			if (!miles && !doom && !sierra && !other && !hmi && !more60)
 				continue;
 			String text = read(gf.file());
 			if (text == null)
 				continue;
+			if (more60)
+				result.addAll(SoundFormats.read(upper, shown, text));
 			Sound s = miles ? milesIni(shown, text): doom ? doomCfg(shown, text): sierra ? sierraCfg(shown, text): null;
 			if (s != null)
 				result.add(s);
@@ -488,7 +501,7 @@ public final class GameHints {
 		}
 		if (main.getName().toUpperCase(Locale.ROOT).endsWith(".BAT")) {
 			File batch = main;
-			for (GameFile gf: files(main, overlays))
+			for (GameFile gf: files)
 				if (gf.folder().isEmpty() && gf.name().equalsIgnoreCase(main.getName()))
 					batch = gf.file();
 			String text = read(batch);
@@ -499,6 +512,9 @@ public final class GameHints {
 						s = switchesLine(main.getName(), line);
 					if (s != null)
 						result.add(s);
+					Sound more = SoundFormats.batchLine(main.getName(), line);
+					if (more != null)
+						result.add(more);
 				}
 		}
 		return result;
