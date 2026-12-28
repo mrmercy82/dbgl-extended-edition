@@ -604,7 +604,8 @@ public final class Win9xStart {
 	}
 
 	/** null if there can be none: then the shortcut as before */
-	static byte[] dosModePif(File game, String title, String link) {
+	static byte[] dosModePif(File game, String name, String link) {
+		String title = java.text.Normalizer.normalize(name.replace("\u00DF", "ss"), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", ""); // (it holds plain letters only)
 		Win9x.Link program = program(game, link);
 		if (!program.target().equals(link) && !program.target().toLowerCase(Locale.ROOT).endsWith(".pif"))
 			return PifFile.msdosMode(title, shortPath(game, program.target()), program.parameters());

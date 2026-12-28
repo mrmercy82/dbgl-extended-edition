@@ -94,6 +94,8 @@ Windows CD as an image and your own product key.
     program is to start from now on: one of the shortcuts the game created,
     or one of its programs. To change it later: context menu, "Windows 95/98
     options", "Program to start...".
+  - The chosen program starts about 8 seconds after the desktop, when the
+    start sound of Windows is over.
   - New games run with the fast core of DOSBox-X (core = dynamic_x86). If a
     game or its setup crashes with it, set core = normal in the profile. On
     a Mac with an Apple chip normal is used.
@@ -136,10 +138,10 @@ Windows CD as an image and your own product key.
 
 6. CARE
 -------
-  - "Windows 95/98", "Check the Windows...": compares the checksum of the
-    frozen Windows with the one noted.
-  - "Windows 95/98", "Reset the game...": creates the hard disk file of the
-    game anew. Installation and savegames are lost, the profile stays.
+  - "Windows 95/98 options", "Check the Windows...": compares the checksum
+    of the frozen Windows with the one noted.
+  - "Windows 95/98 options", "Reset the game...": creates the hard disk file
+    of the game anew. Installation and savegames are lost, the profile stays.
   - "Windows 95/98 options", "Equipment of this Windows...": shows its
     version, the drivers for graphics and sound, 3dfx, DirectX, the Scripting
     Host and the free space, with notes on what is missing. For a game the

@@ -11943,6 +11943,12 @@ public class Dbgl0102Tests {
 				files.put(e.path(), floppy.read(e));
 			String inPif = new String(files.get("DBGLDOS.PIF"), StandardCharsets.ISO_8859_1);
 			assertTrue(inPif.startsWith("C:\\MAKER\\SP2\\DOSGAME.EXE\0", 0x24) && inPif.startsWith("/x 1\0", 0xA5));
+			assertTrue(inPif, inPif.startsWith("GO (MS-DOS)", 2));
+			org.dbgl.util.Win9xStart.writeFloppy(game, menu, "de", org.dbgl.util.Win9xStart.texts("de"), "B\u00e4r & Fu\u00df", false);
+			floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
+			for (org.dbgl.util.FloppyImage.Entry e: floppy.files())
+				if (e.path().equals("DBGLDOS.PIF"))
+					assertTrue(new String(floppy.read(e), StandardCharsets.ISO_8859_1).startsWith("Bar & Fuss (MS-DOS)", 2));
 			org.dbgl.util.Win9xStart.setDosMode(game, false);
 			org.dbgl.util.Win9xStart.writeFloppy(game, menu, "de", org.dbgl.util.Win9xStart.texts("de"));
 			floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
