@@ -12135,6 +12135,25 @@ public class Dbgl0102Tests {
 		assertEquals("[dosbox]\nmemsize=16\n\n[sblaster]\nirq=10\nhdma=5\n\n[autoexec]\nexit\n", t.text());
 	}
 
+	/** alpha 60: a mount line replaced in a file of either charset, the other lines as they were */
+	@Test
+	public void testMountLineReplaced() {
+		String line = "imgmount d \"CDs S\u00FCd/game.iso\" -t iso";
+		for (java.nio.charset.Charset cs: List.of(StandardCharsets.UTF_8, StandardCharsets.ISO_8859_1)) {
+			String raw = new String(("[autoexec]\n@" + line + "\necho \u00FC\n").getBytes(cs), StandardCharsets.ISO_8859_1);
+			org.dbgl.util.ProfileFindings.ConfText t = org.dbgl.util.ProfileFindings.ConfText.of(raw, cs);
+			assertFalse(t.replaceMountLine(line.replace("game", "other"), "x"));
+			String mount;
+			try {
+				mount = org.dbgl.model.factory.MountFactory.create(line).toString();
+			} catch (Exception e) {
+				throw new AssertionError(e);
+			}
+			assertTrue(t.replaceMountLine(mount, line.replace(".iso\"", ".cue\"")));
+			assertEquals("[autoexec]\n@" + line.replace(".iso\"", ".cue\"") + "\necho \u00FC\n", new String(t.text().getBytes(StandardCharsets.ISO_8859_1), cs));
+		}
+	}
+
 	/** alpha 60: more files of games about sound, with their contents as the setup of the games writes them */
 	@Test
 	public void testSoundFormats() throws Exception {

@@ -27,6 +27,10 @@ New
   accordingly. New is the note that no sound card at all is chosen in the game
   (Doom, Duke Nukem 3D, games with HMI). Games in a hard disk or floppy disk
   image are looked at, too.
+- "Check profiles", more new notes: the profile mounts an .iso although the .cue
+  with the music of the CD is beside it (with a solution); the Roland Sound
+  Canvas (DOSBox Staging 0.83) is chosen, its plugin or its ROMs are missing; an
+  unpaired quotation mark in a mount line or in a value (with a solution).
 - "Check profiles": where the right value is the one the DOSBox version has, the
   line of the profile is removed now instead of writing the value into it.
 - "Check profiles" now looks at profiles of ScummVM, too: does the profile start

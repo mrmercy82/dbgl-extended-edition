@@ -211,7 +211,7 @@ public final class ProfileFindings {
 	public static final String EXODOS = "exodos";
 
 	/** what ProfileChecks finds that is only for information */
-	private static final Set<String> HINTS = Set.of("gusnopatches", "cohortoptional", "lurecm32l", "dm2sbpro", "paw1942jemmex", "scummvmsame", "scummvmother", "sounddeviceoff", "soundcardtype", "gamemidiport", "gamenosound", "gamewantsmt32", "cdimageunused", "gameadvice", "soundmismatch", "win3start", "win3startsound", "autoexecmissing", "win16inwindows", "win3programs", "win3itemsgone", "win9xstartup", "win9xprograms", "win9xgone", "runpcap", "runmkdir", "runbadvalue", "runbadvaluedb", "shortsessions", "runmt32");
+	private static final Set<String> HINTS = Set.of("gusnopatches", "cohortoptional", "lurecm32l", "dm2sbpro", "paw1942jemmex", "scummvmsame", "scummvmother", "sounddeviceoff", "soundcardtype", "gamemidiport", "gamenosound", "gamewantsmt32", "cdimageunused", "cdnomusic", "gameadvice", "soundmismatch", "win3start", "win3startsound", "autoexecmissing", "win16inwindows", "win3programs", "win3itemsgone", "win9xstartup", "win9xprograms", "win9xgone", "runpcap", "runmkdir", "runbadvalue", "runbadvaluedb", "shortsessions", "runmt32");
 
 	private static final Fix REWRITE = fix((p, v) -> {
 		// nothing to change: saving writes it as DOSBox needs it
@@ -640,6 +640,28 @@ public final class ProfileFindings {
 					solution = "mountcd";
 					fix = new TextFix((p, t) -> t.insertAutoexecFirst(line));
 				}
+			}
+			case "cdnomusic" -> { // alpha 60: the cue sheet instead of the plain image, in the same line
+				String line = String.valueOf(pr.args()[2]), withCue = String.valueOf(pr.args()[3]);
+				if (!withCue.isEmpty()) {
+					solution = "usecue";
+					fix = new TextFix((p, t) -> t.replaceMountLine(line, withCue));
+				}
+			}
+			case "mountquote" -> {
+				String raw = String.valueOf(pr.args()[0]), repaired = String.valueOf(pr.args()[1]);
+				if (!repaired.isEmpty()) {
+					solution = "repair";
+					fix = new TextFix((p, t) -> t.replaceLine(raw, repaired));
+				}
+			}
+			case "valuequote" -> {
+				solution = "removequote";
+				fix = new TextFix((p, t) -> {
+					String value = t.get(setting[0], setting[1]);
+					if (value != null)
+						t.setRaw(setting[0], setting[1], value.replace("\"", "").trim());
+				});
 			}
 			case "gameadvice" -> {
 				String advised = pr.args().length > 5 ? String.valueOf(pr.args()[5]): "";
@@ -1112,6 +1134,24 @@ public final class ProfileFindings {
 						lines_.set(i, replacement);
 					return true;
 				}
+			return false;
+		}
+
+		/** alpha 60: the first line of the file DBGL reads as this mount replaced (a text as shown, written in the charset of the file) */
+		public boolean replaceMountLine(String mount, String replacement) {
+			for (int i = 0; i < lines_.size(); i++) {
+				String t = command(new String(lines_.get(i).getBytes(java.nio.charset.StandardCharsets.ISO_8859_1), charset_));
+				if (!t.toLowerCase(java.util.Locale.ROOT).matches("^(img)?mount\\s.*"))
+					continue;
+				try {
+					if (!org.dbgl.model.factory.MountFactory.create(t).toString().equals(mount))
+						continue;
+				} catch (Exception e) {
+					continue; // not a mount DBGL reads
+				}
+				lines_.set(i, (lines_.get(i).trim().startsWith("@") ? "@": "") + new String(replacement.getBytes(charset_), java.nio.charset.StandardCharsets.ISO_8859_1));
+				return true;
+			}
 			return false;
 		}
 

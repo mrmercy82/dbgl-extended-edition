@@ -28,6 +28,11 @@ Neu
   passend einstellt. Neu ist der Hinweis, dass im Spiel gar keine Soundkarte
   ausgewählt ist (Doom, Duke Nukem 3D, HMI). Auch Spiele in einem
   Festplatten- oder Diskettenabbild werden angesehen.
+- "Profile prüfen", weitere neue Hinweise: Das Profil bindet eine .iso ein,
+  obwohl daneben die .cue mit der Musik der CD liegt (mit Lösung); der Roland
+  Sound Canvas (DOSBox Staging 0.83) ist gewählt, sein Plugin oder seine ROMs
+  fehlen; ein Anführungszeichen ohne Gegenstück in einer Mount-Zeile oder in
+  einem Wert (mit Lösung).
 - "Profile prüfen": Entspricht der richtige Wert dem der DOSBox-Version, wird
   die Zeile des Profils jetzt entfernt, statt den Wert hineinzuschreiben.
 - "Profile prüfen" sieht sich jetzt auch Profile von ScummVM an: Startet das

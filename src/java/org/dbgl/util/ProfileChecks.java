@@ -805,7 +805,7 @@ public final class ProfileChecks {
 		// mount lines DBGL could not read (kept as they were): two commands in one line ("mount -u C mount C ..." - DOSBox only
 		// unmounts and skips the rest, the drive is then not mounted at all), or other ones DOSBox will hardly take either
 		for (String line: ownLines(autoexec)) {
-			if (!MOUNT_LINE.matcher(line).find())
+			if (!MOUNT_LINE.matcher(line).find() || hasLoneQuote(line)) // the quote is told with its own solution
 				continue;
 			Matcher two = UNMOUNT_AND_MORE.matcher(line);
 			String quoted = withQuotes(line);
@@ -816,6 +816,8 @@ public final class ProfileChecks {
 			else
 				result.add(new Problem("mountunreadable", line.trim()));
 		}
+
+		result.addAll(loneQuotes(prof));
 
 		// files settings point to: a soundfont or MT-32 ROMs missing and there is no music, a mapper file and the keys are not set
 		for (String[] s: missingSettingFiles(prof)) {
@@ -924,6 +926,49 @@ public final class ProfileChecks {
 		for (int i = end; i < tokens.length; i++)
 			sb.append(' ').append(tokens[i]);
 		return sb.toString();
+	}
+
+	private static final Pattern FIRST_OPTION = Pattern.compile("(?i)\\s-(?:t|u|label|size|fs|ide|freesize|usecd|ioctl\\w*|noioctl|aspi|pr|ro|o)(?=\\s|$)");
+	private static final Pattern MORE_IMAGES = Pattern.compile("(?i)\\.(?:iso|cue|bin|img|ins|inst|gog|mds|mdf|chd|ima|vhd|vfd)\\s+\\S");
+
+	static boolean hasLoneQuote(String s) {
+		return s.chars().filter(c -> c == '"').count() % 2 == 1;
+	}
+
+	/**
+	 * alpha 60: a mount line with a quotation mark that has no counterpart: DBGL reads it, DOSBox takes the character (or all of
+	 * the options behind it) as part of the path.
+	 *
+	 * @return the line put right, or an empty text when it is not clear where the other one belongs (e.g. several images)
+	 */
+	static String pairedQuotes(String line) {
+		if (line.chars().filter(c -> c == '"').count() != 1)
+			return "";
+		String[] parts = line.replace("\"", "").trim().split("\\s+", 3); // the command, the drive, the rest
+		if (parts.length < 3)
+			return "";
+		Matcher option = FIRST_OPTION.matcher(parts[2]);
+		int end = option.find() ? option.start(): parts[2].length();
+		String path = parts[2].substring(0, end).trim();
+		if (path.isEmpty() || MORE_IMAGES.matcher(path).find())
+			return "";
+		return parts[0] + ' ' + parts[1] + " \"" + path + '"' + parts[2].substring(end);
+	}
+
+	/** quotation marks without a counterpart in the mount lines and in the values of the settings of the profile */
+	static List<Problem> loneQuotes(Profile prof) {
+		List<Problem> result = new ArrayList<>();
+		for (String line: autoexecLines(prof.getConfigurationCanonicalFile()))
+			if (MOUNT_LINE.matcher(line).find() && hasLoneQuote(line))
+				result.add(new Problem("mountquote", line, pairedQuotes(line)));
+		Configuration conf = prof.getConfiguration();
+		for (String section: conf.getSectionNames())
+			for (String item: conf.getItemNames(section)) {
+				String value = StringUtils.trimToEmpty(conf.getValue(section, item));
+				if ((value.length() > 1) && (value.chars().filter(c -> c == '"').count() == 1) && (value.startsWith("\"") || value.endsWith("\"")))
+					result.add(new Problem("valuequote", "[" + section + "] " + item, value));
+			}
+		return result;
 	}
 
 	private static final Pattern PR_OPTION = Pattern.compile("(?:^|\\s)-pr(?:\\s|$)", Pattern.CASE_INSENSITIVE);

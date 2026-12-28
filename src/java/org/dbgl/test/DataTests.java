@@ -656,6 +656,73 @@ public final class DataTests {
 		check("the main window was opened and closed", ran[0]);
 	}
 
+
+	/** what "Check profiles" says of a kind about the profile as its file is now, and the file after its solution ("-": none) */
+	private static String[] found(Profile p, String kind) throws Exception {
+		Profile read = now(p);
+		List<org.dbgl.util.ProfileFindings.Finding> all = org.dbgl.util.ProfileFindings.collect(List.of(read), versions_, org.dbgl.service.TextService.getInstance()).profiles().getOrDefault(read, List.of());
+		List<org.dbgl.util.ProfileFindings.Finding> of = all.stream().filter(f -> f.kind().equals(kind)).toList();
+		if (of.isEmpty())
+			return new String[] {"nothing of " + all.stream().map(org.dbgl.util.ProfileFindings.Finding::kind).toList(), "-"};
+		return new String[] {of.get(0).text(), of.get(0).fixable() ? org.dbgl.util.ProfileFindings.readable(org.dbgl.util.ProfileFindings.preview(read, of, versions_)[1], read): "-"};
+	}
+
+	/** alpha 60: CD images without their music, the Sound Canvas without ROMs, quotation marks without a counterpart */
+	private static void profileChecks(DosboxVersion one) throws Exception {
+		System.out.println("Check profiles");
+		DosboxVersion staging = dosbox("Three", SettingsService.STAGING_DOSBOX_FAM.title_, "0.83.1", "DOSBox-3", "dosbox-staging.conf");
+		versions_ = List.of(one, staging);
+		Profile p = profile(one, "Checked", "CHECKED"), s = profile(staging, "Checked too", "CHECKED2");
+		File game = new File(FileLocationService.getInstance().getDosroot(), "CHECKED"), cds = new File(game, "CD Disc");
+		Files.createDirectories(cds.toPath());
+		byte[] iso = new byte[40000];
+		System.arraycopy("CD001".getBytes(StandardCharsets.US_ASCII), 0, iso, 16 * 2048 + 1, 5);
+		Files.write(new File(cds, "Disc 1.iso").toPath(), iso);
+		File cue = new File(cds, "Disc 1.cue");
+		String data = "FILE \"Disc 1.iso\" BINARY\n  TRACK 01 MODE1/2048\n    INDEX 01 00:00:00\n", music = "FILE \"02.ogg\" OGG\n  TRACK 02 AUDIO\n    INDEX 01 00:00:00\n";
+		String line = "imgmount d \"CHECKED/CD Disc/Disc 1.iso\" -t iso", head = "[autoexec]\nmount c \"CHECKED\"\n", tail = "\nc:\nGAME.EXE\n";
+		Files.writeString(p.getConfigurationCanonicalFile().toPath(), head + "@" + line + tail);
+		Files.writeString(cue.toPath(), data);
+		check("a cue sheet without music: nothing", found(p, "cdnomusic")[0].startsWith("nothing"));
+		Files.writeString(cue.toPath(), data + music);
+		check("a track that is missing: nothing", found(p, "cdnomusic")[0].startsWith("nothing"));
+		Files.write(new File(cds, "02.ogg").toPath(), new byte[] {1});
+		String[] r = found(p, "cdnomusic");
+		check("the image without its music: " + r[0], r[0].contains("Disc 1.iso") && r[0].contains("Disc 1.cue"));
+		same("its solution: only the name in the line", head + "@" + line.replace(".iso\"", ".cue\"") + tail, r[1]);
+		Files.writeString(p.getConfigurationCanonicalFile().toPath(), head + line.replace(".iso\"", ".cue\"") + tail);
+		check("the cue sheet mounted: nothing", found(p, "cdnomusic")[0].startsWith("nothing"));
+
+		for (String[] l: new String[][] {
+				{"imgmount d \"CHECKED/CD Disc/Disc 1.cue -t iso", "imgmount d \"CHECKED/CD Disc/Disc 1.cue\" -t iso"},
+				{"imgmount d CHECKED/A.ISO\" -t cdrom", "imgmount d \"CHECKED/A.ISO\" -t cdrom"},
+				{"mount d \"CHECKED/DATA", "mount d \"CHECKED/DATA\""},
+				{"imgmount d \"CHECKED/A.ISO CHECKED/B.ISO -t iso", "-"}}) {
+			Files.writeString(p.getConfigurationCanonicalFile().toPath(), head + l[0] + tail);
+			r = found(p, "mountquote");
+			check("a quotation mark alone in " + l[0] + ": " + r[0], r[0].contains("CHECKED") && !r[0].startsWith("nothing"));
+			same("its solution", l[1].equals("-") ? "-": head + l[1] + tail, r[1]);
+			check("told once", found(p, "mountunreadable")[0].startsWith("nothing") && found(p, "mountnoquotes")[0].startsWith("nothing"));
+		}
+		Files.writeString(p.getConfigurationCanonicalFile().toPath(), "[sdl]\nmapperfile=\"my.map\n\n" + head + line + tail);
+		r = found(p, "valuequote");
+		check("a quotation mark alone in a value: " + r[0], r[0].contains("[sdl] mapperfile"));
+		same("its solution", "[sdl]\nmapperfile=my.map\n\n" + head + line + tail, r[1]);
+		check("quotation marks in pairs: nothing", found(p, "mountquote")[0].startsWith("nothing"));
+		Files.writeString(p.getConfigurationCanonicalFile().toPath(), "[sdl]\nmapperfile=\"my.map\"\n\n" + head + line + tail);
+		check("a value in quotation marks: nothing", found(p, "valuequote")[0].startsWith("nothing"));
+
+		Files.writeString(s.getConfigurationCanonicalFile().toPath(), "[midi]\nmididevice=soundcanvas\n\n[autoexec]\nmount c \"CHECKED2\"\nc:\nGAME.EXE\n");
+		check("the Sound Canvas without its plugin", !found(s, "scnoplugin")[0].startsWith("nothing"));
+		check("the Sound Canvas without ROMs: " + found(s, "scnorom")[0], found(s, "scnorom")[0].contains("[soundcanvas] soundcanvas_rom_dir"));
+		File plugins = new File("DOSBox-3/plugins");
+		Files.createDirectories(plugins.toPath());
+		Files.write(new File(plugins, "Nuked.clap").toPath(), new byte[] {1});
+		check("with the plugin only the ROMs are missing", found(s, "scnoplugin")[0].startsWith("nothing") && !found(s, "scnorom")[0].startsWith("nothing"));
+		Files.writeString(s.getConfigurationCanonicalFile().toPath(), "[autoexec]\nmount c \"CHECKED2\"\nc:\nGAME.EXE\n");
+		check("another MIDI device: nothing", found(s, "scnorom")[0].startsWith("nothing"));
+	}
+
 	public static void main(String[] args) throws Exception {
 		Thread watch = new Thread(() -> {
 			try {
@@ -707,6 +774,12 @@ public final class DataTests {
 		} catch (Exception e) {
 			e.printStackTrace();
 			check("main window: " + e, false);
+		}
+		try {
+			profileChecks(one);
+		} catch (Exception e) {
+			e.printStackTrace();
+			check("check profiles: " + e, false);
 		}
 		System.out.println(failed_.isEmpty() ? "DATA TESTS OK (" + checks_ + " checks)": "DATA TESTS FAILED (" + failed_.size() + " of " + checks_ + "): " + failed_);
 		System.exit(failed_.isEmpty() ? 0: 1);

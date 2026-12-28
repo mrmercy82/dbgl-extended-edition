@@ -884,6 +884,75 @@ public final class GameHints {
 		}
 	}
 
+	private static final Pattern CUE_NAMES = Pattern.compile("(?im)^\\s*FILE\\s+(?:\"([^\"]+)\"|(\\S+))"), CUE_AUDIO = Pattern.compile("(?im)^\\s*TRACK\\s+\\d+\\s+AUDIO\\b");
+	private static final Set<String> DATA_IMAGES = Set.of("iso", "bin", "img", "gog", "dat", "toast", "cdr");
+
+	/**
+	 * alpha 60: a CD image mounted without its music: a cue sheet beside it that names music tracks and belongs to it (it names
+	 * this very file, or is called like it), with all of its files there. Mounted as the plain image, the tracks are not there.
+	 *
+	 * @return that cue sheet, else null
+	 */
+	public static File cueWithMusic(File image) {
+		String ext = org.apache.commons.io.FilenameUtils.getExtension(image.getName()).toLowerCase(Locale.ROOT);
+		File dir = image.getAbsoluteFile().getParentFile();
+		if (!DATA_IMAGES.contains(ext) || !image.isFile() || (dir == null))
+			return null;
+		File[] cues = dir.listFiles((d, n) -> org.dbgl.util.FilesUtils.isCueSheet(n));
+		if (cues == null)
+			return null;
+		Arrays.sort(cues);
+		String base = org.apache.commons.io.FilenameUtils.getBaseName(image.getName());
+		File result = null;
+		for (File cue: cues) {
+			if (!isCdImage(cue, "cue"))
+				continue;
+			String text;
+			try {
+				text = java.nio.file.Files.readString(cue.toPath(), StandardCharsets.ISO_8859_1);
+			} catch (java.io.IOException e) {
+				continue;
+			}
+			Matcher first = CUE_NAMES.matcher(text);
+			if (!first.find() || !CUE_AUDIO.matcher(text).find() || !ProfileChecks.missingCueFiles(cue).isEmpty())
+				continue;
+			String named = first.group(1) != null ? first.group(1): first.group(2);
+			if (named.substring(Math.max(named.lastIndexOf('\\'), named.lastIndexOf('/')) + 1).equalsIgnoreCase(image.getName()))
+				return cue;
+			if ((result == null) && org.apache.commons.io.FilenameUtils.getBaseName(cue.getName()).equalsIgnoreCase(base))
+				result = cue;
+		}
+		return result;
+	}
+
+	/** the mounts of the profile with such an image; args: the image, the cue sheet, the line, the line with the cue sheet (empty: not by DBGL) */
+	static List<Problem> imagesWithoutMusic(List<Mount> own, List<Mount> netto) {
+		Set<File> mounted = new java.util.HashSet<>();
+		for (Mount m: netto)
+			if ((m instanceof ImageMount im) && !m.isUnmounted())
+				mounted.addAll(Arrays.asList(im.getCanonicalImgPaths()));
+		List<Problem> result = new ArrayList<>();
+		for (Mount m: own) {
+			if (!(m instanceof ImageMount im) || m.isUnmounted() || "hdd".equalsIgnoreCase(m.getMountAs()) || "floppy".equalsIgnoreCase(m.getMountAs()))
+				continue;
+			List<String> images = new ArrayList<>(), cues = new ArrayList<>();
+			String line = m.toString();
+			for (File image: im.getCanonicalImgPaths()) {
+				File cue = cueWithMusic(image);
+				if ((cue == null) || mounted.contains(cue))
+					continue;
+				images.add(image.getName());
+				cues.add(cue.getName());
+				Matcher at = Pattern.compile("(?i)(?<=[\\\\/\"\\s])" + Pattern.quote(image.getName()) + "(?=\"|\\s|$)").matcher(line);
+				boolean found = at.find() && ((line.indexOf('"') != -1) || !cue.getName().contains(" "));
+				line = found ? line.substring(0, at.start()) + cue.getName() + line.substring(at.end()): "";
+			}
+			if (!images.isEmpty())
+				result.add(new Problem("cdnomusic", String.join(", ", images), String.join(", ", cues), m.toString(), line));
+		}
+		return result;
+	}
+
 	private static boolean startsWith(java.io.RandomAccessFile in, long at, String magic) throws java.io.IOException {
 		if (in.length() < at + magic.length())
 			return false;
@@ -997,6 +1066,17 @@ public final class GameHints {
 			if (((roms.dir() == null) || roms.incomplete()) && ((besideFiles == null) || (besideFiles.length == 0)))
 				result.add(new Problem("mt32norom", dosboxX ? "[midi] mt32.romdir": "[mt32] romdir"));
 		}
+
+		// alpha 60: the same for the Sound Canvas of DOSBox Staging 0.83, which needs its plugin, too
+		if ((prof.getGeneration() == org.dbgl.model.entity.GenerationAwareConfigurable.Generation.staging_0830) && "soundcanvas".equals(value(conf, "midi", "mididevice"))
+				&& (prof.getDosboxVersion() != null)) {
+			MidiRoms.Found roms = MidiRoms.soundCanvas(prof.getDosboxVersion(), conf);
+			if (!MidiRoms.soundCanvasPlugin(prof.getDosboxVersion()))
+				result.add(new Problem("scnoplugin"));
+			if ((roms.dir() == null) || roms.incomplete())
+				result.add(new Problem("scnorom", "[soundcanvas] soundcanvas_rom_dir"));
+		}
+		result.addAll(imagesWithoutMusic(autoexec.getMountingpoints(), netto));
 
 		List<String> own = ProfileChecks.ownLines(autoexec);
 		List<Sound> sounds = new ArrayList<>();
