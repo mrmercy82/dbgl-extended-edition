@@ -4,137 +4,66 @@ DBGL Extended Edition - Änderungen seit 0.100 beta 17
 Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellcode.
 
 
-0.101 alpha 59 (in Arbeit)
---------------------------
+0.101 alpha 59 (2026-12-28)
+---------------------------
 
 Neu
-- Windows 95/98: "Ausstattung dieses Windows..." zeigt Version, Grafik- und
-  Klangtreiber, 3dfx, DirectX, Scripting Host und freien Platz, dazu
-  Hinweise, was fehlt; bei einem Spiel neben dem gemeinsamen Windows.
-- Windows 95/98: DBGLSET kopiert im Windows selbst dessen Setup-Dateien nach
-  C:, damit Windows später nicht mehr nach seiner CD fragt. Spiele ohne CD
-  bekommen ein leeres CD-Laufwerk E:.
-- Windows 95/98: "Windows-95/98-Optionen > Verknüpfte Profile..." zeigt am
-  Windows, welche Spiele darauf aufbauen, und an einem Spiel sein Windows,
-  mit Größe und Pfad, dazu Dateien ohne Profil. Die Spalte "Nutzbar" zeigt,
-  ob ein Spiel noch zu seinem Windows passt oder ob dieses inzwischen
-  verändert wurde. Ein Doppelklick springt hin.
-  Die Anleitung hat Tipps zu Turbo, DirectX und MIDI.
-- Profile deaktivieren: Im Kontextmenü verschwindet ein Profil damit aus allen
-  Reitern, dem Zufallsspiel, dem TV-Modus und der Prüfung aller Profile;
-  gelöscht wird nichts. Das Fenster "Profile > Deaktivierte Profile..." listet
-  sie mit Datum und Bemerkung auf, nimmt sie auf Wunsch aus der Statistik und
-  aktiviert sie wieder. Die Datenbank bekommt dafür eine kleine Tabelle
-  (Version 0.108); ältere DBGL-Versionen übergehen sie.
-- Spiele exportieren geht jetzt auch, wenn sie außerhalb von "dosroot"
-  liegen. Im Paket bekommen sie einen eigenen Ordner; das Profil selbst
-  bleibt unverändert. Was außerhalb des Spielordners liegt (z. B. ein
-  CD-Abbild), ist nicht im Paket, der Export nennt es.
-- Geänderte Spaltenbreiten merken sich jetzt alle Fenster mit Listen, nicht
-  nur das Hauptfenster.
-- Eigene Symbole im Menü "Windows-3.x/9x-Integration" und für die
-  Windows-Optionen im Kontextmenü.
-- Kontextmenü: Bei einem Windows-95/98-Spiel heißt "Setupdatei starten" jetzt
-  "Windows 9x starten". Spiele unter Windows 3.x haben neu "Windows 3.x
-  starten"; beides startet das Windows ohne das Spiel.
-- "Verknüpfte Profile..." gibt es auch in den Windows-3.x-Optionen. Die Spalte
-  "Schreibt in" zeigt, ob ein Spiel seinen eigenen Ordner für Änderungen hat
-  oder das gemeinsame Windows selbst verändert.
+- DOS-Spiele in Windows 95/98: Die Verknüpfung auf dem Desktop startet sie jetzt
+  ohne Rückfrage im MS-DOS-Modus und heißt wie das Profil. Maus und, bei
+  Profilen mit CD, auch das CD-Laufwerk richtet DBGL dafür selbst ein (Treiber
+  CuteMouse und XCDROM). Abschaltbar unter "Startprogramm wählen...".
+- "Ausstattung dieses Windows..." (Windows 95/98) zeigt Version, Treiber, 3dfx,
+  DirectX und freien Platz und sagt, was fehlt.
+- "Verknüpfte Profile..." (Windows 3.x und 95/98) zeigt, welche Spiele zu
+  welchem Windows gehören und ob sie noch dazu passen.
+- Windows 95/98: Nach dem Installieren fragt DBGL gleich nach dem
+  Startprogramm. DBGLSET kopiert die Setup-Dateien von Windows auf die
+  Festplatte, damit es später nicht nach seiner CD fragt. Spiele ohne CD
+  bekommen ein leeres CD-Laufwerk. "Schreibschutz setzen..." geht auch ohne
+  neues Spiel.
+- Profile deaktivieren: Sie verschwinden aus allen Listen, gelöscht wird
+  nichts. "Profile > Deaktivierte Profile..." zeigt sie mit Datum und Bemerkung
+  und aktiviert sie wieder.
+- Verknüpfungen auf dem Desktop starten jedes Spiel über DBGL, mit
+  Savegame-Sicherung und Spielzeit. Bisherige laufen weiter; wer das Neue
+  möchte, legt sie neu an.
+- Während ein Spiel über Verknüpfung oder Steam läuft, lässt sich DBGL öffnen
+  und ein weiteres Spiel starten.
+- Export auch für Spiele außerhalb von "dosroot".
+- CD-Abbilder vom Mac (.toast, .cdr) sind überall auswählbar.
+- Alle Fenster mit Listen merken sich ihre Spaltenbreiten. "Logdateien
+  verwalten" zeigt den Typ jeder Datei.
+
+Geändert
+- Kontextmenü: "Windows 9x starten" (bisher "Setupdatei starten") und neu
+  "Windows 3.x starten" öffnen das Windows ohne das Spiel.
+- Windows-95/98-Programme startet DBGL erst nach dem Startton von Windows (rund
+  8 Sekunden). Manche blieben sonst schwarz.
 - Passt ein Windows-95/98-Spiel nicht mehr zu seinem Windows, sagt DBGL das vor
   dem Start.
-- "Schreibschutz setzen..." in den Optionen eines Windows 95/98 schützt es auch
-  ohne neues Spiel. DBGL sagt vorher, wenn Windows zuletzt nicht richtig
-  heruntergefahren wurde.
-- "Spiel zurücksetzen" bietet vorher an, Savegames herauszuholen, und legt noch
-  eine Savegame-Sicherung an, falls sie für das Spiel eingeschaltet ist.
-- Nach dem Installieren unter Windows 95/98 fragt DBGL gleich, welches Programm
-  künftig starten soll, sobald Windows beendet ist.
-- Windows 95/98: DOS-Programme startet die Verknüpfung auf dem Desktop jetzt
-  ohne Rückfrage im MS-DOS-Modus. Die Maus dafür richtet DBGL selbst ein
-  (Treiber CuteMouse), auch in einem vorhandenen Windows. Hat das Profil eine
-  CD, bekommt der MS-DOS-Modus auch ein CD-Laufwerk (Treiber XCDROM). Die
-  Verknüpfung heißt wie das Profil. Abschaltbar im Fenster "Startprogramm
-  wählen...". Wird danach ein anderes Startprogramm gewählt, nimmt DBGL seine
-  alte Verknüpfung vom Desktop.
-- Windows 95/98: DBGL erkennt ein DOS-Programm auch hinter einem Eintrag des
-  Startmenüs. Bisher startete es ihn wie ein Windows-Programm.
-- Windows 95/98: DBGL startet ein Windows-Programm erst, wenn der Startton von
-  Windows vorbei ist (8 Sekunden). Vorher blieben Programme schwarz, die selbst
-  ein DOS-Spiel starten.
-- CD-Abbilder vom Mac (.toast und .cdr) lassen sich jetzt überall auswählen,
-  wo es um ein CD-Abbild geht, und werden beim Import erkannt.
-- Verknüpfungen auf dem Desktop starten jetzt jedes Spiel über DBGL, mit
-  Savegame-Sicherung und Spielzeit. Das dauert einen Moment länger. Das Symbol
-  von DOSBox bleibt. Bisherige Verknüpfungen laufen weiter wie bisher; wer das
-  Neue möchte, legt sie neu an.
-- Während ein Spiel über Verknüpfung oder Steam läuft, lässt sich DBGL öffnen
-  und ein weiteres Spiel starten. Bisher war die Datenbank so lange gesperrt.
-- "Logdateien verwalten" sagt in der neuen Spalte "Typ", was jede Datei ist.
-  Auch die Meldungen von Starts über Verknüpfung oder Steam stehen jetzt dort.
-- "Alle Fenster abfotografieren" (für Fehlerberichte) nimmt auch die Hilfetexte,
-  den Assistenten vom ersten Start, die Fenster für Windows 3.x und 95/98 und
-  weitere auf.
-- Update mit einem Klick: DBGL kann jetzt prüfen, ob eine neue Version vom
-  Betreuer signiert ist. Das wirkt, sobald sein öffentlicher Schlüssel im
-  Programm steht.
+- "Spiel zurücksetzen" bietet vorher an, Savegames herauszuholen.
 
 Behoben
-- Windows 95/98 entsperren: Die Rückfrage nennt die betroffenen Spiele mit
-  ihrem Titel, auch die von deaktivierten Profilen; beim Löschen ebenso.
-- Ein schreibgeschütztes Windows 95/98 ließ sich mit "Profil starten mit", im
-  TV-Modus und über eine Verknüpfung ohne Rückfrage starten.
-- Verknüpfungen, Steam und LaunchBox starten Windows-95/98-Profile jetzt immer
-  über DBGL. Direkt gestartet fehlten den Spielen Austauschlaufwerk,
-  Startprogramm und Savegame-Sicherung. Bisherige Verknüpfungen bitte neu
-  anlegen.
-- Windows-95/98-Spiele: Die einmalige Frage nach dem Startprogramm kommt jetzt
-  bei jedem Startweg, auch über Verknüpfung, Steam, TV-Modus und "Profil
-  starten mit". Ohne sie startete ein so installiertes Spiel nie von selbst.
-- Start über Verknüpfung oder Steam: Schlug er fehl oder war etwas zu fragen,
-  passierte oft gar nichts. Jetzt kommt die Meldung.
-- Ein mit "Nein" abgebrochener Start zählte als Start.
-- Zweites DBGL oder Verknüpfung bei geöffnetem DBGL: Statt eines technischen
-  Fehlers steht jetzt da, was zu tun ist. Der Kommunikationsport ist bei neuen
-  Installationen auch unter Linux und macOS an.
-- "Dateien herausholen" brach bei der ersten beschädigten Datei ganz ab.
-- Ein beschädigtes Austauschlaufwerk galt als leer und wurde ohne Frage ersetzt.
-- Export mit Spieldateien: DBGL weist darauf hin, wenn Windows 3.x/9x selbst
-  mit ins Paket käme.
-- Bei einem beschädigten Festplattenabbild von Windows 95/98 konnte DBGL
-  endlos rechnen und nicht mehr reagieren.
-- Entsperren, Schreibschützen, Zurücksetzen und das Austauschlaufwerk warnen,
-  wenn DOSBox noch läuft.
-- "Spiel zurücksetzen" auf einem entsperrten Windows 95/98 setzt jetzt zuerst
-  dessen Schreibschutz wieder. Sonst passte das Spiel bald erneut nicht mehr.
-- Reiter über der Profilliste: Nach einem Wechsel zu "Mit Problemen", "Ohne
-  Bilder" oder einem eigenen Filter und zurück war das Profil nicht mehr
-  ausgewählt.
-- Import eines Spielpakets mit eigenen Befehlen: Die Befehle des ersten
-  Profils gingen verloren, die der folgenden kamen mehrfach an.
-- Export: Eigene Befehle, die gerade erst angelegt oder verschoben wurden,
-  standen nach dem Import an der falschen Stelle (nach statt vor DOSBox).
-- Import und Export: Notizen, die "]]>" enthalten, wurden abgeschnitten.
-- Import mit Tastaturdatei (Mapper): Die Konfiguration nannte weiter die Datei
-  des fremden Profils.
-- Rückgängig nach dem Ändern mehrerer Profile: Bei Konfigurationsdateien in
-  der alten Windows-Kodierung blieb die Vorschau leer.
-- Rund 1.600 Texte, die in 16 Sprachen noch englisch waren, sind übersetzt,
-  darunter Löschen, Export und Import auf Dänisch und Russisch. Viele lange
-  Erklärungen zu DOSBox-Einstellungen sind dort weiter englisch.
-- Hilfetexte (Anleitungen, neue Funktionen, Änderungen, Tasten) waren dunkel auf
-  dunkel, wenn das System dunkel und DBGL auf hell eingestellt war (macOS).
-- Windows 95/98: Manche DOS-Programme hielt DBGL für Windows-Programme und
-  startete sie von selbst in einem Fenster.
-- Windows 95/98 ohne Scripting Host: Manche Spiele starteten nicht von selbst,
-  weil DBGL ihren kurzen Dateinamen falsch las.
-- Linux: Verknüpfungen fanden DOSBox nicht, wenn es im Ordner von DBGL lag, und
-  blieben auf manchen Desktops unsichtbar.
+- Windows-95/98-Spiele, die über Verknüpfung, Steam, LaunchBox, TV-Modus oder
+  "Profil starten mit" gestartet wurden: Startprogramm, Austauschlaufwerk,
+  Savegame-Sicherung oder die Frage zum Schreibschutz konnten fehlen. Bisherige
+  Verknüpfungen bitte neu anlegen.
+- Start über Verknüpfung oder Steam: Fehler und Rückfragen blieben unsichtbar.
+  Ein mit "Nein" abgebrochener Start zählte als Start.
+- Beschädigte Festplattendateien von Windows 95/98: DBGL konnte hängen bleiben,
+  brach das Herausholen ab oder ersetzte ein Austauschlaufwerk ohne Frage.
+- Manche DOS-Programme in Windows 95/98 hielt DBGL für Windows-Programme.
+- Import und Export: Eigene Befehle gingen verloren oder kamen doppelt an,
+  Notizen konnten abgeschnitten werden, und die Tastaturdatei (Mapper) wurde
+  falsch zugeordnet.
+- Nach einem Wechsel des Reiters war das Profil nicht mehr ausgewählt.
+- macOS: Hilfetexte waren dunkel auf dunkel.
+- Linux: Verknüpfungen fanden DOSBox nicht oder blieben unsichtbar.
+- Rund 1.600 Texte in 16 Sprachen übersetzt, die noch englisch waren.
 
 Intern
-- GitHub prüft jetzt auch Fenster, Export, Import und Rückgängig, unter Linux
-  und Windows. Pakete für eine Veröffentlichung entstehen nur, wenn alles grün
-  ist und die Versionsnummer passt.
-- Neu im Quellcode: LICENSE und CONTRIBUTING.md.
+- GitHub prüft auch Fenster, Export und Import unter Linux und Windows. Neu im
+  Quellcode: LICENSE und CONTRIBUTING.md.
 
 
 0.101 alpha 58 (2026-12-26)

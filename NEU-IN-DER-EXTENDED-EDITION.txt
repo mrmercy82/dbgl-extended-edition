@@ -18,6 +18,26 @@ Thema der Extended Edition im VOGONS-Forum (Neuigkeiten, Fragen, Probleme):
 https://www.vogons.org/viewtopic.php?t=113077
 
 
+DAS NEUESTE IN 0.101 ALPHA 59
+-----------------------------
+  - DOS-Spiele in Windows 95/98 starten per Doppelklick im MS-DOS-Modus, ohne
+    Rückfrage. Maus und CD-Laufwerk richtet DBGL dafür selbst ein.
+  - Kontextmenü "Windows-95/98-Optionen": "Ausstattung dieses Windows..."
+    zeigt Treiber, DirectX und mehr und sagt, was fehlt. "Verknüpfte
+    Profile..." (auch bei Windows 3.x) zeigt, welche Spiele zu welchem
+    Windows gehören.
+  - Profile deaktivieren (Kontextmenü): Sie verschwinden aus allen Listen,
+    ohne gelöscht zu werden. "Profile > Deaktivierte Profile..." holt sie
+    zurück.
+  - Verknüpfungen auf dem Desktop sichern jetzt Savegames und zählen die
+    Spielzeit. Vorhandene bitte neu anlegen. Während das Spiel läuft, lässt
+    sich DBGL öffnen.
+  - Spiele exportieren geht auch, wenn sie außerhalb von "dosroot" liegen.
+  - CD-Abbilder vom Mac (.toast, .cdr) sind überall auswählbar.
+  - Windows 95/98 ist jetzt auch unter macOS erprobt: einrichten, Spiel
+    hinzufügen und starten. Rückmeldungen von Linux sind willkommen.
+
+
 DAS NEUESTE IN 0.101 ALPHA 58
 -----------------------------
   - Profile > Windows-3.x/9x-Integration > "Windows 95/98 einrichten...":
@@ -31,8 +51,8 @@ DAS NEUESTE IN 0.101 ALPHA 58
     herausholen, Austauschlaufwerk füllen, Windows prüfen, Spiel
     zurücksetzen. Savegames lassen sich vor jedem Start sichern.
   - Hilfe > "Windows 95/98 einrichten (Anleitung)...". Erprobt ist das
-    unter Windows, das Einrichten von Windows 98 und der Start eines Spiels
-    auch unter macOS; Rückmeldungen von Linux sind willkommen.
+    bisher nur unter Windows; Rückmeldungen von Linux und macOS sind
+    willkommen.
   - Alles zu Windows 3.x und 95/98 steht jetzt zusammen unter Profile >
     Windows-3.x/9x-Integration (bisher unter Importieren).
   - Savestates von DOSBox SVN-Daum sind je Spiel getrennt und stehen im

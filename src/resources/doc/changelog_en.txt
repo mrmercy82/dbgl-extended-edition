@@ -4,132 +4,64 @@ DBGL Extended Edition - Changes since 0.100 beta 17
 Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source code.
 
 
-0.101 alpha 59 (in progress)
-----------------------------
+0.101 alpha 59 (2026-12-28)
+---------------------------
 
 New
-- Windows 95/98: "Equipment of this Windows..." shows its version, the drivers
-  for graphics and sound, 3dfx, DirectX, the Scripting Host and the free space,
-  with notes on what is missing; for a game next to the shared Windows.
-- Windows 95/98: in the Windows itself DBGLSET copies its setup files to C:, so
-  that Windows does not ask for its CD later. Games without a CD get an empty
-  CD drive E:.
-- Windows 95/98: "Linked profiles..." in its options shows which games are built
-  on a Windows, for a game its Windows, with size and path, and files without a
-  profile. The column "Usable" shows whether a game still fits its Windows or
-  whether that was changed in the meantime. A double click goes there. The
-  guide has tips for turbo, DirectX and MIDI.
-- Disabling profiles: with this in the context menu a profile is gone from all
-  tabs, the random game, the TV mode and the check of all profiles; nothing is
-  deleted. The window "Profiles > Disabled profiles..." lists them with date and
-  remark, leaves them out of the statistics if wanted, and enables them again.
-  The database gets a small table for it (version 0.108); older DBGL versions
-  pass it over.
-- Exporting games now also works if they are outside of the "dosroot". In the
-  package they get a folder of their own; the profile itself stays unchanged.
-  What is outside of the game folder (e.g. a CD image) is not in the package;
-  the export names it.
-- All windows with lists now remember changed column widths, not only the main
-  window.
-- Symbols of their own in the menu "Windows 3.x/9x integration" and for the
-  Windows options in the context menu.
-- Context menu: for a Windows 95/98 game "Setup" is now called "Start Windows
-  9x". Games in Windows 3.x newly have "Start Windows 3.x"; both start the
-  Windows without the game.
-- "Linked profiles..." is now in the Windows 3.x options, too. The column
-  "Writes to" shows whether a game has its own folder for changes or changes
-  the shared Windows itself.
-- If a Windows 95/98 game no longer fits its Windows, DBGL says so before it
-  starts.
-- "Write-protect..." in the options of a Windows 95/98 protects it without a new
-  game, too. DBGL says before if Windows was not shut down properly.
-- "Reset the game" offers to take savegames out before, and makes a savegame
-  backup if that is on for the game.
-- After installing under Windows 95/98, DBGL asks which program is to start from
-  now on as soon as Windows has ended.
-- Windows 95/98: the shortcut on the desktop now starts programs for DOS in the
-  MS-DOS mode, without a question. DBGL sets up the mouse for it by itself (the
-  driver CuteMouse), also in a Windows that is there already. If the profile has
-  a CD, the MS-DOS mode gets a CD drive too (the driver XCDROM). The shortcut is
-  named after the profile. This can be turned off in the window
-  "Program to start...". If another program is chosen later, DBGL takes
-  its old shortcut off the desktop.
-- Windows 95/98: DBGL now recognizes a DOS program behind an entry of the Start
-  menu, too. Until now it started it like a Windows program.
-- Windows 95/98: DBGL starts a Windows program only when the start sound of
-  Windows is over (8 seconds). Before that, programs that start a DOS game
-  themselves stayed black.
-- CD images from the Mac (.toast and .cdr) can now be chosen wherever a CD
-  image is asked for, and are recognized by the import.
-- Shortcuts on the desktop now start every game by DBGL, with savegame backup
-  and play time. That takes a moment longer. The icon of DOSBox stays. Existing
-  shortcuts go on as before; create them again to get the new kind.
-- While a game started by a shortcut or Steam runs, DBGL can be opened and
-  another game be started. So far the database was locked that long.
-- "Manage log files" says in the new column "Type" what each file is. The
-  messages of starts by a shortcut or Steam are listed there now, too.
-- "Take pictures of all windows" (for error reports) now includes the help
-  texts, the wizard of the first start, the windows for Windows 3.x and 95/98
-  and some more.
-- Update with one click: DBGL can now check whether a new version was signed
-  by the maintainer. This takes effect once his public key is in the program.
+- DOS games in Windows 95/98: the shortcut on the desktop now starts them in
+  MS-DOS mode without a question and is named after the profile. DBGL sets up
+  the mouse for it by itself, and for profiles with a CD the CD drive too (the
+  drivers CuteMouse and XCDROM). Can be turned off in "Program to start...".
+- "Equipment of this Windows..." (Windows 95/98) shows version, drivers, 3dfx,
+  DirectX and free space, and tells what is missing.
+- "Linked profiles..." (Windows 3.x and 95/98) shows which games belong to which
+  Windows and whether they still fit it.
+- Windows 95/98: after installing, DBGL asks at once for the program to start.
+  DBGLSET copies the setup files of Windows to the hard disk, so that it does
+  not ask for its CD later. Games without a CD get an empty CD drive.
+  "Write-protect..." also works without a new game.
+- Disabling profiles: they disappear from all lists, nothing is deleted.
+  "Profiles > Disabled profiles..." shows them with date and remark and enables
+  them again.
+- Shortcuts on the desktop start every game by DBGL, with savegame backup and
+  play time. Existing ones go on working; create them again to get the new
+  kind.
+- While a game started by a shortcut or Steam is running, DBGL can be opened and
+  another game started.
+- Export also for games outside of "dosroot".
+- CD images from the Mac (.toast, .cdr) can be chosen everywhere.
+- All windows with lists remember their column widths. "Manage log files" shows
+  the type of each file.
+
+Changed
+- Context menu: "Start Windows 9x" ("Setup" before) and the new "Start Windows
+  3.x" open the Windows without the game.
+- DBGL starts Windows 95/98 programs only after the start sound of Windows
+  (about 8 seconds). Some stayed black otherwise.
+- If a Windows 95/98 game does not fit its Windows any more, DBGL says so before
+  the start.
+- "Reset the game" offers to get savegames out first.
 
 Fixed
-- Unlocking a Windows 95/98: the question names the games concerned by their
-  titles, also those of disabled profiles; the same when deleting one.
-- A write-protected Windows 95/98 could be started without a question with "Run
-  with", in the TV mode and by a shortcut.
-- Shortcuts, Steam and LaunchBox now always start Windows 95/98 profiles by
-  DBGL. Started directly the games had no exchange drive, start program and
-  savegame backup. Please create existing shortcuts again.
-- Windows 95/98 games: the question for the program to start, asked once, now
-  comes by every way to start, also a shortcut, Steam, the TV mode and "Run
-  with". Without it a game installed that way never started by itself.
-- Start by a shortcut or Steam: if it failed or there was something to ask,
-  often nothing happened at all. Now the message is shown.
-- A start given up with "No" counted as a start.
-- A second DBGL, or a shortcut while DBGL is open: instead of a technical error
-  it now says what to do. In new installations the communication port is on
-  under Linux and macOS, too.
-- "Get files out" stopped at the first damaged file.
-- A damaged exchange drive was taken for an empty one and replaced unasked.
-- Export with game files: DBGL tells if Windows 3.x/9x itself would go into
-  the package.
-- With a damaged hard disk image of Windows 95/98 DBGL could calculate forever
-  and stop responding.
-- Unlocking, write-protecting, resetting and the exchange drive warn if DOSBox
-  still runs.
-- "Reset the game" on an unlocked Windows 95/98 now write-protects that Windows
-  again first. Otherwise the game would soon not fit it again.
-- Tabs above the profile list: after a change to "With problems", "Without
-  pictures" or a filter of your own and back, the profile was no longer
-  chosen.
-- Import of a game pack with native commands: those of the first profile were
-  lost, those of the following ones arrived several times.
-- Export: native commands that had just been added or moved were in the wrong
-  place after the import (after instead of before DOSBox).
-- Import and export: notes with "]]>" in them were cut off.
-- Import with a mapper file: the configuration still named the file of the
-  foreign profile.
-- Undo after changing several profiles: the preview was empty for
-  configuration files in the old Windows encoding.
-- About 1,600 texts that were still English in 16 languages are translated,
-  among them deleting, export and import in Danish and Russian. Many long
-  explanations of DOSBox settings are still English there.
-- Help texts (guides, new features, changelog, keys) were dark on dark when the
-  system was dark and DBGL set to light (macOS).
-- Windows 95/98: DBGL took some programs for DOS for programs for Windows and
-  started them by itself in a window.
-- Windows 95/98 without the Scripting Host: some games did not start by
-  themselves, as DBGL read their short file names wrongly.
-- Linux: shortcuts did not find DOSBox if it was in the folder of DBGL, and
-  stayed invisible on some desktops.
+- Windows 95/98 games started by a shortcut, Steam, LaunchBox, the TV mode or
+  "Run with": the program to start, the exchange drive, the savegame backup or
+  the question about the write protection could be missing. Please create
+  existing shortcuts again.
+- Start by a shortcut or Steam: errors and questions were not shown. A start
+  cancelled with "No" was counted as a start.
+- Damaged hard disk files of Windows 95/98: DBGL could hang, stopped getting
+  files out, or replaced an exchange drive without a question.
+- DBGL took some DOS programs in Windows 95/98 for Windows programs.
+- Import and export: native commands got lost or arrived twice, notes could be
+  cut off, and the keyboard file (mapper) was assigned wrongly.
+- After changing the tab the profile was no longer selected.
+- macOS: help texts were dark on dark.
+- Linux: shortcuts did not find DOSBox or stayed invisible.
+- About 1,600 texts in 16 languages translated that were still in English.
 
 Internal
-- GitHub now also checks windows, export, import and undo, on Linux and
-  Windows. Packages for a release are only made if everything is green and the
-  version number fits.
-- New in the source: LICENSE and CONTRIBUTING.md.
+- GitHub also checks windows, export and import, on Linux and Windows. New in
+  the source: LICENSE and CONTRIBUTING.md.
 
 
 0.101 alpha 58 (2026-12-26)
