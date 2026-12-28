@@ -11871,6 +11871,61 @@ public class Dbgl0102Tests {
 			assertTrue(files.containsKey("DBGLDOS.BAT") && !files.containsKey("DBGLDOS.PIF"));
 			script = new String(files.get("DBGLRUN.VBS"), "windows-1252");
 			assertTrue(script, script.contains("CreateShortcut(d & \"\\DOSGAME.lnk\")") && script.contains("f.DeleteFile d & \"\\" + name + "\", True"));
+			// then a program for Windows, or none: what DBGL put onto the desktop goes; not when Windows is started for its settings
+			org.dbgl.util.Win9xStart.setNote(game, "msdosshortcut", "First title (MS-DOS)");
+			for (String next: new String[] {"C:\\MAKER\\GAME.LNK", "", null}) {
+				org.dbgl.util.Win9xStart.writeFloppy(game, next, "de", org.dbgl.util.Win9xStart.texts("de"));
+				floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
+				files.clear();
+				for (org.dbgl.util.FloppyImage.Entry e: floppy.files())
+					files.put(e.path(), floppy.read(e));
+				assertEquals(next != null, files.containsKey("DBGLRUN.VBS") && files.containsKey("DBGLRUN.BAT"));
+				if (next == null)
+					continue;
+				String gone = new String(files.get("DBGLRUN.VBS"), "windows-1252"), goneBat = new String(files.get("DBGLRUN.BAT"), "windows-1252");
+				assertEquals(gone, !next.isEmpty(), gone.contains(".Run "));
+				assertTrue(gone, gone.contains("f.DeleteFile d & \"\\First title (MS-DOS).pif\", True\r\n") && gone.contains("o = d & \"\\DOSGAME.lnk\"\r\n") && gone.indexOf(".Run ") < gone.indexOf("DeleteFile d &"));
+				assertTrue(goneBat, goneBat.contains("if exist \"%windir%\\Desktop\\First title (MS-DOS).pif\" del \"%windir%\\Desktop\\First title (MS-DOS).pif\"\r\n")
+						&& goneBat.contains("\\Desktop\\DOSGAME.bat\" del "));
+			}
+			// a shortcut (.lnk) of the Start menu to a program for DOS is one for DOS: here a file of the disk becomes one
+			byte[] linked = other.clone();
+			byte[] lnk = shortcutTo("C:\\MAKER\\SP2\\DOSGAME.EXE", "/x 1");
+			assertEquals(new org.dbgl.util.Win9x.Link("C:\\MAKER\\SP2\\DOSGAME.EXE", "/x 1"), org.dbgl.util.Win9x.link(lnk));
+			assertEquals("C:\\MAKER\\SP2\\DOSGAME.EXE", org.dbgl.util.Win9x.linkTarget(lnk));
+			byte[] pifOf = org.dbgl.util.PifFile.msdosMode("t", "C:\\GO.EXE", "/x 1");
+			assertEquals("/x 1\0", new String(pifOf, 0xA5, 5, StandardCharsets.US_ASCII));
+			assertEquals("/x 1\0", new String(pifOf, 0x1C5, 5, StandardCharsets.US_ASCII));
+			assertNull(org.dbgl.util.PifFile.msdosMode("t", "C:\\GO.EXE", "x".repeat(64)));
+			java.nio.ByteBuffer l = java.nio.ByteBuffer.wrap(linked).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+			int next = entry + 32; // the next file of its folder, or the free place there
+			while ((linked[next] == (byte)0xE5) || (linked[next + 11] == 0x0F))
+				next += 32;
+			int cluster = (l.getShort(entry + 26) & 0xFFFF), at = start + (1 * linked[partition + 13] * 512);
+			System.arraycopy(linked, entry, linked, next, 32);
+			System.arraycopy("GO      LNK".getBytes(StandardCharsets.US_ASCII), 0, linked, next, 11);
+			l.putShort(next + 26, (short)(cluster + 1)).putInt(next + 28, lnk.length); // (a cluster of that program lends its place)
+			System.arraycopy(lnk, 0, linked, at, lnk.length);
+			Files.write(game.toPath(), vhdOfBlocks(windows, linked, 4, base.getPath(), ".\\base.vhd"));
+			String menu = "C:\\MAKER\\SP2\\GO.LNK";
+			assertTrue(org.dbgl.util.Win9xStart.isDos(game, menu));
+			org.dbgl.util.Win9xStart.setDosMode(game, true, false);
+			org.dbgl.util.Win9xStart.writeFloppy(game, menu, "de", org.dbgl.util.Win9xStart.texts("de"));
+			floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
+			files.clear();
+			for (org.dbgl.util.FloppyImage.Entry e: floppy.files())
+				files.put(e.path(), floppy.read(e));
+			String inPif = new String(files.get("DBGLDOS.PIF"), StandardCharsets.ISO_8859_1);
+			assertTrue(inPif.startsWith("C:\\MAKER\\SP2\\DOSGAME.EXE\0", 0x24) && inPif.startsWith("/x 1\0", 0xA5));
+			org.dbgl.util.Win9xStart.setDosMode(game, false, false);
+			org.dbgl.util.Win9xStart.writeFloppy(game, menu, "de", org.dbgl.util.Win9xStart.texts("de"));
+			floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
+			files.clear();
+			for (org.dbgl.util.FloppyImage.Entry e: floppy.files())
+				files.put(e.path(), floppy.read(e));
+			script = new String(files.get("DBGLRUN.VBS"), "windows-1252");
+			assertTrue(script, script.contains("f.CopyFile \"" + menu + "\", d & \"\\\", False\r\n") && !script.contains(".Run "));
+			assertTrue(new String(files.get("DBGLDOS.BAT"), StandardCharsets.ISO_8859_1).contains("start " + menu));
 		} finally {
 			org.apache.commons.io.FileUtils.deleteQuietly(dir);
 		}
@@ -11916,5 +11971,17 @@ public class Dbgl0102Tests {
 			assertEquals(none, false, hasCd.invoke(null, List.of(org.dbgl.model.factory.MountFactory.create(none)), ""));
 		assertEquals(true, hasCd.invoke(null, List.of(), "echo on\nimgmount d x.iso -t iso"));
 		assertEquals(false, hasCd.invoke(null, List.of(), "imgmount d empty -t iso -ide 2m\nrem imgmount d x.iso -t iso"));
+	}
+
+	/** a shortcut as Windows 95/98 writes it: item list, link information with the path, folder and parameters */
+	private static byte[] shortcutTo(String target, String parameters) {
+		java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(512).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+		b.putInt(0, 0x4C).putInt(0x14, 0x01 | 0x02 | 0x10 | 0x20).position(0x4C);
+		b.putShort((short)4).putInt(0);
+		b.putInt(0x1C + target.length() + 1).putInt(0x1C).putInt(1).putInt(0).putInt(0x1C).putInt(0).putInt(0x1C + target.length());
+		b.put(target.getBytes(StandardCharsets.US_ASCII)).put((byte)0);
+		for (String s: new String[] {target.substring(0, target.lastIndexOf('\\')), parameters})
+			b.putShort((short)s.length()).put(s.getBytes(StandardCharsets.US_ASCII));
+		return Arrays.copyOf(b.array(), b.position());
 	}
 }

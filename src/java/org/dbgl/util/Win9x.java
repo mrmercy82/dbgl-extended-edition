@@ -210,6 +210,16 @@ public final class Win9x {
 	 * its relative path; null if it is no shortcut or names no path
 	 */
 	public static String linkTarget(byte[] d) {
+		Link link = link(d);
+		return link == null ? null: link.target();
+	}
+
+	/** what a shortcut starts, and with which parameters ("" for none) */
+	public record Link(String target, String parameters) {
+	}
+
+	/** alpha 59: {@link #linkTarget} with the parameters; null as there */
+	public static Link link(byte[] d) {
 		if ((d.length < 0x4C) || (u32(d, 0) != 0x4C))
 			return null;
 		long flags = u32(d, 0x14);
@@ -228,8 +238,8 @@ public final class Win9x {
 			pos += (int)size;
 		}
 		boolean unicode = (flags & 0x80) != 0;
-		String relative = null;
-		for (long bit: new long[] {0x04, 0x08}) { // the name (description), the relative path
+		String relative = null, parameters = "";
+		for (long bit: new long[] {0x04, 0x08, 0x10, 0x20}) { // the name (description), the relative path, the folder it works in, the parameters
 			if ((flags & bit) == 0)
 				continue;
 			if (pos + 2 > d.length)
@@ -242,11 +252,12 @@ public final class Win9x {
 			String s = new String(d, pos, bytes, unicode ? java.nio.charset.StandardCharsets.UTF_16LE: Charset.forName("windows-1252"));
 			if (bit == 0x08)
 				relative = s;
+			else if (bit == 0x20)
+				parameters = s.strip();
 			pos += bytes;
 		}
-		if (StringUtils.isNotBlank(path))
-			return path;
-		return StringUtils.isNotBlank(relative) ? relative: null;
+		path = StringUtils.defaultIfBlank(path, relative);
+		return StringUtils.isBlank(path) ? null: new Link(path, parameters);
 	}
 
 	private static long u32(byte[] d, int o) {

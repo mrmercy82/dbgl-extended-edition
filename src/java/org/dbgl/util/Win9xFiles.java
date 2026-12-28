@@ -278,7 +278,7 @@ public final class Win9xFiles {
 					found = null;
 					for (Iterator<FatLfnDirectoryEntry> it = at.iterator(); it.hasNext();) {
 						FatLfnDirectoryEntry e = it.next();
-						if (!e.isDeleted() && name(e).equalsIgnoreCase(parts[i])) {
+						if (!e.isDeleted() && (name(e).equalsIgnoreCase(parts[i]) || Win9x.shortName(e).equalsIgnoreCase(parts[i]))) { // (a shortcut may name the short one)
 							found = e;
 							break;
 						}

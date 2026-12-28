@@ -208,6 +208,25 @@ public final class Win9xStart {
 	 * @param link as noted for the game ("C:\\GAMES\\GO.EXE", or a shortcut)
 	 */
 	public static boolean isDos(File game, String link) {
+		return isDosProgram(game, program(game, link).target());
+	}
+
+	/**
+	 * alpha 59: what a shortcut (.lnk) starts, else the program itself. A game may put a .lnk to its program for DOS into the Start
+	 * menu: that was started by DBGL like one for Windows. (Not told: a program for Windows that itself starts one for DOS.)
+	 */
+	static Win9x.Link program(File game, String link) {
+		String l = StringUtils.defaultString(link);
+		if (l.toLowerCase(Locale.ROOT).endsWith(".lnk") && (l.length() > 3)) {
+			byte[] d = Win9xFiles.head(game, l.substring(3), 65536);
+			Win9x.Link target = d == null ? null: Win9x.link(d);
+			if (target != null)
+				return target;
+		}
+		return new Win9x.Link(l, "");
+	}
+
+	private static boolean isDosProgram(File game, String link) {
 		String lower = StringUtils.defaultString(link).toLowerCase(Locale.ROOT);
 		if (lower.endsWith(".pif") || lower.endsWith(".com") || lower.endsWith(".bat"))
 			return true;
@@ -434,6 +453,8 @@ public final class Win9xStart {
 			"Set s = CreateObject(\"WScript.Shell\")", "Set f = CreateObject(\"Scripting.FileSystemObject\")", "d = s.SpecialFolders(\"Desktop\")", "On Error Resume Next"));
 		if (lower.endsWith(".pif"))
 			lines.add("f.CopyFile " + vbs(link) + ", d & \"\\\", True");
+		else if (lower.endsWith(".lnk")) // (not over one the game put there itself)
+			lines.add("f.CopyFile " + vbs(link) + ", d & \"\\\", False");
 		else {
 			String folder = link.substring(0, link.lastIndexOf('\\'));
 			lines.addAll(List.of("Set l = s.CreateShortcut(d & " + vbs("\\" + name + ".lnk") + ")", "l.TargetPath = s.ExpandEnvironmentStrings(\"%WINDIR%\") & \"\\COMMAND\\START.EXE\"",
@@ -483,7 +504,43 @@ public final class Win9xStart {
 
 	/** in the notes of a game: the name DBGL gave that shortcut last, to take it away when the profile gets another title */
 	private static final String DOS_NAME = "msdosshortcut";
+	/** the same for the shortcut (or batch file) without the MS-DOS mode, without its ending */
+	private static final String DESK_NAME = "dosshortcut";
 	private static final int NAME_MAX = 60;
+
+	/**
+	 * alpha 59: what DBGL put onto the desktop for a program for DOS goes, once another one is to be started, or none.
+	 *
+	 * @param pif  the name of that for the MS-DOS mode, null for none
+	 * @param desk that of the other, null for none; it goes only if it is that of DBGL (it starts START.EXE)
+	 */
+	static String cleanScript(String pif, String desk) {
+		if ((pif == null) && (desk == null))
+			return "";
+		List<String> lines = new ArrayList<>(List.of("On Error Resume Next", "Set s = CreateObject(\"WScript.Shell\")", "Set f = CreateObject(\"Scripting.FileSystemObject\")", "d = s.SpecialFolders(\"Desktop\")"));
+		if (pif != null)
+			lines.add("f.DeleteFile d & " + vbs("\\" + pif + ".pif") + ", True");
+		if (desk != null)
+			lines.addAll(List.of("t = \"\"", "o = d & " + vbs("\\" + desk + ".lnk"), "If f.FileExists(o) Then", "t = UCase(s.CreateShortcut(o).TargetPath)", "End If",
+				"If Right(t, 10) = \"\\START.EXE\" Then", "f.DeleteFile o, True", "End If"));
+		lines.add("");
+		return String.join("\r\n", lines);
+	}
+
+	static String cleanBatch(String pif, String desk) {
+		StringBuilder lines = new StringBuilder();
+		for (String desktop: DESKTOPS)
+			for (String name: new String[] {pif == null ? null: pif + ".pif", desk == null ? null: desk + ".bat"})
+				if (name != null)
+					lines.append("if exist \"%windir%\\").append(desktop).append('\\').append(name).append("\" del \"%windir%\\").append(desktop).append('\\').append(name).append("\"\r\n");
+		return lines.toString();
+	}
+
+	/** a name noted, null if there is none, or none the Windows can show */
+	private static String noted(File game, String key, String language) {
+		String name = note(game, key);
+		return StringUtils.isNotBlank(name) && shown(name, language) ? name: null;
+	}
 
 	/**
 	 * Its name on the desktop: the title of the profile, else that of the program; not that of a shortcut the game may have put
@@ -514,7 +571,14 @@ public final class Win9xStart {
 	}
 
 	/** null if there can be none: then the shortcut as before */
-	static byte[] dosModePif(File game, String title, String link, String shortPath) {
+	static byte[] dosModePif(File game, String title, String link) {
+		Win9x.Link program = program(game, link);
+		if (!program.target().equals(link) && !program.target().toLowerCase(Locale.ROOT).endsWith(".pif"))
+			return PifFile.msdosMode(title, shortPath(game, program.target()), program.parameters());
+		return dosModePif(game, title, program.target(), shortPath(game, program.target()));
+	}
+
+	private static byte[] dosModePif(File game, String title, String link, String shortPath) {
 		return link.toLowerCase(Locale.ROOT).endsWith(".pif") ? PifFile.withMsdosMode((link.length() > 3) ? Win9xFiles.head(game, link.substring(3), 65536): null): PifFile.msdosMode(title, shortPath);
 	}
 
@@ -572,7 +636,7 @@ public final class Win9xStart {
 		String q = quote ? "\"": "";
 		List<String> lines = new ArrayList<>(List.of("@echo off"));
 		int slash = path.lastIndexOf('\\');
-		if (!lower.endsWith(".pif") && (slash > 1)) {
+		if (!lower.endsWith(".pif") && !lower.endsWith(".lnk") && (slash > 1)) {
 			String folder = path.substring(0, slash);
 			lines.addAll(List.of(folder.substring(0, 2), "cd " + q + (folder.length() == 2 ? "\\": folder.substring(2)) + q, q + path.substring(slash + 1) + q));
 		} else
@@ -677,20 +741,30 @@ public final class Win9xStart {
 		Map<String, byte[]> files = new LinkedHashMap<>();
 		files.put(SET_BAT, setupBatch(said, told, copying).getBytes(oem));
 		files.put(SET, setupScript(shutdown, done, copying).getBytes(cs));
+		String oldPif = noted(game, DOS_NAME, language), oldDesk = noted(game, DESK_NAME, language);
+		if ("".equals(link) && ((oldPif != null) || (oldDesk != null))) { // "none" chosen (null: Windows alone, for its settings)
+			files.put(RUN, ("' DBGL: takes the shortcut to the program for DOS chosen before off the desktop.\r\n" + String.join("\r\n", ONCE) + "\r\n" + cleanScript(oldPif, oldDesk)).getBytes(cs));
+			String batch = "@echo off\r\n" + cleanBatch(oldPif, oldDesk);
+			files.put(RUN_BAT, batch.getBytes(oem.newEncoder().canEncode(batch) ? oem: StandardCharsets.ISO_8859_1));
+		}
 		if (StringUtils.isNotBlank(link)) {
 			boolean dos = isDos(game, link);
 			String shortPath = shortPath(game, link);
-			byte[] pif = dos && isDosMode(game, cd) ? dosModePif(game, dosModeName(title, link, language), link, shortPath): null;
+			byte[] pif = dos && isDosMode(game, cd) ? dosModePif(game, dosModeName(title, link, language), link): null;
 			String name = dosModeName(title, link, language);
 			java.util.Set<String> names = dosModeNames(game, title, link, language);
-			files.put(RUN, (pif != null ? dosModeScript(link, name, names): dos ? deskScript(link, names): runScript(link)).getBytes(cs));
-			String batch = pif != null ? dosModeBatch(link, name, names): dos ? deskBatch(link, names): runBatch(link, shortPath);
+			// what is left there of another program chosen before
+			String pifGone = dos ? null: oldPif, deskGone = dos && (pif == null) && deskName(link).equalsIgnoreCase(oldDesk) ? null: oldDesk;
+			files.put(RUN, ((pif != null ? dosModeScript(link, name, names): dos ? deskScript(link, names): runScript(link)) + cleanScript(pifGone, deskGone)).getBytes(cs));
+			String batch = (pif != null ? dosModeBatch(link, name, names): dos ? deskBatch(link, names): runBatch(link, shortPath)) + cleanBatch(pifGone, deskGone);
 			files.put(RUN_BAT, batch.getBytes(oem.newEncoder().canEncode(batch) ? oem: StandardCharsets.ISO_8859_1));
 			if (pif != null) {
 				files.put(DOS_PIF, pif);
 				if (!name.equals(note(game, DOS_NAME)))
 					setNote(game, DOS_NAME, name);
 			} else if (dos) {
+				if (!deskName(link).equals(note(game, DESK_NAME)))
+					setNote(game, DESK_NAME, deskName(link));
 				String own = dosBatch(link, shortPath);
 				files.put(DOS_BAT, own.getBytes(oem.newEncoder().canEncode(own) ? oem: StandardCharsets.ISO_8859_1));
 			}

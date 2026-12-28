@@ -30,7 +30,7 @@ import java.nio.charset.StandardCharsets;
  */
 public final class PifFile {
 
-	private static final int PATH = 0x24, PATH_MAX = 62, FOLDER = 0x65, FOLDER_MAX = 63, FIRST_HEADING = 0x171, HEADING = 0x16, SIZE = 0x3C7;
+	private static final int PATH = 0x24, PATH_MAX = 62, FOLDER = 0x65, FOLDER_MAX = 63, PARAMETERS = 0xA5, PARAMETERS_386 = 0x28, PARAMETERS_MAX = 63, FIRST_HEADING = 0x171, HEADING = 0x16, SIZE = 0x3C7;
 	private static final int HEAD_386 = 0x187, DATA_386 = 0x19D, LENGTH_386 = 0x68, HEAD_VMM = 0x205, DATA_VMM = 0x21B, LENGTH_VMM = 0x1AC;
 	private static final int FLAGS = 0x10, DEFAULTS = 0x00021002, MSDOS_MODE = 0x00800000, NO_WARNING = 0x10000000;
 	private static final String NAME_386 = "WINDOWS 386 3.0";
@@ -43,6 +43,13 @@ public final class PifFile {
 	 * @return null if that path is none such a file can hold
 	 */
 	public static byte[] msdosMode(String title, String program) {
+		return msdosMode(title, program, "");
+	}
+
+	/** @param parameters for the program; null comes back too if they are too long or have letters such a file cannot be trusted with */
+	public static byte[] msdosMode(String title, String program, String parameters) {
+		if (!parameters.matches("[\\x20-\\x7E]{0," + PARAMETERS_MAX + "}"))
+			return null;
 		int slash = program == null ? -1: program.lastIndexOf('\\');
 		if ((slash < 2) || (program.length() > PATH_MAX) || !program.matches("[\\x21-\\x7E]+"))
 			return null;
@@ -53,11 +60,13 @@ public final class PifFile {
 		put(b, PATH, program);
 		String folder = program.substring(0, slash == 2 ? 3: slash);
 		put(b, FOLDER, folder.substring(0, Math.min(FOLDER_MAX, folder.length())));
+		put(b, PARAMETERS, parameters);
 		b.put(0xE6, (byte)1).put(0xE8, (byte)0xFF).put(0xE9, (byte)25).put(0xEA, (byte)80).put(0xED, (byte)7);
 		heading(b, FIRST_HEADING, "MICROSOFT PIFEX", HEAD_386, 0, FIRST_HEADING);
 		heading(b, HEAD_386, NAME_386, HEAD_VMM, DATA_386, LENGTH_386);
 		b.putShort(DATA_386, (short)640).putShort(DATA_386 + 4, (short)100).putShort(DATA_386 + 6, (short)50).putShort(DATA_386 + 8, (short)-1).putShort(DATA_386 + 12, (short)-1);
 		b.putInt(DATA_386 + FLAGS, DEFAULTS | MSDOS_MODE | NO_WARNING).putShort(DATA_386 + 0x14, (short)0x1F);
+		put(b, DATA_386 + PARAMETERS_386, parameters);
 		heading(b, HEAD_VMM, "WINDOWS VMM 4.0", 0xFFFF, DATA_VMM, LENGTH_VMM);
 		put(b, DATA_VMM + 0x58, "PIFMGR.DLL");
 		for (int[] v: new int[][] {{0xAA, 2}, {0xB6, 50}, {0xB8, 1}, {0xC4, 1}, {0xC8, 5}, {0xCA, 25}, {0xCC, 3}, {0xCE, 200}, {0xD0, 1000}, {0xD2, 2}, {0xD4, 10}, {0xD6, 1}, {0xDE, 28}, {0x12C, 3}, {0x13C, 22}, {0x1AA, 1}})
