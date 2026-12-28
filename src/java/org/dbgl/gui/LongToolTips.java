@@ -134,12 +134,23 @@ public final class LongToolTips {
 		layout.marginWidth = 4;
 		layout.marginHeight = 3;
 		tip_.setLayout(layout);
-		Label label = new Label(tip_, SWT.WRAP);
-		label.setForeground(display.getSystemColor(SWT.COLOR_INFO_FOREGROUND));
-		label.setBackground(display.getSystemColor(SWT.COLOR_INFO_BACKGROUND));
-		label.setText(text.replace("&", "&&"));
+		org.eclipse.swt.custom.StyledText formatted = null;
+		SettingTip setting = SettingTips.of(control);
+		if ((setting != null) && text.equals(setting.plain())) { // alpha 60: a setting of DOSBox, with some formatting
+			formatted = SettingTips.show(tip_, setting);
+		} else {
+			Label label = new Label(tip_, SWT.WRAP);
+			label.setForeground(display.getSystemColor(SWT.COLOR_INFO_FOREGROUND));
+			label.setBackground(display.getSystemColor(SWT.COLOR_INFO_BACKGROUND));
+			label.setText(text.replace("&", "&&"));
+		}
 		Point natural = tip_.computeSize(SWT.DEFAULT, SWT.DEFAULT);
 		Point size = natural.x > MAX_WIDTH ? tip_.computeSize(MAX_WIDTH, SWT.DEFAULT): natural;
+		if (formatted != null) {
+			int border = size.x - tip_.computeTrim(0, 0, size.x, size.y).width; // of the window, 0 or less
+			int inside = size.x + border - (2 * layout.marginWidth);
+			size = new Point(size.x, SettingTips.height(formatted, inside) + (2 * layout.marginHeight) - border);
+		}
 		Point pt = control.toDisplay(e.x, e.y + 20);
 		Monitor monitor = control.getMonitor();
 		Rectangle area = monitor == null ? display.getClientArea(): monitor.getClientArea();

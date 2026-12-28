@@ -4,6 +4,18 @@ DBGL Extended Edition - Changes since 0.100 beta 17
 Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source code.
 
 
+0.101 alpha 60 (in progress)
+----------------------------
+
+New
+- Tooltips of the DOSBox settings start with the name the setting has in the
+  configuration of DOSBox, with its section and, in other languages, the
+  English name, e.g. "vmemsize [video] Video memory in MB". Possible values
+  are shown in bold and indented below. So far only the label had the name and
+  only the field the explanation; now both show both. The search in the editor
+  finds settings by their explanation and their English name this way, too.
+
+
 0.101 alpha 59 (2026-12-28)
 ---------------------------
 

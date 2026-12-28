@@ -12008,6 +12008,40 @@ public class Dbgl0102Tests {
 		assertEquals(false, hasCd.invoke(null, List.of(), "imgmount d empty -t iso -ide 2m\nrem imgmount d x.iso -t iso"));
 	}
 
+	/** alpha 60: the tooltip of a DOSBox setting: its name first, the values in it recognised, wrapped lines put together */
+	@Test
+	public void testSettingTip() {
+		org.dbgl.gui.SettingTip tip = new org.dbgl.gui.SettingTip("cpu", "core", "Core type", "What it does.", "Default: auto");
+		assertEquals("core   [cpu]   Core type\n\nWhat it does.\n\nDefault: auto", tip.plain());
+		assertEquals("core   [cpu]", new org.dbgl.gui.SettingTip("cpu", "core", null, "", null).plain());
+		assertEquals("Video memory", org.dbgl.gui.SettingTip.english("&Video memory:", "Grafikspeicher", "vmemsize"));
+		assertNull(org.dbgl.gui.SettingTip.english("Cycles", "Cycles", "cpu_cycles"));
+		assertNull(org.dbgl.gui.SettingTip.english("Core", "Kern", "core"));
+		assertNull(org.dbgl.gui.SettingTip.english("Wait on error", "Bei Fehler warten", "waitonerror"));
+
+		// what is shown bold: the value; nothing when in doubt
+		for (String[] v: new String[][] {{"auto: the best", "auto"}, {"'auto': the best", "'auto'"}, {"sb1, sb2: old", "sb1, sb2"}, {"-1: auto", "-1"}, {"<Wert>: eine Zahl", "<Wert>"},
+				{"Coarse = 1, etwas gröber", "Coarse = 1"}, {"pse36=PSE with 36 bits", "pse36"}, {"none = don't", "none"}, {"std33.3   33.333MHz", "std33.3"},
+				{"Hinweis: Neustart", ""}, {"Zum Beispiel: x", ""}, {"RAM in Megabyte.", ""}, {"for joystick 2", ""}, {"WP=WordPerfect", ""}})
+			assertEquals(v[0], v[1], org.dbgl.gui.SettingTip.lines(v[0]).get(0).text().substring(0, org.dbgl.gui.SettingTip.lines(v[0]).get(0).bold()));
+
+		assertEquals(List.of("One sentence that goes on in the next line.", "auto: a value, too", "off: none", "Possible values: auto, off."),
+			org.dbgl.gui.SettingTip.lines("One sentence that goes on\nin the next line.\n  auto:  a value,\n         too\n  off:   none\nPossible values: auto, off.").stream()
+				.map(org.dbgl.gui.SettingTip.Line::text).toList());
+		// a word before a colon that only ends the sentence of the line above it
+		assertEquals(0, org.dbgl.gui.SettingTip.lines("The backend to use ('opengl' by default). Possible\nvalues:\nauto: x").get(0).bold());
+		// no text gets lost, in no language
+		for (String language: List.of("de", "fr", "ru", "zh", "ar")) {
+			java.util.ResourceBundle b = java.util.ResourceBundle.getBundle("i18n.MessagesBundle", java.util.Locale.of(language));
+			for (String key: b.keySet())
+				if (key.startsWith("dialog.template") && key.endsWith(".tooltip")) {
+					String text = b.getString(key);
+					assertEquals(language + ' ' + key, text.replaceAll("\\s+", ""),
+						org.dbgl.gui.SettingTip.lines(text).stream().map(org.dbgl.gui.SettingTip.Line::text).collect(java.util.stream.Collectors.joining()).replaceAll("\\s+", ""));
+				}
+		}
+	}
+
 	/** a shortcut as Windows 95/98 writes it: item list, link information with the path, folder and parameters */
 	private static byte[] shortcutTo(String target, String parameters) {
 		java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(512).order(java.nio.ByteOrder.LITTLE_ENDIAN);

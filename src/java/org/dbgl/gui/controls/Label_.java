@@ -36,8 +36,11 @@ public class Label_ {
 		return new Builder(composite);
 	}
 
+	/** the key of the text of a label (alpha 60: for its English name in a tooltip) */
+	public static final String TEXT_KEY = "dbgl.textkey";
+
 	public static class Builder extends ControlBuilder<Builder> {
-		private String labelText_;
+		private String labelText_, key_;
 		private boolean large_;
 
 		Builder(Composite composite) {
@@ -61,6 +64,7 @@ public class Label_ {
 		}
 
 		public Builder key(String key) {
+			key_ = key;
 			return txt(TextService.getInstance().get(key));
 		}
 
@@ -81,6 +85,8 @@ public class Label_ {
 			label.setLayoutData(layoutData());
 			if (labelText_ != null)
 				label.setText(labelText_);
+			if (key_ != null)
+				label.setData(TEXT_KEY, key_);
 			if (large_) {
 				FontData[] fontData = label.getFont().getFontData();
 				int height = fontData[0].getHeight();

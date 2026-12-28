@@ -400,6 +400,19 @@ public final class WindowTests {
 		for (Profile p: three)
 			new ProfileRepository().remove(p, false, false, false);
 
+		System.out.println("the tooltips of the DOSBox settings");
+		window("template", parent, () -> new org.dbgl.gui.dialog.EditTemplateDialog(parent, null).open(), shell -> {
+			List<Control> controls = new ArrayList<>();
+			all(shell, controls);
+			for (boolean label: new boolean[] {true, false}) {
+				Control c = controls.stream().filter(k -> (k instanceof Label) == label).filter(k -> (org.dbgl.gui.SettingTips.of(k) != null) && "memsize".equals(org.dbgl.gui.SettingTips.of(k).item()))
+					.findFirst().orElse(null);
+				String tip = c == null ? "": String.valueOf(org.dbgl.gui.LongToolTips.textOf(c));
+				check("the " + (label ? "label": "field") + " of memsize says so, with its explanation: " + tip.lines().findFirst().orElse(""),
+					tip.startsWith("memsize   [dosbox]") && tip.contains(text("dialog.template.memorysize.tooltip")));
+			}
+		});
+
 		System.out.println("3 set up Windows 95/98");
 		File cd = new File(here.getParentFile(), "cd"), setup = new File(cd, "WIN98");
 		Files.createDirectories(setup.toPath());

@@ -36,6 +36,8 @@ import java.util.stream.IntStream;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
+import org.dbgl.gui.SettingTip;
+import org.dbgl.gui.SettingTips;
 import org.dbgl.gui.interfaces.DaControlConvertor;
 import org.dbgl.model.NativeCommand;
 import org.dbgl.model.aggregate.Profile;
@@ -392,15 +394,15 @@ public class Chain {
 		if (hasChangedValue()) {
 			Color color = DarkTheme.darkWindows(Display.getDefault()) ? DarkTheme.changedForeground: Display.getDefault().getSystemColor(SWT.COLOR_RED);
 			getLabel().setForeground(color);
-			getLabel().setToolTipText(TextService.getInstance().get("dialog.multiprofile.title.alteredvalue"));
+			setLabelToolTip("dialog.multiprofile.title.alteredvalue");
 		} else if (conflictingValues_) {
 			Color color = DarkTheme.darkWindows(Display.getDefault()) ? DarkTheme.conflictingForeground: Display.getDefault().getSystemColor(SWT.COLOR_DARK_RED);
 			getLabel().setForeground(color);
-			getLabel().setToolTipText(TextService.getInstance().get("dialog.multiprofile.title.conflictingvalues"));
+			setLabelToolTip("dialog.multiprofile.title.conflictingvalues");
 		} else {
 			Color color = DarkTheme.forced() ? DarkTheme.defaultForeground: Display.getDefault().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND);
 			getLabel().setForeground(color);
-			getLabel().setToolTipText(TextService.getInstance().get("dialog.multiprofile.title.unalteredvalue"));
+			setLabelToolTip("dialog.multiprofile.title.unalteredvalue");
 		}
 	}
 
@@ -479,14 +481,7 @@ public class Chain {
 			boolean dosboxHasConfSetting = conf.hasValue(confSection(conf), confItem(conf));
 			builder_.controls_.forEach(x -> x.setEnabled(dosboxHasConfSetting));
 			builder_.labels_.get(0).setEnabled(dosboxHasConfSetting);
-			builder_.labels_.get(0).setToolTipText("[" + confSection(conf) +"]  " + confItem(conf));
-			if (builder_.dosboxHelp_) {
-				String help = configurable.getDosboxVersion().getConfValueOptions().getHelp(confSection(conf), confItem(conf));
-				String tooltip = (StringUtils.isNotBlank(help) ? help.strip() + "\n\n": "") + "[" + confSection(conf) + "]  " + confItem(conf);
-				builder_.labels_.forEach(x -> x.setToolTipText(tooltip));
-				builder_.controls_.forEach(x -> x.setToolTipText(tooltip));
-				builder_.buttons_.forEach(x -> x.setToolTipText(tooltip));
-			}
+			setToolTips(configurable, conf);
 
 			// settings the selected DOSBox doesn't have are hidden instead of only disabled, unless the user prefers otherwise
 			boolean visible = dosboxHasConfSetting || !SettingsService.getInstance().getBooleanValue("gui", "hideunsupportedsettings");
@@ -510,6 +505,42 @@ public class Chain {
 				}
 			}
 		}
+	}
+
+	/**
+	 * alpha 60: the tooltip of the label and of each control starts with the name the setting has in the configuration of DOSBox;
+	 * so far only the label had it, and no explanation
+	 */
+	private void setToolTips(TemplateProfileBase configurable, Configuration conf) {
+		String section = confSection(conf), item = confItem(conf);
+		if (StringUtils.isBlank(item))
+			return;
+		boolean newName = (builder_.newItemLabelKey_ != null) && !item.equals(builder_.item_);
+		String english = SettingTips.english(getLabel(), newName ? builder_.newItemLabelKey_: null, item);
+		if (builder_.dosboxHelp_) {
+			SettingTip tip = new SettingTip(section, item, english, configurable.getDosboxVersion().getConfValueOptions().getHelp(section, item), null);
+			builder_.labels_.forEach(x -> SettingTips.set(x, tip));
+			builder_.controls_.forEach(x -> SettingTips.set(x, tip));
+			builder_.buttons_.forEach(x -> SettingTips.set(x, tip));
+			return;
+		}
+		String first = null;
+		for (Control c: builder_.controls_) {
+			String own = SettingTips.ownText(c);
+			if (StringUtils.isBlank(first))
+				first = own;
+			SettingTips.set(c, new SettingTip(section, item, english, own, null));
+		}
+		SettingTips.set(getLabel(), new SettingTip(section, item, english, first, null));
+	}
+
+	/** several profiles at once: what the colour of the label says, below the name of the setting */
+	private void setLabelToolTip(String key) {
+		String text = TextService.getInstance().get(key);
+		if (SettingTips.of(getLabel()) instanceof SettingTip t)
+			SettingTips.set(getLabel(), new SettingTip(t.section(), t.item(), t.english(), text, null));
+		else
+			getLabel().setToolTipText(text);
 	}
 
 	public void setControlByConfigurable(TemplateProfileBase configurable, Configuration combinedConf) {

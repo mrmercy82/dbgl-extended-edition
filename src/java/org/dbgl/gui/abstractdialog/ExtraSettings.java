@@ -301,11 +301,11 @@ public final class ExtraSettings {
 			String defaultValue = dosboxConf.getValue(section, item);
 			String help = documented.getHelp(section, item);
 			boolean conflicting = isMultiEdit() && conflicting_.test(section.toLowerCase() + '/' + item.toLowerCase());
-			String tooltip = (conflicting ? conflictingText + "\n\n": "") + (help != null ? help + "\n\n": "") + "[" + section + "] " + item + "\n" + defaultText + ": "
-					+ (StringUtils.isEmpty(defaultValue) ? "-": defaultValue);
+			org.dbgl.gui.SettingTip tooltip = new org.dbgl.gui.SettingTip(section, item, null, (conflicting ? conflictingText + "\n\n": "") + StringUtils.defaultString(help),
+					defaultText + ": " + (StringUtils.isEmpty(defaultValue) ? "-": defaultValue));
 			Label label = new Label(group, SWT.NONE);
 			label.setText(item.replace("&", "&&"));
-			label.setToolTipText(tooltip);
+			org.dbgl.gui.SettingTips.set(label, tooltip);
 			label.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false));
 			ConfValueOptions.Options options = documented.get(section, item);
 			List<String> booleans = booleanValues(defaultValue);
@@ -323,7 +323,7 @@ public final class ExtraSettings {
 				txt.setMessage(conflicting ? conflictingText: defaultText + ": " + StringUtils.defaultString(defaultValue));
 				control = txt;
 			}
-			control.setToolTipText(tooltip);
+			org.dbgl.gui.SettingTips.set(control, tooltip);
 			GridData gd = new GridData(SWT.FILL, SWT.CENTER, false, false);
 			gd.widthHint = 200;
 			control.setLayoutData(gd);
@@ -334,7 +334,7 @@ public final class ExtraSettings {
 			Label description = new Label(group, SWT.WRAP);
 			String summary = SettingPlacement.summary(help, 120);
 			description.setText(((conflicting ? "(" + conflictingText + ") ": "") + summary).replace("&", "&&"));
-			description.setToolTipText(tooltip);
+			org.dbgl.gui.SettingTips.set(description, tooltip);
 			description.setForeground(org.dbgl.gui.controls.DarkTheme.hintColor(dialog_.display_)); // alpha 54: readable in dark mode
 			GridData dd = new GridData(SWT.FILL, SWT.CENTER, true, false);
 			dd.widthHint = 200; // wraps within the width of the page instead of widening it
