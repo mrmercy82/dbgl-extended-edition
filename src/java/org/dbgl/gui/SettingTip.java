@@ -55,9 +55,14 @@ public record SettingTip(String section, String item, String english, String bod
 	private static final Pattern LABEL = Pattern.compile("\\p{Lu}[^:.,]{1,24}: ");
 	private static final int WRAPPED_FROM = 60;
 
+	/** a tooltip of anything else in DBGL laid out the same way: what it is about, and the explanation */
+	public static SettingTip titled(String title, String body) {
+		return new SettingTip(null, clean(title.replaceAll("(?:\\.\\.\\.|\u2026)$", "")), null, body, null);
+	}
+
 	/** the first line without the English name: what somebody would look for in the configuration */
 	public String name() {
-		return item + "   [" + section + "]";
+		return section == null ? item: item + "   [" + section + "]";
 	}
 
 	public String heading() {

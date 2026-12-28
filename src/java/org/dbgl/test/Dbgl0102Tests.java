@@ -1536,6 +1536,34 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** alpha 60: the help: the same topics in both languages, each with a title and parts, nothing lost, no line too long */
+	@Test
+	public void testHelpTopics() throws Exception {
+		List<String> ids = null;
+		for (String language: new String[] {"de", "en"}) {
+			String text;
+			try (java.io.InputStream in = getClass().getClassLoader().getResourceAsStream("doc/help_" + language + ".txt")) {
+				text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+			}
+			for (String line: text.split("\\R"))
+				assertTrue(line, line.length() <= 80);
+			List<org.dbgl.gui.dialog.HelpDialog.Topic> topics = org.dbgl.gui.dialog.HelpDialog.topics(text);
+			assertEquals(text.lines().filter(l -> l.startsWith("[")).count(), topics.size());
+			for (org.dbgl.gui.dialog.HelpDialog.Topic t: topics) {
+				List<org.dbgl.gui.dialog.DocumentDialog.Block> blocks = org.dbgl.gui.dialog.DocumentDialog.blocks(t.text());
+				assertEquals(t.id(), org.dbgl.gui.dialog.DocumentDialog.Kind.TITLE, blocks.get(0).kind());
+				assertEquals(t.title(), blocks.get(0).text());
+				assertTrue(t.id(), blocks.stream().filter(b -> b.kind() == org.dbgl.gui.dialog.DocumentDialog.Kind.SECTION).count() >= 2);
+				assertEquals(t.text().replaceAll("(?m)^\\s*[-=]{3,}\\s*$", "").replaceAll("(?m)^\\s*[-*] ", "").replaceAll("\\s+", " ").trim(),
+					blocks.stream().map(org.dbgl.gui.dialog.DocumentDialog.Block::text).collect(java.util.stream.Collectors.joining(" ")));
+			}
+			List<String> here = topics.stream().map(org.dbgl.gui.dialog.HelpDialog.Topic::id).toList();
+			assertEquals(ids == null ? here: ids, here);
+			ids = here;
+		}
+		assertEquals(List.of("databasecleanup", "launchbox", "win3drivers"), ids);
+	}
+
 	/** alpha 48: the text of a release (Markdown) as plain text in the changelog window, problems with GitHub in words */
 	@Test
 	public void testEditionReleaseNotesAndProblems() throws Exception {

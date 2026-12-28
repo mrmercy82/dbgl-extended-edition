@@ -133,7 +133,7 @@ def texts(tree):
         for n, l in enumerate(lines[:heads[1] if len(heads) > 1 else len(lines)], 1):
             if n > 8 and len(l) > 80:
                 bad.append('%s line %d longer than 80' % (f, n))
-    for f in glob.glob(tree + '/src/resources/doc/*guide_*.txt'):
+    for f in glob.glob(tree + '/src/resources/doc/*guide_*.txt') + glob.glob(tree + '/src/resources/doc/help_*.txt'):
         if re.search(rb'(?<!\r)\n', open(f, 'rb').read()):
             bad.append('not CRLF: ' + os.path.relpath(f, tree))
     sources = 0

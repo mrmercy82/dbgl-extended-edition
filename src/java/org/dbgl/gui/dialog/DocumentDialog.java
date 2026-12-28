@@ -60,6 +60,14 @@ public class DocumentDialog extends SizeControlledButtonDialog<Object> {
 		windowImage_ = image;
 	}
 
+	/** alpha 60: for a window that shows such texts in a part of it ({@link #createDocument}) */
+	protected DocumentDialog(Shell parent, int style, String dialogName, String title, String image) {
+		super(parent, style, dialogName);
+		title_ = title;
+		content_ = "";
+		windowImage_ = image;
+	}
+
 	@Override
 	protected String getDialogTitle() {
 		return title_;
@@ -166,7 +174,14 @@ public class DocumentDialog extends SizeControlledButtonDialog<Object> {
 	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(1, false));
-		ScrolledComposite scroll = new ScrolledComposite(contents_, SWT.V_SCROLL | SWT.BORDER);
+		createDocument(contents_, content_);
+		createOkButton(closeShellAdapter);
+		okCancelButtons_.setLayoutData(new GridData(SWT.END, SWT.FILL, true, false));
+	}
+
+	/** the text laid out, in a part of the window that scrolls */
+	protected void createDocument(Composite parent, String content) {
+		ScrolledComposite scroll = new ScrolledComposite(parent, SWT.V_SCROLL | SWT.BORDER);
 		scroll.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
 		scroll.setExpandHorizontal(true);
 		scroll.setExpandVertical(true);
@@ -193,13 +208,13 @@ public class DocumentDialog extends SizeControlledButtonDialog<Object> {
 			d.setHeight(d.getHeight() + 4);
 		}
 		Font bold = new Font(shell_.getDisplay(), boldData), head = new Font(shell_.getDisplay(), headData), titleFont = new Font(shell_.getDisplay(), titleData);
-		shell_.addDisposeListener(e -> {
+		scroll.addDisposeListener(e -> {
 			bold.dispose();
 			head.dispose();
 			titleFont.dispose();
 		});
 		// alpha 52: a long changelog: the newest versions first, the older ones on request (each entry is a control of its own)
-		List<Block> all = blocks(content_);
+		List<Block> all = blocks(content);
 		List<Block> newest = firstSections(all, SECTIONS_AT_FIRST);
 		java.util.function.Consumer<List<Block>> render = list -> {
 			boolean first = page.getChildren().length == 0;
@@ -279,7 +294,5 @@ public class DocumentDialog extends SizeControlledButtonDialog<Object> {
 			scroll.setMinSize(page.computeSize(width, SWT.DEFAULT));
 		});
 		scroll.getVerticalBar().setIncrement(24);
-		createOkButton(closeShellAdapter);
-		okCancelButtons_.setLayoutData(new GridData(SWT.END, SWT.FILL, true, false));
 	}
 }

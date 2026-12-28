@@ -14,6 +14,12 @@ Neu
   eingerückt darunter. Bisher zeigte nur die Beschriftung den Namen, das Feld
   nur die Erklärung; jetzt zeigen beide beides. Auch die Suche im Editor findet
   Einstellungen dadurch nach Erklärung und englischem Namen.
+- Drei Fenster haben jetzt weniger Text: "Datenbank aufräumen", "Spiele aus
+  LaunchBox importieren" und "Treiber von Windows 3.x". Dort steht nur noch,
+  was man zum Handeln braucht. Was ein Knopf tut, sagt sein Tooltip, alles
+  Weitere die neue Hilfe: mit dem Knopf "Hilfe" oder F1 geht sie neben dem
+  Fenster auf, und beide lassen sich nebeneinander benutzen. Alle Themen stehen
+  unter Hilfe > Hilfethemen, auch Strg+K findet sie.
 - "Profile prüfen", Sound: DBGL liest die Einstellungsdateien des Spiels jetzt
   auch aus dem Ordner für Änderungen (Overlay) des Profils. Neue Hinweise: Das
   Spiel nutzt General MIDI oder AdLib, im Profil ist es aber ausgeschaltet; das

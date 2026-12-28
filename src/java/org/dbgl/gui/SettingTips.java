@@ -54,6 +54,11 @@ public final class SettingTips {
 		control.setToolTipText(tip.plain());
 	}
 
+	/** alpha 60: the explanation of a button or a box laid out like that of a setting, below its own text */
+	public static void set(org.eclipse.swt.widgets.Button button, String body) {
+		set(button, SettingTip.titled(button.getText(), body));
+	}
+
 	public static SettingTip of(Control control) {
 		return control.getData(TIP) instanceof SettingTip t ? t: null;
 	}
@@ -109,17 +114,22 @@ public final class SettingTips {
 		widget.setText(text.toString());
 		widget.setStyleRanges(styles.toArray(StyleRange[]::new));
 		for (int i = 0; i < lines.size(); i++) {
-			boolean value = lines.get(i).bold() > 0, indented = value || lines.get(i).indented();
+			boolean value = lines.get(i).bold() > 0, indented = value || lines.get(i).indented() || item(lines.get(i));
 			if (indented) {
 				widget.setLineIndent(i + 1, 1, INDENT);
 				widget.setLineWrapIndent(i + 1, 1, 2 * INDENT);
 			}
-			boolean before = (i > 0) && ((lines.get(i - 1).bold() > 0) || lines.get(i - 1).indented());
+			boolean before = (i > 0) && ((lines.get(i - 1).bold() > 0) || lines.get(i - 1).indented() || item(lines.get(i - 1)));
 			widget.setLineVerticalIndent(i + 1, (i == 0) || (before != indented) ? GAP: SMALL_GAP);
 		}
 		if (StringUtils.isNotBlank(tip.footer()))
 			widget.setLineVerticalIndent(lines.size() + 1, GAP);
 		return widget;
+	}
+
+	/** a line of a list */
+	private static boolean item(SettingTip.Line line) {
+		return line.text().startsWith("- ");
 	}
 
 	/** how high the text is at that width; computeSize leaves out the gaps between the lines */

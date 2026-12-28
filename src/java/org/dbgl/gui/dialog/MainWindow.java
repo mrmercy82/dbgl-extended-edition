@@ -3393,6 +3393,16 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				new ShortcutsDialog(shell_, text_.get("dialog.shortcuts.title"), text_.get("dialog.shortcuts.text")).open();
 			}
 		}).build();
+		// alpha 60: the help of the windows, topic by topic; as entries of a menu, Ctrl+K finds them, too
+		Menu topicsMenu = createMenu(helpMenu, "dialog.main.menu.helptopics", ImageService.IMG_ABOUT);
+		for (HelpDialog.Topic topic: HelpDialog.topics())
+			if (!topic.id().endsWith("guide")) // the guides have entries of their own
+				MenuItem_.on(topicsMenu).txt(topic.title().replace("&", "&&")).listen(new SelectionAdapter() {
+					@Override
+					public void widgetSelected(SelectionEvent event) {
+						HelpDialog.showAll(shell_, topic.id());
+					}
+				}).build();
 		// alpha 53: the wizard of the first start, again
 		MenuItem_.on(helpMenu).key("dialog.main.menu.welcome").image(ImageService.IMG_WHATSNEW).listen(new SelectionAdapter() {
 			@Override
@@ -6851,6 +6861,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			return;
 		}
 		String info = text_.get("dialog.launchboximport.info", new Object[] {found.games().size(), found.exo(), found.skipped()});
+		if ((found.exo() > 0) || (found.skipped() > 0)) // alpha 60: why, tells the help of the window
+			info += "\n" + text_.get("dialog.launchboximport.skipped", new Object[] {found.exo() + found.skipped(), found.exo(), found.skipped()});
 		Integer added = StoreImportDialog.forLaunchBox(shell_, found.games(), dbversionsList_, defaultVersion, existing, info).open();
 		if ((added != null) && (added > 0)) {
 			updateProfilesList(getSelectedProfileIds());
@@ -8222,6 +8234,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		// alpha 59: the texts of the help menu, the first start, and the windows for Windows 3.x and 95/98 and the disabled profiles,
 		// with made-up lines where there may be nothing to show (nothing is read from or written to a hard disk image)
 		steps.add(new org.dbgl.gui.controls.WindowTour.Step("whats-new", none, () -> showDocument("whatsnew", "dialog.main.menu.newfeatures")));
+		steps.add(new org.dbgl.gui.controls.WindowTour.Step("help", none, () -> HelpDialog.showAll(shell_, null)));
 		steps.add(new org.dbgl.gui.controls.WindowTour.Step("guide-windows3", none, () -> showDocument("win3guide", "dialog.main.menu.win3guide")));
 		steps.add(new org.dbgl.gui.controls.WindowTour.Step("guide-windows9x", none, () -> showDocument("win9xguide", "dialog.main.menu.win9xguide")));
 		steps.add(new org.dbgl.gui.controls.WindowTour.Step("welcome", none, () -> WelcomeWizard.open(shell_, idleWelcome())));

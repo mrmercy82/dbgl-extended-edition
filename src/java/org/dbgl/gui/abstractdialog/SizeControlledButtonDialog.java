@@ -60,6 +60,31 @@ public abstract class SizeControlledButtonDialog<T> extends SizeControlledDialog
 		buttons_ = Composite_.on(shell_).layoutData(new GridData(SWT.FILL, SWT.FILL, true, false)).innerLayout(2).build();
 		okCancelButtons_ = Composite_.on(buttons_).layoutData(new GridData(SWT.BEGINNING, SWT.FILL, true, false)).innerLayout(2).build();
 		otherButtons_ = Composite_.on(buttons_).layoutData(new GridData(SWT.BEGINNING, SWT.FILL, false, false)).innerLayout(2).build();
+		if (helpTopic() != null)
+			createHelp(helpTopic());
+	}
+
+	/** alpha 60: the topic of the help this window is about (see HelpDialog); null: none, the window has no help button */
+	protected String helpTopic() {
+		return null;
+	}
+
+	private void createHelp(String topic) {
+		Runnable help = () -> org.dbgl.gui.dialog.HelpDialog.show(shell_, topic);
+		Button button = Button_.on(otherButtons_).text().txt(text_.get("dialog.main.menu.help").replace("&", "")).tooltipTxt("F1").ctrl();
+		button.addListener(SWT.Selection, e -> help.run());
+		setLayoutDataButtons(button);
+		org.eclipse.swt.widgets.Listener f1 = e -> {
+			if ((e.keyCode == SWT.F1) && (e.stateMask == 0) && (e.widget instanceof org.eclipse.swt.widgets.Control c) && !c.isDisposed() && (c.getShell() == shell_)) {
+				e.doit = false;
+				display_.asyncExec(() -> {
+					if (!shell_.isDisposed())
+						help.run();
+				});
+			}
+		};
+		display_.addFilter(SWT.KeyDown, f1);
+		shell_.addDisposeListener(e -> display_.removeFilter(SWT.KeyDown, f1));
 	}
 
 	protected void createGoButton(String title, SelectionListener listener) {

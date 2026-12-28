@@ -126,6 +126,11 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "win3drivers";
+	}
+
+	@Override
 	protected void onShellCreated() {
 		shell_.addListener(SWT.Close, e -> {
 			if ((extraRunning_ != null) && extraRunning_.isAlive())
@@ -134,7 +139,7 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		contents_.setLayout(new GridLayout(1, false));
 		Label info = new Label(contents_, SWT.WRAP);
 		info.setText(text_.get("dialog.win3drivers.info", new Object[] {profile_.getTitle(), in_.dir().getPath()})
-				+ (over_ == null ? "": "\n" + text_.get("dialog.win3shared.editinfo", new Object[] {over_.getPath()})));
+				+ (over_ == null ? "": "\n" + text_.get("dialog.win3drivers.sharedshort")));
 		GridData infoData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
 		infoData.widthHint = 640;
 		info.setLayoutData(infoData);
@@ -168,16 +173,15 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 
 		// alpha 57: the runtime programs and small drivers many games need - what this Windows has, and the rest on request
 		Group extras = group("dialog.win3drivers.extrasgroup");
-		Label extrasInfo = label(extras);
-		extrasInfo.setText(text_.get(over_ == null ? "dialog.win3drivers.extrasinfo": "dialog.win3drivers.extrasshared"));
+		if (over_ != null)
+			label(extras).setText(text_.get("dialog.win3drivers.extrasshared"));
 		extras_ = label(extras);
 		extrasAdd_ = button(extras, "dialog.win3drivers.extrasadd", () -> {
 		});
+		org.dbgl.gui.SettingTips.set(extrasAdd_, text_.get("dialog.win3drivers.extrasinfo")); // alpha 60: no longer in the window itself
 		folderOrZip(extrasAdd_, () -> driveC(), this::addExtras);
 
 		Group inf = group("dialog.win3drivers.infgroup");
-		Label infInfo = label(inf);
-		infInfo.setText(text_.get("dialog.win3drivers.infinfo"));
 		org.eclipse.swt.widgets.Composite rows = new org.eclipse.swt.widgets.Composite(inf, SWT.NONE);
 		GridLayout rl = new GridLayout(3, false);
 		rl.marginWidth = 0;
@@ -199,6 +203,7 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 		infState_ = label(inf);
 		Button infChoose = button(inf, "dialog.win3drivers.inffolder", () -> {
 		});
+		org.dbgl.gui.SettingTips.set(infChoose, text_.get("dialog.win3drivers.infinfo"));
 		folderOrZip(infChoose, () -> in_.dir(), this::addDrivers);
 		infDisplay_.addListener(SWT.Selection, e -> {
 			displayChosen_ = true;
@@ -211,8 +216,9 @@ public class Win3DriversDialog extends SizeControlledButtonDialog<Boolean> {
 
 		Group setup = group("dialog.win3drivers.setupgroup");
 		Label setupInfo = label(setup);
-		setupInfo.setText(text_.get("dialog.win3drivers.setupinfo"));
+		setupInfo.setText(text_.get("dialog.win3drivers.setupend"));
 		setup_ = button(setup, "dialog.win3drivers.setup", this::startSetup);
+		org.dbgl.gui.SettingTips.set(setup_, text_.get("dialog.win3drivers.setupinfo"));
 		// alpha 57: the last backup of this Windows folder put back from here, where a driver made Windows fail
 		restore_ = button(setup, "dialog.win3drivers.restore", () -> {
 			File last = over_ != null ? null: org.dbgl.util.Win3Shared.lastWindowsBackup(in_.dir(), org.dbgl.service.BackupService.backupDir());

@@ -109,6 +109,11 @@ public class StoreImportDialog extends SizeControlledButtonDialog<Integer> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "dialog.launchboximport.title".equals(titleKey_) ? "launchbox": null;
+	}
+
+	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(2, false));
 		Label info = new Label(contents_, SWT.WRAP);

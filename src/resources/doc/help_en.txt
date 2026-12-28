@@ -1,0 +1,115 @@
+[databasecleanup]
+Database cleanup
+================
+
+Over time the lists the profiles choose from collect double and unused entries,
+for example through imports and data from the internet. The cleanup puts these
+lists in order: developer, publisher, genre, status and the custom fields.
+
+What happens
+------------
+- Double entries become one. These are entries that differ only in spaces or in
+  capital letters, for example "Accolade, Inc." twice, once with a no-break
+  space from MobyGames.
+- Unused entries are removed, that is all that no profile has any more.
+- Similar entries are shown in a window of their own afterwards, for example
+  "Sierra On-Line" and "Sierra Online". Only what is ticked there is merged;
+  nothing is ticked at first.
+
+What stays as it is
+-------------------
+- Configuration files, play times, pictures and savegames.
+- The profiles themselves. At most they get the name of the entry that stays.
+
+The backup
+----------
+With the box ticked, DBGL makes a backup of the database, the profiles, the
+templates and the settings first. Should the result not be right, it can be
+restored in "Manage backups".
+
+
+[launchbox]
+Import games from LaunchBox
+===========================
+
+DBGL makes profiles of its own for the MS-DOS games of a LaunchBox collection.
+Nothing in LaunchBox itself is changed.
+
+What is taken over
+------------------
+- The DOSBox configuration of the game.
+- The data from LaunchBox: developer, publisher, year, genre and description.
+- Cover, more pictures and manual, where there are any.
+- Number of starts and play time.
+
+How it works
+------------
+- Choose the DOSBox version for the new profiles.
+- Tick the games you want. With many games the search field helps; "All" and
+  "None" then only count for the games shown.
+- Make the profiles with the button below.
+
+Games that have a profile already are marked in the list.
+
+The recommended DOSBox version
+------------------------------
+Some games need DOSBox-X, for example because they start Windows 95. With the
+box for the recommended DOSBox version ticked, these games get DOSBox-X if DBGL
+has it. All others get the version chosen.
+
+Why games are missing
+---------------------
+- Games of eXoDOS are left out. There is an import of its own for them: "Import
+  eXoDOS games".
+- Games that LaunchBox does not start with DOSBox are left out.
+- Games whose start file is missing are left out.
+
+
+[win3drivers]
+Drivers of Windows 3.x
+======================
+
+The window puts the drivers of Windows next to the settings of DOSBox. A tick
+means: both fit together. A cross means: something is not right here.
+
+Before each change
+------------------
+- Changes go into the file SYSTEM.INI and count from the next start of Windows.
+- The file as it was before is next to it afterwards, as SYSTEM.INI.dbgl-bak.
+- Should Windows no longer start after a new driver, the button that restores
+  the last backup helps, if one was made before the driver was entered.
+
+Display and sound
+-----------------
+- A display driver only runs with the card it was made for. DOSBox emulates the
+  card with the setting machine, for example svga_s3 for S3.
+- For the Sound Blaster, port, IRQ and DMA must be the same in Windows and in
+  DOSBox. The button in the sound part sees to that.
+
+Extra programs
+--------------
+Many games for Windows 3.x need programs such as Video for Windows, WinG or
+Win32s. The list shows what this Windows has already. DBGL does not come with
+these programs. To install what is missing, choose the folder with your
+downloads; they can stay packed.
+
+Drivers from a setup file
+-------------------------
+These are the drivers that Windows itself (SETUP.INF) or a driver disk
+(OEMSETUP.INF) offers. DBGL enters them as their maker meant it:
+
+- The files of the driver are copied into the folder SYSTEM.
+- Packed files (their name ends in _) are unpacked on the way.
+- Before that, DBGL shows the lines that are written to SYSTEM.INI.
+
+Windows Setup
+-------------
+Windows Setup is the program of Windows itself (SETUP.EXE under DOS). It changes
+display, keyboard and mouse, as on a real PC. At the end choose "Accept the
+configuration shown above" there, then close DOSBox.
+
+A shared Windows
+----------------
+If a profile shares its Windows with other games, changes go into its own folder
+for changes. They count for this game only, the shared Windows stays as it is.
+Extra programs, however, are set up in the profile of the shared Windows itself.

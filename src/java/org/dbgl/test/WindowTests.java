@@ -503,7 +503,51 @@ public final class WindowTests {
 			if (!s.isDisposed() && s.getText().startsWith(org.dbgl.gui.DosboxStatusWindow.TITLE))
 				s.close();
 
-		System.out.println("5 the menus of the main window");
+		System.out.println("5 the help beside a window");
+		// alpha 60: the window says briefly what it does, the rest is in the help: its button, F1, the topic of the window
+		Consumer<Shell> help = shell -> {
+			List<Control> controls = new ArrayList<>();
+			all(shell, controls);
+			Button button = (Button)controls.stream().filter(c -> (c instanceof Button b) && b.getText().equals(text("dialog.main.menu.help").replace("&", ""))).findFirst().orElse(null);
+			check("it has a help button", button != null);
+			if (button == null)
+				return;
+			boolean[] done = {false};
+			shell.getDisplay().timerExec(1200, () -> {
+				done[0] = true;
+				Shell beside = java.util.Arrays.stream(shell.getDisplay().getShells()).filter(s -> !s.isDisposed() && s.isVisible() && (s.getParent() == shell)).findFirst().orElse(null);
+				check("the help opens beside it", beside != null);
+				if (beside == null)
+					return;
+				check("both can be used", (beside.getStyle() & SWT.APPLICATION_MODAL) == 0);
+				List<Control> inHelp = new ArrayList<>();
+				all(beside, inHelp);
+				org.eclipse.swt.widgets.List topics = (org.eclipse.swt.widgets.List)inHelp.stream().filter(c -> c instanceof org.eclipse.swt.widgets.List).findFirst().orElseThrow();
+				String title = topics.getSelection()[0];
+				check("at a topic with its text: " + title, texts(beside).contains(title) && (texts(beside).size() > 8));
+				button.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+				check("not a second time", java.util.Arrays.stream(shell.getDisplay().getShells()).filter(s -> !s.isDisposed() && (s.getParent() == shell)).count() == 1);
+				topics.select(topics.getItemCount() - 1);
+				topics.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+				check("another topic: " + topics.getSelection()[0], texts(beside).contains(topics.getSelection()[0]) && !texts(beside).contains(title));
+				beside.close();
+			});
+			org.eclipse.swt.widgets.Event f1 = new org.eclipse.swt.widgets.Event();
+			f1.keyCode = SWT.F1;
+			button.notifyListeners(SWT.KeyDown, f1); // opened with the key, asked for again with the button
+			while (!done[0] && !shell.isDisposed()) // the window is closed when this is done
+				if (!shell.getDisplay().readAndDispatch())
+					shell.getDisplay().sleep();
+		};
+		window("clean up the database", parent, () -> new org.dbgl.gui.dialog.DatabaseCleanupDialog(parent, here).open(), help);
+		window("import from LaunchBox", parent, () -> org.dbgl.gui.dialog.StoreImportDialog.forLaunchBox(parent, List.of(), versions, x, Set.of(), "info").open(), help);
+		File win3 = new File(dosroot, "WIN3/WINDOWS");
+		Files.createDirectories(new File(win3, "SYSTEM").toPath());
+		Files.write(new File(win3, "WIN.COM").toPath(), new byte[] {'M', 'Z'});
+		Files.writeString(new File(win3, "SYSTEM.INI").toPath(), "[boot]\r\ndisplay.drv=vga.drv\r\n[drivers]\r\nwave=sndblst2.drv\r\n[sndblst.drv]\r\nport=240\r\nint=5\r\ndmachannel=1\r\n");
+		window("drivers of Windows 3.x", parent, () -> new org.dbgl.gui.dialog.Win3DriversDialog(parent, ofGame, new File(win3, "WIN.COM")).open(), help);
+
+		System.out.println("6 the menus of the main window");
 		window("main window", parent, () -> new org.dbgl.gui.dialog.MainWindow().open(), shell -> {
 			Menu bar = shell.getMenuBar();
 			MenuItem integration = null;

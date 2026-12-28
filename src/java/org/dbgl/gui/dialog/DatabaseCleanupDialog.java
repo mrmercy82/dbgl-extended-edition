@@ -26,7 +26,6 @@ import org.eclipse.swt.events.SelectionEvent;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
-import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 
 
@@ -51,6 +50,16 @@ public class DatabaseCleanupDialog extends SizeControlledButtonDialog<Boolean> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "databasecleanup";
+	}
+
+	@Override
+	protected org.eclipse.swt.graphics.Point firstSize() {
+		return new org.eclipse.swt.graphics.Point(660, 310);
+	}
+
+	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(1, false));
 		// alpha 58: with its numbered points as a list (a line that wraps stays right of its number)
@@ -61,12 +70,11 @@ public class DatabaseCleanupDialog extends SizeControlledButtonDialog<Boolean> {
 		backup_ = new Button(contents_, SWT.CHECK);
 		backup_.setText(text_.get("dialog.databasecleanup.backup", new Object[] {backupDir_.getPath()}));
 		backup_.setSelection(true);
-		backup_.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, true, false));
-		Label restore = new Label(contents_, SWT.WRAP);
-		restore.setText(text_.get("dialog.databasecleanup.restore"));
-		GridData restoreData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
-		restoreData.widthHint = 600;
-		restore.setLayoutData(restoreData);
+		GridData backupData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
+		backupData.verticalIndent = 10;
+		backup_.setLayoutData(backupData);
+		// alpha 60: what is in it and how to get it back: as its tooltip, and in the help
+		org.dbgl.gui.SettingTips.set(backup_, text_.get("dialog.databasecleanup.restore", new Object[] {backupDir_.getPath()}));
 
 		createOkCancelButtons(new SelectionAdapter() {
 			@Override

@@ -1,0 +1,124 @@
+[databasecleanup]
+Datenbank aufräumen
+===================
+
+Mit der Zeit sammeln sich in den Auswahllisten der Profile doppelte und
+unbenutzte Einträge an, z. B. durch Importe und Daten aus dem Internet. Das
+Aufräumen bringt diese Listen in Ordnung: Entwickler, Publisher, Genre, Status
+und die eigenen Felder.
+
+Was geschieht
+-------------
+- Doppelte Einträge werden zu einem. Gemeint sind Einträge, die sich nur in
+  Leerzeichen oder in der Groß- und Kleinschreibung unterscheiden, z. B.
+  zweimal "Accolade, Inc.", davon einmal mit einem geschützten Leerzeichen von
+  MobyGames.
+- Unbenutzte Einträge werden gelöscht, also alle, die in keinem Profil mehr
+  vorkommen.
+- Ähnliche Einträge werden danach in einem eigenen Fenster gezeigt, z. B.
+  "Sierra On-Line" und "Sierra Online". Zusammengelegt wird nur, was dort
+  angehakt ist; vorausgewählt ist nichts.
+
+Was unverändert bleibt
+----------------------
+- Konfigurationsdateien, Spielzeiten, Bilder und Savegames.
+- Die Profile selbst. Sie bekommen höchstens den Namen des Eintrags, der
+  übrig bleibt.
+
+Die Sicherung
+-------------
+Mit dem Häkchen legt DBGL vorher eine Sicherung der Datenbank, der Profile, der
+Vorlagen und der Einstellungen an. Passt das Ergebnis nicht, lässt sie sich
+unter "Sicherungen verwalten" zurückspielen.
+
+
+[launchbox]
+Spiele aus LaunchBox importieren
+================================
+
+DBGL legt für MS-DOS-Spiele einer LaunchBox-Sammlung eigene Profile an. In
+LaunchBox selbst wird nichts verändert.
+
+Was übernommen wird
+-------------------
+- Die DOSBox-Konfiguration des Spiels.
+- Die Angaben aus LaunchBox: Entwickler, Publisher, Jahr, Genre und
+  Beschreibung.
+- Titelbild, weitere Bilder und Handbuch, soweit vorhanden.
+- Anzahl der Starts und Spielzeit.
+
+So geht es
+----------
+- Die DOSBox-Version für die neuen Profile wählen.
+- Die gewünschten Spiele anhaken. Bei vielen Spielen hilft das Suchfeld; "Alle"
+  und "Keine" gelten dann nur für die gezeigten.
+- Mit dem Knopf unten die Profile anlegen.
+
+Spiele, für die es schon ein Profil gibt, sind in der Liste gekennzeichnet.
+
+Die empfohlene DOSBox-Version
+-----------------------------
+Manche Spiele brauchen DOSBox-X, z. B. weil sie Windows 95 starten. Ist
+"Empfohlene DOSBox-Version verwenden" angehakt, bekommen diese Spiele DOSBox-X,
+sofern es in DBGL eingetragen ist. Alle anderen bekommen die gewählte Version.
+
+Warum Spiele fehlen
+-------------------
+- Spiele von eXoDOS werden ausgelassen. Für sie gibt es einen eigenen Import:
+  "eXoDOS-Spiele importieren".
+- Spiele, die LaunchBox nicht mit DOSBox startet, werden ausgelassen.
+- Spiele, deren Startdatei fehlt, werden ausgelassen.
+
+
+[win3drivers]
+Treiber von Windows 3.x
+=======================
+
+Das Fenster stellt die Treiber von Windows den Einstellungen von DOSBox
+gegenüber. Ein Häkchen bedeutet: Beides passt zusammen. Ein Kreuz bedeutet: Hier
+stimmt etwas nicht.
+
+Vor jeder Änderung
+------------------
+- Änderungen gehen in die Datei SYSTEM.INI und gelten ab dem nächsten Start von
+  Windows.
+- Die Datei, wie sie vorher war, liegt danach daneben als SYSTEM.INI.dbgl-bak.
+- Startet Windows nach einem neuen Treiber nicht mehr, hilft "Letzte Sicherung
+  zurückspielen...", wenn vor dem Eintragen eine Sicherung angelegt wurde.
+
+Grafik und Sound
+----------------
+- Ein Grafiktreiber läuft nur mit der Karte, für die er gemacht ist. Die Karte
+  stellt DOSBox mit der Einstellung machine nach, z. B. svga_s3 für S3.
+- Beim Sound Blaster müssen Port, IRQ und DMA in Windows und DOSBox gleich sein.
+  "Werte an DOSBox angleichen" erledigt das.
+
+Zusatzprogramme
+---------------
+Viele Spiele für Windows 3.x brauchen Programme wie Video for Windows, WinG oder
+Win32s. Die Liste zeigt, was dieses Windows schon hat. DBGL liefert die
+Programme nicht mit. Für "Fehlendes nachinstallieren..." den Ordner mit den
+Downloads wählen; sie können gepackt bleiben.
+
+Treiber aus einer Setup-Datei
+-----------------------------
+Hier stehen die Treiber, die Windows selbst (SETUP.INF) oder eine
+Treiberdiskette (OEMSETUP.INF) anbietet. DBGL trägt sie so ein, wie der
+Hersteller es vorgesehen hat:
+
+- Die Dateien des Treibers werden in den Ordner SYSTEM kopiert.
+- Gepackte Dateien (ihr Name endet auf _) werden dabei entpackt.
+- Vor dem Eintragen zeigt DBGL die Zeilen, die in SYSTEM.INI geschrieben werden.
+
+Windows-Setup
+-------------
+Windows-Setup ist das Programm von Windows selbst (SETUP.EXE unter DOS). Es
+ändert Grafik, Tastatur und Maus, wie auf einem echten PC. Zum Schluss dort
+"Diese Konfiguration übernehmen" wählen und dann DOSBox schließen.
+
+Ein gemeinsames Windows
+-----------------------
+Teilt ein Profil sein Windows mit anderen Spielen, gehen Änderungen in seinen
+eigenen Ordner für Änderungen. Sie gelten nur für dieses Spiel, das gemeinsame
+Windows bleibt, wie es ist. Zusatzprogramme werden dagegen im Profil des
+gemeinsamen Windows selbst eingerichtet.
