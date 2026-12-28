@@ -49,13 +49,18 @@ public final class GameHints {
 	private GameHints() {
 	}
 
-	public static final String SB = "sb", GUS = "gus", MT32 = "mt32";
+	public static final String SB = "sb", GUS = "gus", MT32 = "mt32", MIDI = "midi", ADLIB = "adlib";
 
 	/**
-	 * what a game is set to: the file that says so, the device (SB, GUS, MT32), and for a Sound Blaster its port, IRQ and DMA
-	 * channels as far as the file names them (null: not named)
+	 * what a game is set to: the file that says so, the device (SB, GUS, MT32; alpha 60: MIDI, General MIDI at an MPU-401,
+	 * and ADLIB, music on the OPL chip), and for a Sound Blaster its port, IRQ and DMA channels as far as the file names them
+	 * (null: not named), for MIDI and the MT-32 the port; sb16: only a Sound Blaster 16 will do
 	 */
-	public record Sound(String file, String device, Integer port, Integer irq, Integer dma, Integer hdma, String variable, String line) {
+	public record Sound(String file, String device, Integer port, Integer irq, Integer dma, Integer hdma, String variable, String line, boolean sb16) {
+
+		public Sound(String file, String device, Integer port, Integer irq, Integer dma, Integer hdma, String variable, String line) {
+			this(file, device, port, irq, dma, hdma, variable, line, false);
+		}
 
 		/** what a file of the game says */
 		public Sound(String file, String device, Integer port, Integer irq, Integer dma, Integer hdma) {
@@ -116,13 +121,18 @@ public final class GameHints {
 		}
 		String driver = StringUtils.defaultString(values.get("DRIVER")).toUpperCase(Locale.ROOT);
 		driver = driver.substring(Math.max(driver.lastIndexOf('\\'), driver.lastIndexOf('/')) + 1);
-		if (driver.startsWith("MT32"))
-			return new Sound(file, MT32, null, null, null, null);
+		if (driver.startsWith("MT32")) // MT32MPU.MDI: at an MPU-401, others on a card
+			return new Sound(file, MT32, driver.startsWith("MT32MPU") ? number(values.get("IO_ADDR"), 16): null, null, null, null);
+		if (driver.startsWith("MPU401") && driver.endsWith(".MDI"))
+			return new Sound(file, MIDI, number(values.get("IO_ADDR"), 16), null, null, null);
+		if (driver.endsWith(".MDI") && (driver.startsWith("ADLIB") || driver.startsWith("OPL3") || driver.startsWith("SBPRO") || driver.startsWith("SBLASTER")))
+			return new Sound(file, ADLIB, null, null, null, null);
 		if (driver.startsWith("ULTRA") || driver.startsWith("GUS"))
 			return new Sound(file, GUS, null, null, null, null);
 		if (!driver.startsWith("SB") || !driver.endsWith(".DIG"))
 			return null;
-		return new Sound(file, SB, number(values.get("IO_ADDR"), 16), number(values.get("IRQ"), 10), number(values.get("DMA_8_BIT"), 10), number(values.get("DMA_16_BIT"), 10));
+		return new Sound(file, SB, number(values.get("IO_ADDR"), 16), number(values.get("IRQ"), 10), number(values.get("DMA_8_BIT"), 10), number(values.get("DMA_16_BIT"), 10), null, null,
+			driver.startsWith("SB16"));
 	}
 
 	/**
@@ -145,6 +155,26 @@ public final class GameHints {
 		return new Sound(file, SB, null, null, null, null);
 	}
 
+	private static final Pattern DOOM_MUSIC = Pattern.compile("(?im)^\\s*snd_musicdevice\\s+(\\d+)\\s*$"), DOOM_MIDI_PORT = Pattern.compile("(?im)^\\s*snd_mport\\s+(\\d+)\\s*$");
+
+	/**
+	 * alpha 60: the music of Doom and the games made with it: "snd_musicdevice" 2 and 3 are the AdLib and the FM chip of the
+	 * Sound Blaster, 5 the Gravis Ultrasound, 6 to 8 Wave Blaster, Sound Canvas and General MIDI (the numbers as the source
+	 * of Chocolate Doom has them), "snd_mport 816" the port of the MPU-401 in decimal
+	 */
+	public static Sound doomMusic(String file, String text) {
+		Matcher m = DOOM_MUSIC.matcher(text);
+		if (!m.find())
+			return null;
+		Matcher p = DOOM_MIDI_PORT.matcher(text);
+		return switch (m.group(1)) {
+			case "2", "3" -> new Sound(file, ADLIB, null, null, null, null);
+			case "5" -> new Sound(file, GUS, null, null, null, null);
+			case "6", "7", "8" -> new Sound(file, MIDI, p.find() ? number(p.group(1), 10): null, null, null, null);
+			default -> null;
+		};
+	}
+
 	private static final Pattern SCI_SOUND = Pattern.compile("(?im)^\\s*soundDrv\\s*=\\s*(\\S+)");
 	private static final Set<String> SCI_MT32 = Set.of("MT32.DRV", "MTBLAST.DRV", "MTPRO.DRV");
 
@@ -153,8 +183,13 @@ public final class GameHints {
 		Matcher m = SCI_SOUND.matcher(text);
 		if (m.find()) {
 			String driver = m.group(1).toUpperCase(Locale.ROOT);
-			if (SCI_MT32.contains(driver.substring(Math.max(driver.lastIndexOf('\\'), driver.lastIndexOf('/')) + 1)))
+			driver = driver.substring(Math.max(driver.lastIndexOf('\\'), driver.lastIndexOf('/')) + 1);
+			if (SCI_MT32.contains(driver))
 				return new Sound(file, MT32, null, null, null, null);
+			if (driver.equals("GENMIDI.DRV"))
+				return new Sound(file, MIDI, null, null, null, null);
+			if (driver.equals("ADL.DRV"))
+				return new Sound(file, ADLIB, null, null, null, null);
 		}
 		return null;
 	}
@@ -206,7 +241,7 @@ public final class GameHints {
 			return null;
 		Integer dma = number(first(values, "devicedma", "sounddma", "dma"), 10);
 		boolean high = id.equals("e017") || id.equals("e018");
-		return new Sound(file, SB, number(first(values, "deviceport", "soundport", "portaddress"), 16), number(first(values, "deviceirq", "soundirq", "irq"), 10), high ? null: dma, high ? dma: null);
+		return new Sound(file, SB, number(first(values, "deviceport", "soundport", "portaddress"), 16), number(first(values, "deviceirq", "soundirq", "irq"), 10), high ? null: dma, high ? dma: null, null, null, high);
 	}
 
 	private static final Pattern BLASTER_ENTRY = Pattern.compile("(?im)^\\s*BLASTER\\s*=\\s*(A[0-9a-f]{3}\\b.*)$");
@@ -325,48 +360,138 @@ public final class GameHints {
 
 	/** what the files in the folder of the game (and in a few folders below it, e.g. SOUND) say; main: the program or batch file */
 	public static List<Sound> soundOf(File main) {
-		List<Sound> result = new ArrayList<>();
+		return soundOf(main, List.of());
+	}
+
+	/** a file of the game (alpha 60: of its overlay, if it is there too); folder: of the game, "" or one below it */
+	public record GameFile(String folder, String name, File file) {
+
+		public String shown() {
+			return folder.isEmpty() ? name: folder + File.separator + name;
+		}
+	}
+
+	/**
+	 * alpha 60: the files in the folder of the game and in a few folders below it (e.g. SOUND), sorted
+	 *
+	 * @param overlays the folders for changes that lie over the folder of the game, the topmost last: what is there is what the
+	 *                 game sees (its setup wrote it there), not the file in its own folder
+	 */
+	public static List<GameFile> files(File main, List<File> overlays) {
 		File dir = main == null ? null: main.getAbsoluteFile().getParentFile();
-		String[] names = dir == null ? null: dir.list();
-		if (names == null)
-			return result;
-		Arrays.sort(names, String.CASE_INSENSITIVE_ORDER);
-		List<File> folders = new ArrayList<>(List.of(dir));
-		for (String n: names)
-			if (SOUND_FOLDERS.contains(n.toUpperCase(Locale.ROOT)) && new File(dir, n).isDirectory())
-				folders.add(new File(dir, n));
-		for (File folder: folders) {
-			String[] in = folder == dir ? names: folder.list();
-			if (in == null)
+		List<File> layers = new ArrayList<>();
+		if (dir != null)
+			layers.add(dir);
+		layers.addAll(overlays);
+		List<GameFile> result = new ArrayList<>();
+		Map<String, String> below = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+		collect(layers, "", result, below);
+		for (String folder: below.values())
+			collect(layers, folder, result, null);
+		return result;
+	}
+
+	private static void collect(List<File> layers, String folder, List<GameFile> result, Map<String, String> below) {
+		Map<String, GameFile> found = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+		for (File layer: layers) {
+			File in = folder.isEmpty() ? layer: childOf(layer, folder);
+			String[] names = in == null ? null: in.list();
+			if (names == null)
 				continue;
-			Arrays.sort(in, String.CASE_INSENSITIVE_ORDER);
-			for (String n: in) {
-				String upper = n.toUpperCase(Locale.ROOT), shown = folder == dir ? n: folder.getName() + File.separator + n;
-				boolean miles = upper.equals("DIG.INI") || upper.equals("MDI.INI"), doom = DOOM_FILES.contains(upper), sierra = upper.equals("RESOURCE.CFG"),
-						hmi = upper.equals("HMISET.CFG"), other = !miles && ((folder == dir) && (upper.endsWith(".CFG") || upper.endsWith(".INI")));
-				if (!miles && !doom && !sierra && !other && !hmi)
-					continue;
-				String text = read(new File(folder, n));
-				if (text == null)
-					continue;
-				Sound s = miles ? milesIni(shown, text): doom ? doomCfg(shown, text): sierra ? sierraCfg(shown, text): null;
-				if (s != null)
-					result.add(s);
-				if (sierra || other)
-					for (Sound more: new Sound[] {sierra ? hmiCfg(shown, text): null, other && !doom ? originCfg(shown, text): null, other && !doom ? buildCfg(shown, text): null})
-						if (more != null)
-							result.add(more);
-				if (hmi || (other && !doom && !sierra)) {
-					Sound more = hmiSet(shown, text);
-					if ((more == null) && !hmi)
-						more = otherCfg(shown, text);
-					if (more != null)
-						result.add(more);
+			for (String n: names) {
+				File f = new File(in, n);
+				if (SOUND_FOLDERS.contains(n.toUpperCase(Locale.ROOT)) && f.isDirectory()) {
+					if (below != null)
+						below.putIfAbsent(n, n);
+				} else {
+					GameFile old = found.get(n);
+					found.put(n, new GameFile(folder, old == null ? n: old.name(), f));
 				}
 			}
 		}
+		result.addAll(found.values());
+	}
+
+	/** a folder by its name in any case (Linux), null if it is not there */
+	private static File childOf(File dir, String name) {
+		File f = new File(dir, name);
+		if (f.isDirectory())
+			return f;
+		String[] names = dir.list();
+		if (names != null)
+			for (String n: names)
+				if (n.equalsIgnoreCase(name))
+					return new File(dir, n);
+		return null;
+	}
+
+	/** alpha 60: the folders for changes (overlay) of a profile that lie over the folder of its game */
+	public static List<File> overlaysOf(File main, List<Mount> mounts) {
+		List<File> result = new ArrayList<>();
+		File dir = main == null ? null: main.getAbsoluteFile().getParentFile();
+		if (dir == null)
+			return result;
+		for (Mount m: mounts) {
+			if (!(m instanceof org.dbgl.model.conf.mount.OverlayMount over) || (over.getPath() == null))
+				continue;
+			for (Mount b: mounts)
+				if ((b instanceof org.dbgl.model.conf.mount.DirMount base) && !(b instanceof org.dbgl.model.conf.mount.OverlayMount) && (base.getPath() != null)
+						&& (Character.toUpperCase(b.getDrive()) == Character.toUpperCase(m.getDrive()))) {
+					java.nio.file.Path root = base.getCanonicalPath().toPath();
+					java.nio.file.Path of = canonical(dir).toPath();
+					if (of.startsWith(root))
+						result.add(new File(over.getCanonicalPath(), root.relativize(of).toString()));
+				}
+		}
+		return result;
+	}
+
+	private static File canonical(File f) {
+		try {
+			return f.getCanonicalFile();
+		} catch (java.io.IOException e) {
+			return f.getAbsoluteFile();
+		}
+	}
+
+	public static List<Sound> soundOf(File main, List<File> overlays) {
+		List<Sound> result = new ArrayList<>();
+		if (main == null)
+			return result;
+		for (GameFile gf: files(main, overlays)) {
+			String upper = gf.name().toUpperCase(Locale.ROOT), shown = gf.shown();
+			boolean top = gf.folder().isEmpty();
+			boolean miles = upper.equals("DIG.INI") || upper.equals("MDI.INI"), doom = DOOM_FILES.contains(upper), sierra = upper.equals("RESOURCE.CFG"),
+					hmi = upper.equals("HMISET.CFG"), other = !miles && (top && (upper.endsWith(".CFG") || upper.endsWith(".INI")));
+			if (!miles && !doom && !sierra && !other && !hmi)
+				continue;
+			String text = read(gf.file());
+			if (text == null)
+				continue;
+			Sound s = miles ? milesIni(shown, text): doom ? doomCfg(shown, text): sierra ? sierraCfg(shown, text): null;
+			if (s != null)
+				result.add(s);
+			Sound music = doom ? doomMusic(shown, text): null;
+			if (music != null)
+				result.add(music);
+			if (sierra || other)
+				for (Sound more: new Sound[] {sierra ? hmiCfg(shown, text): null, other && !doom ? originCfg(shown, text): null, other && !doom ? buildCfg(shown, text): null})
+					if (more != null)
+						result.add(more);
+			if (hmi || (other && !doom && !sierra)) {
+				Sound more = hmiSet(shown, text);
+				if ((more == null) && !hmi)
+					more = otherCfg(shown, text);
+				if (more != null)
+					result.add(more);
+			}
+		}
 		if (main.getName().toUpperCase(Locale.ROOT).endsWith(".BAT")) {
-			String text = read(main);
+			File batch = main;
+			for (GameFile gf: files(main, overlays))
+				if (gf.folder().isEmpty() && gf.name().equalsIgnoreCase(main.getName()))
+					batch = gf.file();
+			String text = read(batch);
 			if (text != null)
 				for (String line: text.split("\\R")) {
 					Sound s = blasterLine(main.getName() + ": " + line.trim(), line);
@@ -435,6 +560,7 @@ public final class GameHints {
 	public static List<Problem> soundProblems(List<Sound> sounds, Configuration conf, boolean mt32Emulated) {
 		List<Problem> result = new ArrayList<>();
 		String sbtype = value(conf, "sblaster", "sbtype"), gus = value(conf, "gus", "gus"), midi = value(conf, "midi", "mididevice");
+		String mpu = value(conf, "midi", "mpu401"), opl = value(conf, "sblaster", "oplmode");
 		Set<String> told = new java.util.HashSet<>();
 		for (Sound s: sounds) {
 			if (s.device().equals(SB) && (sbtype != null)) {
@@ -443,6 +569,8 @@ public final class GameHints {
 						result.add(new Problem("sounddeviceoff", s.file(), "Sound Blaster", "[sblaster] sbtype = " + sbtype));
 					continue;
 				}
+				if (s.sb16() && BELOW_SB16.contains(sbtype) && told.add("sb16"))
+					result.add(new Problem("soundcardtype", s.file(), "Sound Blaster 16", "[sblaster] sbtype = " + sbtype));
 				Integer port = number(value(conf, "sblaster", itemOf(conf, "sblaster", SB_BASE)), 16), irq = number(value(conf, "sblaster", "irq"), 10),
 						dma = number(value(conf, "sblaster", "dma"), 10), hdma = sbtype.startsWith("sb16") ? number(value(conf, "sblaster", "hdma"), 10): null;
 				// compared: what both sides name
@@ -477,12 +605,36 @@ public final class GameHints {
 			} else if (s.device().equals(GUS) && (gus != null) && OFF.contains(gus)) {
 				if (told.add(GUS))
 					result.add(new Problem("sounddeviceoff", s.file(), "Gravis Ultrasound", "[gus] gus = " + gus));
+			} else if ((s.device().equals(MIDI) || s.device().equals(MT32)) && (mpu != null) && OFF.contains(mpu)) {
+				// alpha 60: the interface the music goes to is off
+				if (told.add(MIDI))
+					result.add(new Problem("sounddeviceoff", s.file(), s.device().equals(MIDI) ? "General MIDI (MPU-401)": "Roland MT-32 (MPU-401)", "[midi] mpu401 = " + mpu));
+			} else if (s.device().equals(MIDI) && (midi != null) && midi.equals("none")) {
+				if (told.add(MIDI))
+					result.add(new Problem("sounddeviceoff", s.file(), "General MIDI", "[midi] mididevice = " + midi));
+			} else if (s.device().equals(ADLIB) && (opl != null)) {
+				// "auto" goes by the Sound Blaster: without one no OPL chip either
+				boolean byCard = opl.equals("auto") && (sbtype != null) && OFF.contains(sbtype);
+				if ((OFF.contains(opl) || byCard) && told.add(ADLIB))
+					result.add(new Problem("sounddeviceoff", s.file(), "AdLib (OPL)", "[sblaster] " + (byCard ? "sbtype = " + sbtype + ", ": "") + "oplmode = " + opl));
+			} else if ((s.device().equals(MIDI) || s.device().equals(MT32)) && (mpu != null) && (s.port() != null) && !s.port().equals(mpuPort(conf))) {
+				if (told.add(MIDI))
+					result.add(new Problem("gamemidiport", s.file(), Integer.toHexString(s.port()), Integer.toHexString(mpuPort(conf))));
 			} else if (s.device().equals(MT32) && mt32Emulated && (midi != null) && !midi.equals("mt32")) {
 				if (told.add(MT32))
 					result.add(new Problem("gamewantsmt32", s.file(), "[midi] mididevice = " + midi));
 			}
 		}
 		return result;
+	}
+
+	/** the types of a Sound Blaster a driver for the Sound Blaster 16 finds nothing on */
+	private static final Set<String> BELOW_SB16 = Set.of("sb1", "sb2", "sbpro1", "sbpro2", "gb");
+
+	/** where DOSBox has the MPU-401: 330h, in DOSBox-X where "mpubase" says (0: there too) */
+	private static Integer mpuPort(Configuration conf) {
+		Integer port = number(value(conf, "midi", "mpubase"), 16);
+		return port == null ? Integer.valueOf(0x330): port;
 	}
 
 	/** a line that sets BLASTER or ULTRASND to other values than DOSBox has; a line of the profile (last: "profile") can be removed */
@@ -693,7 +845,7 @@ public final class GameHints {
 		}
 		boolean lure = soFar.stream().anyMatch(pr -> pr.key().equals("lurecm32l"));
 		if ((main != null) && autoexec.isDos()) {
-			sounds.addAll(soundOf(main));
+			sounds.addAll(soundOf(main, overlaysOf(main, netto)));
 			String image = unusedCdImage(main, netto, own);
 			if (image != null) {
 				Character letter = freeDrive(netto, autoexec.getMountingpoints());

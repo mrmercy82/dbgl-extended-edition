@@ -9171,7 +9171,9 @@ public class Dbgl0102Tests {
 		assertEquals("gus", org.dbgl.util.GameHints.doomCfg("DEFAULT.CFG", "snd_sfxdevice 5\n").device());
 		assertNull(org.dbgl.util.GameHints.doomCfg("DEFAULT.CFG", "snd_sfxdevice 1\nsnd_sbirq 5\n")); // the PC speaker
 		assertEquals("mt32", org.dbgl.util.GameHints.sierraCfg("RESOURCE.CFG", "videoDrv = VGA320.DRV\r\nsoundDrv = MTBLAST.DRV\r\naudioDrv = AUDBLAST.DRV\r\n").device());
-		assertNull(org.dbgl.util.GameHints.sierraCfg("RESOURCE.CFG", "soundDrv = ADL.DRV\n"));
+		assertEquals("adlib", org.dbgl.util.GameHints.sierraCfg("RESOURCE.CFG", "soundDrv = ADL.DRV\n").device());
+		assertEquals("midi", org.dbgl.util.GameHints.sierraCfg("RESOURCE.CFG", "soundDrv = GENMIDI.DRV\n").device());
+		assertNull(org.dbgl.util.GameHints.sierraCfg("RESOURCE.CFG", "soundDrv = STD.DRV\n"));
 		assertNull(org.dbgl.util.GameHints.sierraCfg("RESOURCE.CFG", "soundDrv = MT540.DRV\n")); // a Casio, not the MT-32
 		assertEquals("A220 I5 D1 H5", org.dbgl.util.GameHints.blasterLine("x", "@SET BLASTER=A220 I5 D1 H5 P330 T6").blaster());
 		assertNull(org.dbgl.util.GameHints.blasterLine("x", "set path=c:\\blaster"));
@@ -9180,7 +9182,8 @@ public class Dbgl0102Tests {
 		// against the profile: only what both sides name is compared, the high DMA only with a Sound Blaster 16
 		assertEquals("soundmismatch[DIG.INI, A220 I5 D1 H5, A220 I7 D1 H5, , 5, , ]", told.apply(org.dbgl.util.GameHints.soundProblems(List.of(dig), conf.apply(defaults), false)));
 		assertEquals("", told.apply(org.dbgl.util.GameHints.soundProblems(List.of(dig), conf.apply(defaults.replace("irq=7", "irq=5")), false)));
-		assertEquals("", told.apply(org.dbgl.util.GameHints.soundProblems(List.of(dig), conf.apply(defaults.replace("irq=7", "irq=5").replace("hdma=5", "hdma=7").replace("sb16", "sbpro2")), false)));
+		assertEquals("soundcardtype[DIG.INI, Sound Blaster 16, [sblaster] sbtype = sbpro2]",
+			told.apply(org.dbgl.util.GameHints.soundProblems(List.of(dig), conf.apply(defaults.replace("irq=7", "irq=5").replace("hdma=5", "hdma=7").replace("sb16", "sbpro2")), false)));
 		assertEquals("", told.apply(org.dbgl.util.GameHints.soundProblems(List.of(doom), conf.apply(defaults), false)));
 		assertEquals("sounddeviceoff[DEFAULT.CFG, Sound Blaster, [sblaster] sbtype = none]", told.apply(org.dbgl.util.GameHints.soundProblems(List.of(doom), conf.apply(defaults.replace("sb16", "none")), false)));
 		assertEquals("sounddeviceoff[DIG.INI, Sound Blaster, [sblaster] sbtype = none]", told.apply(org.dbgl.util.GameHints.soundProblems(List.of(dig, doom), conf.apply(defaults.replace("sb16", "none")), false)));
@@ -12006,6 +12009,70 @@ public class Dbgl0102Tests {
 			assertEquals(none, false, hasCd.invoke(null, List.of(org.dbgl.model.factory.MountFactory.create(none)), ""));
 		assertEquals(true, hasCd.invoke(null, List.of(), "echo on\nimgmount d x.iso -t iso"));
 		assertEquals(false, hasCd.invoke(null, List.of(), "imgmount d empty -t iso -ide 2m\nrem imgmount d x.iso -t iso"));
+	}
+
+	/** alpha 60: General MIDI, AdLib, the port of the MPU-401; the files in an overlay before those of the game; the export */
+	@Test
+	public void testSoundMidiOverlayExport() throws Exception {
+		java.util.function.BiFunction<org.dbgl.util.GameHints.Sound, String, String> told = (s, c) -> {
+			Configuration conf = new Configuration();
+			for (String l: c.split("\n")) {
+				String[] kv = l.split("[ =]", 3);
+				conf.setValue(kv[0], kv[1], kv[2]);
+			}
+			return org.dbgl.util.GameHints.soundProblems(List.of(s), conf, true).stream().map(p -> p.key() + Arrays.toString(p.args())).collect(java.util.stream.Collectors.joining(" | "));
+		};
+		org.dbgl.util.GameHints.Sound midi = org.dbgl.util.GameHints.milesIni("MDI.INI", "DRIVER MPU401.MDI\nIO_ADDR 330h\nIRQ -1\n"), at300 = org.dbgl.util.GameHints.milesIni("MDI.INI", "DRIVER MPU401.MDI\nIO_ADDR 300h\n"),
+				fm = org.dbgl.util.GameHints.milesIni("MDI.INI", "DRIVER ADLIB.MDI\nIO_ADDR 388h\n"), mt32 = org.dbgl.util.GameHints.milesIni("MDI.INI", "DRIVER MT32MPU.MDI\nIO_ADDR 330h\n");
+		String on = "midi mpu401=intelligent\nmidi mididevice=auto";
+		assertEquals("", told.apply(midi, on));
+		assertEquals("", told.apply(midi, on + "\nmidi mpubase=0"));
+		assertEquals("sounddeviceoff[MDI.INI, General MIDI (MPU-401), [midi] mpu401 = none]", told.apply(midi, "midi mpu401=none\nmidi mididevice=none"));
+		assertEquals("sounddeviceoff[MDI.INI, General MIDI, [midi] mididevice = none]", told.apply(midi, "midi mpu401=uart\nmidi mididevice=none"));
+		assertEquals("sounddeviceoff[MDI.INI, Roland MT-32 (MPU-401), [midi] mpu401 = none]", told.apply(mt32, "midi mpu401=none\nmidi mididevice=mt32"));
+		assertEquals("gamewantsmt32[MDI.INI, [midi] mididevice = auto]", told.apply(mt32, on));
+		assertEquals("gamemidiport[MDI.INI, 300, 330]", told.apply(at300, on));
+		assertEquals("", told.apply(at300, on + "\nmidi mpubase=300"));
+		assertEquals("", told.apply(midi, "cpu core=auto")); // a version without these settings
+		assertEquals("", told.apply(fm, "sblaster sbtype=sb16\nsblaster oplmode=auto"));
+		assertEquals("", told.apply(fm, "sblaster sbtype=none\nsblaster oplmode=opl2")); // the AdLib alone
+		assertEquals("sounddeviceoff[MDI.INI, AdLib (OPL), [sblaster] oplmode = none]", told.apply(fm, "sblaster sbtype=sb16\nsblaster oplmode=none"));
+		assertEquals("sounddeviceoff[MDI.INI, AdLib (OPL), [sblaster] sbtype = none, oplmode = auto]", told.apply(fm, "sblaster sbtype=none\nsblaster oplmode=auto"));
+		assertEquals(Integer.valueOf(0x330), org.dbgl.util.GameHints.doomMusic("DEFAULT.CFG", "snd_musicdevice\t\t8\nsnd_mport\t\t816\n").port());
+		assertEquals("adlib", org.dbgl.util.GameHints.doomMusic("DEFAULT.CFG", "snd_musicdevice\t\t3\n").device());
+		assertNull(org.dbgl.util.GameHints.doomMusic("DEFAULT.CFG", "snd_musicdevice 0\n"));
+
+		File dir = Files.createTempDirectory("dbgl-sound").toFile();
+		File game = new File(dir, "C/GAME"), over = new File(dir, "OVER");
+		assertTrue(new File(game, "SOUND").mkdirs());
+		assertTrue(new File(over, "GAME/sound").mkdirs());
+		File main = new File(game, "GAME.EXE");
+		Files.writeString(main.toPath(), "MZ");
+		Files.writeString(new File(game, "SOUND/DIG.INI").toPath(), "DRIVER SBPRO2.DIG\nIRQ 7\n");
+		Files.writeString(new File(game, "GAME.CFG").toPath(), "[Video]\nmode=3\n[Musik]\nMidiCard=0xa001\nPlayer=somebody\n");
+		Files.write(new File(game, "SOUND.SET").toPath(), new byte[] {1, 0, 32, 2, 'S', 'B'});
+		Files.writeString(new File(game, "README.TXT").toPath(), "sound blaster needed");
+		List<org.dbgl.model.conf.mount.Mount> mounts = List.of(org.dbgl.model.factory.MountFactory.create("mount C \"" + new File(dir, "C").getPath() + "\""),
+			org.dbgl.model.factory.MountFactory.create("mount C \"" + over.getPath() + "\" -t overlay"));
+		List<File> layers = org.dbgl.util.GameHints.overlaysOf(main, mounts);
+		assertEquals(List.of(new File(over.getCanonicalFile(), "GAME")), layers);
+		assertEquals("I7", org.dbgl.util.GameHints.soundOf(main, layers).get(0).blaster()); // nothing in the overlay yet
+		Files.writeString(new File(over, "GAME/sound/dig.ini").toPath(), "DRIVER SBPRO2.DIG\nIRQ 5\n");
+		assertEquals(1, org.dbgl.util.GameHints.soundOf(main, layers).size());
+		assertEquals("I5", org.dbgl.util.GameHints.soundOf(main, layers).get(0).blaster());
+		assertEquals("I7", org.dbgl.util.GameHints.soundOf(main).get(0).blaster());
+
+		java.lang.reflect.Method m = org.dbgl.util.CheckExport.class.getDeclaredMethod("soundFiles", File.class, List.class);
+		m.setAccessible(true);
+		String out = ((String)m.invoke(null, main, layers)).replace('\\', '/');
+		assertTrue(out, out.contains("sound understood: SOUND/DIG.INI = sb I5\n"));
+		assertTrue(out, out.contains("sound file: GAME.CFG (55)\n  [Musik]\n  MidiCard=0xa001\n"));
+		assertTrue(out, out.contains("sound file: SOUND.SET (6)\n  hex 01 00 20 02 53 42\n  text |.. .SB|\n"));
+		assertFalse(out, out.contains("Player") || out.contains("README") || out.contains(dir.getName()));
+		m = org.dbgl.util.CheckExport.class.getDeclaredMethod("decode", byte[].class);
+		m.setAccessible(true);
+		assertEquals("w\u00E4hlen", m.invoke(null, (Object)"w\u00E4hlen".getBytes(StandardCharsets.UTF_8)));
+		assertEquals("w\u00E4hlen", m.invoke(null, (Object)"w\u00E4hlen".getBytes(StandardCharsets.ISO_8859_1)));
 	}
 
 	/** alpha 60: the tooltip of a DOSBox setting: its name first, the values in it recognised, wrapped lines put together */

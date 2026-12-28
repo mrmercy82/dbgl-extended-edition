@@ -41,7 +41,7 @@ import org.dbgl.util.ProfileFindings.Finding;
  * Alpha 53: the results of "Check profiles" with the configuration files of the profiles, as one text to send to the
  * developer of DBGL, so that the checks can be improved with real collections. Left out: notes, links, own fields, play
  * times. Replaced before the text is shown: the folders of DBGL, of the games (dosroot) and of the user, the user name, the
- * name of the computer and e-mail addresses. The user sees the whole text before saving it.
+ * name of the computer and e-mail addresses. Alpha 60: with the lines about sound in the settings of the games. The user sees the whole text before saving it.
  */
 public final class CheckExport {
 
@@ -81,7 +81,7 @@ public final class CheckExport {
 			File conf = p.getConfigurationCanonicalFile();
 			try {
 				if ((conf != null) && conf.isFile()) {
-					String text = new String(Files.readAllBytes(conf.toPath()), StandardCharsets.ISO_8859_1).replace("\r\n", "\n");
+					String text = decode(Files.readAllBytes(conf.toPath())).replace("\r\n", "\n");
 					if (text.length() > MAX_CONF)
 						text = text.substring(0, MAX_CONF) + "\n...";
 					sb.append("--- ").append(conf.getName()).append('\n').append(text.strip()).append("\n---\n");
@@ -91,8 +91,119 @@ public final class CheckExport {
 			} catch (IOException e) {
 				sb.append("--- configuration file not readable\n");
 			}
+			try {
+				sb.append(soundFiles(p));
+			} catch (RuntimeException e) {
+				sb.append("--- game files not readable\n");
+			}
 		}
 		return anonymous(sb.toString(), replacements());
+	}
+
+	/** UTF-8 if it is that (as DOSBox Staging and DOSBox-X have it): else umlauts were garbled, and a folder with one not replaced */
+	static String decode(byte[] bytes) {
+		try {
+			return StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString();
+		} catch (java.nio.charset.CharacterCodingException e) {
+			return new String(bytes, StandardCharsets.ISO_8859_1);
+		}
+	}
+
+	private static final Pattern SOUND_LINE = Pattern.compile("(?i)sound|snd|sfx|digi|music|midi|mpu|blaster|adlib|\\bopl|roland|mt-?32|gravis|ultra|\\bgus|\\birq|\\bdma|interrupt|speech|voice|fxdevice"
+			+ "|\\b(?:0x)?(?:2[2468]0|3[03]0)h?\\b|\\bA2[2468]0\\b");
+	/** files that are read by people or made by others than the setup of a game */
+	private static final java.util.Set<String> NO_SETTINGS = java.util.Set.of("txt", "doc", "diz", "nfo", "me", "1st", "hlp", "htm", "html", "pdf", "log", "conf", "map", "url", "lst", "for", "wri", "rtf");
+	private static final java.util.Set<String> SETTINGS = java.util.Set.of("cfg", "ini", "set", "cnf", "inf", "opt", "prf", "bat");
+	private static final Pattern SETTINGS_NAME = Pattern.compile("(?i).*(?:sound|snd|setup|config|cfg|midi|music|blaster).*");
+	private static final int MAX_FILE = 16 * 1024, MAX_LINES = 30, MAX_FILES = 12, MAX_LINE = 120, MAX_BINARY = 256, MAX_HEX = 96;
+
+	/**
+	 * Alpha 60: what the small files of settings of a game say about sound, so that DBGL can learn the formats of more games:
+	 * of files of text only the lines that look like sound, of short binary ones the first bytes. Only names, no paths; what
+	 * DBGL understands of them already comes first.
+	 */
+	private static String soundFiles(Profile p) {
+		if (!p.getConfiguration().getAutoexec().isDos())
+			return "";
+		File main = ProfileChecks.gameMain(p.getConfiguration().getAutoexec());
+		return main == null ? "": soundFiles(main, GameHints.overlaysOf(main, p.getNettoMountingPoints()));
+	}
+
+	static String soundFiles(File main, List<File> overlays) {
+		StringBuilder sb = new StringBuilder();
+		for (GameHints.Sound s: GameHints.soundOf(main, overlays))
+			sb.append("sound understood: ").append(oneLine(s.file())).append(" = ").append((s.device() + " " + s.blaster()).strip()).append('\n');
+		int files = 0;
+		for (GameHints.GameFile gf: GameHints.files(main, overlays)) {
+			String ext = org.apache.commons.io.FilenameUtils.getExtension(gf.name()).toLowerCase(Locale.ROOT);
+			long size = gf.file().length();
+			if ((size == 0) || (size > MAX_FILE) || NO_SETTINGS.contains(ext) || !gf.file().isFile() || (ext.equals("bat") && !gf.name().equalsIgnoreCase(main.getName())))
+				continue;
+			boolean settings = SETTINGS.contains(ext) || SETTINGS_NAME.matcher(gf.name()).matches();
+			if (!settings && !ext.isEmpty() && !ext.equals("dat"))
+				continue;
+			byte[] bytes;
+			try {
+				bytes = Files.readAllBytes(gf.file().toPath());
+			} catch (IOException e) {
+				continue;
+			}
+			String content = isText(bytes) ? soundLines(new String(bytes, StandardCharsets.ISO_8859_1)): settings && (size <= MAX_BINARY) ? hex(bytes): "";
+			if (content.isEmpty())
+				continue;
+			if (++files > MAX_FILES) {
+				sb.append("sound file: ...\n");
+				break;
+			}
+			sb.append("sound file: ").append(gf.shown()).append(" (").append(size).append(")\n").append(content);
+		}
+		return sb.toString();
+	}
+
+	private static boolean isText(byte[] bytes) {
+		int other = 0;
+		for (byte b: bytes) {
+			if (b == 0)
+				return false;
+			if (((b & 0xFF) < 32) && (b != '\n') && (b != '\r') && (b != '\t') && (b != 26))
+				other++;
+		}
+		return other * 20 <= bytes.length;
+	}
+
+	private static String soundLines(String text) {
+		StringBuilder sb = new StringBuilder();
+		int n = 0;
+		String section = null;
+		boolean shown = false, sound = false;
+		for (String raw: text.split("\\R|\\x1A")) {
+			String line = raw.strip().replaceAll("\\p{Cntrl}+", " ");
+			if (line.startsWith("[") && line.endsWith("]")) {
+				section = line;
+				shown = false;
+				sound = SOUND_LINE.matcher(line).find();
+			} else if (SOUND_LINE.matcher(line).find() || (sound && line.contains("="))) {
+				if (++n > MAX_LINES)
+					return sb.append("  ...\n").toString();
+				if ((section != null) && !shown)
+					sb.append("  ").append(section).append('\n');
+				shown = true;
+				sb.append("  ").append(StringUtils.abbreviate(line, MAX_LINE)).append('\n');
+			}
+		}
+		return sb.toString();
+	}
+
+	/** the first bytes as numbers; nothing where a name of this computer or its user is in them (it could not be replaced) */
+	private static String hex(byte[] bytes) {
+		String text = new String(bytes, StandardCharsets.ISO_8859_1);
+		if (!anonymous(text, replacements()).equals(text))
+			return "";
+		StringBuilder sb = new StringBuilder("  hex");
+		for (int i = 0; i < Math.min(bytes.length, MAX_HEX); i++)
+			sb.append(String.format(" %02x", bytes[i] & 0xFF));
+		// and as text, so that whoever sends it sees what is in it
+		return sb.append(bytes.length > MAX_HEX ? " ...": "").append("\n  text |").append(StringUtils.left(text, MAX_HEX).replaceAll("[^\\x20-\\x7E]", ".")).append("|\n").toString();
 	}
 
 	private static String oneLine(String s) {

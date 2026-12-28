@@ -14,6 +14,14 @@ Neu
   eingerückt darunter. Bisher zeigte nur die Beschriftung den Namen, das Feld
   nur die Erklärung; jetzt zeigen beide beides. Auch die Suche im Editor findet
   Einstellungen dadurch nach Erklärung und englischem Namen.
+- "Profile prüfen", Sound: DBGL liest die Einstellungsdateien des Spiels jetzt
+  auch aus dem Ordner für Änderungen (Overlay) des Profils. Neue Hinweise: Das
+  Spiel nutzt General MIDI oder AdLib, im Profil ist es aber ausgeschaltet; das
+  Spiel sucht MIDI an einem anderen Port; das Spiel ist auf eine Sound Blaster
+  16 eingestellt, das Profil hat eine ältere Karte.
+- "Für den Entwickler exportieren..." nennt zusätzlich, was in kleinen
+  Einstellungsdateien der Spiele zum Sound steht, damit DBGL mehr Spiele
+  versteht. Umlaute darin stimmen jetzt.
 
 
 0.101 alpha 59 (2026-12-28)

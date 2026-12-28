@@ -754,8 +754,7 @@ public final class ProfileChecks {
 
 		// alpha 50: settings that do not go together, what the game itself is set to (the files its setup wrote), what lies
 		// in its folder, and games with a documented need
-		File gameMain = StringUtils.isBlank(autoexec.getMainWhereDosboxLooks()) ? null
-				: programFile(new FileLocation(autoexec.getMainWhereDosboxLooks(), FileLocationService.getInstance().dosrootRelative()).getCanonicalFile());
+		File gameMain = gameMain(autoexec);
 		boolean stagingFamily = (gen != null) && (family == GenerationAwareConfigurable.familyIdx(Generation.staging_0830));
 		result.addAll(GameHints.check(prof, gameMain, netto, result, ansiDosbox, stagingFamily, dosboxX));
 		// alpha 53: the ROMs of the MT-32 missing at the last start is told by the check of the settings already (with where they
@@ -1899,6 +1898,12 @@ public final class ProfileChecks {
 				for (Profile p: same)
 					result.put(p, same.stream().filter(o -> o != p).map(Profile::getTitle).toList());
 		return result;
+	}
+
+	/** the program a profile starts, on this computer; null if there is none DBGL can look at (e.g. in an image) */
+	static File gameMain(Autoexec autoexec) {
+		return StringUtils.isBlank(autoexec.getMainWhereDosboxLooks()) ? null
+				: programFile(new FileLocation(autoexec.getMainWhereDosboxLooks(), FileLocationService.getInstance().dosrootRelative()).getCanonicalFile());
 	}
 
 	/** the folders and images the configuration of the DOSBox version mounts (missing ones are to be fixed there, not in the profile) */

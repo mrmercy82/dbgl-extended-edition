@@ -14,6 +14,14 @@ New
   are shown in bold and indented below. So far only the label had the name and
   only the field the explanation; now both show both. The search in the editor
   finds settings by their explanation and their English name this way, too.
+- "Check profiles", sound: DBGL now also reads the settings files of the game
+  from the folder for changes (overlay) of the profile. New notes: the game uses
+  General MIDI or AdLib, but the profile has it turned off; the game looks for
+  MIDI at another port; the game is set to a Sound Blaster 16, the profile has
+  an older card.
+- "Export for the developer..." also tells what small settings files of the
+  games say about sound, so that DBGL can learn more games. Umlauts in it are
+  right now.
 
 
 0.101 alpha 59 (2026-12-28)
