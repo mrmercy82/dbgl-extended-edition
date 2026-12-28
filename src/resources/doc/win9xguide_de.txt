@@ -118,8 +118,6 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
     Voraussetzung ist nur, dass DBGLSET in diesem Windows einmal
     ausgeführt wurde (Schritt 2).
   - Reicht einem DOS-Spiel dort der Speicher nicht: ohne Häkchen starten.
-  - Manche Windows-Programme starten selbst ein DOS-Spiel. Bleibt der
-    Bildschirm dabei schwarz, hilft "Erst nach 15 Sekunden starten".
 
 
 5. DATEIEN HINEIN UND HERAUS

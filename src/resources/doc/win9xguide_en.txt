@@ -111,8 +111,6 @@ Windows CD as an image and your own product key.
     and the CD drive too for a profile with a CD (the driver XCDROM).
     All it needs is that DBGLSET was run once in this Windows (step 2).
   - If a DOS game runs out of memory there: start it without the check mark.
-  - Some programs for Windows start a DOS game themselves. If the screen
-    stays black then, "Start only after 15 seconds" helps.
 
 
 5. FILES IN AND OUT

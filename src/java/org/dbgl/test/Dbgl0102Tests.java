@@ -4412,7 +4412,7 @@ public class Dbgl0102Tests {
 			assertFalse(org.dbgl.util.Win9xStart.setupBatch("Done.").contains("ExitWindows"));
 			assertTrue(setBat, setBat.contains("echo [HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Run]>> %windir%\\dbgl.reg"));
 			// the batch file that starts the game: the short names where the hard disk file tells them, else the long ones in quotes
-			assertEquals("@echo off\r\nrem DBGL: starts the game of this profile. Written anew at each start.\r\nstart C:\\WINDOWS\\STARTM~1\\GAME.LNK\r\nchoice /c:y /t:y,5 /n > nul\r\n",
+			assertEquals("@echo off\r\nrem DBGL: starts the game of this profile. Written anew at each start.\r\nchoice /c:y /t:y,8 /n > nul\r\nstart C:\\WINDOWS\\STARTM~1\\GAME.LNK\r\nchoice /c:y /t:y,5 /n > nul\r\n",
 				org.dbgl.util.Win9xStart.runBatch("C:\\WINDOWS\\Startmen\u00fc\\Game.lnk", "C:\\WINDOWS\\STARTM~1\\GAME.LNK"));
 			assertTrue(org.dbgl.util.Win9xStart.runBatch("C:\\WINDOWS\\Startmen\u00fc\\My Game.lnk", null).endsWith("\r\nstart \"C:\\WINDOWS\\Startmen\u00fc\\My Game.lnk\"\r\nchoice /c:y /t:y,5 /n > nul\r\n"));
 			assertTrue(org.dbgl.util.Win9xStart.runBatch("C:\\GAMES\\My Game\\GO.EXE", "C:\\GAMES\\MYGAME~1\\GO.EXE").endsWith("\r\nC:\r\ncd \\GAMES\\MYGAME~1\r\nstart GO.EXE\r\nchoice /c:y /t:y,5 /n > nul\r\n"));
@@ -11901,23 +11901,19 @@ public class Dbgl0102Tests {
 				assertTrue(goneBat, goneBat.contains("if exist \"%windir%\\Desktop\\First title (MS-DOS).pif\" del \"%windir%\\Desktop\\First title (MS-DOS).pif\"\r\n")
 						&& goneBat.contains("\\Desktop\\DOSGAME.bat\" del "));
 			}
-			// a program for Windows that is to wait: said in the language of the Windows; not one for DOS
-			assertFalse(org.dbgl.util.Win9xStart.isWait(game));
-			org.dbgl.util.Win9xStart.setWait(game, true);
-			assertTrue(org.dbgl.util.Win9xStart.isWait(game));
+			// a program for Windows waits until the sound Windows starts with is over; what one for DOS puts onto the desktop does not
 			for (String next: new String[] {"C:\\MAKER\\GAME.LNK", link}) {
 				org.dbgl.util.Win9xStart.writeFloppy(game, next, "de", org.dbgl.util.Win9xStart.texts("de"));
 				floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
 				for (org.dbgl.util.FloppyImage.Entry e: floppy.files()) {
 					String text = new String(floppy.read(e), "windows-1252");
 					if (e.path().equals("DBGLRUN.VBS"))
-						assertEquals(text, !next.equals(link), text.contains("On Error GoTo 0\r\nCreateObject(\"WScript.Shell\").Popup \"Das Spiel startet in wenigen Sekunden. OK startet es sofort.\", 15, \"DBGL\", 0\r\n")
-								&& (text.indexOf(".Popup ") < text.indexOf(".Run ")));
+						assertEquals(text, !next.equals(link), text.contains("On Error GoTo 0\r\nOn Error Resume Next\r\nCreateObject(\"WScript.Shell\").Run \"command.com /c choice /c:y /t:y,8 /n > nul\", 0, True\r\nOn Error GoTo 0\r\n")
+								&& (text.indexOf("choice") < text.indexOf(".Run \"\"\"\"")));
 					if (e.path().equals("DBGLRUN.BAT"))
-						assertEquals(text, !next.equals(link), text.contains("choice /c:y /t:y,15 /n > nul\r\n") && (text.indexOf("choice /c:y /t:y,15") < text.indexOf("start C:")));
+						assertEquals(text, !next.equals(link), text.contains("choice /c:y /t:y,8 /n > nul\r\n") && (text.indexOf("choice /c:y /t:y,8") < text.indexOf("start C:")));
 				}
 			}
-			org.dbgl.util.Win9xStart.setWait(game, false);
 			// a shortcut (.lnk) of the Start menu to a program for DOS is one for DOS: here a file of the disk becomes one
 			byte[] linked = other.clone();
 			byte[] lnk = shortcutTo("C:\\MAKER\\SP2\\DOSGAME.EXE", "/x 1");

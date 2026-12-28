@@ -56,8 +56,9 @@ New
   its old shortcut off the desktop.
 - Windows 95/98: DBGL now recognizes a DOS program behind an entry of the Start
   menu, too. Until now it started it like a Windows program.
-- "Program to start..." has "Start only after 15 seconds" for Windows programs.
-  That helps with programs that start a DOS game themselves and stay black.
+- Windows 95/98: DBGL starts a Windows program only when the start sound of
+  Windows is over (8 seconds). Before that, programs that start a DOS game
+  themselves stayed black.
 - CD images from the Mac (.toast and .cdr) can now be chosen wherever a CD
   image is asked for, and are recognized by the import.
 - Shortcuts on the desktop now start every game by DBGL, with savegame backup

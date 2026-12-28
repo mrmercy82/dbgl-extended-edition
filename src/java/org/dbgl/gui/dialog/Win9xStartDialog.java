@@ -52,7 +52,6 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 	private final List<String> links_ = new ArrayList<>(); // "" for none
 	private org.eclipse.swt.widgets.Table list_;
 	private org.eclipse.swt.widgets.Button dosMode_;
-	private org.eclipse.swt.widgets.Button wait_;
 	private final java.util.Map<String, Boolean> dos_ = new java.util.HashMap<>();
 
 	public Win9xStartDialog(Shell parent, String profileTitle, File game, Win9xStart.Inside inside) {
@@ -85,8 +84,6 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 		Win9xStart.setAutostart(game_, link);
 		if (dosMode_.isEnabled())
 			Win9xStart.setDosMode(game_, dosMode_.getSelection());
-		if (wait_.isEnabled())
-			Win9xStart.setWait(game_, wait_.getSelection());
 		// a program for DOS goes another way in Windows: said once, when it is chosen
 		if (isDos(link)) {
 			if (dosMode_.getSelection())
@@ -118,7 +115,6 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 	private void showDosMode() {
 		boolean dos = isDos(links_.get(Math.max(0, list_.getSelectionIndex())));
 		dosMode_.setEnabled(dos);
-		wait_.setEnabled(!dos && (list_.getSelectionIndex() > 0));
 	}
 
 	@Override
@@ -175,11 +171,6 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 		dosMode_.setText(text_.get("dialog.win9xstart.dosmode"));
 		dosMode_.setToolTipText(text_.get("dialog.win9xstart.dosmode.tooltip"));
 		dosMode_.setSelection(Win9xStart.isDosMode(game_));
-		// for a program for Windows that starts one for DOS: that one stays black while the sound Windows starts with is still playing
-		wait_ = new org.eclipse.swt.widgets.Button(contents_, SWT.CHECK);
-		wait_.setText(text_.get("dialog.win9xstart.wait"));
-		wait_.setToolTipText(text_.get("dialog.win9xstart.wait.tooltip"));
-		wait_.setSelection(Win9xStart.isWait(game_));
 		list_.addListener(SWT.Selection, e -> showDosMode());
 		showDosMode();
 

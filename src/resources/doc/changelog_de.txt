@@ -58,9 +58,9 @@ Neu
   alte Verknüpfung vom Desktop.
 - Windows 95/98: DBGL erkennt ein DOS-Programm auch hinter einem Eintrag des
   Startmenüs. Bisher startete es ihn wie ein Windows-Programm.
-- "Startprogramm wählen..." hat für Windows-Programme "Erst nach 15 Sekunden
-  starten". Das hilft bei Programmen, die selbst ein DOS-Spiel starten und
-  dabei schwarz bleiben.
+- Windows 95/98: DBGL startet ein Windows-Programm erst, wenn der Startton von
+  Windows vorbei ist (8 Sekunden). Vorher blieben Programme schwarz, die selbst
+  ein DOS-Spiel starten.
 - CD-Abbilder vom Mac (.toast und .cdr) lassen sich jetzt überall auswählen,
   wo es um ein CD-Abbild geht, und werden beim Import erkannt.
 - Verknüpfungen auf dem Desktop starten jetzt jedes Spiel über DBGL, mit

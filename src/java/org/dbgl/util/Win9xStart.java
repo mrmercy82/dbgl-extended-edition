@@ -141,19 +141,12 @@ public final class Win9xStart {
 	private Win9xStart() {
 	}
 
-	/** alpha 59: whether the program is started some time after Windows is there (see {@link #runScript(String, String)}) */
-	private static final String WAIT = "wait";
-	static final int WAIT_SECONDS = 15;
-	private static final String WAITING = "The game starts in a few seconds. OK starts it at once.";
-
-	public static boolean isWait(File game) {
-		return "true".equals(note(game, WAIT));
-	}
-
-	public static void setWait(File game, boolean on) throws IOException {
-		if (on != isWait(game))
-			setNote(game, WAIT, String.valueOf(on));
-	}
+	/**
+	 * alpha 59: a program for Windows is started when the sound Windows starts with is over (7 seconds): one that itself starts a
+	 * program for DOS stayed black before that (2026-12-28). CHOICE of the DOS of Windows waits, in a window that is not shown:
+	 * the Scripting Host of Windows 98 has no WScript.Sleep
+	 */
+	private static final String WAIT = "choice /c:y /t:y,8 /n > nul";
 
 	private static final String COPYING = "The files of Windows are being copied to drive C. Please wait.";
 
@@ -458,15 +451,10 @@ public final class Win9xStart {
 	 *                  letters of a code page; null if not known: the long names in quotes then
 	 */
 	public static String runBatch(String link, String shortPath) {
-		return runBatch(link, shortPath, false);
-	}
-
-	static String runBatch(String link, String shortPath, boolean wait) {
 		String path = StringUtils.defaultIfBlank(shortPath, link), lower = link.toLowerCase(Locale.ROOT);
 		boolean quote = (shortPath == null) && !path.matches("[A-Za-z0-9_:.~\\\\-]+");
 		List<String> lines = new ArrayList<>(List.of("@echo off", "rem DBGL: starts the game of this profile. Written anew at each start."));
-		if (wait)
-			lines.add("choice /c:y /t:y," + WAIT_SECONDS + " /n > nul");
+		lines.add(WAIT);
 		int slash = path.lastIndexOf('\\');
 		if (!lower.endsWith(".lnk") && !lower.endsWith(".pif") && (slash > 1)) {
 			// a program itself: from its folder
@@ -743,20 +731,10 @@ public final class Win9xStart {
 	 */
 	private static final String[] ONCE = {"On Error Resume Next", "CreateObject(\"Scripting.FileSystemObject\").DeleteFile WScript.ScriptFullName, True", "On Error GoTo 0"};
 
+	private static final String WAITING = "On Error Resume Next\r\nCreateObject(\"WScript.Shell\").Run \"command.com /c " + WAIT + "\", 0, True\r\nOn Error GoTo 0";
+
 	/** the script that starts the shortcut (or program) of the game */
 	public static String runScript(String link) {
-		return runScript(link, null);
-	}
-
-	/**
-	 * @param waiting what is said while it waits for {@link #WAIT_SECONDS} (the box closes by itself), null: started at once. For a
-	 *                program for Windows that itself starts one for DOS: that stayed black as long as the sound played that Windows
-	 *                starts with (2026-12-28). (No WScript.Sleep: the Scripting Host of Windows 98 has none)
-	 */
-	static String runScript(String link, String waiting) {
-		if (waiting != null)
-			return runScript(link, null).replaceFirst("(?m)^On Error GoTo 0\r\n",
-				java.util.regex.Matcher.quoteReplacement("On Error GoTo 0\r\nCreateObject(\"WScript.Shell\").Popup " + vbs(waiting) + ", " + WAIT_SECONDS + ", \"DBGL\", 0\r\n"));
 		String lower = link.toLowerCase(Locale.ROOT);
 		if (!lower.endsWith(".lnk") && !lower.endsWith(".pif") && (link.lastIndexOf('\\') > 1)) {
 			// a program itself: started by START of Windows, as a double click on it in its folder does, from a shortcut to START
@@ -764,13 +742,13 @@ public final class Win9xStart {
 			// was told about a program for DOS (the MS-DOS mode) in a shortcut it makes itself next to the program, and did not
 			// do so with one DBGL had made (a trial of 2026-12-21)
 			String folder = link.substring(0, link.lastIndexOf('\\'));
-			return String.join("\r\n", "' DBGL: starts the game of this profile. Written anew at each start.", ONCE[0], ONCE[1], ONCE[2], "Set s = CreateObject(\"WScript.Shell\")",
+			return String.join("\r\n", "' DBGL: starts the game of this profile. Written anew at each start.", ONCE[0], ONCE[1], ONCE[2], WAITING, "Set s = CreateObject(\"WScript.Shell\")",
 				"Set f = CreateObject(\"Scripting.FileSystemObject\")", "w = s.ExpandEnvironmentStrings(\"%WINDIR%\")", "n = w & \"\\DBGLRUN.lnk\"",
 				"If f.FileExists(n) Then f.DeleteFile n, True", "Set l = s.CreateShortcut(n)", "l.TargetPath = w & \"\\COMMAND\\START.EXE\"", "l.Arguments = " + vbs("\"" + link + "\""),
 				"l.WorkingDirectory = " + vbs(folder.length() == 2 ? folder + "\\": folder), "l.WindowStyle = 7", "l.Save", "If Not f.FileExists(n) Then n = w & \"\\DBGLRUN.pif\"",
 				"s.Run \"\"\"\" & n & \"\"\"\", 1, False", "");
 		}
-		return String.join("\r\n", "' DBGL: starts the game of this profile. Written anew at each start.", ONCE[0], ONCE[1], ONCE[2], "CreateObject(\"WScript.Shell\").Run \"\"\"\" & " + vbs(link) + " & \"\"\"\", 1, False", "");
+		return String.join("\r\n", "' DBGL: starts the game of this profile. Written anew at each start.", ONCE[0], ONCE[1], ONCE[2], WAITING, "CreateObject(\"WScript.Shell\").Run \"\"\"\" & " + vbs(link) + " & \"\"\"\", 1, False", "");
 	}
 
 	/**
@@ -831,11 +809,8 @@ public final class Win9xStart {
 			String pifGone = dos ? null: oldPif, deskGone = dos && (pif == null) && deskName(link).equalsIgnoreCase(oldDesk) ? null: oldDesk;
 			byte[] cdDriver = (pif != null) && cd ? driver(CD_DRIVER): null, cdLoader = cdDriver == null ? null: driver(CD_LOADER);
 			boolean withCd = cdLoader != null;
-			String waiting = dos || !isWait(game) ? null: texts.length > 4 ? plainQuotes(texts[4]): WAITING;
-			if ((waiting != null) && (StringUtils.isBlank(language) || !cs.newEncoder().canEncode(waiting)))
-				waiting = WAITING;
-			files.put(RUN, ((pif != null ? dosModeScript(link, name, names, withCd): dos ? deskScript(link, names): runScript(link, waiting)) + cleanScript(pifGone, deskGone)).getBytes(cs));
-			String batch = (pif != null ? dosModeBatch(link, name, names, withCd): dos ? deskBatch(link, names): runBatch(link, shortPath, waiting != null)) + cleanBatch(pifGone, deskGone);
+			files.put(RUN, ((pif != null ? dosModeScript(link, name, names, withCd): dos ? deskScript(link, names): runScript(link)) + cleanScript(pifGone, deskGone)).getBytes(cs));
+			String batch = (pif != null ? dosModeBatch(link, name, names, withCd): dos ? deskBatch(link, names): runBatch(link, shortPath)) + cleanBatch(pifGone, deskGone);
 			files.put(RUN_BAT, batch.getBytes(oem.newEncoder().canEncode(batch) ? oem: StandardCharsets.ISO_8859_1));
 			if (pif != null) {
 				files.put(DOS_PIF, pif);
@@ -907,7 +882,7 @@ public final class Win9xStart {
 	private static String[] texts(org.dbgl.service.ITextService text) {
 		String shutdown = text.get("dialog.win9xstart.shutdown");
 		return new String[] {shutdown, text.get("dialog.win9xstart.setupdone", new Object[] {shutdown}), text.get("dialog.win9xstart.shutdownhint"),
-				text.get("dialog.win9xstart.copying"), text.get("dialog.win9xstart.waiting")};
+				text.get("dialog.win9xstart.copying")};
 	}
 
 	/**
