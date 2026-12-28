@@ -85,6 +85,9 @@ final class SoundFormats {
 	private static boolean nothingChosen(String name, String text, Map<String, Map<String, String>> sections) {
 		if (Set.of("DEFAULT.CFG", "HERETIC.CFG", "HEXEN.CFG", "STRIFE.CFG").contains(name))
 			return DOOM_NONE.matcher(text).results().map(r -> r.group(1).toLowerCase(Locale.ROOT)).distinct().count() == 2;
+		Map<String, String> build = sections.get("sound setup"); // Duke Nukem 3D and its kin: 13 is none
+		if ((build != null) && "13".equals(build.get("fxdevice")) && "13".equals(build.get("musicdevice")))
+			return true;
 		Map<String, String> digital = sections.get("digital"), midi = sections.get("midi"), all = sections.get("");
 		return ((digital != null) && (midi != null) && HMI_NONE.contains(hmiId(digital.get("deviceid"))) && HMI_NONE.contains(hmiId(midi.get("deviceid"))))
 				|| (HMI_NONE.contains(hmiId(all.get("digideviceid"))) && HMI_NONE.contains(hmiId(all.get("midideviceid"))));

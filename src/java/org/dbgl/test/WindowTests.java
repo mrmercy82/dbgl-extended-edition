@@ -403,7 +403,21 @@ public final class WindowTests {
 		System.out.println("the tooltips of the DOSBox settings");
 		window("template", parent, () -> new org.dbgl.gui.dialog.EditTemplateDialog(parent, null).open(), shell -> {
 			List<Control> controls = new ArrayList<>();
-			all(shell, controls);
+			// the editor builds its pages one after the other: on a slow computer (Windows on GitHub) that one is not there yet
+			for (long end = System.currentTimeMillis() + 60000; System.currentTimeMillis() < end;) {
+				controls.clear();
+				all(shell, controls);
+				if (controls.stream().anyMatch(k -> (org.dbgl.gui.SettingTips.of(k) != null) && "memsize".equals(org.dbgl.gui.SettingTips.of(k).item())))
+					break;
+				for (int i = 0; (i < 500) && shell.getDisplay().readAndDispatch(); i++) {
+					// go on building
+				}
+				try {
+					Thread.sleep(20);
+				} catch (InterruptedException e) {
+					break;
+				}
+			}
 			for (boolean label: new boolean[] {true, false}) {
 				Control c = controls.stream().filter(k -> (k instanceof Label) == label).filter(k -> (org.dbgl.gui.SettingTips.of(k) != null) && "memsize".equals(org.dbgl.gui.SettingTips.of(k).item()))
 					.findFirst().orElse(null);

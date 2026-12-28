@@ -12149,7 +12149,9 @@ public class Dbgl0102Tests {
 			{"CONFIG", "sound=E016\nmusic=A001\nsoundio=220\nmusicio=330\ndma=1\nirq=7\n#MUSIC_DISABLED\n", "sb A220 I7 D1 (16), midi A330"},
 			{"RESOURCE.CFG", "soundDrv  = ADL.DRV\n[SoundFX]\nDriver#=E015\nDMA=1\nIRQ=7\nPortAddress=220\n[Music]\nDriver#=A001\nPortAddress=330\n", "midi A330, sb A220 I7 D1 (16)"},
 			{"DUKE3D.CFG", "[Sound Setup]\nFXDevice = 6\nMusicDevice = 4\nMidiPort = 0x330\nBlasterInterrupt = 7\n", "sb, midi A330"},
-			{"SW.CFG", "[Sound Setup]\nFXDevice = 13\nMusicDevice = 13\n", ""},
+			{"DUKE3D.CFG", "[Sound Setup]\nFXDevice = 13\nMusicDevice = 13\nMidiPort = 0x330\n", "none"},
+			{"SW.CFG", "[Sound Setup]\nFXDevice = 6\nMusicDevice = 13\n", "sb"}, // music from the CD
+			{"SW.CFG", "[Sound Setup]\nFXDevice = 13\nMusicDevice = 4\nMidiPort = 0x330\n", "midi A330"},
 			{"SETUP.CFG", "[Sound Setup]\nFXDevice = 0\nMusicDevice = 0\n", "adlib, sb"},
 			{"COTS.INI", "[midi]\nport=816\ndriver=D:\\AUDIO\\MT32.MDV\n[digital]\nHDMA=5\nDMA=1\nIRQ=7\nport=544\ndriver=D:\\AUDIO\\SB16.SDV\n", "sb A220 I7 D1 H5 (16), midi A330"},
 			{"SC2000.CFG", "[Musik]\nMUSICNAME=MPU-401 General MIDI\nMUSICADDRESS=*\n[Sound Effekte]\nSFXDRIVER=A32SBPDG.DLL\nSFXADDRESS=220\nSFXIRQ=7\nSFXDMA=1\n", "midi, sb A220 I7 D1"},

@@ -25,8 +25,8 @@ New
 - "Check profiles", sound: the notes about devices that are off, about the Sound
   Blaster 16 and the MT-32 (with ROMs) have a solution now that sets the profile
   accordingly. New is the note that no sound card at all is chosen in the game
-  (Doom and its kin, games with HMI). Games in a hard disk or floppy disk image
-  are looked at, too.
+  (Doom, Duke Nukem 3D, games with HMI). Games in a hard disk or floppy disk
+  image are looked at, too.
 - "Check profiles": where the right value is the one the DOSBox version has, the
   line of the profile is removed now instead of writing the value into it.
 - "Check profiles" now looks at profiles of ScummVM, too: does the profile start

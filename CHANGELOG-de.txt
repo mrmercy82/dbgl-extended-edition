@@ -26,7 +26,7 @@ Neu
 - "Profile prüfen", Sound: Die Hinweise zu ausgeschalteten Geräten, zur Sound
   Blaster 16 und zum MT-32 (mit ROMs) haben jetzt eine Lösung, die das Profil
   passend einstellt. Neu ist der Hinweis, dass im Spiel gar keine Soundkarte
-  ausgewählt ist (Doom und Verwandte, Spiele mit HMI). Auch Spiele in einem
+  ausgewählt ist (Doom, Duke Nukem 3D, HMI). Auch Spiele in einem
   Festplatten- oder Diskettenabbild werden angesehen.
 - "Profile prüfen": Entspricht der richtige Wert dem der DOSBox-Version, wird
   die Zeile des Profils jetzt entfernt, statt den Wert hineinzuschreiben.
