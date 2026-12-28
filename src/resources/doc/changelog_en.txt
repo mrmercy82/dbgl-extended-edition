@@ -22,6 +22,8 @@ New
   Descent, Command & Conquer, Battle Isle II, Syndicate, Theme Park, Stonekeep,
   Jagged Alliance, X-COM, Realms of Arkania 1 and 2, Eye of the Beholder III,
   Ultima VII, and the music of games with HMI, Build or by Origin.
+- "Check profiles": where the right value is the one the DOSBox version has, the
+  line of the profile is removed now instead of writing the value into it.
 - "Export for the developer..." also tells what small settings files of the
   games say about sound, so that DBGL can learn more games. Umlauts in it are
   right now.

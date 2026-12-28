@@ -12011,6 +12011,26 @@ public class Dbgl0102Tests {
 		assertEquals(false, hasCd.invoke(null, List.of(), "imgmount d empty -t iso -ide 2m\nrem imgmount d x.iso -t iso"));
 	}
 
+	/** alpha 60: a solution does not write what the DOSBox version has anyway */
+	@Test
+	public void testSolutionLeavesOutDefaults() {
+		Configuration ofVersion = new Configuration();
+		ofVersion.setValue("sblaster", "irq", "7");
+		ofVersion.setValue("sblaster", "dma", "1");
+		ofVersion.setValue("dosbox", "memsize", "16");
+		org.dbgl.util.ProfileFindings.ConfText t = org.dbgl.util.ProfileFindings.ConfText.of("[cpu]\ncycles=5000\n\n[sblaster]\nirq=3\nirq=5\n\n[autoexec]\nexit\n");
+		t.setRaw("sblaster", "irq", "7");
+		t.dropDefaults(ofVersion);
+		assertEquals("[cpu]\ncycles=5000\n\n[autoexec]\nexit\n", t.text());
+		// another value is written, a setting the version does not list too, and a line nobody asked to change stays
+		t = org.dbgl.util.ProfileFindings.ConfText.of("[dosbox]\nmemsize=16\n\n[sblaster]\nirq=5\n\n[autoexec]\nexit\n");
+		t.setRaw("sblaster", "irq", "10");
+		t.setRaw("sblaster", "dma", "1");
+		t.setRaw("sblaster", "hdma", "5");
+		t.dropDefaults(ofVersion);
+		assertEquals("[dosbox]\nmemsize=16\n\n[sblaster]\nirq=10\nhdma=5\n\n[autoexec]\nexit\n", t.text());
+	}
+
 	/** alpha 60: more files of games about sound, with their contents as the setup of the games writes them */
 	@Test
 	public void testSoundFormats() throws Exception {

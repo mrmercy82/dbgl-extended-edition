@@ -23,6 +23,8 @@ Neu
   Battle Isle II, Syndicate, Theme Park, Stonekeep, Jagged Alliance, X-COM,
   Schicksalsklinge und Sternenschweif, Eye of the Beholder III, Ultima VII, und
   bei Spielen mit HMI, Build oder von Origin auch die Musik.
+- "Profile prüfen": Entspricht der richtige Wert dem der DOSBox-Version, wird
+  die Zeile des Profils jetzt entfernt, statt den Wert hineinzuschreiben.
 - "Für den Entwickler exportieren..." nennt zusätzlich, was in kleinen
   Einstellungsdateien der Spiele zum Sound steht, damit DBGL mehr Spiele
   versteht. Umlaute darin stimmen jetzt.

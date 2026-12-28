@@ -87,6 +87,7 @@ public final class ProfileFindings {
 		for (Finding f: chosen)
 			if (f.fix() instanceof TextFix)
 				f.fix().edit(prof, text);
+		text.dropDefaults(prof.getDosboxVersion() == null ? null: prof.getDosboxVersion().getConfiguration());
 		return text.text();
 	}
 
@@ -742,6 +743,7 @@ public final class ProfileFindings {
 			for (Finding f: chosen)
 				if (f.fixable())
 					f.fix().edit(copy, text);
+			text.dropDefaults(copy.getDosboxVersion() == null ? null: copy.getDosboxVersion().getConfiguration());
 			return new String[] {before, text.text()};
 		}
 		// lines DBGL does not read, repaired in the text first (as apply does it), then read as the profile
@@ -884,6 +886,7 @@ public final class ProfileFindings {
 	/** the text of a configuration file, changed line by line (with its line ends kept) */
 	public static final class ConfText {
 		private final List<String> lines_;
+		private final List<String[]> set_ = new ArrayList<>(); // what was set, {section, setting}
 		private final String eol_;
 		private final boolean endsWithEol_;
 		private java.nio.charset.Charset charset_ = java.nio.charset.StandardCharsets.ISO_8859_1;
@@ -953,6 +956,26 @@ public final class ProfileFindings {
 			return i < 0 ? null: lines_.get(i).substring(lines_.get(i).indexOf('=') + 1).trim();
 		}
 
+		/**
+		 * alpha 60: a value a solution has set that is the one of the DOSBox version anyway: its lines go instead (e.g. "irq=5"
+		 * is removed, not made "irq=7"), as saving the profile only writes what differs. Other lines stay as they are.
+		 */
+		public void dropDefaults(org.dbgl.model.conf.Configuration ofVersion) {
+			if (ofVersion == null)
+				return;
+			for (String[] s: set_) {
+				String value = get(s[0], s[1]);
+				if ((value == null) || !ofVersion.hasValue(s[0], s[1]))
+					continue;
+				String shown = new String(value.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1), charset_);
+				if (shown.equalsIgnoreCase(org.apache.commons.lang3.StringUtils.trimToEmpty(ofVersion.getValue(s[0], s[1]))))
+					while (remove(s[0], s[1])) {
+						// all of them: an earlier line with another value would count then
+					}
+			}
+			set_.clear();
+		}
+
 		/** the line of the setting gone; a section left without any setting goes too (with its empty lines), as saving does it */
 		public boolean remove(String section, String item) {
 			return removeAt(find(section, item));
@@ -998,6 +1021,7 @@ public final class ProfileFindings {
 
 		/** like {@link #set}, the value as it is in a file of the same charset (e.g. from {@link #get}) */
 		public void setRaw(String section, String item, String value) {
+			set_.add(new String[] {section, item});
 			int i = find(section, item);
 			if (i >= 0) {
 				lines_.set(i, item + "=" + value);
