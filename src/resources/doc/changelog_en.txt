@@ -49,13 +49,15 @@ New
   now on as soon as Windows has ended.
 - Windows 95/98: the shortcut on the desktop now starts programs for DOS in the
   MS-DOS mode, without a question. DBGL sets up the mouse for it by itself (the
-  driver CuteMouse), also in a Windows that is there already. The
-  shortcut is named after the profile. This can be turned off in the window
-  "Program to start...". For a game with a CD it is off there by default: the
-  MS-DOS mode has no CD drive. If another program is chosen later, DBGL takes
+  driver CuteMouse), also in a Windows that is there already. If the profile has
+  a CD, the MS-DOS mode gets a CD drive too (the driver XCDROM). The shortcut is
+  named after the profile. This can be turned off in the window
+  "Program to start...". If another program is chosen later, DBGL takes
   its old shortcut off the desktop.
 - Windows 95/98: DBGL now recognizes a DOS program behind an entry of the Start
   menu, too. Until now it started it like a Windows program.
+- "Program to start..." has "Start only after 15 seconds" for Windows programs.
+  That helps with programs that start a DOS game themselves and stay black.
 - CD images from the Mac (.toast and .cdr) can now be chosen wherever a CD
   image is asked for, and are recognized by the import.
 - Shortcuts on the desktop now start every game by DBGL, with savegame backup

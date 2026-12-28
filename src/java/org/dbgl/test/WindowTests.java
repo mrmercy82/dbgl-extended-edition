@@ -355,19 +355,16 @@ public final class WindowTests {
 		}
 		org.dbgl.util.ExecuteUtils.fromOutside(parent.getDisplay(), () -> window("the program to start, from outside", parent,
 			() -> new org.dbgl.gui.dialog.Win9xStartDialog(org.dbgl.util.ExecuteUtils.askingShell(parent.getDisplay()), "A game", game,
-					new Win9xStart.Inside(true, "WINDOWS", List.of(), List.of("C:\\GAME\\GAME.EXE")), false).open(),
+					new Win9xStart.Inside(true, "WINDOWS", List.of(), List.of("C:\\GAME\\GAME.EXE"))).open(),
 			shell -> check("it stands for itself, in front", (shell.getParent() == null) && ((shell.getStyle() & SWT.ON_TOP) != 0))));
-		for (boolean cd: new boolean[] {false, true})
-			window("the program to start of a game " + (cd ? "with": "without") + " a CD", parent,
-				() -> new org.dbgl.gui.dialog.Win9xStartDialog(parent, "A game", new File(dosroot, "NEW/none.vhd"), new Win9xStart.Inside(true, "WINDOWS", List.of(), List.of()), cd).open(), shell -> {
-					List<Control> controls = new ArrayList<>();
-					all(shell, controls);
-					Button dosMode = (Button)controls.stream().filter(c -> (c instanceof Button b) && ((b.getStyle() & SWT.CHECK) != 0)).findFirst().get();
-					String noCd = org.dbgl.service.TextService.getInstance().get("dialog.win9xstart.dosmode.nocd");
-					check("MS-DOS mode is off by default just with a CD", dosMode.getSelection() != cd);
-					check("and there it can say why, once a program for DOS is chosen",
-						controls.stream().filter(c -> (c instanceof org.eclipse.swt.widgets.Label l) && l.getText().equals(noCd) && !l.getVisible()).count() == (cd ? 1: 0));
-				});
+		window("the program to start and the waiting time", parent,
+			() -> new org.dbgl.gui.dialog.Win9xStartDialog(parent, "A game", new File(dosroot, "NEW/none.vhd"), new Win9xStart.Inside(true, "WINDOWS", List.of(), List.of("C:\\GAME\\GAME.EXE"))).open(), shell -> {
+				List<Control> controls = new ArrayList<>();
+				all(shell, controls);
+				List<Button> checks = controls.stream().filter(c -> (c instanceof Button b) && ((b.getStyle() & SWT.CHECK) != 0)).map(c -> (Button)c).toList();
+				check("MS-DOS mode is on by default, waiting is off", (checks.size() == 2) && checks.get(0).getSelection() && !checks.get(1).getSelection());
+				check("a program for Windows can wait, but has no MS-DOS mode", !checks.get(0).getEnabled() && checks.get(1).getEnabled());
+			});
 		check("afterwards questions belong to a window that is shown", org.dbgl.util.ExecuteUtils.askingShell(parent.getDisplay()) == parent);
 		new ProfileRepository().remove(ofWindows, false, false, false);
 

@@ -105,12 +105,14 @@ Windows CD as an image and your own product key.
   - "Start in MS-DOS mode" (window "Program to start...", on by default):
     the shortcut starts the DOS game in MS-DOS mode without a question;
     Windows starts again after it. Without the check mark it runs in a DOS
-    window of Windows. There is no CD drive in MS-DOS mode: start a game
-    that needs its CD without the check mark (for a game with a CD it is
-    off by default). DOS games are usually easier in a profile of DOSBox
+    window of Windows. DOS games are usually easier in a profile of DOSBox
     itself.
-  - DBGL sets up the mouse in MS-DOS mode (the driver CuteMouse) by itself.
+  - DBGL sets up the mouse in MS-DOS mode (the driver CuteMouse) by itself,
+    and the CD drive too for a profile with a CD (the driver XCDROM).
     All it needs is that DBGLSET was run once in this Windows (step 2).
+  - If a DOS game runs out of memory there: start it without the check mark.
+  - Some programs for Windows start a DOS game themselves. If the screen
+    stays black then, "Start only after 15 seconds" helps.
 
 
 5. FILES IN AND OUT

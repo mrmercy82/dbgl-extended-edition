@@ -51,13 +51,16 @@ Neu
   künftig starten soll, sobald Windows beendet ist.
 - Windows 95/98: DOS-Programme startet die Verknüpfung auf dem Desktop jetzt
   ohne Rückfrage im MS-DOS-Modus. Die Maus dafür richtet DBGL selbst ein
-  (Treiber CuteMouse), auch in einem vorhandenen Windows. Die Verknüpfung
-  heißt wie das Profil. Abschaltbar im Fenster "Startprogramm wählen...". Dort
-  ist es bei einem Spiel mit CD von sich aus aus: Im MS-DOS-Modus gibt es kein
-  CD-Laufwerk. Wird danach ein anderes Startprogramm gewählt, nimmt DBGL seine
+  (Treiber CuteMouse), auch in einem vorhandenen Windows. Hat das Profil eine
+  CD, bekommt der MS-DOS-Modus auch ein CD-Laufwerk (Treiber XCDROM). Die
+  Verknüpfung heißt wie das Profil. Abschaltbar im Fenster "Startprogramm
+  wählen...". Wird danach ein anderes Startprogramm gewählt, nimmt DBGL seine
   alte Verknüpfung vom Desktop.
 - Windows 95/98: DBGL erkennt ein DOS-Programm auch hinter einem Eintrag des
   Startmenüs. Bisher startete es ihn wie ein Windows-Programm.
+- "Startprogramm wählen..." hat für Windows-Programme "Erst nach 15 Sekunden
+  starten". Das hilft bei Programmen, die selbst ein DOS-Spiel starten und
+  dabei schwarz bleiben.
 - CD-Abbilder vom Mac (.toast und .cdr) lassen sich jetzt überall auswählen,
   wo es um ein CD-Abbild geht, und werden beim Import erkannt.
 - Verknüpfungen auf dem Desktop starten jetzt jedes Spiel über DBGL, mit

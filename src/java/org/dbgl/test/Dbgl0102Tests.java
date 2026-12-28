@@ -11816,12 +11816,8 @@ public class Dbgl0102Tests {
 			assertTrue(org.dbgl.util.Win9xStart.isDos(game, link));
 			Files.write(game.toPath(), vhdOfBlocks(windows, played, 4, base.getPath(), ".\\base.vhd"));
 			assertTrue(org.dbgl.util.Win9xStart.isDosMode(game));
-			assertFalse(org.dbgl.util.Win9xStart.isDosMode(game, true)); // no CD drive in the MS-DOS mode: off for a game with a CD
-			org.dbgl.util.Win9xStart.setDosMode(game, true, false);
-			assertTrue(org.dbgl.util.Win9xStart.isDosMode(game) && !org.dbgl.util.Win9xStart.isDosMode(game, true)); // noted without a thought of a CD
-			org.dbgl.util.Win9xStart.setDosMode(game, true, true);
+			org.dbgl.util.Win9xStart.setDosMode(game, true);
 			assertTrue(org.dbgl.util.Win9xStart.isDosMode(game));
-			assertTrue(org.dbgl.util.Win9xStart.isDosMode(game, true)); // unless the user chose it
 			assertEquals(link, org.dbgl.util.Win9xStart.shortPath(game, link));
 			org.dbgl.util.Win9xStart.writeFloppy(game, link, "de", org.dbgl.util.Win9xStart.texts("de"));
 			java.util.Map<String, byte[]> files = new java.util.LinkedHashMap<>();
@@ -11862,7 +11858,24 @@ public class Dbgl0102Tests {
 						assertTrue(text, text.contains("\\" + now + ".pif\" > nul\r\n") && text.contains(" del \"%windir%\\Desktop\\" + step[1] + ".pif\"\r\n") && !text.contains(" del \"%windir%\\Desktop\\" + now));
 				}
 			}
-			org.dbgl.util.Win9xStart.setDosMode(game, false, false);
+			// a profile with a CD: the MS-DOS mode gets a drive for it, else not
+			for (boolean cd: new boolean[] {true, false}) {
+				org.dbgl.util.Win9xStart.writeFloppy(game, link, "de", org.dbgl.util.Win9xStart.texts("de"), "First title", cd);
+				floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
+				files.clear();
+				for (org.dbgl.util.FloppyImage.Entry e: floppy.files())
+					files.put(e.path(), floppy.read(e));
+				assertEquals(cd, files.containsKey("XCDROM.SYS") && files.containsKey("DEVLOAD.COM"));
+				String run = new String(files.get("DBGLRUN.VBS"), "windows-1252"), runBat = new String(files.get("DBGLRUN.BAT"), "windows-1252");
+				assertEquals(run, cd, run.contains("If InStr(UCase(b), \"XCDROM\") = 0 Then\r\n")
+						&& run.contains("t.WriteLine w & \"\\devload.com /q \" & w & \"\\xcdrom.sys /d:DBGLCD /ux\"\r\nt.WriteLine w & \"\\command\\mscdex.exe /d:DBGLCD\"\r\n"));
+				assertEquals(runBat, cd, runBat.contains("echo %windir%\\devload.com /q %windir%\\xcdrom.sys /d:DBGLCD /ux>> %windir%\\dosstart.bat\r\necho %windir%\\command\\mscdex.exe /d:DBGLCD>> %windir%\\dosstart.bat\r\n:cd\r\n"));
+				assertTrue(run.contains("DBGLDOS.PIF") && !run.contains("\0"));
+				if (cd)
+					for (String[] sum: new String[][] {{"XCDROM.SYS", "df47166f481cedabcdcaeab0617bc71dcedf27a871d1dfdbe79fd2280c40332e"}, {"DEVLOAD.COM", "fdb305baf928bfa72186ac18159e4f88ef71822019cbfcb155b3ab0e76761d35"}})
+						assertEquals(sum[1], java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(files.get(sum[0]))));
+			}
+			org.dbgl.util.Win9xStart.setDosMode(game, false);
 			org.dbgl.util.Win9xStart.writeFloppy(game, link, "de", org.dbgl.util.Win9xStart.texts("de"));
 			floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
 			files.clear();
@@ -11888,6 +11901,23 @@ public class Dbgl0102Tests {
 				assertTrue(goneBat, goneBat.contains("if exist \"%windir%\\Desktop\\First title (MS-DOS).pif\" del \"%windir%\\Desktop\\First title (MS-DOS).pif\"\r\n")
 						&& goneBat.contains("\\Desktop\\DOSGAME.bat\" del "));
 			}
+			// a program for Windows that is to wait: said in the language of the Windows; not one for DOS
+			assertFalse(org.dbgl.util.Win9xStart.isWait(game));
+			org.dbgl.util.Win9xStart.setWait(game, true);
+			assertTrue(org.dbgl.util.Win9xStart.isWait(game));
+			for (String next: new String[] {"C:\\MAKER\\GAME.LNK", link}) {
+				org.dbgl.util.Win9xStart.writeFloppy(game, next, "de", org.dbgl.util.Win9xStart.texts("de"));
+				floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
+				for (org.dbgl.util.FloppyImage.Entry e: floppy.files()) {
+					String text = new String(floppy.read(e), "windows-1252");
+					if (e.path().equals("DBGLRUN.VBS"))
+						assertEquals(text, !next.equals(link), text.contains("On Error GoTo 0\r\nCreateObject(\"WScript.Shell\").Popup \"Das Spiel startet in wenigen Sekunden. OK startet es sofort.\", 15, \"DBGL\", 0\r\n")
+								&& (text.indexOf(".Popup ") < text.indexOf(".Run ")));
+					if (e.path().equals("DBGLRUN.BAT"))
+						assertEquals(text, !next.equals(link), text.contains("choice /c:y /t:y,15 /n > nul\r\n") && (text.indexOf("choice /c:y /t:y,15") < text.indexOf("start C:")));
+				}
+			}
+			org.dbgl.util.Win9xStart.setWait(game, false);
 			// a shortcut (.lnk) of the Start menu to a program for DOS is one for DOS: here a file of the disk becomes one
 			byte[] linked = other.clone();
 			byte[] lnk = shortcutTo("C:\\MAKER\\SP2\\DOSGAME.EXE", "/x 1");
@@ -11909,7 +11939,7 @@ public class Dbgl0102Tests {
 			Files.write(game.toPath(), vhdOfBlocks(windows, linked, 4, base.getPath(), ".\\base.vhd"));
 			String menu = "C:\\MAKER\\SP2\\GO.LNK";
 			assertTrue(org.dbgl.util.Win9xStart.isDos(game, menu));
-			org.dbgl.util.Win9xStart.setDosMode(game, true, false);
+			org.dbgl.util.Win9xStart.setDosMode(game, true);
 			org.dbgl.util.Win9xStart.writeFloppy(game, menu, "de", org.dbgl.util.Win9xStart.texts("de"));
 			floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
 			files.clear();
@@ -11917,7 +11947,7 @@ public class Dbgl0102Tests {
 				files.put(e.path(), floppy.read(e));
 			String inPif = new String(files.get("DBGLDOS.PIF"), StandardCharsets.ISO_8859_1);
 			assertTrue(inPif.startsWith("C:\\MAKER\\SP2\\DOSGAME.EXE\0", 0x24) && inPif.startsWith("/x 1\0", 0xA5));
-			org.dbgl.util.Win9xStart.setDosMode(game, false, false);
+			org.dbgl.util.Win9xStart.setDosMode(game, false);
 			org.dbgl.util.Win9xStart.writeFloppy(game, menu, "de", org.dbgl.util.Win9xStart.texts("de"));
 			floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(game));
 			files.clear();

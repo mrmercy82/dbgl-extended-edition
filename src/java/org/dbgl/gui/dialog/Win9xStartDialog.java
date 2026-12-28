@@ -49,19 +49,17 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 	private final String title_;
 	private final File game_;
 	private final Win9xStart.Inside inside_;
-	private final boolean cd_;
 	private final List<String> links_ = new ArrayList<>(); // "" for none
 	private org.eclipse.swt.widgets.Table list_;
 	private org.eclipse.swt.widgets.Button dosMode_;
-	private Label noCd_;
+	private org.eclipse.swt.widgets.Button wait_;
 	private final java.util.Map<String, Boolean> dos_ = new java.util.HashMap<>();
 
-	public Win9xStartDialog(Shell parent, String profileTitle, File game, Win9xStart.Inside inside, boolean cd) {
+	public Win9xStartDialog(Shell parent, String profileTitle, File game, Win9xStart.Inside inside) {
 		super(parent, "win9xstartdialog");
 		title_ = profileTitle;
 		game_ = game;
 		inside_ = inside;
-		cd_ = cd;
 	}
 
 	/**
@@ -74,7 +72,7 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 	public static void askFirst(Shell parent, org.dbgl.model.aggregate.Profile prof) {
 		Win9xStart.Inside inside = parent == null ? null: Win9xStart.toChooseFrom(prof);
 		if (inside != null)
-			new Win9xStartDialog(parent, prof.getTitle(), org.dbgl.util.Win9xSetup.gameOf(prof), inside, Win9xStart.hasCd(prof)).open();
+			new Win9xStartDialog(parent, prof.getTitle(), org.dbgl.util.Win9xSetup.gameOf(prof), inside).open();
 	}
 
 	@Override
@@ -86,7 +84,9 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 		String link = links_.get(Math.max(0, list_.getSelectionIndex()));
 		Win9xStart.setAutostart(game_, link);
 		if (dosMode_.isEnabled())
-			Win9xStart.setDosMode(game_, dosMode_.getSelection(), cd_);
+			Win9xStart.setDosMode(game_, dosMode_.getSelection());
+		if (wait_.isEnabled())
+			Win9xStart.setWait(game_, wait_.getSelection());
 		// a program for DOS goes another way in Windows: said once, when it is chosen
 		if (isDos(link)) {
 			if (dosMode_.getSelection())
@@ -118,11 +118,7 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 	private void showDosMode() {
 		boolean dos = isDos(links_.get(Math.max(0, list_.getSelectionIndex())));
 		dosMode_.setEnabled(dos);
-		if ((noCd_ != null) && (noCd_.getVisible() != dos)) { // only where there is something to decide
-			noCd_.setVisible(dos);
-			((GridData)noCd_.getLayoutData()).exclude = !dos;
-			contents_.layout(true, true);
-		}
+		wait_.setEnabled(!dos && (list_.getSelectionIndex() > 0));
 	}
 
 	@Override
@@ -177,15 +173,13 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 		// alpha 59: a program for DOS in the MS-DOS mode, without its question: there the mouse DBGLSET set up works
 		dosMode_ = new org.eclipse.swt.widgets.Button(contents_, SWT.CHECK);
 		dosMode_.setText(text_.get("dialog.win9xstart.dosmode"));
-		dosMode_.setToolTipText(text_.get("dialog.win9xstart.dosmode.tooltip") + (cd_ ? "": "\n" + text_.get("dialog.win9xstart.dosmode.nocd")));
-		dosMode_.setSelection(Win9xStart.isDosMode(game_, cd_));
-		if (cd_) { // said where it is decided: the game would not find its CD
-			noCd_ = new Label(contents_, SWT.WRAP);
-			noCd_.setText(text_.get("dialog.win9xstart.dosmode.nocd"));
-			GridData noCdData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
-			noCdData.widthHint = 600;
-			noCd_.setLayoutData(noCdData);
-		}
+		dosMode_.setToolTipText(text_.get("dialog.win9xstart.dosmode.tooltip"));
+		dosMode_.setSelection(Win9xStart.isDosMode(game_));
+		// for a program for Windows that starts one for DOS: that one stays black while the sound Windows starts with is still playing
+		wait_ = new org.eclipse.swt.widgets.Button(contents_, SWT.CHECK);
+		wait_.setText(text_.get("dialog.win9xstart.wait"));
+		wait_.setToolTipText(text_.get("dialog.win9xstart.wait.tooltip"));
+		wait_.setSelection(Win9xStart.isWait(game_));
 		list_.addListener(SWT.Selection, e -> showDosMode());
 		showDosMode();
 

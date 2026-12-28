@@ -83,9 +83,21 @@ public final class Win9xStart {
 	 */
 	public static final String MOUSE = "CTMOUSE.EXE", MOUSE_START = "DOSSTART.BAT";
 
+	/**
+	 * alpha 59: a CD drive for the MS-DOS mode: XCDROM (GPL 2, src/xcdrom) is the driver, DEVLOAD (GPL 2, src/devload) loads it
+	 * from DOSSTART.BAT, so that CONFIG.SYS (which Windows itself starts with) stays as it is, and the MSCDEX.EXE Windows has
+	 * gives it a letter. "/UX": no UltraDMA, DOSBox-X has none
+	 */
+	public static final String CD_DRIVER = "XCDROM.SYS", CD_LOADER = "DEVLOAD.COM";
+	private static final String CD_NAME = "DBGLCD";
+
 	/** the driver, null if it is not in this DBGL (then without) */
 	private static byte[] mouseDriver() {
-		try (java.io.InputStream in = Win9xStart.class.getResourceAsStream("/dos/" + MOUSE)) {
+		return driver(MOUSE);
+	}
+
+	private static byte[] driver(String name) {
+		try (java.io.InputStream in = Win9xStart.class.getResourceAsStream("/dos/" + name)) {
 			return in == null ? null: in.readAllBytes();
 		} catch (IOException e) {
 			return null;
@@ -104,7 +116,43 @@ public final class Win9xStart {
 			":addmouse", "echo " + driver + " /b>> " + start, ":mouse");
 	}
 
+	/** the same for the CD drive, in a Windows without the Scripting Host */
+	static List<String> cdLines() {
+		String start = "%windir%\\" + MOUSE_START.toLowerCase(Locale.ROOT);
+		List<String> lines = new ArrayList<>();
+		for (String file: List.of(CD_DRIVER, CD_LOADER)) {
+			String f = file.toLowerCase(Locale.ROOT);
+			lines.add("if not exist %windir%\\" + f + " copy a:\\" + f + " %windir%\\" + f + " > nul");
+			lines.add("if not exist %windir%\\" + f + " goto cd");
+		}
+		lines.addAll(List.of("if not exist " + start + " goto addcd", "find /i \"xcdrom\" " + start + " > nul", "if not errorlevel 1 goto cd", "echo.>> " + start, ":addcd"));
+		for (String line: cdStart("%windir%"))
+			lines.add("echo " + line + ">> " + start);
+		lines.add(":cd");
+		return lines;
+	}
+
+	/** the lines of DOSSTART.BAT for it */
+	private static List<String> cdStart(String windir) {
+		return List.of(windir + "\\" + CD_LOADER.toLowerCase(Locale.ROOT) + " /q " + windir + "\\" + CD_DRIVER.toLowerCase(Locale.ROOT) + " /d:" + CD_NAME + " /ux",
+			windir + "\\command\\mscdex.exe /d:" + CD_NAME);
+	}
+
 	private Win9xStart() {
+	}
+
+	/** alpha 59: whether the program is started some time after Windows is there (see {@link #runScript(String, String)}) */
+	private static final String WAIT = "wait";
+	static final int WAIT_SECONDS = 15;
+	private static final String WAITING = "The game starts in a few seconds. OK starts it at once.";
+
+	public static boolean isWait(File game) {
+		return "true".equals(note(game, WAIT));
+	}
+
+	public static void setWait(File game, boolean on) throws IOException {
+		if (on != isWait(game))
+			setNote(game, WAIT, String.valueOf(on));
 	}
 
 	private static final String COPYING = "The files of Windows are being copied to drive C. Please wait.";
@@ -410,9 +458,15 @@ public final class Win9xStart {
 	 *                  letters of a code page; null if not known: the long names in quotes then
 	 */
 	public static String runBatch(String link, String shortPath) {
+		return runBatch(link, shortPath, false);
+	}
+
+	static String runBatch(String link, String shortPath, boolean wait) {
 		String path = StringUtils.defaultIfBlank(shortPath, link), lower = link.toLowerCase(Locale.ROOT);
 		boolean quote = (shortPath == null) && !path.matches("[A-Za-z0-9_:.~\\\\-]+");
 		List<String> lines = new ArrayList<>(List.of("@echo off", "rem DBGL: starts the game of this profile. Written anew at each start."));
+		if (wait)
+			lines.add("choice /c:y /t:y," + WAIT_SECONDS + " /n > nul");
 		int slash = path.lastIndexOf('\\');
 		if (!lower.endsWith(".lnk") && !lower.endsWith(".pif") && (slash > 1)) {
 			// a program itself: from its folder
@@ -468,20 +522,11 @@ public final class Win9xStart {
 
 	/** alpha 59: the shortcut that starts a program for DOS in the MS-DOS mode (see {@link PifFile}), and whether the user wants it */
 	public static final String DOS_PIF = "DBGLDOS.PIF";
-	private static final String DOS_MODE = "msdosmode", WITH_CD = "withcd";
+	private static final String DOS_MODE = "msdosmode";
 
+	/** on unless the user does not want it: the mouse works there, and Windows does not get in the way of the game */
 	public static boolean isDosMode(File game) {
-		return isDosMode(game, false);
-	}
-
-	/**
-	 * @param cd whether the profile has a CD: there is no drive for it in the MS-DOS mode (Windows has no driver of its own for one
-	 *           there), so that it is off then as long as the user did not choose; else on, as the mouse works there, and Windows
-	 *           does not get in the way of the game
-	 */
-	public static boolean isDosMode(File game, boolean cd) {
-		String chosen = note(game, DOS_MODE);
-		return cd ? WITH_CD.equals(chosen): !"false".equals(chosen); // ("true" was noted for a game with a CD too, before it was off for those)
+		return !"false".equals(note(game, DOS_MODE));
 	}
 
 	/** whether a profile (with its configuration read) has a CD, as an image or a folder */
@@ -498,8 +543,8 @@ public final class Win9xStart {
 		return mounts.stream().anyMatch(m -> !m.isUnmounted() && CD.matcher(m.toString()).find()) || CD.matcher(StringUtils.defaultString(own)).find();
 	}
 
-	public static void setDosMode(File game, boolean on, boolean cd) throws IOException {
-		setNote(game, DOS_MODE, on && cd ? WITH_CD: String.valueOf(on));
+	public static void setDosMode(File game, boolean on) throws IOException {
+		setNote(game, DOS_MODE, String.valueOf(on));
 	}
 
 	/** in the notes of a game: the name DBGL gave that shortcut last, to take it away when the profile gets another title */
@@ -588,17 +633,34 @@ public final class Win9xStart {
 		"Set t = f.OpenTextFile(w & \"\\" + MOUSE_START + "\", 1)", "b = t.ReadAll", "t.Close", "End If", "If InStr(UCase(b), \"CTMOUSE\") = 0 Then",
 		"Set t = f.OpenTextFile(w & \"\\" + MOUSE_START + "\", 8, True)", "t.WriteLine \"\"", "t.WriteLine w & \"\\ctmouse.exe /b\"", "t.Close", "End If", "End If");
 
+	/** the same for the CD drive, see {@link #CD_DRIVER} */
+	private static List<String> cdScript() {
+		List<String> lines = new ArrayList<>();
+		lines.add("w = s.ExpandEnvironmentStrings(\"%WINDIR%\")");
+		for (String file: List.of(CD_DRIVER, CD_LOADER))
+			lines.add("If Not f.FileExists(w & \"\\" + file + "\") Then f.CopyFile \"A:\\" + file + "\", w & \"\\" + file + "\"");
+		lines.addAll(List.of("If f.FileExists(w & \"\\" + CD_DRIVER + "\") And f.FileExists(w & \"\\" + CD_LOADER + "\") Then", "b = \"\"", "If f.FileExists(w & \"\\" + MOUSE_START + "\") Then",
+			"Set t = f.OpenTextFile(w & \"\\" + MOUSE_START + "\", 1)", "b = t.ReadAll", "t.Close", "End If", "If InStr(UCase(b), \"XCDROM\") = 0 Then",
+			"Set t = f.OpenTextFile(w & \"\\" + MOUSE_START + "\", 8, True)", "t.WriteLine \"\""));
+		for (String line: cdStart("\0"))
+			lines.add("t.WriteLine " + ("\"" + line + "\"").replace("\0", "\" & w & \"").replace("\"\" & ", ""));
+		lines.addAll(List.of("t.Close", "End If", "End If"));
+		return lines;
+	}
+
 	/** sets up the mouse and puts it onto the desktop; the shortcut DBGL put there before for this program goes (only that one: it starts START.EXE) */
-	public static String dosModeScript(String link, String name, java.util.Collection<String> before) {
+	public static String dosModeScript(String link, String name, java.util.Collection<String> before, boolean cd) {
 		return String.join("\r\n", "' DBGL: puts a shortcut to the program for DOS of this profile onto the desktop. Written anew at each start.", ONCE[0], ONCE[1], ONCE[2],
-			"Set s = CreateObject(\"WScript.Shell\")", "Set f = CreateObject(\"Scripting.FileSystemObject\")", "d = s.SpecialFolders(\"Desktop\")", "On Error Resume Next", String.join("\r\n", MOUSE_SCRIPT),
+			"Set s = CreateObject(\"WScript.Shell\")", "Set f = CreateObject(\"Scripting.FileSystemObject\")", "d = s.SpecialFolders(\"Desktop\")", "On Error Resume Next", String.join("\r\n", MOUSE_SCRIPT) + (cd ? "\r\n" + String.join("\r\n", cdScript()): ""),
 			"f.CopyFile \"A:\\" + DOS_PIF + "\", d & " + vbs("\\" + name + ".pif") + ", True", before.stream().filter(n -> !n.equalsIgnoreCase(name)).map(n -> "f.DeleteFile d & " + vbs("\\" + n + ".pif") + ", True\r\n").collect(Collectors.joining()) + "t = \"\"", "o = d & " + vbs("\\" + deskName(link) + ".lnk"), "If f.FileExists(o) Then",
 			"t = UCase(s.CreateShortcut(o).TargetPath)", "End If", "If Right(t, 10) = \"\\START.EXE\" Then", "f.DeleteFile o, True", "End If", "");
 	}
 
-	public static String dosModeBatch(String link, String name, java.util.Collection<String> before) {
+	public static String dosModeBatch(String link, String name, java.util.Collection<String> before, boolean cd) {
 		List<String> lines = new ArrayList<>(List.of("@echo off", "rem DBGL: puts a shortcut to the program for DOS of this profile onto the desktop."));
 		lines.addAll(mouseLines());
+		if (cd)
+			lines.addAll(cdLines());
 		for (String desktop: DESKTOPS) {
 			String on = "%windir%\\" + desktop + "\\";
 			lines.add("if exist " + on + "nul copy a:\\" + DOS_PIF.toLowerCase(Locale.ROOT) + " \"" + on + name + ".pif\" > nul");
@@ -683,6 +745,18 @@ public final class Win9xStart {
 
 	/** the script that starts the shortcut (or program) of the game */
 	public static String runScript(String link) {
+		return runScript(link, null);
+	}
+
+	/**
+	 * @param waiting what is said while it waits for {@link #WAIT_SECONDS} (the box closes by itself), null: started at once. For a
+	 *                program for Windows that itself starts one for DOS: that stayed black as long as the sound played that Windows
+	 *                starts with (2026-12-28). (No WScript.Sleep: the Scripting Host of Windows 98 has none)
+	 */
+	static String runScript(String link, String waiting) {
+		if (waiting != null)
+			return runScript(link, null).replaceFirst("(?m)^On Error GoTo 0\r\n",
+				java.util.regex.Matcher.quoteReplacement("On Error GoTo 0\r\nCreateObject(\"WScript.Shell\").Popup " + vbs(waiting) + ", " + WAIT_SECONDS + ", \"DBGL\", 0\r\n"));
 		String lower = link.toLowerCase(Locale.ROOT);
 		if (!lower.endsWith(".lnk") && !lower.endsWith(".pif") && (link.lastIndexOf('\\') > 1)) {
 			// a program itself: started by START of Windows, as a double click on it in its folder does, from a shortcut to START
@@ -713,7 +787,7 @@ public final class Win9xStart {
 
 	/**
 	 * @param title of the profile, for the name of the shortcut to a program for DOS
-	 * @param cd    whether the profile has a CD, see {@link #isDosMode(File, boolean)}
+	 * @param cd    whether the profile has a CD: the MS-DOS mode gets a drive for it then
 	 */
 	public static void writeFloppy(File game, String link, String language, String[] texts, String title, boolean cd) throws IOException {
 		Charset cs = charset(language);
@@ -750,16 +824,25 @@ public final class Win9xStart {
 		if (StringUtils.isNotBlank(link)) {
 			boolean dos = isDos(game, link);
 			String shortPath = shortPath(game, link);
-			byte[] pif = dos && isDosMode(game, cd) ? dosModePif(game, dosModeName(title, link, language), link): null;
+			byte[] pif = dos && isDosMode(game) ? dosModePif(game, dosModeName(title, link, language), link): null;
 			String name = dosModeName(title, link, language);
 			java.util.Set<String> names = dosModeNames(game, title, link, language);
 			// what is left there of another program chosen before
 			String pifGone = dos ? null: oldPif, deskGone = dos && (pif == null) && deskName(link).equalsIgnoreCase(oldDesk) ? null: oldDesk;
-			files.put(RUN, ((pif != null ? dosModeScript(link, name, names): dos ? deskScript(link, names): runScript(link)) + cleanScript(pifGone, deskGone)).getBytes(cs));
-			String batch = (pif != null ? dosModeBatch(link, name, names): dos ? deskBatch(link, names): runBatch(link, shortPath)) + cleanBatch(pifGone, deskGone);
+			byte[] cdDriver = (pif != null) && cd ? driver(CD_DRIVER): null, cdLoader = cdDriver == null ? null: driver(CD_LOADER);
+			boolean withCd = cdLoader != null;
+			String waiting = dos || !isWait(game) ? null: texts.length > 4 ? plainQuotes(texts[4]): WAITING;
+			if ((waiting != null) && (StringUtils.isBlank(language) || !cs.newEncoder().canEncode(waiting)))
+				waiting = WAITING;
+			files.put(RUN, ((pif != null ? dosModeScript(link, name, names, withCd): dos ? deskScript(link, names): runScript(link, waiting)) + cleanScript(pifGone, deskGone)).getBytes(cs));
+			String batch = (pif != null ? dosModeBatch(link, name, names, withCd): dos ? deskBatch(link, names): runBatch(link, shortPath, waiting != null)) + cleanBatch(pifGone, deskGone);
 			files.put(RUN_BAT, batch.getBytes(oem.newEncoder().canEncode(batch) ? oem: StandardCharsets.ISO_8859_1));
 			if (pif != null) {
 				files.put(DOS_PIF, pif);
+				if (withCd) {
+					files.put(CD_DRIVER, cdDriver);
+					files.put(CD_LOADER, cdLoader);
+				}
 				if (!name.equals(note(game, DOS_NAME)))
 					setNote(game, DOS_NAME, name);
 			} else if (dos) {
@@ -824,7 +907,7 @@ public final class Win9xStart {
 	private static String[] texts(org.dbgl.service.ITextService text) {
 		String shutdown = text.get("dialog.win9xstart.shutdown");
 		return new String[] {shutdown, text.get("dialog.win9xstart.setupdone", new Object[] {shutdown}), text.get("dialog.win9xstart.shutdownhint"),
-				text.get("dialog.win9xstart.copying")};
+				text.get("dialog.win9xstart.copying"), text.get("dialog.win9xstart.waiting")};
 	}
 
 	/**

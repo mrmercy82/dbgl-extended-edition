@@ -111,13 +111,15 @@ Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
   - "Im MS-DOS-Modus starten" (Fenster "Startprogramm wählen...", von sich
     aus an): Die Verknüpfung startet das DOS-Spiel ohne Rückfrage im
     MS-DOS-Modus, danach fährt Windows wieder hoch. Ohne Häkchen läuft es
-    in einem DOS-Fenster von Windows. Ein CD-Laufwerk gibt es im
-    MS-DOS-Modus nicht: Ein Spiel, das seine CD braucht, ohne Häkchen
-    starten (so steht es bei Spielen mit CD schon von sich aus).
+    in einem DOS-Fenster von Windows.
     DOS-Spiele laufen meist einfacher in einem Profil von DOSBox selbst.
   - Die Maus im MS-DOS-Modus (Treiber CuteMouse) richtet DBGL dabei selbst
-    ein. Voraussetzung ist nur, dass DBGLSET in diesem Windows einmal
+    ein, bei einem Profil mit CD auch das CD-Laufwerk (Treiber XCDROM).
+    Voraussetzung ist nur, dass DBGLSET in diesem Windows einmal
     ausgeführt wurde (Schritt 2).
+  - Reicht einem DOS-Spiel dort der Speicher nicht: ohne Häkchen starten.
+  - Manche Windows-Programme starten selbst ein DOS-Spiel. Bleibt der
+    Bildschirm dabei schwarz, hilft "Erst nach 15 Sekunden starten".
 
 
 5. DATEIEN HINEIN UND HERAUS

@@ -39,6 +39,15 @@ in dbgl.jar - CuteMouse 2.1 beta 4, a mouse driver for DOS (dos/CTMOUSE.EXE)
   https://github.com/davidebreso/ctmouse - its complete source is in
   src/ctmouse of the source of DBGL Extended Edition, and next to each
   release as source-ctmouse-2.1b4.zip.
+in dbgl.jar - XCDROM 2.2, a CD-ROM driver for DOS by Jack R. Ellis
+  (dos/XCDROM.SYS), and DEVLOAD 3.25 by David Woodhouse and Eric Auer, which
+  loads it (dos/DEVLOAD.COM)
+  GNU General Public License version 2 or later, see COPYING in the main
+  folder. DBGL hands them to a Windows 95/98 for its MS-DOS mode, built
+  unchanged from https://github.com/FDOS/cdrom and
+  https://github.com/FDOS/devload - the complete source is in src/xcdrom and
+  src/devload of the source of DBGL Extended Edition, and next to each release
+  as source-xcdrom-2.2.zip and source-devload-3.25.zip.
 
 Windows package only:
 DOSBox-0.74-3 - DOSBox 0.74-3 by the DOSBox Team, with SDL and SDL_net

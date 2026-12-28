@@ -453,10 +453,11 @@ def main():
     if svn_mac:
         for src in svn_sources:
             shutil.copyfile(src, OUT + '/source-' + os.path.basename(src).lower())
-    # alpha 59: that of the mouse driver in dbgl.jar (CuteMouse, GPL) by itself too; it is also in the source of DBGL (src/ctmouse)
-    if os.path.isdir(T + '/src/ctmouse'):
-        with open(OUT + '/source-ctmouse-2.1b4.zip', 'wb') as f:
-            f.write(git('archive', '--format=zip', '--prefix=ctmouse-2.1b4/', commit + ':src/ctmouse'))
+    # alpha 59: that of the drivers for DOS in dbgl.jar (all GPL) by itself too; it is also in the source of DBGL
+    for folder, versioned in (('ctmouse', 'ctmouse-2.1b4'), ('xcdrom', 'xcdrom-2.2'), ('devload', 'devload-3.25')):
+        if os.path.isdir(T + '/src/' + folder):
+            with open(OUT + '/source-%s.zip' % versioned, 'wb') as f:
+                f.write(git('archive', '--format=zip', '--prefix=%s/' % versioned, commit + ':src/' + folder))
 
     # 7. sums
     with open(OUT + '/SHA256SUMS.txt', 'w') as f:

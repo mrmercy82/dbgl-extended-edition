@@ -7871,7 +7871,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			Mess_.on(shell_).exception(e).warning();
 			return;
 		}
-		new Win9xStartDialog(shell_, prof.getTitle(), game, org.dbgl.util.Win9xStart.inside(game), org.dbgl.util.Win9xStart.hasCd(prof)).open();
+		new Win9xStartDialog(shell_, prof.getTitle(), game, org.dbgl.util.Win9xStart.inside(game)).open();
 	}
 
 	/**
@@ -8252,7 +8252,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			List.of(new org.dbgl.util.Win9xFiles.Entry("GAMES\\Example\\SAVE1.DAT", 2048, java.time.LocalDateTime.of(2026, 1, 1, 12, 0), true, false),
 				new org.dbgl.util.Win9xFiles.Entry("GAMES\\Example\\GAME.CFG", 120, null, false, false))).open()));
 		steps.add(new org.dbgl.gui.controls.WindowTour.Step("windows9x-program", none, () -> new Win9xStartDialog(shell_, "Example", example,
-			new org.dbgl.util.Win9xStart.Inside(true, "WINDOWS", List.of(), List.of("C:\\GAMES\\EXAMPLE\\GAME.EXE")), true).open()));
+			new org.dbgl.util.Win9xStart.Inside(true, "WINDOWS", List.of(), List.of("C:\\GAMES\\EXAMPLE\\GAME.EXE"))).open()));
 		if (prof != null) {
 			List<org.dbgl.util.Win9xSetup.Linked> linked = List.of(new org.dbgl.util.Win9xSetup.Linked(prof, example, false));
 			steps.add(new org.dbgl.gui.controls.WindowTour.Step("windows9x-linked", none, () -> new Win9xLinkedDialog(shell_, new File(example.getParentFile(), org.dbgl.util.Win9xSetup.BASE), linked, prof.getId()).open()));
