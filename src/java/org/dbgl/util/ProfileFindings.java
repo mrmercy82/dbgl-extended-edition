@@ -211,7 +211,7 @@ public final class ProfileFindings {
 	public static final String EXODOS = "exodos";
 
 	/** what ProfileChecks finds that is only for information */
-	private static final Set<String> HINTS = Set.of("gusnopatches", "cohortoptional", "lurecm32l", "dm2sbpro", "paw1942jemmex", "scummvmsame", "scummvmother", "sounddeviceoff", "soundcardtype", "gamemidiport", "gamewantsmt32", "cdimageunused", "gameadvice", "soundmismatch", "win3start", "win3startsound", "autoexecmissing", "win16inwindows", "win3programs", "win3itemsgone", "win9xstartup", "win9xprograms", "win9xgone", "runpcap", "runmkdir", "runbadvalue", "runbadvaluedb", "shortsessions", "runmt32");
+	private static final Set<String> HINTS = Set.of("gusnopatches", "cohortoptional", "lurecm32l", "dm2sbpro", "paw1942jemmex", "scummvmsame", "scummvmother", "sounddeviceoff", "soundcardtype", "gamemidiport", "gamenosound", "gamewantsmt32", "cdimageunused", "gameadvice", "soundmismatch", "win3start", "win3startsound", "autoexecmissing", "win16inwindows", "win3programs", "win3itemsgone", "win9xstartup", "win9xprograms", "win9xgone", "runpcap", "runmkdir", "runbadvalue", "runbadvaluedb", "shortsessions", "runmt32");
 
 	private static final Fix REWRITE = fix((p, v) -> {
 		// nothing to change: saving writes it as DOSBox needs it
@@ -483,6 +483,11 @@ public final class ProfileFindings {
 		return new Result(forVersions, byProfile, missing, missingLinks, dosboxX);
 	}
 
+	private static boolean hasMt32(DosboxVersion db, org.dbgl.model.conf.Configuration applies, boolean dosboxX) {
+		MidiRoms.Found roms = MidiRoms.mt32(db, applies, dosboxX);
+		return (roms.dir() != null) && !roms.incomplete();
+	}
+
 	/** which game a profile of ScummVM starts: for information, with the right one as the solution where it is known */
 	private static Finding scummvmFinding(Profile prof, ProfileChecks.Problem pr, ITextService text) {
 		String shown = text.get("dialog.checkprofiles." + pr.key(), pr.args());
@@ -610,6 +615,17 @@ public final class ProfileFindings {
 					});
 				}
 			}
+			case "sounddeviceoff", "soundcardtype", "gamemidiport", "gamewantsmt32" -> { // alpha 60
+				DosboxVersion db = prof.getDosboxVersion();
+				org.dbgl.model.conf.Configuration applies = prof.getCombinedConfigurationForReading();
+				boolean staging = (db != null) && org.dbgl.service.SettingsService.STAGING_DOSBOX_FAM.title_.equals(db.getFamily()), x = Win9xSetup.isDosboxX(db);
+				boolean roms = pr.key().equals("gamewantsmt32") && (staging || x) && hasMt32(db, applies, x);
+				List<String[]> set = GameHints.toSet(pr, db == null ? null: db.getConfiguration(), applies, staging, x, roms);
+				if (!set.isEmpty()) {
+					solution = "setsound";
+					fix = fix((p, vs) -> set.forEach(v -> p.getConfiguration().setValue(v[0], v[1], v[2])), (p, t) -> set.forEach(v -> t.setRaw(v[0], v[1], v[2])));
+				}
+			}
 			case "soundvariable" -> {
 				// a line of the profile that sets BLASTER or ULTRASND: it goes, DOSBox sets the variable from its settings
 				if ((pr.args().length > 4) && "profile".equals(pr.args()[4])) {
@@ -702,7 +718,7 @@ public final class ProfileFindings {
 				// told only: DBGL cannot know what is right (a missing file, a Windows program, ...)
 			}
 		}
-		if ((fix != null) && (fix != REWRITE) && (setting == null) && !pr.key().equals("charsetmismatch") && !pr.key().equals("soundmismatch") && !(fix instanceof TextFix)
+		if ((fix != null) && (fix != REWRITE) && (setting == null) && !pr.key().equals("charsetmismatch") && !"setsound".equals(solution) && !(fix instanceof TextFix)
 				&& !"removesetup".equals(solution) && !"setupviawin".equals(solution))
 			fix = null;
 		boolean hint = HINTS.contains(pr.key()); // only for information: no warning sign, nothing to solve

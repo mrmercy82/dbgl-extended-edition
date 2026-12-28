@@ -1900,6 +1900,12 @@ public final class ProfileChecks {
 		return result;
 	}
 
+	/** the program a profile starts out of a disk image ("GAMES.IMG\\DOOM\\DOOM.EXE"), as a path through the image; null if it does not */
+	static File imageMain(Autoexec autoexec) {
+		String main = autoexec.getMainWhereDosboxLooks();
+		return StringUtils.isBlank(main) || (FilesUtils.fatImageIndex(main) < 0) ? null: new FileLocation(main, FileLocationService.getInstance().dosrootRelative()).getCanonicalFile();
+	}
+
 	/** the program a profile starts, on this computer; null if there is none DBGL can look at (e.g. in an image) */
 	static File gameMain(Autoexec autoexec) {
 		return StringUtils.isBlank(autoexec.getMainWhereDosboxLooks()) ? null

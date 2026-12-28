@@ -22,6 +22,11 @@ New
   Descent, Command & Conquer, Battle Isle II, Syndicate, Theme Park, Stonekeep,
   Jagged Alliance, X-COM, Realms of Arkania 1 and 2, Eye of the Beholder III,
   Ultima VII, and the music of games with HMI, Build or by Origin.
+- "Check profiles", sound: the notes about devices that are off, about the Sound
+  Blaster 16 and the MT-32 (with ROMs) have a solution now that sets the profile
+  accordingly. New is the note that no sound card at all is chosen in the game
+  (Doom and its kin, games with HMI). Games in a hard disk or floppy disk image
+  are looked at, too.
 - "Check profiles": where the right value is the one the DOSBox version has, the
   line of the profile is removed now instead of writing the value into it.
 - "Check profiles" now looks at profiles of ScummVM, too: does the profile start

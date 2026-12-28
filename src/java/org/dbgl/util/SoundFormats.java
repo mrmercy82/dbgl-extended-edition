@@ -78,6 +78,18 @@ final class SoundFormats {
 		return result;
 	}
 
+	private static final Pattern DOOM_NONE = Pattern.compile("(?im)^\\s*(snd_musicdevice|snd_sfxdevice)\\s+0\\s*$");
+	private static final Set<String> HMI_NONE = Set.of("-1", "ffff", "ffffffff");
+
+	/** no card for the effects and none for the music: only where the numbers for it are known; one of them alone is a choice */
+	private static boolean nothingChosen(String name, String text, Map<String, Map<String, String>> sections) {
+		if (Set.of("DEFAULT.CFG", "HERETIC.CFG", "HEXEN.CFG", "STRIFE.CFG").contains(name))
+			return DOOM_NONE.matcher(text).results().map(r -> r.group(1).toLowerCase(Locale.ROOT)).distinct().count() == 2;
+		Map<String, String> digital = sections.get("digital"), midi = sections.get("midi"), all = sections.get("");
+		return ((digital != null) && (midi != null) && HMI_NONE.contains(hmiId(digital.get("deviceid"))) && HMI_NONE.contains(hmiId(midi.get("deviceid"))))
+				|| (HMI_NONE.contains(hmiId(all.get("digideviceid"))) && HMI_NONE.contains(hmiId(all.get("midideviceid"))));
+	}
+
 	private static final Pattern ORIGIN_MUSIC = Pattern.compile("(?m)^-m([gaw])([0-9a-f]{3})?\\s*$");
 	private static final Pattern BULLFROG_FX = Pattern.compile("(?im)^\\s*SOUNDFX\\s*=\\s*(SB\\w*)\\s+([0-9a-f]{3})\\s+(\\d+)\\s+(\\d+)\\s*$"),
 			BULLFROG_MUSIC = Pattern.compile("(?im)^\\s*MUSIC\\s*=\\s*GENERAL\\s+([0-9a-f]{3})\\b");
@@ -88,6 +100,8 @@ final class SoundFormats {
 	private static void text(String name, String shown, String text, List<Sound> result) {
 		Map<String, Map<String, String>> sections = sections(text);
 		Map<String, String> all = sections.get("");
+		if (nothingChosen(name, text, sections))
+			result.add(sound(shown, GameHints.NONE));
 
 		// the sound system of HMI: the music next to the sound effects GameHints reads
 		for (String section: List.of("midi", "music")) {

@@ -139,6 +139,8 @@ public final class CheckExport {
 		if (!p.getConfiguration().getAutoexec().isDos())
 			return "";
 		File main = ProfileChecks.gameMain(p.getConfiguration().getAutoexec());
+		if (main == null)
+			main = ProfileChecks.imageMain(p.getConfiguration().getAutoexec());
 		return main == null ? "": soundFiles(main, GameHints.overlaysOf(main, p.getNettoMountingPoints()));
 	}
 
@@ -155,15 +157,12 @@ public final class CheckExport {
 			boolean settings = SETTINGS.contains(ext) || SETTINGS_NAME.matcher(gf.name()).matches();
 			if (!settings && !ext.isEmpty() && !ext.equals("dat"))
 				continue;
-			long size = gf.file().length();
-			if ((size == 0) || (size > MAX_FILE) || !gf.file().isFile())
+			long size = gf.length();
+			if ((size == 0) || (size > MAX_FILE))
 				continue;
-			byte[] bytes;
-			try {
-				bytes = Files.readAllBytes(gf.file().toPath());
-			} catch (IOException e) {
+			byte[] bytes = gf.bytes();
+			if (bytes == null)
 				continue;
-			}
 			String content = isText(bytes) ? soundLines(new String(bytes, StandardCharsets.ISO_8859_1)): settings && (size <= MAX_BINARY) && hasSound(bytes) ? hex(bytes): "";
 			if (content.isEmpty())
 				continue;

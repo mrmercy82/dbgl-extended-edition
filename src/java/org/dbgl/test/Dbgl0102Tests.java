@@ -12011,6 +12011,73 @@ public class Dbgl0102Tests {
 		assertEquals(false, hasCd.invoke(null, List.of(), "imgmount d empty -t iso -ide 2m\nrem imgmount d x.iso -t iso"));
 	}
 
+	/** alpha 60: the solutions for sound, a game without a sound card, a game in a disk image */
+	@Test
+	public void testSoundSolutions() throws Exception {
+		java.lang.reflect.Method toSet = org.dbgl.util.GameHints.class.getDeclaredMethod("toSet", org.dbgl.util.ProfileChecks.Problem.class, Configuration.class, Configuration.class, boolean.class, boolean.class, boolean.class);
+		toSet.setAccessible(true);
+		Configuration version = new Configuration(), silent = new Configuration(), oldCard = new Configuration();
+		for (String[] v: new String[][] {{"midi", "mpu401", "intelligent"}, {"midi", "mididevice", "port"}, {"sblaster", "sbtype", "sb16"}, {"sblaster", "oplmode", "auto"}, {"gus", "gus", "off"}})
+			version.setValue(v[0], v[1], v[2]);
+		for (String[] v: new String[][] {{"midi", "mpu401", "none"}, {"midi", "mididevice", "none"}, {"sblaster", "sbtype", "none"}, {"sblaster", "oplmode", "none"}, {"gus", "gus", "off"}})
+			silent.setValue(v[0], v[1], v[2]);
+		for (String[] v: new String[][] {{"midi", "mpu401", "intelligent"}, {"midi", "mididevice", "auto"}, {"sblaster", "sbtype", "sbpro2"}, {"sblaster", "oplmode", "none"}, {"gus", "gus", "off"}})
+			oldCard.setValue(v[0], v[1], v[2]);
+		java.util.function.BiFunction<String[], Object[], String> set = (what, with) -> {
+			org.dbgl.util.GameHints.Sound s = new org.dbgl.util.GameHints.Sound("X.CFG", what[0], what.length > 1 ? Integer.valueOf(what[1], 16): null, null, null, null, null, null, what.length > 2);
+			Configuration conf = (Configuration)with[0];
+			StringBuilder sb = new StringBuilder();
+			for (org.dbgl.util.ProfileChecks.Problem pr: org.dbgl.util.GameHints.soundProblems(List.of(s), conf, true))
+				try {
+					for (Object v: (List<?>)toSet.invoke(null, pr, version, conf, true, with[1], with[2]))
+						sb.append(sb.isEmpty() ? "": ", ").append(String.join(" ", (String[])v));
+				} catch (ReflectiveOperationException e) {
+					throw new AssertionError(e);
+				}
+			return sb.toString();
+		};
+		assertEquals("midi mpu401 intelligent, midi mididevice port", set.apply(new String[] {"midi"}, new Object[] {silent, false, false})); // both were off
+		assertEquals("sblaster sbtype sb16", set.apply(new String[] {"sb"}, new Object[] {silent, false, false}));
+		assertEquals("sblaster oplmode opl2", set.apply(new String[] {"adlib"}, new Object[] {silent, false, false}));
+		assertEquals("sblaster oplmode auto", set.apply(new String[] {"adlib"}, new Object[] {oldCard, false, false}));
+		assertEquals("gus gus true", set.apply(new String[] {"gus"}, new Object[] {silent, false, false}));
+		assertEquals("sblaster sbtype sb16", set.apply(new String[] {"sb", "220", "16"}, new Object[] {oldCard, false, false}));
+		assertEquals("", set.apply(new String[] {"midi", "300"}, new Object[] {oldCard, false, false})); // only DOSBox-X can move it
+		assertEquals("midi mpubase 300", set.apply(new String[] {"midi", "300"}, new Object[] {oldCard, true, false}));
+		assertEquals("", set.apply(new String[] {"mt32"}, new Object[] {oldCard, false, false})); // no ROMs
+		assertEquals("midi mididevice mt32", set.apply(new String[] {"mt32"}, new Object[] {oldCard, false, true}));
+
+		File dir = Files.createTempDirectory("dbgl-image").toFile(), game = new File(dir, "disk/GAMES/DOOM"), other = new File(dir, "disk/RIVA");
+		assertTrue(game.mkdirs() && new File(other, "DATA").mkdirs());
+		File main = new File(game, "DOOM.EXE");
+		Files.writeString(main.toPath(), "MZ");
+		// nothing chosen: only with both off, and when no other file of the game says otherwise
+		java.util.function.Function<File, String> told = f -> org.dbgl.util.GameHints.soundProblems(org.dbgl.util.GameHints.soundOf(f), oldCard, true).stream().map(p -> p.key() + Arrays.toString(p.args()))
+			.collect(java.util.stream.Collectors.joining(", "));
+		Files.writeString(new File(game, "DEFAULT.CFG").toPath(), "snd_musicdevice\t\t0\nsnd_sfxdevice\t\t0\n");
+		assertEquals("gamenosound[DEFAULT.CFG]", told.apply(main));
+		Files.writeString(new File(game, "DEFAULT.CFG").toPath(), "snd_musicdevice\t\t0\nsnd_sfxdevice\t\t3\n");
+		assertEquals("", told.apply(main));
+		Files.writeString(new File(other, "RIVA.EXE").toPath(), "MZ");
+		Files.writeString(new File(other, "DATA/HMISET.CFG").toPath(), "[DIGITAL]\nDeviceID = -1\n[MIDI]\nDeviceID = 0xffffffff\n");
+		assertEquals("gamenosound[DATA" + File.separator + "HMISET.CFG]", told.apply(new File(other, "RIVA.EXE")));
+		Files.writeString(new File(other, "DATA/HMISET.CFG").toPath(), "[DIGITAL]\nDeviceID = 0xe016\nDevicePort = 0x220\nDeviceIRQ = 5\n[MIDI]\nDeviceID = -1\n");
+		assertEquals("soundcardtype[DATA" + File.separator + "HMISET.CFG, Sound Blaster 16, [sblaster] sbtype = sbpro2]", told.apply(new File(other, "RIVA.EXE")));
+
+		// the same games in a disk image
+		File image = new File(dir, "GAMES.IMG");
+		org.dbgl.util.Win9xExchange.create(new File(dir, "disk"), image);
+		assertEquals("sb", org.dbgl.util.GameHints.soundOf(new File(image, "GAMES\\DOOM\\DOOM.EXE")).stream().map(s -> (s.device() + " " + s.blaster()).trim()).collect(java.util.stream.Collectors.joining(", ")));
+		assertEquals("sb A220 I5", org.dbgl.util.GameHints.soundOf(new File(image, "RIVA" + File.separator + "RIVA.EXE")).stream().map(s -> (s.device() + " " + s.blaster()).trim()).collect(java.util.stream.Collectors.joining(", ")));
+		assertEquals(0, org.dbgl.util.GameHints.soundOf(new File(image, "NOTHERE" + File.separator + "X.EXE")).size());
+		org.dbgl.model.conf.Autoexec boot = new org.dbgl.model.conf.Autoexec();
+		boot.load(List.of("imgmount c \"" + image.getPath() + "\" -t hdd", "c:", "cd \\RIVA", "RIVA.EXE"), null, null);
+		java.lang.reflect.Method imageMain = org.dbgl.util.ProfileChecks.class.getDeclaredMethod("imageMain", org.dbgl.model.conf.Autoexec.class);
+		imageMain.setAccessible(true);
+		assertEquals(true, boot.isDos());
+		assertEquals(1, org.dbgl.util.GameHints.soundOf((File)imageMain.invoke(null, boot)).size());
+	}
+
 	/** alpha 60: which game a profile of ScummVM starts */
 	@Test
 	public void testScummvmChecks() throws Exception {

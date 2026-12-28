@@ -49,7 +49,7 @@ public final class GameHints {
 	private GameHints() {
 	}
 
-	public static final String SB = "sb", GUS = "gus", MT32 = "mt32", MIDI = "midi", ADLIB = "adlib";
+	public static final String SB = "sb", GUS = "gus", MT32 = "mt32", MIDI = "midi", ADLIB = "adlib", NONE = "none";
 
 	/**
 	 * what a game is set to: the file that says so, the device (SB, GUS, MT32; alpha 60: MIDI, General MIDI at an MPU-401,
@@ -357,21 +357,40 @@ public final class GameHints {
 	private static final Set<String> DOOM_FILES = Set.of("DEFAULT.CFG", "HERETIC.CFG", "HEXEN.CFG", "STRIFE.CFG");
 	private static final long MAX_SIZE = 64 * 1024;
 
-	private static String read(File f) {
-		try {
-			return f.isFile() && (f.length() <= MAX_SIZE) ? new String(Files.readAllBytes(f.toPath()), StandardCharsets.ISO_8859_1): null;
-		} catch (Exception e) {
-			return null;
-		}
-	}
-
 	/** what the files in the folder of the game (and in a few folders below it, e.g. SOUND) say; main: the program or batch file */
 	public static List<Sound> soundOf(File main) {
 		return soundOf(main, List.of());
 	}
 
-	/** a file of the game (alpha 60: of its overlay, if it is there too); folder: of the game, "" or one below it */
-	public record GameFile(String folder, String name, File file) {
+	/**
+	 * a file of the game (alpha 60: of its overlay, if it is there too); folder: of the game, "" or one below it; content: of a
+	 * file in a disk image, read already (null: a file of this computer)
+	 */
+	public record GameFile(String folder, String name, File file, byte[] content) {
+
+		GameFile(String folder, String name, File file) {
+			this(folder, name, file, null);
+		}
+
+		long length() {
+			return content != null ? content.length: file.isFile() ? file.length(): 0;
+		}
+
+		/** null: not readable */
+		byte[] bytes() {
+			if (content != null)
+				return content;
+			try {
+				return Files.readAllBytes(file.toPath());
+			} catch (java.io.IOException e) {
+				return null;
+			}
+		}
+
+		String text() {
+			byte[] b = length() <= MAX_SIZE ? bytes(): null;
+			return b == null ? null: new String(b, StandardCharsets.ISO_8859_1);
+		}
 
 		public String shown() {
 			return folder.isEmpty() ? name: folder + File.separator + name;
@@ -385,6 +404,8 @@ public final class GameHints {
 	 *                 game sees (its setup wrote it there), not the file in its own folder
 	 */
 	public static List<GameFile> files(File main, List<File> overlays) {
+		if ((main != null) && (FilesUtils.fatImageIndex(main.getPath()) >= 0))
+			return filesInImage(main);
 		File dir = main == null ? null: main.getAbsoluteFile().getParentFile();
 		List<File> layers = new ArrayList<>();
 		if (dir != null)
@@ -396,6 +417,59 @@ public final class GameHints {
 		for (String folder: below.values())
 			collect(layers, folder, result, null);
 		return result;
+	}
+
+	private static final Pattern IN_IMAGE = Pattern.compile("(?i)[^.]*|.*\\.(?:cfg|ini|rot|inf|dat|set|cnf|opt|prf|bat)");
+	private static final int MAX_IN_IMAGE = 200;
+
+	/** alpha 60: the small files beside a program in a disk image ("GAMES.IMG\\DOOM\\DOOM.EXE"), and in the same few folders below it */
+	private static List<GameFile> filesInImage(File main) {
+		List<GameFile> result = new ArrayList<>();
+		int at = FilesUtils.fatImageIndex(main.getPath());
+		File image = new File(main.getPath().substring(0, at));
+		if (!image.isFile())
+			return result;
+		String[] path = StringUtils.split(main.getPath().substring(at), "\\/");
+		org.dbgl.util.fat.BlockDevice disk = null;
+		try {
+			disk = FilesUtils.isPc98Image(image.getPath()) ? org.dbgl.util.fat.Pc98HdiImage.open(image): org.dbgl.util.fat.VhdDisk.open(image);
+			org.dbgl.util.fat.FatLfnDirectory dir = new org.dbgl.util.fat.FatFileSystem(disk).getRoot();
+			for (int i = 0; i + 1 < path.length; i++) {
+				org.dbgl.util.fat.FatLfnDirectoryEntry next = Win9x.find(dir, path[i]);
+				if ((next == null) || !next.isDirectory())
+					return result;
+				dir = next.getDirectory();
+			}
+			List<org.dbgl.util.fat.FatLfnDirectoryEntry> below = new ArrayList<>();
+			inImage(dir, "", result, below);
+			for (org.dbgl.util.fat.FatLfnDirectoryEntry b: below)
+				inImage(b.getDirectory(), Win9xFiles.name(b), result, null);
+		} catch (java.io.IOException | RuntimeException e) {
+			// no FAT, damaged, or a partition DBGL cannot read: what was found so far
+		} finally {
+			if (disk != null)
+				try {
+					disk.close();
+				} catch (java.io.IOException e) {
+					// only read
+				}
+		}
+		return result;
+	}
+
+	private static void inImage(org.dbgl.util.fat.FatLfnDirectory dir, String folder, List<GameFile> result, List<org.dbgl.util.fat.FatLfnDirectoryEntry> below) throws java.io.IOException {
+		for (java.util.Iterator<org.dbgl.util.fat.FatLfnDirectoryEntry> it = dir.iterator(); it.hasNext();) {
+			org.dbgl.util.fat.FatLfnDirectoryEntry e = it.next();
+			if (e.isDeleted())
+				continue;
+			String name = Win9xFiles.name(e);
+			if (e.isDirectory()) {
+				if ((below != null) && SOUND_FOLDERS.contains(name.toUpperCase(Locale.ROOT)))
+					below.add(e);
+			} else if (e.isFile() && (e.getLength() <= MAX_SIZE) && (result.size() < MAX_IN_IMAGE) && IN_IMAGE.matcher(name).matches()) {
+				result.add(new GameFile(folder, name, null, e.read((int)MAX_SIZE)));
+			}
+		}
 	}
 
 	private static void collect(List<File> layers, String folder, List<GameFile> result, Map<String, String> below) {
@@ -489,7 +563,7 @@ public final class GameHints {
 			boolean more60 = SoundFormats.isCandidate(upper);
 			if (!miles && !doom && !sierra && !other && !hmi && !more60)
 				continue;
-			String text = read(gf.file());
+			String text = gf.text();
 			if (text == null)
 				continue;
 			if (more60)
@@ -513,11 +587,11 @@ public final class GameHints {
 			}
 		}
 		if (main.getName().toUpperCase(Locale.ROOT).endsWith(".BAT")) {
-			File batch = main;
+			GameFile batch = new GameFile("", main.getName(), main);
 			for (GameFile gf: files)
 				if (gf.folder().isEmpty() && gf.name().equalsIgnoreCase(main.getName()))
-					batch = gf.file();
-			String text = read(batch);
+					batch = gf;
+			String text = batch.text();
 			if (text != null)
 				for (String line: text.split("\\R")) {
 					Sound s = blasterLine(main.getName() + ": " + line.trim(), line);
@@ -591,6 +665,9 @@ public final class GameHints {
 		String sbtype = value(conf, "sblaster", "sbtype"), gus = value(conf, "gus", "gus"), midi = value(conf, "midi", "mididevice");
 		String mpu = value(conf, "midi", "mpu401"), opl = value(conf, "sblaster", "oplmode");
 		Set<String> told = new java.util.HashSet<>();
+		// alpha 60: nothing chosen in the setup of the game, neither for effects nor for music, and no other file says otherwise
+		if (!sounds.isEmpty() && sounds.stream().allMatch(s -> s.device().equals(NONE)))
+			result.add(new Problem("gamenosound", sounds.get(0).file()));
 		for (Sound s: sounds) {
 			if (s.device().equals(SB) && (sbtype != null)) {
 				if (sbtype.equals("none") || sbtype.equals("off")) {
@@ -655,6 +732,62 @@ public final class GameHints {
 			}
 		}
 		return result;
+	}
+
+	/**
+	 * alpha 60: what to set so that the profile has what the game is set to, for the notes about a device that is off or another
+	 * one: the value the DOSBox version has, if that will do (then the line of the profile goes), else a usual one
+	 *
+	 * @param version the settings of the DOSBox version (null: not known)
+	 * @param conf    the settings as they apply
+	 * @param mt32    the ROMs of an MT-32 are there
+	 * @return {section, setting, value}; empty: to be done in the setup of the game, or by the user
+	 */
+	static List<String[]> toSet(Problem pr, Configuration version, Configuration conf, boolean staging, boolean dosboxX, boolean mt32) {
+		List<String[]> result = new ArrayList<>();
+		String setting = pr.args().length > 2 ? String.valueOf(pr.args()[2]): "";
+		switch (pr.key()) {
+			case "sounddeviceoff" -> {
+				if (setting.startsWith("[gus]")) {
+					result.add(new String[] {"gus", "gus", usual(version, "gus", "gus", "true")});
+				} else if (setting.startsWith("[midi]")) {
+					String mpu = value(conf, "midi", "mpu401"), midi = value(conf, "midi", "mididevice");
+					if ((mpu != null) && OFF.contains(mpu))
+						result.add(new String[] {"midi", "mpu401", usual(version, "midi", "mpu401", "intelligent")});
+					if ("none".equals(midi)) // both were off: one of them alone would still be silent
+						result.add(new String[] {"midi", "mididevice", usual(version, "midi", "mididevice", staging ? "auto": "default")});
+				} else if (setting.contains("sbtype") && setting.contains("oplmode")) {
+					result.add(new String[] {"sblaster", "oplmode", "opl2"}); // the AdLib alone, the Sound Blaster stays off
+				} else if (setting.contains("oplmode")) {
+					String sbtype = value(conf, "sblaster", "sbtype");
+					result.add(new String[] {"sblaster", "oplmode", (sbtype != null) && OFF.contains(sbtype) ? "opl2": usual(version, "sblaster", "oplmode", "auto")});
+				} else if (setting.contains("sbtype")) {
+					result.add(new String[] {"sblaster", "sbtype", usual(version, "sblaster", "sbtype", "sb16")});
+				}
+			}
+			case "soundcardtype" -> {
+				String own = version == null ? null: value(version, "sblaster", "sbtype");
+				result.add(new String[] {"sblaster", "sbtype", (own != null) && own.startsWith("sb16") ? own: "sb16"});
+			}
+			case "gamemidiport" -> {
+				Integer port = number(String.valueOf(pr.args()[1]), 16);
+				if (dosboxX && (port != null) && (port >= 0x300) && (port <= 0x330) && ((port & 0x0F) == 0))
+					result.add(new String[] {"midi", "mpubase", Integer.toHexString(port)});
+			}
+			case "gamewantsmt32" -> {
+				if (mt32)
+					result.add(new String[] {"midi", "mididevice", "mt32"});
+			}
+			default -> {
+				// nothing DBGL could set
+			}
+		}
+		return result;
+	}
+
+	private static String usual(Configuration version, String section, String item, String otherwise) {
+		String own = version == null ? null: value(version, section, item);
+		return StringUtils.isBlank(own) || OFF.contains(own) ? otherwise: own;
 	}
 
 	/** the types of a Sound Blaster a driver for the Sound Blaster 16 finds nothing on */
@@ -873,6 +1006,8 @@ public final class GameHints {
 				sounds.add(s);
 		}
 		boolean lure = soFar.stream().anyMatch(pr -> pr.key().equals("lurecm32l"));
+		if ((main == null) && autoexec.isDos()) // alpha 60: a game in a disk image
+			sounds.addAll(soundOf(ProfileChecks.imageMain(autoexec), List.of()));
 		if ((main != null) && autoexec.isDos()) {
 			sounds.addAll(soundOf(main, overlaysOf(main, netto)));
 			String image = unusedCdImage(main, netto, own);

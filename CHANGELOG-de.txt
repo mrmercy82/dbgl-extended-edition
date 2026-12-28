@@ -23,6 +23,11 @@ Neu
   Battle Isle II, Syndicate, Theme Park, Stonekeep, Jagged Alliance, X-COM,
   Schicksalsklinge und Sternenschweif, Eye of the Beholder III, Ultima VII, und
   bei Spielen mit HMI, Build oder von Origin auch die Musik.
+- "Profile prüfen", Sound: Die Hinweise zu ausgeschalteten Geräten, zur Sound
+  Blaster 16 und zum MT-32 (mit ROMs) haben jetzt eine Lösung, die das Profil
+  passend einstellt. Neu ist der Hinweis, dass im Spiel gar keine Soundkarte
+  ausgewählt ist (Doom und Verwandte, Spiele mit HMI). Auch Spiele in einem
+  Festplatten- oder Diskettenabbild werden angesehen.
 - "Profile prüfen": Entspricht der richtige Wert dem der DOSBox-Version, wird
   die Zeile des Profils jetzt entfernt, statt den Wert hineinzuschreiben.
 - "Profile prüfen" sieht sich jetzt auch Profile von ScummVM an: Startet das
