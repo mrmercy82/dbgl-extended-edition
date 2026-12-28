@@ -71,7 +71,7 @@ public class Win9xInfoDialog extends SizeControlledButtonDialog<Object> {
 		tableData.widthHint = below_ == null ? 720: 900;
 		table.setLayoutData(tableData);
 		String[] heads = below_ == null ? new String[] {"", text_.get("dialog.win9xinfo.own")}: new String[] {"", text_.get("dialog.win9xinfo.own"), text_.get("dialog.win9xinfo.shared")};
-		int[] widths = {190, below_ == null ? 520: 380, 320};
+		int[] widths = {230, below_ == null ? 520: 380, 320};
 		for (int i = 0; i < heads.length; i++) {
 			TableColumn c = new TableColumn(table, SWT.NONE);
 			c.setText(heads[i]);

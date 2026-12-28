@@ -42,7 +42,7 @@ public final class Win9xEquipment {
 
 	/** what is told, in this order; the names of the constants are those of the texts */
 	public enum What {
-		VERSION, EXPLORER, GRAPHICS, RESOLUTION, VOODOO, GLIDE, OPENGL, DIRECTX, SOUND, SCRIPTINGHOST, SETUPFILES, DBGLSET, DOSMOUSE, FREE
+		VERSION, EXPLORER, GRAPHICS, RESOLUTION, VOODOO, GLIDE, OPENGL, DIRECTX, SOUND, SCRIPTINGHOST, SETUPFILES, DBGLSET, DOSMOUSE, DOSCD, FREE
 	}
 
 	/** the notes, the names in small letters are the ends of their texts */
@@ -123,6 +123,9 @@ public final class Win9xEquipment {
 		}
 		v.put(What.SETUPFILES, files);
 		v.put(What.DOSMOUSE, has(windows, Win9xStart.MOUSE) ? YES: "");
+		// (only a game with a CD and a program for DOS gets it, and the letter comes from the MSCDEX of Windows)
+		FatLfnDirectoryEntry command = Win9x.find(windows, "COMMAND");
+		v.put(What.DOSCD, has(windows, Win9xStart.CD_DRIVER) && has(windows, Win9xStart.CD_LOADER) && (command != null) && command.isDirectory() && has(command.getDirectory(), "MSCDEX.EXE") ? YES: "");
 		v.put(What.DBGLSET, has(windows, Win9xStart.STUB) || has(windows, Win9xStart.STUB_BAT) ? YES: "");
 		v.put(What.FREE, free + "/" + total);
 

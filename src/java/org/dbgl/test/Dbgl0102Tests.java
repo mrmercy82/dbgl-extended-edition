@@ -4201,7 +4201,7 @@ public class Dbgl0102Tests {
 			File c = new File(dir, "c"), system = new File(c, "WINDOWS/SYSTEM");
 			system.mkdirs();
 			Files.write(new File(c, "WINDOWS/SYSTEM.DAT").toPath(), file);
-			for (String s: List.of("WINDOWS/WSCRIPT.EXE", "WINDOWS/DBGLGO.VBS", "WINDOWS/SYSTEM/GLIDE2X.DLL", "WINDOWS/SYSTEM/OPENGL32.DLL", "WIN98/PRECOPY1.CAB")) {
+			for (String s: List.of("WINDOWS/WSCRIPT.EXE", "WINDOWS/DBGLGO.VBS", "WINDOWS/SYSTEM/GLIDE2X.DLL", "WINDOWS/SYSTEM/OPENGL32.DLL", "WIN98/PRECOPY1.CAB", "WINDOWS/XCDROM.SYS", "WINDOWS/DEVLOAD.COM", "WINDOWS/COMMAND/MSCDEX.EXE")) {
 				new File(c, s).getParentFile().mkdirs();
 				Files.write(new File(c, s).toPath(), new byte[] {1});
 			}
@@ -4218,6 +4218,8 @@ public class Dbgl0102Tests {
 			assertEquals("9.0c", v.get(org.dbgl.util.Win9xEquipment.What.DIRECTX));
 			assertEquals("C:\\WIN98", v.get(org.dbgl.util.Win9xEquipment.What.SETUPFILES));
 			assertEquals(org.dbgl.util.Win9xEquipment.YES, v.get(org.dbgl.util.Win9xEquipment.What.DBGLSET));
+			assertEquals(org.dbgl.util.Win9xEquipment.YES, v.get(org.dbgl.util.Win9xEquipment.What.DOSCD));
+			assertEquals("", v.get(org.dbgl.util.Win9xEquipment.What.DOSMOUSE));
 			assertFalse(v.toString(), v.toString().contains("SECRET")); // neither the owner nor the key
 			long free = Long.parseLong(v.get(org.dbgl.util.Win9xEquipment.What.FREE).split("/")[0]), total = Long.parseLong(v.get(org.dbgl.util.Win9xEquipment.What.FREE).split("/")[1]);
 			assertTrue(free + "/" + total, (free > 0) && (free < total));
@@ -4229,13 +4231,14 @@ public class Dbgl0102Tests {
 			keys.put(cls + "Display\\0000\\DEFAULT", java.util.Map.of("drv", "vga.drv"));
 			Files.write(new File(c, "WINDOWS/SYSTEM.DAT").toPath(), registry(keys));
 			org.apache.commons.io.FileUtils.cleanDirectory(system);
-			for (String s: List.of("WINDOWS/WSCRIPT.EXE", "WINDOWS/DBGLGO.VBS"))
+			for (String s: List.of("WINDOWS/WSCRIPT.EXE", "WINDOWS/DBGLGO.VBS", "WINDOWS/COMMAND/MSCDEX.EXE"))
 				Files.delete(new File(c, s).toPath());
 			File bare = new File(dir, "bare.img");
 			org.dbgl.util.Win9xExchange.create(c, bare);
 			List<org.dbgl.util.Win9xEquipment.Hint> hints = org.dbgl.util.Win9xEquipment.read(bare, "en", true).hints();
 			assertTrue(hints.toString(), hints.containsAll(List.of(org.dbgl.util.Win9xEquipment.Hint.GRAPHICS, org.dbgl.util.Win9xEquipment.Hint.VOODOO, org.dbgl.util.Win9xEquipment.Hint.DIRECTX,
 				org.dbgl.util.Win9xEquipment.Hint.SOUND, org.dbgl.util.Win9xEquipment.Hint.SCRIPTINGHOST, org.dbgl.util.Win9xEquipment.Hint.DBGLSET)));
+			assertEquals("without MSCDEX there is no drive", "", org.dbgl.util.Win9xEquipment.read(bare, "en", true).values().get(org.dbgl.util.Win9xEquipment.What.DOSCD));
 			assertFalse(org.dbgl.util.Win9xEquipment.read(bare, "en", false).hints().contains(org.dbgl.util.Win9xEquipment.Hint.VOODOO));
 			for (org.dbgl.util.Win9xEquipment.Hint h: org.dbgl.util.Win9xEquipment.Hint.values())
 				assertFalse(org.dbgl.service.TextService.getInstance().get("dialog.win9xinfo.hint." + h.name().toLowerCase(java.util.Locale.ROOT)).startsWith("dialog."));
