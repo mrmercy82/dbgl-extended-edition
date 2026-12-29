@@ -4,69 +4,46 @@ DBGL Extended Edition - Changes since 0.100 beta 17
 Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source code.
 
 
-0.101 alpha 60 (in progress)
-----------------------------
+0.101 alpha 60 (2026-12-30)
+---------------------------
 
 New
-- Tooltips of the DOSBox settings start with the name the setting has in the
-  configuration of DOSBox, with its section and, in other languages, the
-  English name, e.g. "vmemsize [video] Video memory in MB". Possible values
-  are shown in bold and indented below. So far only the label had the name and
-  only the field the explanation; now both show both. The search in the editor
-  finds settings by their explanation and their English name this way, too.
-- The same tooltips follow the DOSBox version chosen: they name its default
-  value, say "true/false" or "on/off" as that version does, and only explain
-  values it has. The window size, fullscreen, vsync and presentation mode of
-  DOSBox Staging 0.83 have texts of their own.
-- Tooltips now always stay while the mouse is over them. The setting for this is
-  gone.
-- Less text in the windows: about 30 windows only show what is needed to go on.
-  Everything else is in the new help: the button "Help" or F1 opens it beside
-  the window, and both can be used at the same time. All topics are in
-  Help > Help topics, Ctrl+K finds them, too. The basics are there as well:
-  adding a game, editing a profile, drives, settings, DOSBox versions,
-  templates and Steam. The help is in all 19 languages of DBGL.
-- "Why does my game not start?": one window shows how the last start ended and
-  what that means, what the check of the profile finds, and the striking lines
-  of the DOSBox log. From there it goes on to the solutions, the profile or a
-  start by hand. After a failed start, its button is in the DOSBox status
-  window; the menu entry is in the context menu.
+- New tooltips for the DOSBox settings: at the top the name the setting has in
+  the configuration of DOSBox, below it the explanation, the possible values and
+  the default. They follow the DOSBox version chosen and stay while the mouse is
+  over them (the setting for this is gone). The search in the editor also finds
+  settings by their explanation and their English name.
+- Help in all 19 languages: the button "Help" or F1 opens it beside the window,
+  all 34 topics are in Help > Help topics. About 30 windows have less text in
+  return.
+- "Why does my game not start?" shows in one window how the last start ended,
+  what the check of the profile finds, and the striking lines of the DOSBox log.
+  After a failed start its button is in the DOSBox status window; the menu entry
+  is in the context menu.
 - "New in this version": the button "Show" opens each novelty right away. The
   window is also there under Help > New features.
-- "Check profiles", sound: DBGL now also reads the settings files of the game
-  from the folder for changes (overlay) of the profile. New notes: the game uses
-  General MIDI or AdLib, but the profile has it turned off; the game looks for
-  MIDI at another port; the game is set to a Sound Blaster 16, the profile has
-  an older card. DBGL also understands the sound settings of more games, e.g.
-  Descent, Command & Conquer, Battle Isle II, Syndicate, Theme Park, Stonekeep,
-  Jagged Alliance, X-COM, Realms of Arkania 1 and 2, Eye of the Beholder III,
-  Ultima VII, and the music of games with HMI, Build or by Origin.
-- "Check profiles", sound: the notes about devices that are off, about the Sound
-  Blaster 16 and the MT-32 (with ROMs) have a solution now that sets the profile
-  accordingly. New is the note that no sound card at all is chosen in the game
-  (Doom, Duke Nukem 3D, games with HMI). Games in a hard disk or floppy disk
-  image are looked at, too.
-- "Check profiles", more new notes: the profile mounts an .iso although the .cue
-  with the music of the CD is beside it (with a solution); the Roland Sound
-  Canvas (DOSBox Staging 0.83) is chosen, its plugin or its ROMs are missing; an
-  unpaired quotation mark in a mount line or in a value (with a solution).
+- "Check profiles", sound: understands the sound settings of more games, e.g.
+  Descent, Command & Conquer, X-COM and Ultima VII. New notes, most of them with
+  a solution: General MIDI or AdLib is turned off in the profile, the MIDI port
+  does not fit, the sound card is older than the one set in the game, or none is
+  chosen in the game at all. Games in images and changes in an overlay are
+  looked at, too.
+- "Check profiles" also finds: an .iso with the .cue for its music beside it;
+  missing files for the Roland Sound Canvas (DOSBox Staging 0.83); unpaired
+  quotation marks; ScummVM profiles that start another game or whose game is
+  missing.
+
+Changed
 - "Check profiles": where the right value is the one the DOSBox version has, the
-  line of the profile is removed now instead of writing the value into it.
-- "Check profiles" now looks at profiles of ScummVM, too: does the profile start
-  another game than its title says, does ScummVM not know the game (any more),
-  or is the folder of the game missing?
-- "Export for the developer..." also tells what small settings files of the
-  games say about sound, so that DBGL can learn more games. Umlauts in it are
-  right now.
+  line of the profile is removed instead of writing the value into it.
 
 Fixed
 - "Check profiles", Ultima VII: the solution for DOSBox Staging 0.83 set EMS to
   "false"; the value is called "off" there.
-- Menu "Help": translated in Danish, Russian and Swedish now, and with the right
-  word in Finnish. "Add DOSBox version" was still English in five languages.
-- About 60 older German texts use the neutral form of the new ones.
-- "Check profiles", sound: settings files with a lot of empty lines held up the
-  check.
+- "Check profiles": settings files with a lot of empty lines held up the check.
+- Linux: lists to choose from showed two tooltips on top of each other.
+- Texts: the menu "Help" and "Add DOSBox version" were still English in several
+  languages; older German texts use the neutral form.
 
 
 0.101 alpha 59 (2026-12-28)

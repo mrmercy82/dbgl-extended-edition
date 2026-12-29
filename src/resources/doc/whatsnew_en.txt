@@ -17,6 +17,21 @@ Thread of the Extended Edition on VOGONS (news, questions, problems):
 https://www.vogons.org/viewtopic.php?t=113077
 
 
+THE LATEST IN 0.101 ALPHA 60
+----------------------------
+  - New tooltips for the DOSBox settings: name in the configuration,
+    explanation, possible values and default, fitting the DOSBox version
+    chosen. They stay while the mouse is over them.
+  - Help for almost every window in 19 languages: the button "Help" or F1
+    opens it beside the window. All topics: Help > Help topics.
+  - "Why does my game not start?": after a failed start in the DOSBox status
+    window, otherwise in the context menu. One window shows causes, solutions
+    and the striking lines of the DOSBox log.
+  - "New in this version": the button "Show" opens each novelty right away.
+  - "Check profiles" understands the sound settings of more games and finds
+    CD images without their music and problems with ScummVM profiles.
+
+
 THE LATEST IN 0.101 ALPHA 59
 ----------------------------
   - DOS games in Windows 95/98 start in MS-DOS mode with a double click,

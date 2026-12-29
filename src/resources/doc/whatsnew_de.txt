@@ -18,6 +18,21 @@ Thema der Extended Edition im VOGONS-Forum (Neuigkeiten, Fragen, Probleme):
 https://www.vogons.org/viewtopic.php?t=113077
 
 
+DAS NEUESTE IN 0.101 ALPHA 60
+-----------------------------
+  - Neue Tooltips für die DOSBox-Einstellungen: Name in der Konfiguration,
+    Erklärung, mögliche Werte und Standard, passend zur gewählten
+    DOSBox-Version. Sie bleiben stehen, solange die Maus darauf ist.
+  - Hilfe zu fast allen Fenstern in 19 Sprachen: Der Knopf "Hilfe" oder F1
+    öffnet sie neben dem Fenster. Alle Themen: Hilfe > Hilfethemen.
+  - "Warum startet mein Spiel nicht?": nach einem Fehlstart im
+    DOSBox-Statusfenster, sonst im Kontextmenü. Ein Fenster zeigt Ursachen,
+    Lösungen und Auffälliges im DOSBox-Log.
+  - "Neu in dieser Version": Der Knopf "Zeigen" öffnet jede Neuerung direkt.
+  - "Profile prüfen" versteht die Sound-Einstellungen von mehr Spielen und
+    findet CD-Abbilder ohne ihre Musik und Probleme mit ScummVM-Profilen.
+
+
 DAS NEUESTE IN 0.101 ALPHA 59
 -----------------------------
   - DOS-Spiele in Windows 95/98 starten per Doppelklick im MS-DOS-Modus, ohne

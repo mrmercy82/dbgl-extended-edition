@@ -27,6 +27,7 @@ Ronald Blankendaal developed DBGL up to version 0.100 beta 17 and is **not invol
 - ScummVM games next to the DOSBox profiles
 - Savegames backed up before each start and restored with a click, with a manager for the backups
 - Check and repair profiles, warning signs, presets, backups, undo for bulk changes
+- Help beside almost every window (F1) in all languages, tooltips that fit the DOSBox version chosen, and "Why does my game not start?" with causes and solutions (from 0.101 alpha 60 on)
 - Switching profiles to another DOSBox version with a preview; lines added by hand to the [autoexec] are never lost
 - Game information and covers from IGDB, TheGamesDB, MobyGames, RAWG, ScreenScraper and SteamGridDB
 - Controller as keyboard, Add to Steam, an assistant for a USB stick

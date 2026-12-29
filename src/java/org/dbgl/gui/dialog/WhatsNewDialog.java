@@ -45,10 +45,10 @@ public class WhatsNewDialog extends BaseDialog<Object> {
 	 * key of a menu entry, or "help:" and a topic; several, split by "|": the first one that can be opened; "" for none
 	 */
 	public static final List<String> TARGETS = List.of(
+		"menu:dialog.main.profile.edit|help:profileeditor",
 		"help:profileeditor",
 		"menu:dialog.main.profile.startproblem|help:startproblem",
-		"menu:dialog.main.menu.checkprofiles|help:checkprofiles",
-		"menu:dialog.main.profile.edit|help:profileeditor");
+		"menu:dialog.main.menu.checkprofiles|help:checkprofiles");
 
 	private static final int TEXT_WIDTH = 460;
 
