@@ -67,14 +67,17 @@ public final class LongToolTips {
 			return;
 		installed_ = true;
 		display.addFilter(SWT.MouseEnter, e -> {
-			if ((e.widget instanceof Control c) && !(c instanceof Shell)) {
-				String text = c.getToolTipText();
-				if (text != null) {
-					c.setData(TEXT_KEY, text);
-					c.setToolTipText(null);
-				}
-			}
+			if ((e.widget instanceof Control c) && !(c instanceof Shell))
+				takeOver(c);
 		});
+		// alpha 60: Linux shows the tooltip of a list to choose from also when it is taken away as the mouse enters it, so there were
+		// two of them: taken over before, with the mouse anywhere in the window
+		if (org.dbgl.util.SystemUtils.IS_LINUX)
+			for (int type: new int[] {SWT.MouseEnter, SWT.Activate})
+				display.addFilter(type, e -> {
+					if ((e.widget instanceof Control c) && !c.isDisposed())
+						takeOverLists(c.getShell());
+				});
 		display.addFilter(SWT.MouseHover, LongToolTips::onHover);
 		display.addFilter(SWT.MouseMove, e -> {
 			if ((tip_ != null) && (e.widget == owner_) && (owner_.getData(PROVIDER_KEY) != null) && !java.util.Objects.equals(textAt(owner_, e), shownText_))
@@ -85,6 +88,23 @@ public final class LongToolTips {
 				if ((type != SWT.MouseExit) || (e.widget == owner_))
 					hide();
 			});
+	}
+
+	/** the tooltip of a control is shown here from now on, not by the operating system */
+	private static void takeOver(Control control) {
+		String text = control.getToolTipText();
+		if (text != null) {
+			control.setData(TEXT_KEY, text);
+			control.setToolTipText(null);
+		}
+	}
+
+	static void takeOverLists(org.eclipse.swt.widgets.Composite parent) {
+		for (Control c: parent.getChildren())
+			if (c instanceof org.eclipse.swt.widgets.Combo)
+				takeOver(c);
+			else if (c instanceof org.eclipse.swt.widgets.Composite inner)
+				takeOverLists(inner);
 	}
 
 	@SuppressWarnings("unchecked")
