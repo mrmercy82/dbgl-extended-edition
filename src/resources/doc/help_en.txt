@@ -198,9 +198,11 @@ If the game runs well, it can all stay as it is.
 
 The export for the developer
 ----------------------------
-It holds the results and the configurations of the profiles. Folders, user name
-and the name of the computer are replaced; notes, links and custom fields are
-left out. The whole text is shown before it is saved.
+It holds the results and the configurations of the profiles, and the names of
+small settings files of the games with what they say about sound. That way DBGL
+learns to understand more games. Folders, user name and the name of the computer
+are replaced; notes, links and custom fields are left out. The whole text is
+shown before it is saved.
 
 
 [switchdosbox]

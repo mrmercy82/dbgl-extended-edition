@@ -110,6 +110,11 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 	}
 
 	@Override
+	protected org.eclipse.swt.graphics.Point firstSize() {
+		return new org.eclipse.swt.graphics.Point(800, 420);
+	}
+
+	@Override
 	protected void onShellCreated() {
 		open_ = shell_;
 		contents_.setLayout(new GridLayout(2, false));

@@ -49,6 +49,12 @@ New
   games say about sound, so that DBGL can learn more games. Umlauts in it are
   right now.
 
+Fixed
+- "Check profiles", Ultima VII: the solution for DOSBox Staging 0.83 set EMS to
+  "false"; the value is called "off" there.
+- Menu "Help": translated in Danish, Russian and Swedish now, and with the right
+  word in Finnish.
+
 
 0.101 alpha 59 (2026-12-28)
 ---------------------------

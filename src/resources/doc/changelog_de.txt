@@ -51,6 +51,12 @@ Neu
   Einstellungsdateien der Spiele zum Sound steht, damit DBGL mehr Spiele
   versteht. Umlaute darin stimmen jetzt.
 
+Behoben
+- "Profile prüfen", Ultima VII: Die Lösung für DOSBox Staging 0.83 trug bei EMS
+  "false" ein; dort heißt der Wert "off".
+- Menü "Hilfe": auf Dänisch, Russisch und Schwedisch jetzt übersetzt, auf
+  Finnisch mit dem richtigen Wort.
+
 
 0.101 alpha 59 (2026-12-28)
 ---------------------------

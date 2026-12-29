@@ -206,9 +206,11 @@ Vorschlag. Läuft das Spiel gut, kann alles so bleiben.
 
 Der Export für den Entwickler
 -----------------------------
-Er enthält die Ergebnisse und die Konfigurationen der Profile. Ordner,
-Benutzername und Name des Rechners werden ersetzt; Notizen, Links und eigene
-Felder bleiben weg. Der ganze Text ist vor dem Speichern zu sehen.
+Er enthält die Ergebnisse und die Konfigurationen der Profile, dazu die Namen
+kleiner Einstellungsdateien der Spiele und was darin zum Sound steht. So lernt
+DBGL, mehr Spiele zu verstehen. Ordner, Benutzername und Name des Rechners
+werden ersetzt; Notizen, Links und eigene Felder bleiben weg. Der ganze Text ist
+vor dem Speichern zu sehen.
 
 
 [switchdosbox]

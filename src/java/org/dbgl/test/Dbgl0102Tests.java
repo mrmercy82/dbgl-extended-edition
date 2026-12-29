@@ -9305,6 +9305,13 @@ public class Dbgl0102Tests {
 			told.apply(org.dbgl.util.GameHints.advice("Ultima VII: The Black Gate", null, null, normal)));
 		assertEquals("gameadvice[[dos] ems, Ultima VII: The Black Gate, [dos] ems = false, dosbox.com, Wiki, [dos] ems = true, false]",
 			told.apply(org.dbgl.util.GameHints.advice("U7", new File("C:/games/u7/ULTIMA7.COM"), null, normal)));
+		// the value as the DOSBox version writes it: 0.83.1 has "off", but no "false"
+		assertEquals("false", org.dbgl.util.GameHints.switchFor("true", "false"));
+		assertEquals("off", org.dbgl.util.GameHints.switchFor("on", "false"));
+		assertEquals("on", org.dbgl.util.GameHints.switchFor("off", "true"));
+		assertEquals("32", org.dbgl.util.GameHints.switchFor("off", "32"));
+		assertEquals("gameadvice[[dos] ems, Ultima VII: The Black Gate, [dos] ems = off, dosbox.com, Wiki, [dos] ems = on, off]",
+			told.apply(org.dbgl.util.GameHints.advice("Ultima VII", null, null, conf.apply("[dos]\nems=on\n"))));
 		assertEquals("", told.apply(org.dbgl.util.GameHints.advice("Ultima VII Part Two: Serpent Isle", new File("C:/games/si/SERPENT.COM"), null, normal)));
 		assertEquals("", told.apply(org.dbgl.util.GameHints.advice("Ultima VII", null, null, conf.apply("[dos]\nems=false\n"))));
 		assertEquals("", told.apply(org.dbgl.util.GameHints.advice("Ultima VII", null, null, conf.apply("[dos]\nems=off\n")))); // as DOSBox Staging writes it
@@ -12071,7 +12078,16 @@ public class Dbgl0102Tests {
 		assertEquals("sblaster sbtype sb16", set.apply(new String[] {"sb"}, new Object[] {silent, false, false}));
 		assertEquals("sblaster oplmode opl2", set.apply(new String[] {"adlib"}, new Object[] {silent, false, false}));
 		assertEquals("sblaster oplmode auto", set.apply(new String[] {"adlib"}, new Object[] {oldCard, false, false}));
+		assertEquals("gus gus on", set.apply(new String[] {"gus"}, new Object[] {silent, false, false})); // as this version writes it
+		version.setValue("gus", "gus", "false");
 		assertEquals("gus gus true", set.apply(new String[] {"gus"}, new Object[] {silent, false, false}));
+		version.setValue("midi", "mididevice", "none");
+		assertEquals("midi mpu401 intelligent, midi mididevice auto", set.apply(new String[] {"midi"}, new Object[] {silent, false, false}));
+		version.setValue("sdl", "fullscreen_mode", "standard"); // DOSBox Staging 0.83 has no "auto" there
+		assertEquals("midi mpu401 intelligent, midi mididevice port", set.apply(new String[] {"midi"}, new Object[] {silent, false, false}));
+		Configuration ess = new Configuration();
+		ess.setValue("sblaster", "sbtype", "ess"); // a card like the Sound Blaster Pro
+		assertEquals("sblaster sbtype sb16", set.apply(new String[] {"sb", "220", "16"}, new Object[] {ess, false, false}));
 		assertEquals("sblaster sbtype sb16", set.apply(new String[] {"sb", "220", "16"}, new Object[] {oldCard, false, false}));
 		assertEquals("", set.apply(new String[] {"midi", "300"}, new Object[] {oldCard, false, false})); // only DOSBox-X can move it
 		assertEquals("midi mpubase 300", set.apply(new String[] {"midi", "300"}, new Object[] {oldCard, true, false}));

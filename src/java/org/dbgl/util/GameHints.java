@@ -749,13 +749,13 @@ public final class GameHints {
 		switch (pr.key()) {
 			case "sounddeviceoff" -> {
 				if (setting.startsWith("[gus]")) {
-					result.add(new String[] {"gus", "gus", usual(version, "gus", "gus", "true")});
+					result.add(new String[] {"gus", "gus", usual(version, "gus", "gus", switchFor(version == null ? null: value(version, "gus", "gus"), "true"))});
 				} else if (setting.startsWith("[midi]")) {
 					String mpu = value(conf, "midi", "mpu401"), midi = value(conf, "midi", "mididevice");
 					if ((mpu != null) && OFF.contains(mpu))
 						result.add(new String[] {"midi", "mpu401", usual(version, "midi", "mpu401", "intelligent")});
 					if ("none".equals(midi)) // both were off: one of them alone would still be silent
-						result.add(new String[] {"midi", "mididevice", usual(version, "midi", "mididevice", staging ? "auto": "default")});
+						result.add(new String[] {"midi", "mididevice", usual(version, "midi", "mididevice", !staging ? "default": (version != null) && version.hasValue("sdl", "fullscreen_mode") ? "port": "auto")});
 				} else if (setting.contains("sbtype") && setting.contains("oplmode")) {
 					result.add(new String[] {"sblaster", "oplmode", "opl2"}); // the AdLib alone, the Sound Blaster stays off
 				} else if (setting.contains("oplmode")) {
@@ -785,13 +785,19 @@ public final class GameHints {
 		return result;
 	}
 
+	/** "true" and "false" as the DOSBox version writes them: DOSBox Staging 0.83 has "on" and "off", and for ems nothing else */
+	public static String switchFor(String ofVersion, String value) {
+		boolean onOff = "on".equals(ofVersion) || "off".equals(ofVersion);
+		return onOff && value.equals("true") ? "on": onOff && value.equals("false") ? "off": value;
+	}
+
 	private static String usual(Configuration version, String section, String item, String otherwise) {
 		String own = version == null ? null: value(version, section, item);
 		return StringUtils.isBlank(own) || OFF.contains(own) ? otherwise: own;
 	}
 
 	/** the types of a Sound Blaster a driver for the Sound Blaster 16 finds nothing on */
-	private static final Set<String> BELOW_SB16 = Set.of("sb1", "sb2", "sbpro1", "sbpro2", "gb");
+	private static final Set<String> BELOW_SB16 = Set.of("sb1", "sb2", "sbpro1", "sbpro2", "gb", "ess");
 
 	/** where DOSBox has the MPU-401: 330h, in DOSBox-X where "mpubase" says (0: there too) */
 	private static Integer mpuPort(Configuration conf) {
@@ -1004,6 +1010,11 @@ public final class GameHints {
 	 * @param main the program (null: not known)
 	 */
 	public static List<Problem> advice(String title, File main, Configuration own, Configuration conf) {
+		return advice(title, main, own, conf, conf);
+	}
+
+	/** @param version the settings of the DOSBox version, for how it writes a value */
+	static List<Problem> advice(String title, File main, Configuration own, Configuration conf, Configuration version) {
 		List<Problem> result = new ArrayList<>();
 		String key = titleKey(title), program = main == null ? "": main.getName().toUpperCase(Locale.ROOT);
 		for (Advice a: ADVICE) {
@@ -1033,8 +1044,8 @@ public final class GameHints {
 				}
 				default -> {
 					met = current.equals(a.value()) || (OFF.contains(a.value()) && OFF.contains(current)) || (ON.contains(a.value()) && ON.contains(current));
-					advised = setting + " = " + a.value();
-					fixValue = a.value();
+					fixValue = switchFor(value(version, a.section(), item), a.value());
+					advised = setting + " = " + fixValue;
 				}
 			}
 			if (!met)
@@ -1105,7 +1116,7 @@ public final class GameHints {
 		for (Problem pr: soundProblems(sounds, conf, staging || dosboxX))
 			if (!(lure && pr.key().equals("gamewantsmt32")))
 				result.add(pr);
-		result.addAll(advice(prof.getTitle(), main, prof.getConfiguration(), conf));
+		result.addAll(advice(prof.getTitle(), main, prof.getConfiguration(), conf, prof.getDosboxVersion() == null ? conf: prof.getDosboxVersion().getConfiguration()));
 		Problem setup = setupAdvice(prof.getTitle(), conf, main);
 		if (setup != null)
 			result.add(setup);
