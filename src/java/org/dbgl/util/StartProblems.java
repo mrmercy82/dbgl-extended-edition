@@ -89,7 +89,8 @@ public final class StartProblems {
 	/**
 	 * what the end of DOSBox most likely means
 	 *
-	 * @param program the program of the game to type after a manual start, or null if there is none to type
+	 * @param program the program of the game to type after a manual start, or "" if DOS cannot take its name, null if
+	 *                there is none (a game that is booted): then nothing about a start by hand
 	 */
 	public static List<Cause> causes(Start start, String program) {
 		Set<Cause> found = new LinkedHashSet<>();
@@ -112,7 +113,7 @@ public final class StartProblems {
 			found.add(new Cause("wrongbits", List.of()));
 		else if (found.isEmpty() && crashed(start.exitCode()))
 			found.add(new Cause("crash", List.of()));
-		if (found.isEmpty() && start.quick() && (start.exitCode() == 0)) {
+		if (found.isEmpty() && start.quick() && (start.exitCode() == 0) && (program != null)) {
 			found.add(new Cause("endedatonce", List.of()));
 			if (StringUtils.isNotBlank(program))
 				found.add(new Cause("type", List.of(program)));

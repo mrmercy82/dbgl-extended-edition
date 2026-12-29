@@ -18,6 +18,8 @@ Neu
   deren Standardwert, sprechen je nach Version von "true/false" oder "on/off"
   und erklären nur Werte, die es dort gibt. Eigene Texte haben Fenstergröße,
   Vollbild, VSync und Bildausgabe von DOSBox Staging 0.83.
+- Tooltips bleiben jetzt immer stehen, solange die Maus darauf ist. Die
+  Einstellung dafür ist entfallen.
 - Weniger Text in den Fenstern: Rund 30 Fenster zeigen nur noch, was man zum
   Handeln braucht. Alles Weitere steht in der neuen Hilfe: Der Knopf "Hilfe"
   oder F1 öffnet sie neben dem Fenster, und beide lassen sich gleichzeitig

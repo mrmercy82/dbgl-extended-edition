@@ -8223,6 +8223,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		steps.add(new org.dbgl.gui.controls.WindowTour.Step("settings", tabs, () -> new SettingsDialog(shell_, columnNames_).open()));
 		if (prof != null)
 			steps.add(new org.dbgl.gui.controls.WindowTour.Step("profile", tree, () -> new EditSingleProfileDialog(shell_, prof, null, false).open()));
+			steps.add(new org.dbgl.gui.controls.WindowTour.Step("start-problem", none, () -> new StartProblemDialog(shell_, prof).open())); // alpha 60
 		if (version != null)
 			steps.add(new org.dbgl.gui.controls.WindowTour.Step("dosbox-version", tree, () -> new EditDosboxVersionDialog(shell_, false, version).open()));
 		if (version != null)
@@ -8288,6 +8289,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		// alpha 59: the texts of the help menu, the first start, and the windows for Windows 3.x and 95/98 and the disabled profiles,
 		// with made-up lines where there may be nothing to show (nothing is read from or written to a hard disk image)
 		steps.add(new org.dbgl.gui.controls.WindowTour.Step("whats-new", none, () -> showDocument("whatsnew", "dialog.main.menu.newfeatures")));
+		steps.add(new org.dbgl.gui.controls.WindowTour.Step("whats-new-points", none, () -> openWhatsNew(List.of()))); // alpha 60
 		steps.add(new org.dbgl.gui.controls.WindowTour.Step("help", none, () -> HelpDialog.showAll(shell_, null)));
 		steps.add(new org.dbgl.gui.controls.WindowTour.Step("guide-windows3", none, () -> showDocument("win3guide", "dialog.main.menu.win3guide")));
 		steps.add(new org.dbgl.gui.controls.WindowTour.Step("guide-windows9x", none, () -> showDocument("win9xguide", "dialog.main.menu.win9xguide")));
@@ -8580,9 +8582,12 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			return; // it is open beside this window already
 		whatsNewOpen_ = true;
 		String title = text_.get("dialog.whatsnew.title", new Object[] {Constants.EDITION_NAME, org.dbgl.util.EditionUpdateChecker.readable(Constants.PROGRAM_VERSION)});
-		new WhatsNewDialog(shell_, title, notices, this::showNovelty,
-				document -> showDocument(document, document.equals("changelog") ? "dialog.main.menu.changelog": "dialog.main.menu.newfeatures")).open();
-		whatsNewOpen_ = false;
+		try {
+			new WhatsNewDialog(shell_, title, notices, this::showNovelty,
+					document -> showDocument(document, document.equals("changelog") ? "dialog.main.menu.changelog": "dialog.main.menu.newfeatures")).open();
+		} finally {
+			whatsNewOpen_ = false;
+		}
 	}
 
 	/** alpha 60: the first of the targets that can be opened now (a menu entry may need a chosen profile), see {@link WhatsNewDialog#TARGETS} */

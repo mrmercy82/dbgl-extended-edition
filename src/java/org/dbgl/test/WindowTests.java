@@ -555,11 +555,22 @@ public final class WindowTests {
 
 		System.out.println("6 a game that does not start, and what is new");
 		Object[] next = {null};
-		org.dbgl.util.StartProblems.remember(ofGame.getId(), new org.dbgl.util.StartProblems.Start("dosbox -conf x", List.of("LOG: fine", "WARNING: something not found"), 0, 1200));
-		window("why a game does not start", parent, () -> next[0] = new org.dbgl.gui.dialog.StartProblemDialog(parent, profileOf(now.get(), ofGame)).open(), shell -> {
+		window("why a game on a Windows does not start", parent, () -> new org.dbgl.gui.dialog.StartProblemDialog(parent, profileOf(now.get(), ofGame)).open(),
+			shell -> check("nothing to start by hand there", !texts(shell).contains(text("dialog.startproblem.manual")) && texts(shell).contains(text("dialog.startproblem.nostart"))));
+		Files.createDirectories(new File(dosroot, "DOSGAME").toPath());
+		Files.write(new File(dosroot, "DOSGAME/GAME.EXE").toPath(), new byte[] {'M', 'Z'});
+		Profile dos = ProfileFactory.create(x, (org.dbgl.model.aggregate.Template)null);
+		dos.setTitle("Z game");
+		dos.getConfiguration().getAutoexec().load(List.of("mount C \"DOSGAME\"", "C:", "cd \\", "GAME.EXE", "exit"), null, null);
+		Profile ofDos = new ProfileRepository().add(dos);
+		org.dbgl.util.StartProblems.remember(ofDos.getId(), new org.dbgl.util.StartProblems.Start("dosbox -conf x", List.of("LOG: fine", "WARNING: something not found"), 0, 1200));
+		window("why a game does not start", parent, () -> next[0] = new org.dbgl.gui.dialog.StartProblemDialog(parent, ofDos).open(), shell -> {
 			List<String> said = texts(shell);
-			check("the last start with its meaning", said.contains(text("dialog.startproblem.start")) && said.contains(text("dialog.startproblem.endedatonce")));
+			check("the last start with its meaning", said.contains(text("dialog.startproblem.start")) && said.contains(text("dialog.startproblem.endedatonce"))
+					&& said.stream().anyMatch(t -> t.contains("GAME.EXE")));
 			check("the check of the profile", said.contains(text("dialog.startproblem.found")));
+			String note = text("dialog.checkprofiles.runpcap").split("(?<=:)", 2)[0];
+			check("a note not called one twice", said.stream().noneMatch(t -> t.startsWith(note)));
 			check("the striking line of the log, not the other", said.contains("WARNING: something not found") && !said.contains("LOG: fine"));
 			List<Control> controls = new ArrayList<>();
 			all(shell, controls);

@@ -311,7 +311,6 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 		// alpha 54: the hint of a profile when it starts ("CD change: Ctrl+F4")
 		Button showStartHint = Chain.on(dosboxGroup).lbl(l -> l.key("dialog.settings.showstarthint")).but(b -> b.tooltip("dialog.settings.showstarthint.tooltip")
 				.select(settings_.getBooleanValue("gui", "showstarthint"))).button();
-		Button longToolTips = Chain.on(dosboxGroup).lbl(l -> l.key("dialog.settings.longtooltips")).but(b -> b.tooltip("dialog.settings.longtooltips.tooltip").select(settings_.getBooleanValue("gui", "longtooltips"))).button();
 		boolean askUnknown = org.dbgl.util.UnknownAutoexecLines.ASK.equals(settings_.getValue(org.dbgl.util.UnknownAutoexecLines.SECTION, org.dbgl.util.UnknownAutoexecLines.MODE));
 		Combo unknownMode = Chain.on(dosboxGroup).lbl(l -> l.key("dialog.settings.unknownlines.mode")).cmb(c -> c.items(new String[] {text_.get("dialog.settings.unknownlines.auto"),
 			text_.get("dialog.settings.unknownlines.ask")}).select(askUnknown ? 1: 0)).combo();
@@ -1074,13 +1073,11 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 				settings_.setBooleanValue(org.dbgl.gui.controls.CharsetQuestion.SECTION, org.dbgl.gui.controls.CharsetQuestion.ITEM, !askCharset.getSelection());
 				settings_.setBooleanValue("gui", "profilewarnings", profileWarnings.getSelection());
 				settings_.setBooleanValue("gui", "profilehints", profileHints.getSelection());
-				settings_.setBooleanValue("gui", "longtooltips", longToolTips.getSelection());
 				settings_.setBooleanValue(org.dbgl.util.EditionUpdateChecker.SECTION, org.dbgl.util.EditionUpdateChecker.CHECK, editionCheck.getSelection());
 				settings_.setBooleanValue(org.dbgl.util.EditionUpdateChecker.SECTION, org.dbgl.util.EditionUpdateChecker.PRERELEASES, editionPre.getSelection());
 				settings_.setValue(org.dbgl.util.UnknownAutoexecLines.SECTION, org.dbgl.util.UnknownAutoexecLines.MODE,
 					unknownMode.getSelectionIndex() == 1 ? org.dbgl.util.UnknownAutoexecLines.ASK: org.dbgl.util.UnknownAutoexecLines.AUTO);
 				settings_.setBooleanValue(org.dbgl.util.UnknownAutoexecLines.SECTION, org.dbgl.util.UnknownAutoexecLines.NO_MARKERS, unknownNoMarkers.getSelection());
-				org.dbgl.gui.LongToolTips.setEnabled(longToolTips.getSelection());
 				settings_.setValue("gui", "extrasexpand", expandModes[Math.max(0, extrasExpand.getSelectionIndex())]);
 				settings_.setBooleanValue("gui", "extrasexpandonextraspages", extrasOnExtrasPages.getSelection());
 				settings_.setBooleanValue("gui", "extrascountchanges", extrasCount.getSelection());

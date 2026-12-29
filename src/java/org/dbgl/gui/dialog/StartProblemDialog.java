@@ -42,6 +42,7 @@ import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Text;
 
 
 /**
@@ -73,6 +74,16 @@ public class StartProblemDialog extends DocumentDialog {
 	}
 
 	@Override
+	protected boolean prepare() {
+		try {
+			profile_.resetAndLoadConfiguration(); // its program decides on a button
+		} catch (java.io.IOException e) {
+			// told by the check
+		}
+		return true;
+	}
+
+	@Override
 	protected String helpTopic() {
 		return "startproblem";
 	}
@@ -95,14 +106,14 @@ public class StartProblemDialog extends DocumentDialog {
 			}
 		});
 		cancelButton_.setText(text_.get("button.close"));
-		if (!Scummvm.is(profile_.getDosboxVersion()))
+		if (programOf(profile_) != null) // a game that is booted or in ScummVM has no program to type
 			way("dialog.startproblem.manual", Next.MANUAL).setToolTipText(text_.get("dialog.startproblem.manual.tooltip"));
 		way("dialog.main.profile.edit", Next.EDIT);
 		if (start_ != null) {
 			log_ = Button_.on(otherButtons_).text().key("dialog.startproblem.fulllog").listen(new SelectionAdapter() {
 				@Override
 				public void widgetSelected(SelectionEvent event) {
-					new DifferencesDialog(shell_, text_.get("dialog.statuswindow.last"), start_.commandLine() + "\n\n" + String.join("\n", start_.lines()), "dosbox-log.log", "lastlogdialog")
+					new DifferencesDialog(shell_, text_.get("dialog.statuswindow.last"), start_.commandLine() + Text.DELIMITER + Text.DELIMITER + String.join(Text.DELIMITER, start_.lines()), "dosbox-log.log", "lastlogdialog")
 							.withImage(ImageService.IMG_LOG).open();
 				}
 			}).ctrl();
@@ -154,13 +165,15 @@ public class StartProblemDialog extends DocumentDialog {
 		return text(text_, Scummvm.is(profile_.getDosboxVersion()), start_, programOf(profile_), found);
 	}
 
-	/** the program of the game as typed in its folder, or null (a game that is booted, one without a program) */
+	/** the program of the game as typed in its folder ("" if DOS cannot take its name), or null (one that is booted or in ScummVM) */
 	private static String programOf(Profile prof) {
+		if (Scummvm.is(prof.getDosboxVersion()))
+			return null;
 		String main = prof.getConfiguration().getAutoexec().getMain();
 		if (StringUtils.isBlank(main))
 			return null;
 		String name = main.substring(Math.max(main.lastIndexOf('/'), main.lastIndexOf('\\')) + 1);
-		return name.contains(" ") ? null: StringUtils.trim(name + " " + StringUtils.defaultString(prof.getConfiguration().getAutoexec().getParameters()));
+		return name.contains(" ") ? "": StringUtils.trim(name + " " + StringUtils.defaultString(prof.getConfiguration().getAutoexec().getParameters()));
 	}
 
 	/** what the window shows, laid out as the help texts are */
@@ -205,7 +218,9 @@ public class StartProblemDialog extends DocumentDialog {
 	}
 
 	private static void finding(StringBuilder sb, ITextService text, Finding f) {
-		entry(sb, f.text());
+		// a note says so itself ("Note: ..."), not once more below that heading
+		String kind = text.get("dialog.checkprofiles.runpcap", new Object[0]).split("(?<=[:\uFF1A])", 2)[0];
+		entry(sb, f.hint() && (kind.length() < 20) && f.text().startsWith(kind) ? StringUtils.capitalize(f.text().substring(kind.length()).strip()): f.text());
 		if (f.solution() != null)
 			sb.append("    - ").append(text.get("dialog.startproblem.solution", new Object[] {text.get("dialog.checkprofiles.fix." + f.solution())})).append("\n");
 	}

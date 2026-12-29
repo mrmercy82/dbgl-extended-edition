@@ -592,7 +592,6 @@ public class SettingsService {
 		settings_.setValue("gui", "whatsnewversion", ""); // alpha 56: the version whose window "What is new" was shown
 		settings_.setValue("gui", "selectedprofileid", -1);
 		settings_.setValue("gui", "profilehints", true); // a note in the list for profiles with hints only (on since alpha 48)
-		settings_.setValue("gui", "longtooltips", true);
 		settings_.setValue("edition", "checkforupdates", false);
 		settings_.setValue("edition", "prereleases", true);
 		settings_.setValue("edition", "updatechecked", "");

@@ -1602,7 +1602,8 @@ public class Dbgl0102Tests {
 	public void testStartProblems() throws Exception {
 		java.util.function.BiFunction<org.dbgl.util.StartProblems.Start, String, List<String>> keys = (s, p) -> org.dbgl.util.StartProblems.causes(s, p).stream().map(org.dbgl.util.StartProblems.Cause::key).toList();
 		assertEquals(List.of("endedatonce", "type"), keys.apply(new org.dbgl.util.StartProblems.Start("", List.of("LOG: fine"), 0, 900), "GAME.EXE -x"));
-		assertEquals(List.of("endedatonce"), keys.apply(new org.dbgl.util.StartProblems.Start("", List.of(), 0, 900), null));
+		assertEquals(List.of("endedatonce"), keys.apply(new org.dbgl.util.StartProblems.Start("", List.of(), 0, 900), ""));
+		assertEquals(List.of(), keys.apply(new org.dbgl.util.StartProblems.Start("", List.of(), 0, 900), null));
 		assertEquals(List.of("inside"), keys.apply(new org.dbgl.util.StartProblems.Start("", List.of(), 0, 90_000), "GAME.EXE"));
 		assertEquals(List.of("missingdll"), keys.apply(new org.dbgl.util.StartProblems.Start("", List.of(), -1073741515, 300), "GAME.EXE"));
 		assertEquals(List.of("wrongbits"), keys.apply(new org.dbgl.util.StartProblems.Start("", List.of(), -1073741701, 300), "GAME.EXE"));

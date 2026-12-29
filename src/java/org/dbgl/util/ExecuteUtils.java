@@ -286,8 +286,13 @@ public class ExecuteUtils {
 						log_.line(line);
 					if (collector_ != null) {
 						synchronized (collector_) {
-							if (collector_.size() < MAX_COLLECTED_LINES)
+							if (collector_.size() < MAX_COLLECTED_LINES) {
 								collector_.add(line);
+							} else { // alpha 60: the first and the last ones: why DOSBox ended is said at the end
+								collector_.set(MAX_COLLECTED_LINES / 2, "...");
+								collector_.remove(MAX_COLLECTED_LINES / 2 + 1);
+								collector_.add(line);
+							}
 						}
 					}
 				}

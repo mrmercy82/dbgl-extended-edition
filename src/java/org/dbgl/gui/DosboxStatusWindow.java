@@ -130,6 +130,8 @@ public class DosboxStatusWindow {
 		settingLinkHandler_ = handler;
 	}
 
+	/** after a longer run with an error at its end, the game did start: not asked why it does not */
+	private static final long WHY_MILLIS = 120_000;
 	/** alpha 60: asked why the game of a profile (its id) does not start, by the main window */
 	private static volatile java.util.function.IntConsumer whyHandler_;
 
@@ -661,7 +663,7 @@ public class DosboxStatusWindow {
 		if (quick)
 			appendLine(TextService.getInstance().get("dialog.statuswindow.failedstart", new Object[] {Math.max(1, elapsedMillis / 1000)}), warningColor_);
 		updateTitle(exitCode);
-		if (((exitCode != 0) || quick) && (profileId_ >= 0) && (whyHandler_ != null))
+		if ((quick || ((exitCode != 0) && (elapsedMillis < WHY_MILLIS))) && (profileId_ >= 0) && (whyHandler_ != null))
 			offerWhy();
 		if ((exitCode != 0) || quick) {
 			shell_.setMinimized(false);

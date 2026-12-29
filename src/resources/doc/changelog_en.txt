@@ -18,6 +18,8 @@ New
   value, say "true/false" or "on/off" as that version does, and only explain
   values it has. The window size, fullscreen, vsync and presentation mode of
   DOSBox Staging 0.83 have texts of their own.
+- Tooltips now always stay while the mouse is over them. The setting for this is
+  gone.
 - Less text in the windows: about 30 windows only show what is needed to go on.
   Everything else is in the new help: the button "Help" or F1 opens it beside
   the window, and both can be used at the same time. All topics are in
