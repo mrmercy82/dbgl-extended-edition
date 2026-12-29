@@ -37,7 +37,7 @@ import org.eclipse.swt.widgets.Shell;
 
 /**
  * alpha 60: the help: what a window is about, with what does not belong in the window itself (how things go together, examples).
- * The topics are in doc/help_de.txt and doc/help_en.txt, each below a line with its name in brackets, which a window gives
+ * The topics are in doc/help_en.txt, help_de.txt and help_es.txt, each below a line with its name in brackets, which a window gives
  * (see SizeControlledButtonDialog.helpTopic); the guides for Windows 3.x and 95/98 follow. Opened from a window it stays
  * beside it, and both can be used.
  */
@@ -115,9 +115,9 @@ public class HelpDialog extends DocumentDialog {
 		new HelpDialog(parent, topic, true).open();
 	}
 
-	/** the topics in the language of DBGL (German or English) */
+	/** the topics in the language of DBGL, in English where there is no help in that language */
 	public static List<Topic> topics() {
-		String language = "de".equals(SettingsService.getInstance().getValue("locale", "language")) ? "de": "en";
+		String language = org.apache.commons.lang3.StringUtils.defaultIfBlank(SettingsService.getInstance().getValue("locale", "language"), "en");
 		List<Topic> result = new ArrayList<>(topics(read("help", language)));
 		java.text.Collator collator = java.text.Collator.getInstance(java.util.Locale.of(language));
 		result.sort((a, b) -> collator.compare(a.title(), b.title()));
@@ -153,6 +153,11 @@ public class HelpDialog extends DocumentDialog {
 	}
 
 	private static String read(String name, String language) {
+		String text = readIn(name, language);
+		return text.isEmpty() ? readIn(name, "en"): text;
+	}
+
+	private static String readIn(String name, String language) {
 		String path = "doc/" + name + "_" + language + ".txt";
 		try (java.io.InputStream in = HelpDialog.class.getClassLoader().getResourceAsStream(path)) {
 			return in == null ? "": new String(in.readAllBytes(), StandardCharsets.UTF_8);

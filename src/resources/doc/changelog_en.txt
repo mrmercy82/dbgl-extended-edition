@@ -21,8 +21,8 @@ New
 - Less text in the windows: about 30 windows only show what is needed to go on.
   Everything else is in the new help: the button "Help" or F1 opens it beside
   the window, and both can be used at the same time. All topics are in
-  Help > Help topics, Ctrl+K finds them, too. The help itself is in German and
-  English.
+  Help > Help topics, Ctrl+K finds them, too. The help itself is in German,
+  English and Spanish.
 - "Check profiles", sound: DBGL now also reads the settings files of the game
   from the folder for changes (overlay) of the profile. New notes: the game uses
   General MIDI or AdLib, but the profile has it turned off; the game looks for
@@ -54,6 +54,7 @@ Fixed
   "false"; the value is called "off" there.
 - Menu "Help": translated in Danish, Russian and Swedish now, and with the right
   word in Finnish.
+- About 60 older German texts use the neutral form of the new ones.
 
 
 0.101 alpha 59 (2026-12-28)

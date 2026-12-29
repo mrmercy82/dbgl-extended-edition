@@ -7,12 +7,12 @@ auf der Grundlage eines gemeinsamen: Was ein Spiel installiert oder
 verstellt, betrifft die anderen nicht. Erprobt mit Windows 98 Zweite Ausgabe
 (deutsch) und DOSBox-X 2026.12.01.
 
-DBGL liefert Windows nicht mit und lädt es auch nicht herunter. Sie brauchen
-Ihre eigene Windows-CD als Abbild und Ihren eigenen Produktschlüssel.
+DBGL liefert Windows nicht mit und lädt es auch nicht herunter. Nötig sind
+die eigene Windows-CD als Abbild und der eigene Produktschlüssel.
 
 
-1. WAS SIE BRAUCHEN
--------------------
+1. WAS NÖTIG IST
+----------------
   - DOSBox-X, in DBGL eingetragen. Andere DOSBox-Versionen starten
     Windows 95/98 nicht auf diesem Weg.
   - Ein Abbild der Windows-CD (ISO oder CUE/BIN). Lässt sich von der CD

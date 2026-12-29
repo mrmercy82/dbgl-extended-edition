@@ -8,12 +8,12 @@ mit Windows für Workgroups 3.11 (deutsch und englisch) und Windows 3.1
 (deutsch).
 
 DBGL liefert Windows, die Treiber und die Zusatzprogramme nicht mit und lädt
-sie auch nicht herunter. Sie brauchen Ihre eigenen Disketten oder Abbilder
-davon und laden die Treiber und Programme selbst.
+sie auch nicht herunter. Nötig sind die eigenen Disketten oder Abbilder davon;
+die Treiber und Programme sind selbst herunterzuladen.
 
 
-1. WAS SIE BRAUCHEN
--------------------
+1. WAS NÖTIG IST
+----------------
   - Die Installationsdisketten von Windows 3.1 oder 3.11: ihre Dateien in
     einem Ordner, ein Ordner je Diskette oder Abbilder (.ima, .img und
     ähnliche, auch in ZIP- oder .imz-Dateien). Auch ein CD-Abbild (ISO,
@@ -140,8 +140,8 @@ gelten für die Fassungen oben.
 
 WIE ES WEITERGEHT
 -----------------
-  - Spiele für Windows 3.x fügen Sie mit "Profile",
-    "Windows-3.x/9x-Integration", "Windows-3.x-Spiel hinzufügen..." hinzu.
+  - Spiele für Windows 3.x kommen mit "Profile",
+    "Windows-3.x/9x-Integration", "Windows-3.x-Spiel hinzufügen..." dazu.
     Jedes Spiel hält seine Änderungen dann für sich, und dieses Windows
     bleibt, wie es ist.
   - Rechtsklick auf das Profil, "Anzeigen", "INI-Dateien von Windows

@@ -1540,7 +1540,7 @@ public class Dbgl0102Tests {
 	@Test
 	public void testHelpTopics() throws Exception {
 		List<String> ids = null;
-		for (String language: new String[] {"de", "en"}) {
+		for (String language: new String[] {"de", "en", "es"}) {
 			String text;
 			try (java.io.InputStream in = getClass().getClassLoader().getResourceAsStream("doc/help_" + language + ".txt")) {
 				text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
