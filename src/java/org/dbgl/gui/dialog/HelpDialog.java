@@ -74,6 +74,42 @@ public class HelpDialog extends DocumentDialog {
 		dialog.open();
 	}
 
+	/** a help button for a window built by hand, as the last one in its row of buttons (a grid): one more column of it */
+	public static org.eclipse.swt.widgets.Button button(Composite row, String topic) {
+		((GridLayout)row.getLayout()).numColumns++;
+		org.eclipse.swt.widgets.Button button = new org.eclipse.swt.widgets.Button(row, SWT.PUSH);
+		button.setText(label());
+		GridData data = new GridData(SWT.FILL, SWT.CENTER, false, false);
+		data.widthHint = Math.max(90, button.computeSize(SWT.DEFAULT, SWT.DEFAULT).x);
+		button.setLayoutData(data);
+		attach(button, topic);
+		return button;
+	}
+
+	/** what a help button says */
+	public static String label() {
+		return TextService.getInstance().get("dialog.main.menu.help").replace("&", "");
+	}
+
+	/** the button, and F1 anywhere in its window, open the help at the topic */
+	public static void attach(org.eclipse.swt.widgets.Button button, String topic) {
+		Shell shell = button.getShell();
+		org.eclipse.swt.widgets.Display display = shell.getDisplay();
+		button.setToolTipText("F1");
+		button.addListener(SWT.Selection, e -> show(shell, topic));
+		org.eclipse.swt.widgets.Listener f1 = e -> {
+			if ((e.keyCode == SWT.F1) && (e.stateMask == 0) && (e.widget instanceof org.eclipse.swt.widgets.Control c) && !c.isDisposed() && (c.getShell() == shell)) {
+				e.doit = false;
+				display.asyncExec(() -> {
+					if (!shell.isDisposed())
+						show(shell, topic);
+				});
+			}
+		};
+		display.addFilter(SWT.KeyDown, f1);
+		shell.addDisposeListener(e -> display.removeFilter(SWT.KeyDown, f1));
+	}
+
 	/** all topics, from the help menu */
 	public static void showAll(Shell parent, String topic) {
 		new HelpDialog(parent, topic, true).open();
@@ -83,6 +119,8 @@ public class HelpDialog extends DocumentDialog {
 	public static List<Topic> topics() {
 		String language = "de".equals(SettingsService.getInstance().getValue("locale", "language")) ? "de": "en";
 		List<Topic> result = new ArrayList<>(topics(read("help", language)));
+		java.text.Collator collator = java.text.Collator.getInstance(java.util.Locale.of(language));
+		result.sort((a, b) -> collator.compare(a.title(), b.title()));
 		for (String guide: new String[] {"win3guide", "win9xguide"}) {
 			String text = read(guide, language);
 			result.add(new Topic(guide, titleOf(text), text));

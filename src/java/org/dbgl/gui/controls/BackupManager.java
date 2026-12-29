@@ -238,6 +238,7 @@ public final class BackupManager {
 		Button folder = sideButton(side, text.get("dialog.backups.openfolder"));
 		Button options = sideButton(side, text.get("dialog.backups.options"));
 		options.setToolTipText(text.get("dialog.backups.tip.options"));
+		org.dbgl.gui.dialog.HelpDialog.attach(sideButton(side, org.dbgl.gui.dialog.HelpDialog.label()), "backups");
 		Button close = sideButton(side, text.get("button.close"));
 		lock.setToolTipText(text.get("dialog.backups.tip.lock"));
 		delete.setToolTipText(text.get("dialog.backups.tip.delete"));

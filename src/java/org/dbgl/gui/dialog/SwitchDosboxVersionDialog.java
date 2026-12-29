@@ -205,6 +205,11 @@ public class SwitchDosboxVersionDialog extends SizeControlledButtonDialog<Boolea
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "switchdosbox";
+	}
+
+	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(2, false));
 		String[] titles = dbversions_.stream().map(DosboxVersion::getTitle).toArray(String[]::new);

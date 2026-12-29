@@ -152,6 +152,11 @@ public class ControllerDialog extends SizeControlledButtonDialog<Boolean> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "controller";
+	}
+
+	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(2, true));
 		Label heading = new Label(contents_, SWT.WRAP);

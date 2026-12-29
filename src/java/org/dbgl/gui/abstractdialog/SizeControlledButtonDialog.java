@@ -70,21 +70,54 @@ public abstract class SizeControlledButtonDialog<T> extends SizeControlledDialog
 	}
 
 	private void createHelp(String topic) {
-		Runnable help = () -> org.dbgl.gui.dialog.HelpDialog.show(shell_, topic);
-		Button button = Button_.on(otherButtons_).text().txt(text_.get("dialog.main.menu.help").replace("&", "")).tooltipTxt("F1").ctrl();
-		button.addListener(SWT.Selection, e -> help.run());
+		Button button = Button_.on(otherButtons_).text().txt(org.dbgl.gui.dialog.HelpDialog.label()).ctrl();
+		org.dbgl.gui.dialog.HelpDialog.attach(button, topic);
 		setLayoutDataButtons(button);
-		org.eclipse.swt.widgets.Listener f1 = e -> {
-			if ((e.keyCode == SWT.F1) && (e.stateMask == 0) && (e.widget instanceof org.eclipse.swt.widgets.Control c) && !c.isDisposed() && (c.getShell() == shell_)) {
-				e.doit = false;
-				display_.asyncExec(() -> {
-					if (!shell_.isDisposed())
-						help.run();
-				});
+		// a window with buttons of its own there: they come first, all in one row
+		shell_.addListener(SWT.Show, e -> {
+			int buttons = otherButtons_.getChildren().length;
+			if (!button.isDisposed() && (buttons > 1)) {
+				button.moveBelow(null);
+				((org.eclipse.swt.layout.GridLayout)otherButtons_.getLayout()).numColumns = buttons;
+				shell_.layout(true, true);
 			}
-		};
-		display_.addFilter(SWT.KeyDown, f1);
-		shell_.addDisposeListener(e -> display_.removeFilter(SWT.KeyDown, f1));
+			fitButtons(button);
+		});
+		shell_.addListener(SWT.Resize, e -> fitButtons(button));
+	}
+
+	/**
+	 * where the window is too narrow for all buttons in one row (OK would vanish), the others get a row of their own above, and
+	 * the help stays at the right end below
+	 */
+	private void fitButtons(Button help) {
+		if (!buttons_.isVisible() || help.isDisposed() || !help.isReparentable())
+			return;
+		int spacing = 16 + (help.getParent() == otherButtons_ ? 0: 5); // counted with the row it is in
+		int width = okCancelButtons_.computeSize(SWT.DEFAULT, SWT.DEFAULT).x + otherButtons_.computeSize(SWT.DEFAULT, SWT.DEFAULT).x + spacing;
+		org.eclipse.swt.layout.GridLayout layout = (org.eclipse.swt.layout.GridLayout)buttons_.getLayout();
+		int columns = width > shell_.getClientArea().width ? 1: 2;
+		if (layout.numColumns == columns)
+			return;
+		layout.numColumns = columns;
+		boolean narrow = columns == 1;
+		org.eclipse.swt.layout.GridLayout ok = (org.eclipse.swt.layout.GridLayout)okCancelButtons_.getLayout(), other = (org.eclipse.swt.layout.GridLayout)otherButtons_.getLayout();
+		if (narrow)
+			otherButtons_.moveAbove(okCancelButtons_);
+		else
+			otherButtons_.moveBelow(okCancelButtons_);
+		help.setParent(narrow ? okCancelButtons_: otherButtons_);
+		help.moveBelow(null);
+		if (narrow)
+			for (org.eclipse.swt.widgets.Control c: okCancelButtons_.getChildren())
+				if (c.getLayoutData() instanceof GridData data) // side by side at the left, the space is before the help
+					data.grabExcessHorizontalSpace = false;
+		((GridData)help.getLayoutData()).horizontalAlignment = narrow ? SWT.END: SWT.FILL;
+		((GridData)help.getLayoutData()).grabExcessHorizontalSpace = narrow;
+		((GridData)okCancelButtons_.getLayoutData()).horizontalAlignment = narrow ? SWT.FILL: SWT.BEGINNING;
+		ok.numColumns = Math.max(1, ok.numColumns + (narrow ? 1: -1));
+		other.numColumns = Math.max(1, other.numColumns + (narrow ? -1: 1));
+		shell_.layout(true, true);
 	}
 
 	protected void createGoButton(String title, SelectionListener listener) {

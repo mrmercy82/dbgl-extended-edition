@@ -159,6 +159,11 @@ public class Win9xFilesDialog extends SizeControlledButtonDialog<Boolean> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "win9xguide";
+	}
+
+	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(1, false));
 		org.eclipse.swt.custom.StyledText info = ListText.create(contents_, text_.get("dialog.win9xfiles.info") + "\n- " + text_.get("dialog.win9xfiles.state"));

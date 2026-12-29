@@ -86,6 +86,11 @@ public class Win3SharedDialog extends SizeControlledButtonDialog<Profile> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "win3shared";
+	}
+
+	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(3, false));
 		Label info = new Label(contents_, SWT.WRAP);

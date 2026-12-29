@@ -155,6 +155,7 @@ public final class LaunchBoxDialog {
 		Button cancel = BaseDialog.wideButton(new Button(row, SWT.PUSH));
 		cancel.setText(text.get("button.cancel"));
 		dlg.setDefaultButton(ok);
+		HelpDialog.button(row, "launchboxexport");
 		boolean[][] result = new boolean[1][];
 		ok.addListener(SWT.Selection, e -> {
 			result[0] = new boolean[] {pictures.getSelection(), viaDbgl.getSelection()};

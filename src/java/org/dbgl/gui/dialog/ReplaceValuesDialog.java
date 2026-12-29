@@ -67,6 +67,11 @@ public class ReplaceValuesDialog extends SizeControlledButtonDialog<Integer> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "replacevalues";
+	}
+
+	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(4, false));
 		Label info = new Label(contents_, SWT.WRAP);

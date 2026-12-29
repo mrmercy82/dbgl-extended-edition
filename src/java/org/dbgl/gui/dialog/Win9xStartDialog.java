@@ -118,6 +118,11 @@ public class Win9xStartDialog extends SizeControlledButtonDialog<Boolean> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "win9xguide";
+	}
+
+	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(1, false));
 		String setup = text_.get("dialog.main.profile.startwindows", new Object[] {"9x"});

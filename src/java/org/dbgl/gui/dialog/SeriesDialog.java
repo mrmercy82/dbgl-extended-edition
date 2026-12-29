@@ -60,6 +60,11 @@ public class SeriesDialog extends SizeControlledButtonDialog<Integer> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "series";
+	}
+
+	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(1, false));
 		Label info = new Label(contents_, SWT.WRAP);

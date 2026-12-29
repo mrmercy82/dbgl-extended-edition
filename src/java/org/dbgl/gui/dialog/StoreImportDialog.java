@@ -110,7 +110,9 @@ public class StoreImportDialog extends SizeControlledButtonDialog<Integer> {
 
 	@Override
 	protected String helpTopic() {
-		return "dialog.launchboximport.title".equals(titleKey_) ? "launchbox": null;
+		if (titleKey_ != null)
+			return "dialog.launchboximport.title".equals(titleKey_) ? "launchbox": null;
+		return exo_ ? "exodos": "stores";
 	}
 
 	@Override

@@ -106,6 +106,11 @@ public class Win3SetupDialog extends SizeControlledButtonDialog<Profile> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "win3guide";
+	}
+
+	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(3, false));
 		Label info = new Label(contents_, SWT.WRAP);

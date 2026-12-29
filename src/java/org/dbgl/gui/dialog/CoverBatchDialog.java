@@ -86,6 +86,11 @@ public class CoverBatchDialog extends SizeControlledButtonDialog<Integer> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "covers";
+	}
+
+	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(3, false));
 		Label info = new Label(contents_, SWT.WRAP);

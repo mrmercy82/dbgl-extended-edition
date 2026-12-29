@@ -139,6 +139,11 @@ public class CheckProfilesDialog extends SizeControlledButtonDialog<Boolean> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "checkprofiles";
+	}
+
+	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(1, false));
 

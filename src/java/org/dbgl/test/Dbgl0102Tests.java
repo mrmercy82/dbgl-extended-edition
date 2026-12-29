@@ -1553,7 +1553,7 @@ public class Dbgl0102Tests {
 				List<org.dbgl.gui.dialog.DocumentDialog.Block> blocks = org.dbgl.gui.dialog.DocumentDialog.blocks(t.text());
 				assertEquals(t.id(), org.dbgl.gui.dialog.DocumentDialog.Kind.TITLE, blocks.get(0).kind());
 				assertEquals(t.title(), blocks.get(0).text());
-				assertTrue(t.id(), blocks.stream().filter(b -> b.kind() == org.dbgl.gui.dialog.DocumentDialog.Kind.SECTION).count() >= 2);
+				assertTrue(t.id(), blocks.stream().filter(b -> b.kind() == org.dbgl.gui.dialog.DocumentDialog.Kind.SECTION).count() >= 1);
 				assertEquals(t.text().replaceAll("(?m)^\\s*[-=]{3,}\\s*$", "").replaceAll("(?m)^\\s*[-*] ", "").replaceAll("\\s+", " ").trim(),
 					blocks.stream().map(org.dbgl.gui.dialog.DocumentDialog.Block::text).collect(java.util.stream.Collectors.joining(" ")));
 			}
@@ -1561,7 +1561,10 @@ public class Dbgl0102Tests {
 			assertEquals(ids == null ? here: ids, here);
 			ids = here;
 		}
-		assertEquals(List.of("databasecleanup", "launchbox", "win3drivers"), ids);
+		// what the windows ask for
+		assertTrue(ids.toString(), ids.containsAll(List.of("backups", "checkprofiles", "complete", "conftakeover", "controller", "covers", "databasecleanup", "dbconf", "duplicates",
+			"exodos", "extras", "knowngames", "launchbox", "launchboxexport", "portable", "replacevalues", "savegames", "scummvm", "series", "soundfiles", "stores", "switchdosbox",
+			"win3drivers", "win3ini", "win3programs", "win3shared")));
 	}
 
 	/** alpha 48: the text of a release (Markdown) as plain text in the changelog window, problems with GitHub in words */

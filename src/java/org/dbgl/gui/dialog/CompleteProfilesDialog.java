@@ -93,6 +93,11 @@ public class CompleteProfilesDialog extends SizeControlledButtonDialog<CompleteP
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "complete";
+	}
+
+	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(3, false));
 		Label info = new Label(contents_, SWT.WRAP);

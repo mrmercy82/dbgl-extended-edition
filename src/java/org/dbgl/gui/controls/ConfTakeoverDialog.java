@@ -274,6 +274,7 @@ public final class ConfTakeoverDialog {
 			data.widthHint = Math.max(110, b.computeSize(SWT.DEFAULT, SWT.DEFAULT).x + 16);
 			b.setLayoutData(data);
 		}
+		org.dbgl.gui.dialog.HelpDialog.button(buttons, "conftakeover");
 
 		List<Row> rows = new ArrayList<>();
 		String[] targetText = new String[1];

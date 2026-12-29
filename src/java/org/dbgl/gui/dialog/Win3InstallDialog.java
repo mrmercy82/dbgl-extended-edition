@@ -105,6 +105,11 @@ public class Win3InstallDialog extends SizeControlledButtonDialog<Boolean> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "win3shared";
+	}
+
+	@Override
 	protected void onShellCreated() {
 		open_ = shell_;
 		contents_.setLayout(new GridLayout(2, false));

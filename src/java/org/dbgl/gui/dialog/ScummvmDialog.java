@@ -318,6 +318,7 @@ public final class ScummvmDialog {
 		cancel.setText(text.get("button.cancel"));
 		cancel.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
 		dlg.setDefaultButton(ok);
+		HelpDialog.button(row, "scummvm");
 		boolean[][] result = new boolean[1][];
 		ok.addListener(SWT.Selection, e -> {
 			boolean[] r = new boolean[games.size()];

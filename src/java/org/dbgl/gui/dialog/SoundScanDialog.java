@@ -137,6 +137,7 @@ public final class SoundScanDialog {
 		cancel.setText(text.get("button.cancel"));
 		cancel.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
 		dlg.setDefaultButton(start);
+		HelpDialog.button(row, "soundfiles");
 		start.addListener(SWT.Selection, e -> {
 			if (one.getSelection()) {
 				File f = new File(folder.getText().trim());
@@ -248,6 +249,7 @@ public final class SoundScanDialog {
 		Button close = new Button(row, SWT.PUSH);
 		close.setText(text.get("button.close"));
 		close.setLayoutData(new GridData(SWT.END, SWT.CENTER, true, false));
+		HelpDialog.button(row, "soundfiles");
 		Runnable enable = () -> {
 			int[] sel = table.getSelectionIndices();
 			copy.setEnabled(sel.length > 0);

@@ -118,11 +118,16 @@ public class Win3IniDialog extends SizeControlledButtonDialog<Boolean> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "win3ini";
+	}
+
+	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(2, false));
 		Label info = new Label(contents_, SWT.WRAP);
 		info.setText(text_.get("dialog.win3ini.info", new Object[] {profileTitle_, windowsDir_.getPath()})
-				+ (over_ == null ? "": "\n" + text_.get("dialog.win3shared.editinfo", new Object[] {over_.getPath()})));
+				+ (over_ == null ? "": "\n" + text_.get("dialog.win3drivers.sharedshort")));
 		GridData infoData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 2, 1);
 		infoData.widthHint = 640;
 		info.setLayoutData(infoData);

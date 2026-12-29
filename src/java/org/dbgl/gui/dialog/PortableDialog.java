@@ -222,14 +222,6 @@ public final class PortableDialog {
 		java.setText(text.get("dialog.portable.java"));
 		java.setToolTipText(text.get("dialog.portable.java.tooltip"));
 		java.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false, 3, 1));
-		Label javaInfo = new Label(dlg, SWT.WRAP);
-		javaInfo.setText(text.get("dialog.portable.java.info"));
-		GridData javaInfoData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 3, 1);
-		javaInfoData.widthHint = 820;
-		javaInfoData.horizontalIndent = 20;
-		javaInfo.setLayoutData(javaInfoData);
-		javaInfo.setForeground(dim);
-		javaInfo.setData(DarkTheme.KEEP_FOREGROUND, Boolean.TRUE);
 
 		ProgressBar bar = new ProgressBar(dlg, SWT.HORIZONTAL);
 		bar.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 3, 1));
@@ -248,6 +240,7 @@ public final class PortableDialog {
 		BaseDialog.wideButton(close);
 		close.setText(text.get("button.cancel"));
 		dlg.setDefaultButton(start);
+		HelpDialog.button(row, "portable");
 
 		// sizes, found in the background
 		ExecutorService sizer = Executors.newSingleThreadExecutor(r -> {

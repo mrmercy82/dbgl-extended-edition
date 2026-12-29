@@ -79,6 +79,11 @@ public class KnownGamesDialog extends SizeControlledButtonDialog<Boolean> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "knowngames";
+	}
+
+	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(4, false));
 		info_ = new Label(contents_, SWT.WRAP);

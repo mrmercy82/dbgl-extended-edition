@@ -60,6 +60,11 @@ public class Win3ProgramsDialog extends SizeControlledButtonDialog<List<GroupIte
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "win3programs";
+	}
+
+	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(2, false));
 		Label info = new Label(contents_, SWT.WRAP);

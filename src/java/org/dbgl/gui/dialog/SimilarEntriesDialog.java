@@ -62,6 +62,11 @@ public class SimilarEntriesDialog extends SizeControlledButtonDialog<Integer> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "databasecleanup";
+	}
+
+	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(2, false));
 		Label info = new Label(contents_, SWT.WRAP);

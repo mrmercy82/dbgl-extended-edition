@@ -78,6 +78,11 @@ public class LoadSharedConfDialog extends SizeControlledButtonDialog<LoadSharedC
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "dbconf";
+	}
+
+	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout());
 

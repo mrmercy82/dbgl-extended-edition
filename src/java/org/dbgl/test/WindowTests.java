@@ -547,6 +547,22 @@ public final class WindowTests {
 		Files.writeString(new File(win3, "SYSTEM.INI").toPath(), "[boot]\r\ndisplay.drv=vga.drv\r\n[drivers]\r\nwave=sndblst2.drv\r\n[sndblst.drv]\r\nport=240\r\nint=5\r\ndmachannel=1\r\n");
 		window("drivers of Windows 3.x", parent, () -> new org.dbgl.gui.dialog.Win3DriversDialog(parent, ofGame, new File(win3, "WIN.COM")).open(), help);
 
+		window("switch the DOSBox version: all buttons there, however narrow", parent, () -> new org.dbgl.gui.dialog.SwitchDosboxVersionDialog(parent, List.of(profileOf(now.get(), ofGame))).open(), shell -> {
+			for (int width: new int[] {1300, 620, 1300}) {
+				shell.setSize(width, 680);
+				long until = System.currentTimeMillis() + 600;
+				while (System.currentTimeMillis() < until)
+					shell.getDisplay().readAndDispatch();
+				List<Control> controls = new ArrayList<>();
+				all(shell, controls);
+				for (String key: new String[] {"button.cancel", "dialog.switchdosbox.savereport", "dialog.main.menu.help"}) {
+					Control c = controls.stream().filter(o -> (o instanceof Button b) && b.getText().equals(text(key).replace("&", ""))).findFirst().orElse(null);
+					org.eclipse.swt.graphics.Rectangle at = c == null ? null: shell.getDisplay().map(c.getParent(), shell, c.getBounds());
+					check(width + ": " + key + " " + at, (at != null) && (at.width > 30) && (at.x >= 0) && (at.x + at.width <= shell.getClientArea().width));
+				}
+			}
+		});
+
 		System.out.println("6 the menus of the main window");
 		window("main window", parent, () -> new org.dbgl.gui.dialog.MainWindow().open(), shell -> {
 			Menu bar = shell.getMenuBar();

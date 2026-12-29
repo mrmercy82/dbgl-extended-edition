@@ -91,6 +91,11 @@ public class Win9xGameDialog extends SizeControlledButtonDialog<Profile> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "win9xguide";
+	}
+
+	@Override
 	protected void onShellCreated() {
 		contents_.setLayout(new GridLayout(3, false));
 		org.eclipse.swt.custom.StyledText info = org.dbgl.gui.controls.ListText.create(contents_, text_.get("dialog.win9xgame.info"));

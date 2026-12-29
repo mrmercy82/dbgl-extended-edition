@@ -113,3 +113,483 @@ A shared Windows
 If a profile shares its Windows with other games, changes go into its own folder
 for changes. They count for this game only, the shared Windows stays as it is.
 Extra programs, however, are set up in the profile of the shared Windows itself.
+
+
+[backups]
+Backups
+=======
+
+DBGL makes backups by itself, and whenever you want one. "Manage backups" shows
+them all.
+
+What there is
+-------------
+- Backups of DBGL: database, profiles, templates and settings, if wanted
+  screenshots and savegames, too.
+- Backups of savegames: for each profile, before every start, where they are
+  turned on.
+
+Locked backups
+--------------
+A locked backup is not deleted, neither by hand nor when DBGL tidies up. The
+options can lock whole kinds for good. Such backups cannot be unlocked one by
+one. Automatic backups of these kinds are no longer limited in number and add
+up.
+
+The second place
+----------------
+The settings have a second folder for backups, for example in OneDrive or
+Dropbox. Only copies go there, and as many are kept as in DBGL. Backups of
+savegames that are only there can be restored on the page Savegames of a
+profile.
+
+
+[savegames]
+Back up savegames
+=================
+
+With the backup turned on in a profile, DBGL packs the savegames of the game
+into a ZIP file before each start.
+
+How it works
+------------
+- Open the page Savegames in the profile editor and turn the backup on.
+- "Suggest" looks for files that seem to be savegames. The patterns can also
+  be typed, for example *.SAV or SAVES/.
+- Set how many backups are kept.
+
+Good to know
+------------
+- If nothing changed, no new backup is made.
+- Backups marked to be kept are never deleted because of the number.
+- Before restoring, the savegames as they are now go into a backup of their
+  own.
+- The backups are in the folder savegames of DBGL, in a folder with the number
+  of the profile.
+
+
+[checkprofiles]
+Check profiles
+==============
+
+DBGL looks through the configurations of the profiles and tells what keeps a
+game from starting, or what could be better.
+
+What is checked
+---------------
+- Drives and files: are the folders, images and start files still there?
+- Settings: does the DOSBox version of the profile know them, and are the
+  values valid?
+- Sound: does the choice in the setup of the game fit the settings of the
+  profile?
+- ScummVM: do the target and the folder of the game still fit?
+
+Using the solutions
+-------------------
+- Findings with a solution have a box to tick. Nothing is changed before it is
+  confirmed in the preview.
+- The preview shows the file of each game before and after.
+- "Undo profile changes" in the menu takes the changes back.
+
+Notes and errors
+----------------
+Not everything in the list is an error. What starts with "Note" is a suggestion.
+If the game runs well, it can all stay as it is.
+
+The export for the developer
+----------------------------
+It holds the results and the configurations of the profiles. Folders, user name
+and the name of the computer are replaced; notes, links and custom fields are
+left out. The whole text is shown before it is saved.
+
+
+[switchdosbox]
+Switch to another DOSBox version
+================================
+
+Switches the selected profiles to another DOSBox version and adjusts their
+settings.
+
+What happens
+------------
+- Settings with another name in the new version get the new name where they
+  mean the same.
+- Settings that do not exist there are dropped.
+- What is dropped or changes is in a list. A tick keeps the line as it was.
+
+How it works
+------------
+- Choose the new DOSBox version.
+- Look at the preview, tick where needed, then preview again.
+- Switch. The report can be saved.
+
+Try the games briefly afterwards. "Undo profile changes" in the menu brings the
+old state back.
+
+
+[conftakeover]
+Settings from another configuration
+===================================
+
+Takes your own values from another DOSBox configuration, for example that of an
+older version, into the file of this version.
+
+How it works
+------------
+- Choose the other configuration. DBGL compares both files and shows what
+  differs.
+- Tick the lines you want.
+- Look at the preview, then take them over.
+
+What happens to the file
+------------------------
+- A copy of the file as it was is made first.
+- Its comments stay.
+- Renamed settings arrive under their new name.
+
+
+[replacevalues]
+Replace values in profiles
+==========================
+
+Replaces the value of a setting in all selected profiles at once, for example
+output=surface by output=texture.
+
+How it works
+------------
+- Enter the setting, the old and the new value.
+- Click "Preview".
+- Untick the profiles that should stay as they are.
+- Click "Replace".
+
+Which value counts
+------------------
+The value compared is the one that applies to the game: from the profile, else
+from the configuration of its DOSBox version.
+
+
+[complete]
+Complete profiles
+=================
+
+Adds titles, details and covers to many profiles at once.
+
+The steps
+---------
+- Title: DBGL looks up each profile in the MobyGames database that comes with
+  it, else in the text files of its game folder.
+- Details: the ticked profiles get developer, publisher, year, genre and
+  description, but only where the profile has none.
+- Covers: if wanted, they are searched by the title afterwards.
+
+The colours
+-----------
+- Green: found, or the profile has its details already.
+- Yellow: a title is proposed. Please check it.
+- Red: nothing found. Double-click the title to type the right one.
+
+
+[covers]
+Covers for profiles without images
+==================================
+
+DBGL asks a game database for the covers of all profiles that have no picture
+yet.
+
+How it works
+------------
+- Choose the database and start the search.
+- Titles found exactly are ticked. Look at similar ones before ticking them.
+- The ticked covers go into the screenshots folder of the profile.
+
+With many profiles
+------------------
+The databases answer only a limited number of questions at a time, IGDB the
+fewest. So DBGL does not take all profiles at once. Do it again afterwards:
+profiles with a cover are left out, the others come next.
+
+
+[duplicates]
+Duplicate profiles
+==================
+
+Finds profiles that start the same game, that is the same program with the same
+parameters.
+
+What happens when they are merged
+---------------------------------
+- In each group the profile with the most information stays.
+- What only a ticked profile has goes there: developer, year, notes, links and
+  so on.
+- Then the ticked profiles are removed.
+- Their screenshots stay where they are.
+
+
+[extras]
+Manuals and extras
+==================
+
+DBGL looks for manuals, walkthroughs, maps and soundtracks in the game folders.
+
+Good to know
+------------
+- It looks in the folder of the main program and up to five levels below.
+- The ticked files go into free link fields of the profiles. Existing links
+  stay.
+- The files themselves stay where they are.
+
+
+[series]
+Game series
+===========
+
+DBGL sees from the titles which profiles belong to a series, for example all
+parts of Commander Keen.
+
+Good to know
+------------
+- Ticked profiles go into the series with the part shown. Their configuration
+  does not change.
+- Series at the end of the list are not ticked: DBGL found them only by the
+  first words of the titles and is less sure.
+- Series and part can be changed later in the profile editor, on the page
+  Info.
+
+
+[knowngames]
+Learned games
+=============
+
+DBGL learns games from the profiles and recognizes them when they are found in a
+folder.
+
+Editing
+-------
+- A double click changes the details or chooses the start program and the
+  setup anew.
+- Name and checksum come from the file chosen.
+- "Forget" removes the selected games from the list. Profiles are not
+  affected.
+- Each change is saved at once.
+
+
+[dbconf]
+Settings from DBConf
+====================
+
+DBConf is a collection of tried configurations for many games, made for DOSBox
+0.74. It comes with DBGL.
+
+What is taken over
+------------------
+- Profiles with DOSBox 0.74: the settings of the entry itself and those about
+  the game, that is machine, memory, CPU, EMS, XMS, UMB, sound cards and
+  joystick.
+- Other DOSBox versions: only the settings of the entry itself. The other
+  values often do not fit there.
+- Values that DOSBox Staging calls otherwise arrive under their new name.
+- Window, output, keyboard and MIDI device stay as they are in the profile.
+
+Try the game afterwards.
+
+
+[controller]
+Controller as keyboard
+======================
+
+Puts keys of the keyboard on the buttons of a controller, for games without
+joystick support.
+
+The numbers of the buttons
+--------------------------
+Every controller counts its buttons differently. For Xbox controllers it is
+mostly: A=0, B=1, X=2, Y=3, LB=4, RB=5, Back=6, Start=7.
+
+Checking and changing
+---------------------
+The DOSBox mapper shows the assignment. To change it there, click a key, then
+"Add", then press the button of the controller.
+
+
+[soundfiles]
+Sound files
+===========
+
+Some sound devices need files of their own that neither DOSBox nor DBGL comes
+with.
+
+What DBGL looks for
+-------------------
+- SoundFonts (.sf2, .sf3) for General MIDI with FluidSynth.
+- ROMs of the Roland MT-32 and CM-32L.
+- ROMs of the Roland Sound Canvas (SC-55) for DOSBox Staging.
+- Patches of the Gravis Ultrasound (folder ULTRASND).
+
+The search
+----------
+It changes nothing. What is found can be copied to the right place afterwards.
+Searching the whole computer can take a few minutes.
+
+Gravis Ultrasound
+-----------------
+The games look for the folder ULTRASND on a drive inside DOSBox, as the setting
+ultradir says. So copy the folder into the game folder that is mounted as this
+drive, mostly C:. A folder beside DOSBox is not enough.
+
+
+[stores]
+Import GOG and Steam games
+==========================
+
+DOS games from GOG and Steam bring their own DOSBox and its configuration. DBGL
+makes a profile from it for the DOSBox version you choose.
+
+What is taken over
+------------------
+- The start: drives and program.
+- The settings about the game, as far as the version chosen knows them.
+- The screen settings stay those of DBGL.
+
+Good to know
+------------
+Games that have a profile already are not ticked.
+
+
+[exodos]
+Import eXoDOS games
+===================
+
+The games of an eXoDOS collection bring their own DOSBox configuration. DBGL
+makes a profile from it for the DOSBox version you choose.
+
+What is taken over
+------------------
+- The configuration of the game.
+- The data from LaunchBox: developer, publisher, year, genre and description.
+- The cover.
+
+Why games are missing
+---------------------
+Only games installed in eXoDOS are shown. If one is missing, install it there
+first, then import again.
+
+
+[launchboxexport]
+Add to LaunchBox
+================
+
+Makes games of the platform MS-DOS in LaunchBox from profiles.
+
+Good to know
+------------
+- The data of the profile and the manual are taken over, if wanted the cover
+  and the screenshots, too.
+- Games that are in LaunchBox already stay as they are.
+- A copy of the file of the platform as it was is kept as
+  MS-DOS.xml.dbgl-backup.
+
+
+[scummvm]
+ScummVM games
+=============
+
+DBGL also starts games with ScummVM, without DOSBox. Each game set up in ScummVM
+can become a profile.
+
+Good to know
+------------
+- The settings of the games stay in ScummVM. The file scummvm.ini is only
+  read.
+- Games that have a profile already are marked.
+
+The play time
+-------------
+ScummVM can go back to its list of games after a game instead of closing. DBGL
+then counts the play time until ScummVM is closed. This can be switched off in
+ScummVM under "Global Options...", GUI, "Always return to the launcher when
+leaving a game".
+
+
+[portable]
+DBGL on a USB stick
+===================
+
+The assistant makes a ZIP file with a DBGL of its own: the program, its settings
+and the profiles chosen, with their games, screenshots and DOSBox versions.
+
+How it works
+------------
+- Choose profiles and what else goes along. What is grey is always included.
+- Make the ZIP file and unpack it onto the stick.
+- Start DBGL there. The drive letter of the stick does not matter.
+
+Good to know
+------------
+- Nothing changes in the DBGL running now.
+- The stick only runs on the operating system it was made with. For another
+  one, make the stick there.
+- Games outside the dosroot go into the dosroot of the stick. Their paths are
+  changed there.
+- Java can go along: Eclipse Temurin 21, free and supported for long.
+
+The way back
+------------
+"Bring back from USB stick" in the menu takes savegames, play time and new
+screenshots back into this DBGL.
+
+
+[win3shared]
+One Windows 3.x for many games
+==============================
+
+One installation of Windows 3.x is enough for many games. It stays as it is.
+What Windows and the game write goes into a folder for changes that each profile
+has.
+
+What is needed
+--------------
+DOSBox Staging or DOSBox-X. The folder for changes is an overlay, which other
+versions do not support in this way.
+
+Installing a game
+-----------------
+- Start the installation: this time Windows starts without the folder for
+  changes.
+- Run the setup of the game there, in the File Manager, or in the Program
+  Manager with File, Run. Then quit Windows.
+- Finish the installation: DBGL moves what was added into the folder for
+  changes and puts the shared Windows back as it was.
+- Choose the program of the game and confirm with OK. From then on Windows
+  starts it by itself.
+
+Until the installation is finished, no other profile should use this Windows.
+
+
+[win3programs]
+Programs of Windows 3.x as profiles
+===================================
+
+DBGL reads the groups of the Program Manager and makes profiles from the
+programs selected.
+
+Good to know
+------------
+- Each new profile is a copy of the profile of Windows, whose Windows starts
+  the program right away.
+- The programs that belong to Windows itself are not in the list.
+
+
+[win3ini]
+INI files of Windows 3.x
+========================
+
+Shows and changes the INI files of Windows, for example WIN.INI and SYSTEM.INI,
+without starting DOSBox.
+
+Good to know
+------------
+- Changes count from the next start of Windows.
+- The file as it was is next to it afterwards, with the ending .dbgl-bak.
+- DBGL writes the files exactly as Windows does. Accented letters stay right.
+- If the profile shares its Windows with other games, the changes count for
+  this game only.
