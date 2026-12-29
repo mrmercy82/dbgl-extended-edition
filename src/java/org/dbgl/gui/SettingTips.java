@@ -85,6 +85,12 @@ public final class SettingTips {
 		return SettingTip.english(english_.get(key), otherKey != null ? null: label.getText(), item);
 	}
 
+	/** what DBGL's texts call the DOSBox of this version */
+	public static String family(org.dbgl.model.aggregate.DosboxVersion version) {
+		String family = version.getFamily();
+		return "DOSBox Staging".equalsIgnoreCase(family) ? "DOSBox Staging": "DOSBox-X".equalsIgnoreCase(family) ? "DOSBox-X": "DOSBox";
+	}
+
 	static StyledText show(Shell shell, SettingTip tip) {
 		Display display = shell.getDisplay();
 		Color back = display.getSystemColor(SWT.COLOR_INFO_BACKGROUND), fore = display.getSystemColor(SWT.COLOR_INFO_FOREGROUND);

@@ -60,6 +60,52 @@ public record SettingTip(String section, String item, String english, String bod
 		return new SettingTip(null, clean(title.replaceAll("(?:\\.\\.\\.|\u2026)$", "")), null, body, null);
 	}
 
+	/** the settings that work differently since DOSBox Staging 0.83, and the text of DBGL for them there */
+	private static final java.util.Map<String, String> STAGING_083_TEXTS = java.util.Map.of("window_size", "dialog.template.windowsize.tooltip", "fullscreen_mode", "dialog.template.fullscreenmode.tooltip",
+		"vsync", "dialog.template.vsync83.tooltip", "presentation_mode", "dialog.template.presentation83.tooltip");
+
+	/** the key of DBGL's text for this setting in DOSBox Staging 0.83 and later, null: the usual text is right there, too */
+	public static String staging083Text(String item) {
+		return STAGING_083_TEXTS.get(item);
+	}
+
+	/**
+	 * the explanation as it is right for the DOSBox version chosen: "on" and "off" where that version has these instead of "true"
+	 * and "false" (and the other way round), the name of the DOSBox it is, and the explanation of that DOSBox itself where the
+	 * one of DBGL is about values that version does not have.
+	 *
+	 * @param values the only values the version allows, null: not known, or others are possible, too
+	 * @param value what the version has for this setting in its configuration
+	 * @param help what the version says about the setting in its configuration, null: not known, or not to be used
+	 * @param family how the DOSBox is called, as far as DBGL's texts name it: "DOSBox-X", "DOSBox Staging" or "DOSBox"
+	 */
+	public static String forVersion(String body, java.util.Collection<String> values, String value, String help, String family) {
+		if (StringUtils.isBlank(body))
+			return body;
+		boolean onOff = "on".equals(value) || "off".equals(value) || ((values != null) && values.contains("on") && !values.contains("true"));
+		boolean trueFalse = "true".equals(value) || "false".equals(value) || ((values != null) && values.contains("true") && !values.contains("on"));
+		String result = body;
+		if (onOff && !trueFalse)
+			result = result.replaceAll("(?<![\\w.-])true(?![\\w-])", "on").replaceAll("(?<![\\w.-])false(?![\\w-])", "off");
+		else if (trueFalse && !onOff)
+			result = result.replaceAll("(?<=['\"=])on(?=['\"])|(?m)(?<=^)on(?=: )", "true").replaceAll("(?<=['\"=])off(?=['\"])|(?m)(?<=^)off(?=: )", "false");
+		if ((values != null) && StringUtils.isNotBlank(help)) {
+			for (Line line: lines(result)) {
+				String named = line.text().substring(0, line.bold()).replaceAll("^- ", "");
+				if (named.isEmpty() || named.contains("=") || named.contains("<"))
+					continue;
+				for (String v: named.replaceAll("['\"]", "").split("[,/] ?"))
+					if (!values.contains(v))
+						return help;
+			}
+		}
+		if (!"DOSBox-X".equals(family))
+			result = result.replace("DOSBox-X", "DOSBox");
+		if (!"DOSBox Staging".equals(family))
+			result = result.replace("DOSBox Staging", "DOSBox");
+		return result;
+	}
+
 	/** the first line without the English name: what somebody would look for in the configuration */
 	public String name() {
 		return section == null ? item: item + "   [" + section + "]";

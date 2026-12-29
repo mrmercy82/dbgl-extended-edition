@@ -14,6 +14,10 @@ New
   are shown in bold and indented below. So far only the label had the name and
   only the field the explanation; now both show both. The search in the editor
   finds settings by their explanation and their English name this way, too.
+- The same tooltips follow the DOSBox version chosen: they name its default
+  value, say "true/false" or "on/off" as that version does, and only explain
+  values it has. The window size, fullscreen, vsync and presentation mode of
+  DOSBox Staging 0.83 have texts of their own.
 - Less text in the windows: about 30 windows only show what is needed to go on.
   Everything else is in the new help: the button "Help" or F1 opens it beside
   the window, and both can be used at the same time. All topics are in

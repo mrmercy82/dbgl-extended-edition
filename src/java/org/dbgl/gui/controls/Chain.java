@@ -524,14 +524,24 @@ public class Chain {
 			builder_.buttons_.forEach(x -> SettingTips.set(x, tip));
 			return;
 		}
+		// the texts are the same for every DOSBox: values, default and names are those of the version chosen
+		org.dbgl.model.aggregate.DosboxVersion version = configurable.getDosboxVersion();
+		org.dbgl.model.conf.ConfValueOptions.Options options = version.getConfValueOptions().get(section, item);
+		List<String> values = options == null ? null: options.getValues();
+		// fullscreen_mode came with 0.83
+		String other = "sdl".equals(section) && conf.hasValue("sdl", "fullscreen_mode") ? SettingTip.staging083Text(item): null;
+		String value = conf.getValue(section, item), help = other != null ? null: version.getConfValueOptions().getHelp(section, item);
+		String family = SettingTips.family(version);
+		String footer = StringUtils.isBlank(value) ? null: TextService.getInstance().get("dialog.template.moresettings.default") + ": " + StringUtils.abbreviate(value, 80);
 		String first = null;
 		for (Control c: builder_.controls_) {
-			String own = SettingTips.ownText(c);
+			String own = SettingTips.ownText(c); // always read: it is kept from the first time on
+			own = SettingTip.forVersion(other != null ? TextService.getInstance().get(other): own, (options == null) || options.isFreeForm() ? null: values, value, help, family);
 			if (StringUtils.isBlank(first))
 				first = own;
-			SettingTips.set(c, new SettingTip(section, item, english, own, null));
+			SettingTips.set(c, new SettingTip(section, item, english, own, footer));
 		}
-		SettingTips.set(getLabel(), new SettingTip(section, item, english, first, null));
+		SettingTips.set(getLabel(), new SettingTip(section, item, english, first, footer));
 	}
 
 	/** several profiles at once: what the colour of the label says, below the name of the setting */

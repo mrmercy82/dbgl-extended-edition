@@ -12355,6 +12355,36 @@ public class Dbgl0102Tests {
 		}
 	}
 
+	/** the tooltips follow the DOSBox version chosen: its values, its name, its own explanation where DBGL's is about other values */
+	@Test
+	public void testSettingTipForVersion() {
+		String trueOrFalse = "Set to \"true\" for EMS (=false: none), untrue";
+		assertEquals("Set to \"on\" for EMS (=off: none), untrue", org.dbgl.gui.SettingTip.forVersion(trueOrFalse, List.of("on", "off"), "on", null, "DOSBox Staging"));
+		assertEquals("without a list of values, the one it has tells", "Set to \"on\" for EMS (=off: none), untrue", org.dbgl.gui.SettingTip.forVersion(trueOrFalse, null, "off", null, "DOSBox Staging"));
+		assertEquals(trueOrFalse, org.dbgl.gui.SettingTip.forVersion(trueOrFalse, List.of("true", "emsboard", "false"), "true", null, "DOSBox-X"));
+		assertEquals("Switch 'true' for more, depending on the game\ntrue: x\nfalse: y", org.dbgl.gui.SettingTip.forVersion("Switch 'on' for more, depending on the game\non: x\noff: y", null, "false", null, "DOSBox"));
+		String vsync = "Vertical sync:\nauto: sometimes\non: always\noff: never";
+		assertEquals("a value this version does not have", "its own help", org.dbgl.gui.SettingTip.forVersion(vsync, List.of("off", "on", "force", "host"), "off", "its own help", "DOSBox-X"));
+		assertEquals(vsync, org.dbgl.gui.SettingTip.forVersion(vsync, List.of("off", "on", "auto", "yield"), "off", "its own help", "DOSBox Staging"));
+		assertEquals("no help there", vsync, org.dbgl.gui.SettingTip.forVersion(vsync, List.of("off", "on"), "off", null, "DOSBox"));
+		assertEquals("not all values are known", vsync, org.dbgl.gui.SettingTip.forVersion(vsync, null, "off", "its own help", "DOSBox"));
+		assertEquals("The title of DOSBox", org.dbgl.gui.SettingTip.forVersion("The title of DOSBox-X", null, "", null, "DOSBox Staging"));
+		assertEquals("The title of DOSBox-X", org.dbgl.gui.SettingTip.forVersion("The title of DOSBox-X", null, "", null, "DOSBox-X"));
+		assertNull(org.dbgl.gui.SettingTip.forVersion(null, null, "", null, "DOSBox"));
+		assertNull(org.dbgl.gui.SettingTip.staging083Text("output"));
+		// the texts for Staging 0.83 explain the values it has, in every language
+		java.util.Map<String, List<String>> values = java.util.Map.of("vsync", List.of("off", "on", "fullscreen-only"), "presentation_mode", List.of("auto", "dos-rate", "host-rate"),
+			"fullscreen_mode", List.of("standard", "forced-borderless"), "window_size", List.of("default", "small", "medium", "large"));
+		for (String language: "en de ar da el es fi fr it ko nl pl pt-BR ru sk sl sv zh zh-TW".split(" ")) {
+			java.util.ResourceBundle b = java.util.ResourceBundle.getBundle("i18n.MessagesBundle", java.util.Locale.forLanguageTag(language));
+			values.forEach((item, all) -> {
+				String explained = org.dbgl.gui.SettingTip.lines(b.getString(org.dbgl.gui.SettingTip.staging083Text(item))).stream().map(l -> l.text().substring(0, l.bold())).collect(java.util.stream.Collectors.joining(", "));
+				for (String v: all)
+					assertTrue(language + ' ' + item + ' ' + v + ": " + explained, List.of(explained.split(", ")).contains(v));
+			});
+		}
+	}
+
 	/** a shortcut as Windows 95/98 writes it: item list, link information with the path, folder and parameters */
 	private static byte[] shortcutTo(String target, String parameters) {
 		java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(512).order(java.nio.ByteOrder.LITTLE_ENDIAN);

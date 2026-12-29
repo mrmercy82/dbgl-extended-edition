@@ -423,7 +423,7 @@ public final class WindowTests {
 					.findFirst().orElse(null);
 				String tip = c == null ? "": String.valueOf(org.dbgl.gui.LongToolTips.textOf(c));
 				check("the " + (label ? "label": "field") + " of memsize says so, with its explanation: " + tip.lines().findFirst().orElse(""),
-					tip.startsWith("memsize   [dosbox]") && tip.contains(text("dialog.template.memorysize.tooltip")));
+					tip.startsWith("memsize   [dosbox]") && tip.contains(text("dialog.template.memorysize.tooltip")) && tip.contains(text("dialog.template.moresettings.default") + ": "));
 			}
 		});
 
