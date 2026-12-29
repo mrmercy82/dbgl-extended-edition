@@ -583,3 +583,251 @@ Dobro je vedeti
 - Prejšnja različica ostane zraven s končnico .dbgl-bak.
 - DBGL zapisuje datoteke natanko tako kot Windows. Šumniki ostanejo pravilni.
 - Če si profil deli Windows z drugimi igrami, spremembe veljajo le za to igro.
+
+
+[addgame]
+Dodajanje igre
+==============
+
+Vsaka igra ima v DBGL profil: naslov, program in nastavitve za DOSBox. Do
+profila vodi več poti.
+
+Katera pot ustreza
+------------------
+- Igra je v mapi ali v datoteki ZIP: meni "Profili", "Uvozi". DBGL poišče
+  program in priklopi pogone, tudi za veliko iger hkrati.
+- Igra je iz GOG, Steam, eXoDOS ali LaunchBox: isti meni ima zanje svoje
+  vnose.
+- Igro je treba še namestiti: "Čarovnik za dodajanje iger" vodi korak za
+  korakom skozi namestitev in profil.
+- Vse ročno: "Dodaj".
+
+Nasveti za čarovnika
+--------------------
+- Preveriti najdeni program. Navadno se imenuje kot igra; SETUP in INSTALL sta
+  druga programa.
+- Po namestitvi zapreti DOSBox, nato čarovnik nadaljuje.
+
+Potem
+-----
+- Veliko iger ob prvem zagonu vpraša po zvočni kartici. Sound Blaster z vrati
+  220, IRQ 7 in DMA 1 ustreza privzetim vrednostim DOSBoxa.
+- Če se igra ne zažene, pomaga "Zakaj se moja igra ne zažene?" v priročnem
+  meniju.
+
+
+[profileeditor]
+Urejanje profila
+================
+
+Profil vsebuje podatke o igri in nastavitve, s katerimi jo DOSBox zažene. Shrani
+se šele z OK.
+
+Najpomembnejše strani
+---------------------
+- "Podrobnosti": naslov, razvijalec, leto, opombe in povezave. Veliko tega je
+  mogoče dobiti z interneta.
+- "Priklapljanje": katere mape in slike DOSBox vidi kot pogone, poleg tega
+  glavni program in program za nastavitev.
+- Druge strani: slika, zvok, procesor in vnos.
+
+Iskanje in razumevanje nastavitev
+---------------------------------
+- Iskalno polje najde nastavitve po imenu in razlagi.
+- Namig pove ime v konfiguraciji DOSBoxa, možne vrednosti in privzeto vrednost
+  izbrane različice DOSBoxa.
+- "Pokaži vse nastavitve" pokaže tudi tisto, česar izbrana različica DOSBoxa
+  nima (sivo).
+
+Ko nekaj ni več prav
+--------------------
+- "Razlike od privzetih" našteje, kaj odstopa od privzetega.
+- "Na privzeto" vrne nastavitve na privzete vrednosti različice DOSBoxa.
+- "Obnovi starejšo različico" v priročnem meniju povrne prejšnje stanje.
+
+Več profilov hkrati
+-------------------
+Če je označenih več profilov, jih urejevalnik spreminja skupaj. Prevzame se samo
+tisto, kar se tam spremeni; vse drugo ostane v vsakem profilu, kot je.
+
+
+[mounts]
+Priklop pogonov
+===============
+
+DOSBox vidi samo tisto, kar je priklopljeno kot pogon. Večini iger zadošča mapa
+kot C, igram na CD-ju še slika kot D.
+
+Tri vrste
+---------
+- "Mapa priklopa": mapa računalnika kot trdi disk, disketa ali CD-ROM.
+- "Priklopi odtise": slika CD-ja (.cue, .iso), diskete (.img, .ima) ali trdega
+  diska (.img, .vhd).
+- "Priklopi Zip": igra, ki ostane stisnjena. Kar shrani, gre v mapo pri
+  "Zapiši".
+
+Nasveti
+-------
+- Priklopiti mapo igre ali tisto nad njo, ne celega pogona C računalnika.
+- Če je ob sliki CD-ja datoteka .cue, uporabiti njo: samo ta pozna glasbo s
+  CD-ja.
+- Več CD-jev: ena slika na vrstico. V igri Ctrl+F4 preklopi na naslednjega, v
+  DOSBox-X tipka gostitelja z D (navadno F12+D).
+- Nekatere igre preverijo ime CD-ja. Sodi v polje "Oznaka".
+
+Vrstni red
+----------
+DOSBox priklaplja pogone od zgoraj navzdol, vsako črko le enkrat. Običajno je A
+za diskete, C za trdi disk in D za CD.
+
+
+[settings]
+Nastavitve DBGL
+===============
+
+Tu se določi, kako je videti in kako deluje sam DBGL. Nastavitve ene igre sodijo
+v njen profil, nastavitve vseh iger ene različice DOSBoxa pa v njeno
+konfiguracijsko datoteko.
+
+Iskanje
+-------
+- Ctrl+K v glavnem oknu išče po vseh nastavitvah in menijih ter odpre pravo
+  mesto.
+- Namigi razložijo vsako nastavitev.
+
+Strani
+------
+- "Splošno": jezik, posodobitve, vedenje ob zagonu DOSBoxa, samodejne
+  varnostne kopije, vrednosti za nove profile.
+- "Razpredelnica profilov": stolpci seznama.
+- "Možnosti uporabniškega vmesnika": svetla ali temna tema, pisave, gumbi,
+  posnetki zaslona in način TV.
+- "Spletni arhivi s podatki": viri podatkov o igrah in naslovnic. Nekateri
+  potrebujejo lasten ključ.
+- "Okolje": okoljske spremenljivke za DOSBox.
+
+Dobro je vedeti
+---------------
+- Spremembe veljajo z OK, nekatere šele po ponovnem zagonu DBGL.
+- "Ustvari varnostno kopijo" shrani tudi nastavitve.
+
+
+[dosboxversions]
+Različice DOSBoxa
+=================
+
+DBGL zažene vsako igro z eno od vnesenih različic DOSBoxa. Več različic hkrati
+ni težava.
+
+Katera različica za kaj
+-----------------------
+- DOSBox Staging: dobra izbira za večino iger DOS, s sodobno sliko in zvokom.
+- DOSBox-X: za Windows 3.x in 9x, PC-98 in posebne primere.
+- DOSBox 0.74-3: izvirnik, če igra z njim deluje bolje.
+- ScummVM: poganja veliko pustolovščin povsem brez DOSBoxa.
+
+Vnos različice
+--------------
+- "Prenesi DOSBox" jo prenese in vnese.
+- "Najdi namestitev DOSBoxa" najde tisto, ki je že v računalniku.
+- "Zaznaj" prebere iz programa družino in številko različice. Morata biti
+  pravilni, sicer se nastavitve ne ujemajo.
+- "Preklopi privzeto": novi profili potem dobijo to različico.
+
+Konfiguracijska datoteka
+------------------------
+Vsaka različica ima konfiguracijsko datoteko z vrednostmi za vse svoje igre. V
+profilu je samo tisto, kar od nje odstopa.
+
+- Po posodobitvi DOSBoxa "Znova zapiši nastavitveno datoteko" doda nove
+  nastavitve. Prejšnja datoteka ostane zraven.
+- "Preklopi profil na drugo različico DOSBox" preklopi obstoječe profile in
+  prej pokaže, kaj se spremeni.
+
+
+[templates]
+Predloge
+========
+
+Predloga je kot profil brez igre: vsebuje nastavitve DOSBoxa, ki jih prevzamejo
+novi profili.
+
+Čemu služi
+----------
+- Prihrani delo, kadar več iger potrebuje enake nastavitve, na primer za
+  Windows 95/98 ali za zgodnje igre, ki hočejo počasen procesor.
+- Obstoječi profili ostanejo, kot so, tudi če se predloga spremeni.
+
+Kako se to naredi
+-----------------
+- Na zavihku "Predloge" glavnega okna z desno miškino tipko izbrati "Dodaj".
+- "Preklopi privzeto" jo naredi za osnovo novih profilov.
+- "Uvozi privzete predloge" v meniju "Predloge" prinese predloge, priložene
+  DBGL.
+
+Spreminjanje obstoječih profilov
+--------------------------------
+Za to so prednastavitve: "Uporabi prednastavitev" v priročnem meniju spremeni
+več nastavitev hkrati, tudi v veliko profilih.
+
+
+[steam]
+Dodajanje iger v Steam
+======================
+
+Izbrani profili se v Steamu pokažejo kot igre zunaj Steama, tudi v načinu Big
+Picture in na napravi Steam Deck.
+
+Kako se to naredi
+-----------------
+- Označiti enega ali več profilov in v priročnem meniju izbrati "Dodaj v
+  Steam".
+- Če Steam teče, ga je treba prej zapreti, sicer spremembo prepiše. DBGL to
+  ponudi.
+- Igre so tam po naslednjem zagonu Steama.
+
+Zagon prek DBGL
+---------------
+To je priporočeno: samo tako DBGL šteje čas igranja in varnostno kopira
+shranjene igre, igre v datotekah ZIP ali v sistemu Windows pa to tako ali tako
+potrebujejo. Glavno okno DBGL se pri tem ne odpre.
+
+Slike
+-----
+- Naslovnica profila lahko postane slika v knjižnici.
+- Pasica, ozadje in logotip so iz SteamGridDB. Njegov ključ sodi v nastavitve,
+  stran "Spletni arhivi s podatki".
+
+Dobro je vedeti
+---------------
+Ponovno dodajanje posodobi vnos igre. Igra se odstrani v samem Steamu.
+
+
+[startproblem]
+Zakaj se moja igra ne zažene?
+=============================
+
+To okno povzame, kaj DBGL ve o neuspelem zagonu. Odpre ga gumb v oknu stanja
+DOSBoxa ali priročni meni profila.
+
+Kaj pokaže
+----------
+- Zadnji zagon: kako dolgo je DOSBox tekel in kaj pomeni njegov konec.
+- Kaj v tem profilu najde "Preveri profile", z rešitvami.
+- Opazne vrstice iz dnevnika DOSBoxa. Vsako opozorilo še ni težava.
+
+Ko se nič ne najde
+------------------
+- "Zaženi ročno" odpre DOSBox v mapi igre, ne da bi jo zagnal. Če se tam
+  vtipka program, sporočilo o napaki ostane vidno.
+- Zagnati nastavitev igre: zaradi napačno nastavljene zvočne kartice nekatere
+  igre obvisijo.
+- "Zaženi z" v priročnem meniju preizkusi drugo različico DOSBoxa, ne da bi
+  spremenil profil.
+
+Pogosta sporočila
+-----------------
+- "Illegal command" ali "Bad command": program ali njegov pogon ni pravi.
+- Igra zahteva svoj CD: slika pod "Priklapljanje" manjka ali ima napačno ime.
+- Premalo pomnilnika: v profilu vklopiti XMS in EMS. Nekatere igre nasprotno
+  potrebujejo enega od njiju izklopljenega.

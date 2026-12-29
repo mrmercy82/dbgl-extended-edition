@@ -130,6 +130,18 @@ public class DosboxStatusWindow {
 		settingLinkHandler_ = handler;
 	}
 
+	/** alpha 60: asked why the game of a profile (its id) does not start, by the main window */
+	private static volatile java.util.function.IntConsumer whyHandler_;
+
+	public static void setWhyHandler(java.util.function.IntConsumer handler) {
+		whyHandler_ = handler;
+	}
+
+	/** alpha 60: an error or a warning of DOSBox, not one of its harmless notices */
+	public static boolean isStriking(String line) {
+		return !HARMLESS_PATRN.matcher(line).find() && (ERROR_PATRN.matcher(line).find() || WARNING_PATRN.matcher(line).find());
+	}
+
 	/** @return the name of the setting a message of DOSBox is about, or null */
 	public static String settingIn(String line) {
 		if (line == null)
@@ -649,11 +661,34 @@ public class DosboxStatusWindow {
 		if (quick)
 			appendLine(TextService.getInstance().get("dialog.statuswindow.failedstart", new Object[] {Math.max(1, elapsedMillis / 1000)}), warningColor_);
 		updateTitle(exitCode);
+		if (((exitCode != 0) || quick) && (profileId_ >= 0) && (whyHandler_ != null))
+			offerWhy();
 		if ((exitCode != 0) || quick) {
 			shell_.setMinimized(false);
 			shell_.forceActive();
 		} else if (minimized_)
 			shell_.setMinimized(false); // "keep open"
+	}
+
+	/** alpha 60: after a failed start: causes and solutions in one window, by the button that stands out here */
+	private void offerWhy() {
+		Button why = new Button(shell_, SWT.PUSH);
+		why.setText(text("dialog.main.profile.startproblem").replace("&", ""));
+		GridData data = new GridData(SWT.BEGINNING, SWT.CENTER, false, false, 6, 1);
+		why.setLayoutData(data);
+		why.moveBelow(text_);
+		DarkTheme.apply(why);
+		why.addListener(SWT.Selection, e -> {
+			java.util.function.IntConsumer handler = whyHandler_;
+			if (handler == null)
+				return;
+			int profile = profileId_;
+			shell_.close(); // its messages are in the other window
+			handler.accept(profile);
+		});
+		shell_.setDefaultButton(why);
+		shell_.layout(true, true);
+		text_.setTopIndex(text_.getLineCount() - 1);
 	}
 
 	private void updateTitle(Integer exitCode) {

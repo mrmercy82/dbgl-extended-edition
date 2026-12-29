@@ -585,3 +585,256 @@ Warto wiedzieć
 - DBGL zapisuje pliki dokładnie tak jak Windows. Polskie znaki pozostają
   poprawne.
 - Jeśli profil dzieli Windows z innymi grami, zmiany dotyczą tylko tej gry.
+
+
+[addgame]
+Dodawanie gry
+=============
+
+Każda gra ma w DBGL profil: tytuł, program i ustawienia dla DOSBox. Do profilu
+prowadzi kilka dróg.
+
+Która droga pasuje
+------------------
+- Gra jest w folderze lub w pliku ZIP: menu "Profile", "Importuj". DBGL szuka
+  programu i montuje dyski, także dla wielu gier naraz.
+- Gra pochodzi z GOG, Steam, eXoDOS lub LaunchBox: w tym samym menu są dla
+  nich osobne pozycje.
+- Grę trzeba dopiero zainstalować: "Dodaj samouczek gry" prowadzi krok po
+  kroku przez instalację i profil.
+- Wszystko ręcznie: "Dodaj".
+
+Wskazówki do kreatora
+---------------------
+- Sprawdzić znaleziony program. Zwykle nazywa się jak gra; SETUP i INSTALL to
+  inne programy.
+- Po instalacji zamknąć DOSBox, wtedy kreator działa dalej.
+
+Potem
+-----
+- Wiele gier przy pierwszym uruchomieniu pyta o kartę dźwiękową. Sound Blaster
+  z portem 220, IRQ 7 i DMA 1 pasuje do ustawień domyślnych DOSBox.
+- Jeśli gra się nie uruchamia, pomaga "Dlaczego moja gra się nie uruchamia?" w
+  menu kontekstowym.
+
+
+[profileeditor]
+Edycja profilu
+==============
+
+Profil zawiera informacje o grze i ustawienia, z którymi DOSBox ją uruchamia.
+Zapis następuje dopiero po OK.
+
+Najważniejsze strony
+--------------------
+- "Informacje": tytuł, producent, rok, notatki i odnośniki. Wiele z tego można
+  pobrać z internetu.
+- "Montowanie": które foldery i obrazy DOSBox widzi jako dyski, a także
+  program główny i program konfiguracji.
+- Pozostałe strony: obraz, dźwięk, procesor i sterowanie.
+
+Znajdowanie i rozumienie ustawień
+---------------------------------
+- Pole wyszukiwania znajduje ustawienia według nazwy i objaśnienia.
+- Podpowiedź podaje nazwę w konfiguracji DOSBox, możliwe wartości i wartość
+  domyślną wybranej wersji DOSBox.
+- "Pokaż wszystkie ustawienia" pokazuje także to, czego wybrana wersja DOSBox
+  nie ma (wyszarzone).
+
+Gdy coś przestało się zgadzać
+-----------------------------
+- "Różnice względem domyślnych" wylicza, co odbiega od wartości domyślnych.
+- "Domyślne" przywraca ustawienia domyślne wersji DOSBox.
+- "Przywróć wcześniejszą wersję" w menu kontekstowym przywraca wcześniejszy
+  stan.
+
+Kilka profili naraz
+-------------------
+Gdy zaznaczono kilka profili, edytor zmienia je razem. Przejmowane jest tylko
+to, co tam zmieniono; reszta w każdym profilu zostaje bez zmian.
+
+
+[mounts]
+Montowanie dysków
+=================
+
+DOSBox widzi tylko to, co jest zamontowane jako dysk. Większości gier wystarcza
+folder jako C, a grom z CD także obraz jako D.
+
+Trzy rodzaje
+------------
+- "Lokacja montowania": folder komputera jako dysk twardy, dyskietka lub
+  CD-ROM.
+- "Mountuj obraz(y)": obraz płyty CD (.cue, .iso), dyskietki (.img, .ima) lub
+  dysku twardego (.img, .vhd).
+- "Montuj Zip": gra, która pozostaje spakowana. To, co zapisuje, trafia do
+  folderu w polu "Zapisz".
+
+Wskazówki
+---------
+- Montować folder gry lub folder nad nim, nie cały dysk C komputera.
+- Jeśli obok obrazu CD leży plik .cue, wybrać .cue: tylko on zna muzykę z
+  płyty.
+- Kilka płyt: jeden obraz w wierszu. W grze Ctrl+F4 przechodzi do następnej, w
+  DOSBox-X klawisz hosta z D (zwykle F12+D).
+- Niektóre gry sprawdzają nazwę płyty. Wpisuje się ją w polu "Etykieta".
+
+Kolejność
+---------
+DOSBox montuje dyski od góry do dołu, każdą literę tylko raz. Zwykle A to
+dyskietki, C dysk twardy, a D płyta CD.
+
+
+[settings]
+Ustawienia DBGL
+===============
+
+Tu określa się wygląd i działanie samego DBGL. Ustawienia jednej gry należą do
+jej profilu, a ustawienia wszystkich gier danej wersji DOSBox do jej pliku
+konfiguracyjnego.
+
+Szukanie
+--------
+- Ctrl+K w oknie głównym przeszukuje wszystkie ustawienia i menu i otwiera
+  właściwe miejsce.
+- Podpowiedzi objaśniają każde ustawienie.
+
+Strony
+------
+- "Ogólne": język, aktualizacje, zachowanie przy uruchamianiu DOSBox,
+  automatyczne kopie zapasowe, wartości dla nowych profili.
+- "Tabela profili": kolumny listy.
+- "Opcje interfejsu": jasny lub ciemny motyw, czcionki, przyciski, zrzuty
+  ekranu i tryb TV.
+- "Archiwum informacji sieciowych": źródła danych o grach i okładek. Niektóre
+  wymagają własnego klucza.
+- "Środowisko": zmienne środowiskowe dla DOSBox.
+
+Warto wiedzieć
+--------------
+- Zmiany obowiązują po OK, nieliczne dopiero po ponownym uruchomieniu DBGL.
+- "Utwórz kopię zapasową" zapisuje także ustawienia.
+
+
+[dosboxversions]
+Wersje DOSBox
+=============
+
+DBGL uruchamia każdą grę jedną z dodanych wersji DOSBox. Kilka obok siebie to
+żaden problem.
+
+Która wersja do czego
+---------------------
+- DOSBox Staging: dobry wybór dla większości gier DOS, z nowoczesnym obrazem i
+  dźwiękiem.
+- DOSBox-X: do Windows 3.x i 9x, PC-98 i przypadków szczególnych.
+- DOSBox 0.74-3: oryginał, jeśli gra działa z nim lepiej.
+- ScummVM: uruchamia wiele przygodówek zupełnie bez DOSBox.
+
+Dodawanie wersji
+----------------
+- "Pobierz DOSBox" pobiera ją i dodaje.
+- "Zlokalizuj Dosbox'a" znajduje taką, która już jest na komputerze.
+- "Wykryj" odczytuje z programu rodzinę i numer wersji. Muszą się zgadzać,
+  inaczej ustawienia nie pasują.
+- "Ustaw jako domyślny": nowe profile otrzymują wtedy tę wersję.
+
+Plik konfiguracyjny
+-------------------
+Każda wersja ma plik konfiguracyjny z wartościami dla wszystkich swoich gier. W
+profilu jest tylko to, co od niego odbiega.
+
+- Po aktualizacji DOSBox "Zapisz plik konfiguracyjny ponownie" uzupełnia nowe
+  ustawienia. Poprzedni plik pozostaje obok.
+- "Przełącz profil na inną wersję DOSBox" przestawia istniejące profile i
+  najpierw pokazuje, co się zmieni.
+
+
+[templates]
+Szablony
+========
+
+Szablon jest jak profil bez gry: zawiera ustawienia DOSBox, które przejmują nowe
+profile.
+
+Do czego służy
+--------------
+- Oszczędza pracę, gdy kilka gier potrzebuje tych samych ustawień, na przykład
+  dla Windows 95/98 albo dla wczesnych gier wymagających wolnego procesora.
+- Istniejące profile zostają bez zmian, nawet gdy szablon się zmieni.
+
+Jak to zrobić
+-------------
+- Na karcie "Szablony" okna głównego wybrać prawym przyciskiem myszy "Dodaj".
+- "Ustaw jako domyślny" czyni go podstawą nowych profili.
+- "Importuj Szablony" w menu "Szablony" wczytuje szablony dostarczane z DBGL.
+
+Zmienianie istniejących profili
+-------------------------------
+Do tego służą ustawienia gotowe: "Zastosuj ustawienie wstępne" w menu
+kontekstowym zmienia kilka ustawień naraz, także w wielu profilach.
+
+
+[steam]
+Dodawanie gier do Steam
+=======================
+
+Wybrane profile pojawiają się w Steam jako gry spoza Steam, także w trybie Big
+Picture i na Steam Decku.
+
+Jak to zrobić
+-------------
+- Zaznaczyć jeden lub kilka profili i wybrać w menu kontekstowym "Dodaj do
+  Steam".
+- Jeśli Steam działa, trzeba go najpierw zamknąć, inaczej nadpisze zmianę.
+  DBGL proponuje to zrobić.
+- Gry są widoczne po następnym uruchomieniu Steam.
+
+Uruchamianie przez DBGL
+-----------------------
+Jest zalecane: tylko wtedy DBGL liczy czas gry i tworzy kopie zapisów, a gry w
+plikach ZIP lub w systemie Windows i tak tego wymagają. Okno główne DBGL się
+przy tym nie otwiera.
+
+Obrazy
+------
+- Okładka profilu może stać się obrazem w bibliotece.
+- Baner, tło i logo pochodzą z SteamGridDB. Klucz do niego wpisuje się w
+  ustawieniach, na stronie "Archiwum informacji sieciowych".
+
+Warto wiedzieć
+--------------
+Ponowne dodanie gry aktualizuje jej wpis. Grę usuwa się w samym Steam.
+
+
+[startproblem]
+Dlaczego moja gra się nie uruchamia?
+====================================
+
+To okno podsumowuje, co DBGL wie o nieudanym uruchomieniu. Otwiera je przycisk w
+oknie stanu DOSBox albo menu kontekstowe profilu.
+
+Co pokazuje
+-----------
+- Ostatnie uruchomienie: jak długo działał DOSBox i co oznacza jego koniec.
+- Co "Sprawdź profile" znajduje w tym profilu, wraz z rozwiązaniami.
+- Rzucające się w oczy wiersze dziennika DOSBox. Nie każde ostrzeżenie to
+  problem.
+
+Gdy nic nie znaleziono
+----------------------
+- "Uruchom ręcznie" otwiera DOSBox w folderze gry bez jej uruchamiania. Po
+  wpisaniu tam nazwy programu komunikat o błędzie pozostaje widoczny.
+- Uruchomić konfigurację gry: źle ustawiona karta dźwiękowa zawiesza niektóre
+  gry.
+- "Uruchom z" w menu kontekstowym wypróbowuje inną wersję DOSBox bez zmiany
+  profilu.
+
+Częste komunikaty
+-----------------
+- "Illegal command" lub "Bad command": program albo jego dysk jest
+  niewłaściwy.
+- Gra domaga się swojej płyty: na stronie "Montowanie" brakuje obrazu albo ma
+  złą nazwę.
+- Za mało pamięci: włączyć w profilu XMS i EMS. Niektóre gry wymagają
+  odwrotnie, by jedna z nich była wyłączona.

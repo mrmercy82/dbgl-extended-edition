@@ -236,6 +236,7 @@ public final class SteamDialog {
 		ok.setText(text.get("button.ok"));
 		Button cancel = BaseDialog.wideButton(new Button(row, SWT.PUSH));
 		cancel.setText(text.get("button.cancel"));
+		HelpDialog.button(row, "steam");
 		dlg.setDefaultButton(ok);
 		Object[][] result = new Object[1][];
 		ok.addListener(SWT.Selection, e -> {

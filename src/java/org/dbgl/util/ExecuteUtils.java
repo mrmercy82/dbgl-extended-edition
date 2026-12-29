@@ -1022,6 +1022,7 @@ public class ExecuteUtils {
 				});
 			if (runIssues)
 				proc.onExit().thenAccept(p -> {
+					long endedMillis = System.currentTimeMillis();
 					try {
 						outputGobbler.join(3000);
 						errorGobbler.join(3000);
@@ -1032,6 +1033,7 @@ public class ExecuteUtils {
 					synchronized (collected) {
 						lines = new ArrayList<>(collected);
 					}
+					StartProblems.remember(linkProfile, new StartProblems.Start(StringUtils.join(execCommands, ' '), lines, p.exitValue(), endedMillis - startMillis)); // alpha 60
 					List<RunIssues.Issue> issues = RunIssues.withoutSaveDirNoise(RunIssues.scan(lines), execCommands);
 					Display display = Display.getDefault();
 					if (!display.isDisposed())

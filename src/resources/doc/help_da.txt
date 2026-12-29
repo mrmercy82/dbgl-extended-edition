@@ -583,3 +583,257 @@ Godt at vide
   rigtige.
 - Deler profilen sit Windows med andre spil, gælder ændringerne kun for dette
   spil.
+
+
+[addgame]
+Tilføje et spil
+===============
+
+Hvert spil har en profil i DBGL: titlen, programmet og indstillingerne til
+DOSBox. Der er flere veje til en profil.
+
+Hvilken vej passer
+------------------
+- Spillet ligger i en mappe eller en ZIP: menuen "Opsætninger", "Importér".
+  DBGL finder programmet og tilslutter drevene, også for mange spil på én
+  gang.
+- Spillet kommer fra GOG, Steam, eXoDOS eller LaunchBox: Samme menu har egne
+  punkter til det.
+- Spillet skal først installeres: "Guide til tilføjelse af spil" fører trin
+  for trin gennem installation og profil.
+- Alt i hånden: "Tilføj".
+
+Tips til guiden
+---------------
+- Kontrollér det fundne program. Det hedder oftest som spillet; SETUP og
+  INSTALL er andre programmer.
+- Luk DOSBox efter en installation, så fortsætter guiden.
+
+Bagefter
+--------
+- Mange spil spørger om lydkortet ved første start. Sound Blaster med port
+  220, IRQ 7 og DMA 1 passer til standarden i DOSBox.
+- Starter spillet ikke, hjælper "Hvorfor starter mit spil ikke?" i
+  genvejsmenuen.
+
+
+[profileeditor]
+Redigere en profil
+==================
+
+En profil indeholder oplysninger om spillet og de indstillinger, DOSBox starter
+det med. Der gemmes først med OK.
+
+De vigtigste sider
+------------------
+- "Info": titel, udvikler, år, noter og links. Meget af det kan hentes fra
+  internettet.
+- "Montering": hvilke mapper og aftryk DOSBox ser som drev, samt
+  hovedprogrammet og setup-programmet.
+- De øvrige sider: billede, lyd, processor og input.
+
+Finde og forstå indstillinger
+-----------------------------
+- Søgefeltet finder indstillinger efter navn og forklaring.
+- Værktøjstippet viser navnet i DOSBox-konfigurationen, mulige værdier og
+  standarden for den valgte DOSBox-version.
+- "Vis alle indstillinger" viser også det, den valgte DOSBox-version ikke har
+  (nedtonet).
+
+Når noget ikke længere passer
+-----------------------------
+- "Afvigelser fra standard" viser, hvad der afviger fra standarden.
+- "Til standard" sætter indstillingerne tilbage til DOSBox-versionens
+  standard.
+- "Gendan en tidligere version" i genvejsmenuen henter en tidligere tilstand
+  tilbage.
+
+Flere profiler på én gang
+-------------------------
+Er flere profiler markeret, ændrer editoren dem sammen. Kun det, der ændres dér,
+overtages; alt andet forbliver, som det er i hver profil.
+
+
+[mounts]
+Tilslutte drev
+==============
+
+DOSBox ser kun det, der er tilsluttet som drev. De fleste spil kan nøjes med en
+mappe som C, og cd-spil med et aftryk som D.
+
+Tre slags
+---------
+- "Monterings-punkt": en mappe på computeren som harddisk, diskette eller
+  cd-rom.
+- "Montér fil(er)": aftrykket af en cd (.cue, .iso), en diskette (.img, .ima)
+  eller en harddisk (.img, .vhd).
+- "Montér Zip-arkiv": et spil, der forbliver pakket. Det, spillet gemmer,
+  kommer i mappen ved "Skrive-mappe".
+
+Tips
+----
+- Tilslut spillets mappe eller den ovenover, ikke hele computerens C-drev.
+- Ligger der en .cue ved siden af cd-aftrykket, så brug den: Kun den kender
+  cd’ens musik.
+- Flere cd’er: ét aftryk pr. linje. I spillet skifter Ctrl+F4 til den næste, i
+  DOSBox-X værtstasten med D (oftest F12+D).
+- Nogle spil kontrollerer cd’ens navn. Det hører til i feltet "Navn".
+
+Rækkefølge
+----------
+DOSBox tilslutter drevene oppefra og ned, hvert bogstav kun én gang. Normalt er
+A til disketter, C til harddisken og D til cd’en.
+
+
+[settings]
+Indstillinger for DBGL
+======================
+
+Her bestemmes, hvordan DBGL selv ser ud og arbejder. Indstillinger for et enkelt
+spil hører til i dets profil, dem for alle spil med en DOSBox-version i dens
+konfigurationsfil.
+
+Finde noget
+-----------
+- Ctrl+K i hovedvinduet søger i alle indstillinger og menuer og åbner det
+  rette sted.
+- Værktøjstippene forklarer hver indstilling.
+
+Siderne
+-------
+- "Generelt": sprog, opdateringer, hvad der sker ved start af DOSBox,
+  automatiske sikkerhedskopier, standard for nye profiler.
+- "Opsætningstabel": listens kolonner.
+- "Brugergrænseflade": lyst eller mørkt tema, skrifttyper, knapper,
+  skærmbilleder og tv-tilstand.
+- "Webinformationsarkiver": kilder til spiloplysninger og covere. Nogle kræver
+  en egen nøgle.
+- "Miljø": miljøvariabler til DOSBox.
+
+Godt at vide
+------------
+- Ændringer gælder med OK, enkelte først efter en genstart af DBGL.
+- "Opret sikkerhedskopi" sikrer også indstillingerne.
+
+
+[dosboxversions]
+DOSBox-versioner
+================
+
+DBGL starter hvert spil med en af de tilføjede DOSBox-versioner. Flere side om
+side er ikke noget problem.
+
+Hvilken version til hvad
+------------------------
+- DOSBox Staging: et godt valg til de fleste DOS-spil, med moderne billede og
+  lyd.
+- DOSBox-X: til Windows 3.x og 9x, PC-98 og særlige tilfælde.
+- DOSBox 0.74-3: originalen, hvis et spil kører bedre med den.
+- ScummVM: kører mange adventurespil helt uden DOSBox.
+
+Tilføje en version
+------------------
+- "Hent DOSBox" henter den og tilføjer den.
+- "Tilføj DOSBox-version" finder en, der allerede er på computeren.
+- "Registrer" læser familie og versionsnummer i programmet. De skal være
+  rigtige, ellers passer indstillingerne ikke.
+- "Set som standard": Nye profiler får så denne version.
+
+Konfigurationsfilen
+-------------------
+Hver version har en konfigurationsfil med værdierne for alle dens spil. I
+profilen står kun det, der afviger.
+
+- Efter en opdatering af DOSBox tilføjer "Få konfigurationsfilen skrevet igen"
+  de nye indstillinger. Den tidligere fil bliver liggende ved siden af.
+- "Skift profil til en anden DOSBox-version" skifter eksisterende profiler og
+  viser først, hvad der ændres.
+
+
+[templates]
+Skabeloner
+==========
+
+En skabelon er som en profil uden spil: Den indeholder DOSBox-indstillinger, som
+nye profiler overtager.
+
+Hvad den er til
+---------------
+- Den sparer arbejde, når flere spil skal bruge de samme indstillinger, f.eks.
+  til Windows 95/98 eller til tidlige spil, der kræver en langsom processor.
+- Eksisterende profiler forbliver, som de er, også når skabelonen ændres.
+
+Sådan gøres det
+---------------
+- På fanen "Opsætningstyper" i hovedvinduet: højreklik og vælg "Tilføj".
+- "Set som standard" gør den til udgangspunkt for nye profiler.
+- "Importér standardskabeloner" i menuen "Opsætningstyper" henter de
+  skabeloner, der følger med DBGL.
+
+Ændre eksisterende profiler
+---------------------------
+Dertil er der forudindstillinger: "Anvend forudindstilling" i genvejsmenuen
+ændrer flere indstillinger på én gang, også i mange profiler.
+
+
+[steam]
+Tilføje spil til Steam
+======================
+
+De valgte profiler vises i Steam som ikke-Steam-spil, også i Big Picture og på
+Steam Deck.
+
+Sådan gøres det
+---------------
+- Markér en eller flere profiler, og vælg "Føj til Steam" i genvejsmenuen.
+- Kører Steam, skal det lukkes først, ellers overskriver det ændringen. DBGL
+  tilbyder at gøre det.
+- Spillene er der efter næste start af Steam.
+
+Starte via DBGL
+---------------
+Det anbefales: Kun sådan tæller DBGL spilletiden og sikkerhedskopierer gemte
+spil, og spil i ZIP-filer eller i et Windows kræver det under alle
+omstændigheder. DBGL’s hovedvindue åbnes ikke.
+
+Billeder
+--------
+- Profilens cover kan blive billedet i biblioteket.
+- Banner, baggrund og logo kommer fra SteamGridDB. Nøglen hertil hører til i
+  indstillingerne, siden "Webinformationsarkiver".
+
+Godt at vide
+------------
+At tilføje et spil igen opdaterer dets punkt. Et spil fjernes i selve Steam.
+
+
+[startproblem]
+Hvorfor starter mit spil ikke?
+==============================
+
+Vinduet samler det, DBGL ved om en mislykket start. Det åbnes med knappen i
+DOSBox-statusvinduet eller fra profilens genvejsmenu.
+
+Hvad det viser
+--------------
+- Den seneste start: hvor længe DOSBox kørte, og hvad afslutningen betyder.
+- Hvad "Kontroller profiler" finder i denne profil, med løsninger.
+- Iøjnefaldende linjer i DOSBox-loggen. Ikke enhver advarsel er et problem.
+
+Når intet findes
+----------------
+- "Start manuelt" åbner DOSBox i spillets mappe uden at starte spillet.
+  Skrives programmet dér, bliver en fejlmeddelelse stående.
+- Start spillets setup: Et forkert indstillet lydkort får nogle spil til at
+  hænge.
+- "Kør med" i genvejsmenuen prøver en anden DOSBox-version uden at ændre
+  profilen.
+
+Hyppige meddelelser
+-------------------
+- "Illegal command" eller "Bad command": Programmet eller dets drev er ikke
+  rigtigt.
+- Spillet beder om sin cd: Aftrykket mangler under "Montering" eller har det
+  forkerte navn.
+- For lidt hukommelse: slå XMS og EMS til i profilen. Nogle spil kræver det
+  modsatte, at én af dem er slået fra.

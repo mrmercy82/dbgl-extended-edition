@@ -547,6 +547,51 @@ public final class WindowTests {
 		Files.writeString(new File(win3, "SYSTEM.INI").toPath(), "[boot]\r\ndisplay.drv=vga.drv\r\n[drivers]\r\nwave=sndblst2.drv\r\n[sndblst.drv]\r\nport=240\r\nint=5\r\ndmachannel=1\r\n");
 		window("drivers of Windows 3.x", parent, () -> new org.dbgl.gui.dialog.Win3DriversDialog(parent, ofGame, new File(win3, "WIN.COM")).open(), help);
 
+		window("mount a drive", parent, () -> new org.dbgl.gui.dialog.EditMountDialog(parent, "", 'C').open(), help);
+		window("add a game step by step", parent, () -> new org.dbgl.gui.dialog.wizard.AddGameWizardDialog(parent).open(), help);
+		window("edit a DOSBox version", parent, () -> new org.dbgl.gui.dialog.EditDosboxVersionDialog(parent, false, versions.get(0)).open(), help);
+		window("edit a template", parent, () -> new org.dbgl.gui.dialog.EditTemplateDialog(parent, null).open(), help);
+		window("edit a profile", parent, () -> new org.dbgl.gui.dialog.EditSingleProfileDialog(parent, null, null, false).open(), help);
+
+		System.out.println("6 a game that does not start, and what is new");
+		Object[] next = {null};
+		org.dbgl.util.StartProblems.remember(ofGame.getId(), new org.dbgl.util.StartProblems.Start("dosbox -conf x", List.of("LOG: fine", "WARNING: something not found"), 0, 1200));
+		window("why a game does not start", parent, () -> next[0] = new org.dbgl.gui.dialog.StartProblemDialog(parent, profileOf(now.get(), ofGame)).open(), shell -> {
+			List<String> said = texts(shell);
+			check("the last start with its meaning", said.contains(text("dialog.startproblem.start")) && said.contains(text("dialog.startproblem.endedatonce")));
+			check("the check of the profile", said.contains(text("dialog.startproblem.found")));
+			check("the striking line of the log, not the other", said.contains("WARNING: something not found") && !said.contains("LOG: fine"));
+			List<Control> controls = new ArrayList<>();
+			all(shell, controls);
+			controls.stream().filter(c -> (c instanceof Button b) && b.getText().equals(text("dialog.startproblem.manual"))).findFirst().orElseThrow().notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+		});
+		check("a start by hand is chosen", next[0] == org.dbgl.gui.dialog.StartProblemDialog.Next.MANUAL);
+		int[] asked = {-1};
+		org.dbgl.gui.DosboxStatusWindow.setWhyHandler(id -> asked[0] = id);
+		org.dbgl.gui.DosboxStatusWindow.showAfterQuickExit("dosbox", List.of("LOG: fine"), 1, 900, 4711);
+		while (parent.getDisplay().readAndDispatch()) {
+			// until its lines are shown
+		}
+		for (Shell s: parent.getDisplay().getShells())
+			if (!s.isDisposed() && s.getText().startsWith(org.dbgl.gui.DosboxStatusWindow.TITLE)) {
+				List<Control> controls = new ArrayList<>();
+				all(s, controls);
+				controls.stream().filter(c -> (c instanceof Button b) && b.getText().equals(text("dialog.main.profile.startproblem"))).findFirst()
+						.ifPresent(b -> b.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event()));
+			}
+		check("the status window of a failed start asks why, for its profile", asked[0] == 4711);
+		org.dbgl.gui.DosboxStatusWindow.setWhyHandler(null);
+		List<String> shown = new ArrayList<>();
+		window("what is new", parent, () -> new org.dbgl.gui.dialog.WhatsNewDialog(parent, "New", List.of("a notice"), shown::add, shown::add).open(), shell -> {
+			List<Control> controls = new ArrayList<>();
+			all(shell, controls);
+			List<Control> buttons = controls.stream().filter(c -> (c instanceof Button b) && b.getText().equals(text("dialog.whatsnew.show"))).toList();
+			check("a button for each point", buttons.size() == org.dbgl.gui.dialog.WhatsNewDialog.items().size());
+			buttons.get(1).notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+			check("it opens its novelty, the window stays", shown.equals(List.of(org.dbgl.gui.dialog.WhatsNewDialog.TARGETS.get(1))) && !shell.isDisposed());
+			check("the notice of the start", texts(shell).contains("a notice"));
+		});
+
 		window("switch the DOSBox version: all buttons there, however narrow", parent, () -> new org.dbgl.gui.dialog.SwitchDosboxVersionDialog(parent, List.of(profileOf(now.get(), ofGame))).open(), shell -> {
 			for (int width: new int[] {1300, 620, 1300}) {
 				shell.setSize(width, 680);
@@ -563,8 +608,9 @@ public final class WindowTests {
 			}
 		});
 
-		System.out.println("6 the menus of the main window");
-		window("main window", parent, () -> new org.dbgl.gui.dialog.MainWindow().open(), shell -> {
+		System.out.println("7 the menus of the main window");
+		org.dbgl.gui.dialog.MainWindow[] main = {null};
+		window("main window", parent, () -> (main[0] = new org.dbgl.gui.dialog.MainWindow()).open(), shell -> {
 			Menu bar = shell.getMenuBar();
 			MenuItem integration = null;
 			if (bar != null)
@@ -600,6 +646,33 @@ public final class WindowTests {
 					check("between lines, after the series and before \"check profile\": " + entries.subList(Math.max(0, at - 2), Math.min(entries.size(), at + 3)),
 						"-".equals(entries.get(at - 1)) && "-".equals(entries.get(at + 1)) && (entries.indexOf(text("dialog.main.profile.seriesparts")) == at - 2)
 								&& (entries.indexOf(text("dialog.main.profile.checkprofile")) > at));
+				// alpha 60: "Show" of each novelty opens a window, with a profile chosen its own one and not the help
+				for (String targets: org.dbgl.gui.dialog.WhatsNewDialog.TARGETS) {
+					String[] title = {null};
+					Runnable[] look = new Runnable[1];
+					int[] tries = {0};
+					look[0] = () -> {
+						Shell opened = java.util.Arrays.stream(shell.getDisplay().getShells()).filter(s -> !s.isDisposed() && s.isVisible() && (s.getParent() == shell)).reduce((a, b) -> b).orElse(null);
+						if ((opened == null) && (tries[0]++ < 40)) {
+							shell.getDisplay().timerExec(250, look[0]);
+							return;
+						}
+						if (opened != null) {
+							title[0] = opened.getText();
+							opened.close();
+						}
+					};
+					shell.getDisplay().timerExec(800, look[0]);
+					try {
+						java.lang.reflect.Method show = org.dbgl.gui.dialog.MainWindow.class.getDeclaredMethod("showNovelty", String.class);
+						show.setAccessible(true);
+						show.invoke(main[0], targets);
+					} catch (ReflectiveOperationException e) {
+						check("novelty " + targets + ": " + e.getCause(), false);
+					}
+					boolean inHelp = text("dialog.main.menu.helptopics").replace("&", "").replace("...", "").equals(title[0]);
+					check("the novelty " + targets + " opens \"" + title[0] + "\"", (title[0] != null) && (inHelp == targets.startsWith("help:")));
+				}
 			}
 		});
 

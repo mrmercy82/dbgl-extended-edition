@@ -21,8 +21,16 @@ New
 - Less text in the windows: about 30 windows only show what is needed to go on.
   Everything else is in the new help: the button "Help" or F1 opens it beside
   the window, and both can be used at the same time. All topics are in
-  Help > Help topics, Ctrl+K finds them, too. The help is in all 19
-  languages of DBGL.
+  Help > Help topics, Ctrl+K finds them, too. The basics are there as well:
+  adding a game, editing a profile, drives, settings, DOSBox versions,
+  templates and Steam. The help is in all 19 languages of DBGL.
+- "Why does my game not start?": one window shows how the last start ended and
+  what that means, what the check of the profile finds, and the striking lines
+  of the DOSBox log. From there it goes on to the solutions, the profile or a
+  start by hand. After a failed start, its button is in the DOSBox status
+  window; the menu entry is in the context menu.
+- "New in this version": the button "Show" opens each novelty right away. The
+  window is also there under Help > New features.
 - "Check profiles", sound: DBGL now also reads the settings files of the game
   from the folder for changes (overlay) of the profile. New notes: the game uses
   General MIDI or AdLib, but the profile has it turned off; the game looks for
@@ -53,7 +61,7 @@ Fixed
 - "Check profiles", Ultima VII: the solution for DOSBox Staging 0.83 set EMS to
   "false"; the value is called "off" there.
 - Menu "Help": translated in Danish, Russian and Swedish now, and with the right
-  word in Finnish.
+  word in Finnish. "Add DOSBox version" was still English in five languages.
 - About 60 older German texts use the neutral form of the new ones.
 - "Check profiles", sound: settings files with a lot of empty lines held up the
   check.

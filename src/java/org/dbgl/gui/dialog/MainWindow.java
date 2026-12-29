@@ -435,6 +435,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 
 		// messages of DOSBox about a setting open the profile dialog at that setting
 		org.dbgl.gui.DosboxStatusWindow.setSettingLinkHandler((profileId, setting) -> display_.asyncExec(() -> doEditProfileSetting(profileId, setting)));
+		org.dbgl.gui.DosboxStatusWindow.setWhyHandler(profileId -> display_.asyncExec(() -> doStartProblem(profileId))); // alpha 60
 
 		// the play time is added when DOSBox ends; show it
 		ExecuteUtils.setPlayTimeListener(id -> {
@@ -661,6 +662,49 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		Profile profile = new EditSingleProfileDialog(shell_, profilesList_.get(index), null, false).showSetting(setting).open();
 		if (profile != null) {
 			updateProfileListAfterEdit(index, profile);
+			displayProfileInformation(false);
+		}
+	}
+
+	/** alpha 60: why the game of a profile does not start: causes, findings with solutions and the log in one window */
+	private void doStartProblem(int profileId) {
+		if (shell_.isDisposed())
+			return;
+		int index = -1;
+		for (int i = 0; i < profilesList_.size(); i++)
+			if (profilesList_.get(i).getId() == profileId)
+				index = i;
+		Profile prof = index >= 0 ? profilesList_.get(index): null;
+		try {
+			if (prof == null) // not in the list as it is filtered now
+				prof = new ProfileRepository().list(StringUtils.EMPTY, StringUtils.EMPTY, dbversionsList_).stream().filter(p -> p.getId() == profileId).findFirst().orElse(null);
+		} catch (SQLException e) {
+			Mess_.on(shell_).exception(e).warning();
+		}
+		if (prof == null)
+			return;
+		shell_.forceActive();
+		if (index >= 0)
+			profileTable_.setSelection(index);
+		Object next = new StartProblemDialog(shell_, prof).open();
+		org.dbgl.util.ProfileWarnings.forget(profileId);
+		if (shell_.isDisposed())
+			return;
+		updateProfilesList(getSelectedProfileIds()); // solutions may have been applied
+		displayProfileInformation(false);
+		if (next == null)
+			return;
+		prof = profilesList_.stream().filter(p -> p.getId() == profileId).findFirst().orElse(prof);
+		if (next == StartProblemDialog.Next.MANUAL) {
+			try {
+				prof.resetAndLoadConfiguration();
+				if (startAllowed(prof, ProfileRunMode.NORMAL, true))
+					ExecuteUtils.doRunProfile(ProfileRunMode.NORMAL, prof, true, display_);
+			} catch (IOException e) {
+				Mess_.on(shell_).exception(e).warning();
+			}
+		} else if (new EditSingleProfileDialog(shell_, prof, null, false).open() != null) {
+			updateProfilesList(getSelectedProfileIds());
 			displayProfileInformation(false);
 		}
 	}
@@ -3428,7 +3472,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		MenuItem_.on(helpMenu).key("dialog.main.menu.newfeatures").image(ImageService.IMG_WHATSNEW).listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
-				showDocument("whatsnew", "dialog.main.menu.newfeatures");
+				openWhatsNew(List.of()); // alpha 60: the points of this version with their buttons first, all of them from there
 			}
 		}).build();
 		MenuItem_.on(helpMenu).key("dialog.main.menu.changelog").image(ImageService.IMG_LOG).listen(new SelectionAdapter() {
@@ -3844,9 +3888,19 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				doFixProfileProblems();
 			}
 		}).build();
+		// alpha 60: also offered by the status window after a failed start
+		MenuItem startProblemItem = MenuItem_.on(menu).key("dialog.main.profile.startproblem").image(ImageService.IMG_ABOUT).listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				List<Profile> selected = getSelectedProfiles();
+				if (!selected.isEmpty())
+					doStartProblem(selected.get(0).getId());
+			}
+		}).build();
 		menu.addMenuListener(new MenuAdapter() {
 			@Override
 			public void menuShown(MenuEvent event) {
+				startProblemItem.setEnabled(profileTable_.getSelectionCount() == 1);
 				// only for profiles with a warning sign
 				fixProblemsItem.setEnabled(getSelectedProfiles().stream().map(org.dbgl.util.ProfileWarnings::known).anyMatch(p -> (p != null) && !p.isEmpty()));
 			}
@@ -8516,19 +8570,38 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		if ((notices == null) || shell_.isDisposed())
 			return;
 		settings_.setValue("gui", "whatsnewversion", Constants.PROGRAM_VERSION);
-		StringBuilder msg = new StringBuilder(text_.get("dialog.whatsnew.intro")).append("\n");
-		for (String item: text_.get("dialog.whatsnew.items").split("\n"))
-			if (!item.isBlank())
-				msg.append("\n\u2022 ").append(item.strip());
-		if (!notices.isEmpty()) {
-			msg.append("\n\n").append(text_.get("dialog.whatsnew.atstart"));
-			for (String n: notices)
-				msg.append("\n\n\u2022 ").append(n.strip().replace("\n", "\n   "));
-		}
+		openWhatsNew(notices);
+	}
+
+	private boolean whatsNewOpen_;
+
+	private void openWhatsNew(List<String> notices) {
+		if (whatsNewOpen_)
+			return; // it is open beside this window already
+		whatsNewOpen_ = true;
 		String title = text_.get("dialog.whatsnew.title", new Object[] {Constants.EDITION_NAME, org.dbgl.util.EditionUpdateChecker.readable(Constants.PROGRAM_VERSION)});
-		int answer = org.dbgl.gui.controls.Choice.ask(shell_, title, msg.toString(), SWT.ICON_INFORMATION, text_.get("button.ok"), text_.get("dialog.whatsnew.changelog"));
-		if (answer == 1)
-			showDocument("changelog", "dialog.main.menu.changelog");
+		new WhatsNewDialog(shell_, title, notices, this::showNovelty,
+				document -> showDocument(document, document.equals("changelog") ? "dialog.main.menu.changelog": "dialog.main.menu.newfeatures")).open();
+		whatsNewOpen_ = false;
+	}
+
+	/** alpha 60: the first of the targets that can be opened now (a menu entry may need a chosen profile), see {@link WhatsNewDialog#TARGETS} */
+	private void showNovelty(String targets) {
+		for (String target: targets.split("\\|")) {
+			String key = target.substring(target.indexOf(':') + 1);
+			if (target.startsWith("help:")) {
+				HelpDialog.showAll(shell_, key);
+				return;
+			}
+			if (key.startsWith("dialog.main.profile.") && (profileTable_.getSelectionIndex() == -1))
+				continue;
+			String name = SettingsDialog.placeText(text_.get(key)), help = SettingsDialog.placeText(text_.get("dialog.main.menu.helptopics"));
+			Runnable run = searchableCommands().stream().filter(c -> c.name().equals(name) && !c.where().contains(help) && (c.run() != null)).map(CommandSearchDialog.Command::run).findFirst().orElse(null);
+			if (run != null) {
+				run.run();
+				return;
+			}
+		}
 	}
 
 	private void tellVersionBackup() {

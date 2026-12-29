@@ -595,3 +595,254 @@ Good to know
 - DBGL writes the files exactly as Windows does. Accented letters stay right.
 - If the profile shares its Windows with other games, the changes count for
   this game only.
+
+
+[addgame]
+Adding a game
+=============
+
+Every game has a profile in DBGL: its title, its program and the settings for
+DOSBox. There are several ways to get one.
+
+Which way fits
+--------------
+- The game is in a folder or a ZIP: menu "Profiles", "Import". DBGL finds the
+  program and mounts the drives, for many games at once if needed.
+- The game comes from GOG, Steam, eXoDOS or LaunchBox: the same menu has
+  entries of their own for these.
+- The game still has to be installed: "Add Game Wizard" leads through the
+  installation and the profile step by step.
+- Everything by hand: "Add".
+
+Tips for the wizard
+-------------------
+- Check the program it found. It is usually named like the game; SETUP and
+  INSTALL are other programs.
+- Close DOSBox after an installation, then the wizard goes on.
+
+Afterwards
+----------
+- Many games ask for the sound card at their first start. Sound Blaster with
+  port 220, IRQ 7 and DMA 1 fits the defaults of DOSBox.
+- If the game does not start, "Why does my game not start?" in the context
+  menu helps.
+
+
+[profileeditor]
+Editing a profile
+=================
+
+A profile holds the details of the game and the settings DOSBox starts it with.
+Nothing is saved before OK.
+
+The most important pages
+------------------------
+- "Info": title, developer, year, notes and links. Much of it can be fetched
+  from the internet.
+- "Mounting": which folders and images DOSBox sees as drives, and the main and
+  setup programs.
+- The other pages: picture, sound, processor and input.
+
+Finding and understanding settings
+----------------------------------
+- The search field finds settings by name and explanation.
+- The tooltip gives the name in the DOSBox configuration, possible values and
+  the default of the chosen DOSBox version.
+- "Show all settings" also shows what the chosen DOSBox version does not have
+  (greyed out).
+
+When something is no longer right
+---------------------------------
+- "Differences from the defaults" lists what differs from the defaults.
+- "To defaults" sets the settings back to the defaults of the DOSBox version.
+- "Restore an earlier version" in the context menu brings back an earlier
+  state.
+
+Several profiles at once
+------------------------
+With several profiles selected, the editor changes them together. Only what is
+changed there is applied; everything else stays as it is in each profile.
+
+
+[mounts]
+Mounting drives
+===============
+
+DOSBox only sees what is mounted as a drive. Most games need just a folder as C,
+and CD games an image as D.
+
+Three kinds
+-----------
+- "Mount Directory": a folder of the computer as a hard disk, floppy disk or
+  CD-ROM.
+- "Mount Image(s)": the image of a CD (.cue, .iso), a floppy disk (.img, .ima)
+  or a hard disk (.img, .vhd).
+- "Mount Zip": a game that stays packed. What it saves goes to the folder at
+  "Write".
+
+Tips
+----
+- Mount the folder of the game or the one above it, not the whole drive C of
+  the computer.
+- If there is a .cue next to the CD image, use the .cue: only it knows the
+  music of the CD.
+- Several CDs: one image per line. In the game, Ctrl+F4 changes to the next
+  one, in DOSBox-X the host key with D (usually F12+D).
+- Some games check the name of the CD. It belongs in the field "Label".
+
+Order
+-----
+DOSBox mounts the drives from top to bottom, each letter only once. Usual are A
+for floppy disks, C for the hard disk and D for the CD.
+
+
+[settings]
+Settings of DBGL
+================
+
+This is about how DBGL itself looks and works. Settings for a single game belong
+in its profile, those for all games of a DOSBox version in its configuration
+file.
+
+Finding something
+-----------------
+- Ctrl+K in the main window searches all settings and menus and opens the
+  right place.
+- The tooltips explain each setting.
+
+The pages
+---------
+- "General": language, updates, what happens when DOSBox starts, automatic
+  backups, defaults for new profiles.
+- "Profile Table": the columns of the list.
+- "GUI options": light or dark theme, fonts, buttons, screenshots and TV mode.
+- "Web Information Archives": sources for game information and covers. Some
+  need a key of your own.
+- "Environment": environment variables for DOSBox.
+
+Good to know
+------------
+- Changes take effect with OK, a few only after restarting DBGL.
+- "Create backup" backs up the settings, too.
+
+
+[dosboxversions]
+DOSBox versions
+===============
+
+DBGL starts each game with one of the DOSBox versions entered here. Having
+several side by side is no problem.
+
+Which version for what
+----------------------
+- DOSBox Staging: a good choice for most DOS games, with modern picture and
+  sound output.
+- DOSBox-X: for Windows 3.x and 9x, PC-98 and special cases.
+- DOSBox 0.74-3: the original, in case a game runs better with it.
+- ScummVM: plays many adventure games without any DOSBox.
+
+Adding a version
+----------------
+- "Download DOSBox" downloads it and adds it.
+- "Locate DOSBox installation" finds one that is already on the computer.
+- "Detect" reads the family and version number from the program. They have to
+  be right, or the settings do not fit.
+- "Toggle default": new profiles get this version then.
+
+The configuration file
+----------------------
+Each version has a configuration file with the values for all its games. A
+profile only holds what differs from it.
+
+- After an update of DOSBox, "Have the configuration file written again" adds
+  the new settings. The previous file is kept next to it.
+- "Switch profile to another DOSBox version" switches existing profiles and
+  shows beforehand what changes.
+
+
+[templates]
+Templates
+=========
+
+A template is like a profile without a game: it holds DOSBox settings that new
+profiles take over.
+
+What for
+--------
+- It saves work when several games need the same settings, for example for
+  Windows 95/98 or for early games that need a slow processor.
+- Existing profiles stay as they are, even if the template changes.
+
+How to do it
+------------
+- On the tab "Templates" of the main window, right-click and choose "Add".
+- "Toggle default" makes it the default for new profiles.
+- "Import default templates" in the menu "Templates" brings in the templates
+  that come with DBGL.
+
+Changing existing profiles
+--------------------------
+Presets are made for that: "Apply preset" in the context menu sets several
+settings at once, in many profiles if needed.
+
+
+[steam]
+Adding games to Steam
+=====================
+
+The selected profiles appear in Steam as non-Steam games, also in Big Picture
+and on the Steam Deck.
+
+How to do it
+------------
+- Select one or more profiles and choose "Add to Steam" in the context menu.
+- If Steam is running, it has to be closed first, or it overwrites the change.
+  DBGL offers to do that.
+- The games are there after the next start of Steam.
+
+Starting through DBGL
+---------------------
+This is recommended: only then does DBGL count the play time and back up
+savegames, and games in ZIP files or in a Windows need it anyway. The main
+window of DBGL does not open for it.
+
+Pictures
+--------
+- The cover of the profile can become the picture in the library.
+- Banner, background and logo come from SteamGridDB. Its key belongs in the
+  settings, page "Web Information Archives".
+
+Good to know
+------------
+Adding a game again updates its entry. A game is removed in Steam itself.
+
+
+[startproblem]
+Why does my game not start?
+===========================
+
+This window sums up what DBGL knows about a failed start. It opens with the
+button in the DOSBox status window or from the context menu of the profile.
+
+What it shows
+-------------
+- The last start: how long DOSBox ran and what its end means.
+- What "Check profiles" finds in this profile, with solutions.
+- Striking lines of the DOSBox log. Not every warning is a problem.
+
+When nothing is found
+---------------------
+- "Start manually" opens DOSBox in the folder of the game without starting it.
+  When the program is typed there, an error message stays on the screen.
+- Start the setup of the game: a wrong sound card setting makes some games
+  hang.
+- "Run with" in the context menu tries another DOSBox version without changing
+  the profile.
+
+Common messages
+---------------
+- "Illegal command" or "Bad command": the program or its drive is not right.
+- The game asks for its CD: the image is missing under "Mounting" or has the
+  wrong name.
+- Not enough memory: turn on XMS and EMS in the profile. Some games need the
+  opposite, one of them turned off.

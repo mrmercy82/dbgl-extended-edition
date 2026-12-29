@@ -615,3 +615,264 @@ Goed om te weten
   accenten blijven goed.
 - Deelt het profiel zijn Windows met andere spellen, dan gelden de wijzigingen
   alleen voor dit spel.
+
+
+[addgame]
+Een spel toevoegen
+==================
+
+Elk spel heeft in DBGL een profiel: de titel, het programma en de instellingen
+voor DOSBox. Er zijn meerdere wegen naar een profiel.
+
+Welke weg past
+--------------
+- Het spel staat in een map of een ZIP: menu "Profielen", "Importeren". DBGL
+  zoekt het programma en koppelt de stations, ook voor veel spellen tegelijk.
+- Het spel komt van GOG, Steam, eXoDOS of LaunchBox: hetzelfde menu heeft daar
+  eigen items voor.
+- Het spel moet nog geïnstalleerd worden: "Spel stapsgewijs toevoegen" leidt
+  stap voor stap door de installatie en het profiel.
+- Alles met de hand: "Nieuw".
+
+Tips voor de wizard
+-------------------
+- Het gevonden programma controleren. Meestal heet het zoals het spel; SETUP
+  en INSTALL zijn andere programma’s.
+- Na een installatie DOSBox sluiten, dan gaat de wizard verder.
+
+Daarna
+------
+- Veel spellen vragen bij de eerste start naar de geluidskaart. Sound Blaster
+  met poort 220, IRQ 7 en DMA 1 past bij de standaard van DOSBox.
+- Start het spel niet, dan helpt "Waarom start mijn spel niet?" in het
+  contextmenu.
+
+
+[profileeditor]
+Een profiel bewerken
+====================
+
+Een profiel bevat de gegevens van het spel en de instellingen waarmee DOSBox het
+start. Pas met OK wordt er opgeslagen.
+
+De belangrijkste pagina’s
+-------------------------
+- "Info": titel, ontwikkelaar, jaar, notities en links. Veel daarvan kan van
+  internet komen.
+- "Opzetten": welke mappen en images DOSBox als station ziet, plus het
+  hoofdprogramma en het setupprogramma.
+- De overige pagina’s: beeld, geluid, processor en invoer.
+
+Instellingen vinden en begrijpen
+--------------------------------
+- Het zoekveld vindt instellingen op naam en uitleg.
+- De tooltip noemt de naam in de DOSBox-configuratie, mogelijke waarden en de
+  standaard van de gekozen DOSBox-versie.
+- "Alle instellingen tonen" toont ook wat de gekozen DOSBox-versie niet kent
+  (grijs).
+
+Als er iets niet meer klopt
+---------------------------
+- "Afwijkingen van de standaard" somt op wat van de standaard afwijkt.
+- "Naar standaard" zet de instellingen terug op de standaard van de
+  DOSBox-versie.
+- "Eerdere versie herstellen" in het contextmenu haalt een eerdere stand
+  terug.
+
+Meerdere profielen tegelijk
+---------------------------
+Zijn er meerdere profielen geselecteerd, dan wijzigt de editor ze samen. Alleen
+wat daar gewijzigd wordt, wordt overgenomen; al het andere blijft in elk profiel
+zoals het is.
+
+
+[mounts]
+Stations koppelen
+=================
+
+DOSBox ziet alleen wat als station gekoppeld is. Voor de meeste spellen volstaat
+een map als C, bij cd-spellen ook een image als D.
+
+Drie soorten
+------------
+- "Mount directory": een map van de computer als harde schijf, diskette of
+  cd-rom.
+- "Mount Image-bestand(en)": de image van een cd (.cue, .iso), een diskette
+  (.img, .ima) of een harde schijf (.img, .vhd).
+- "Zip koppelen": een spel dat ingepakt blijft. Wat het opslaat, komt in de
+  map bij "Schrijflocatie".
+
+Tips
+----
+- De map van het spel of die erboven koppelen, niet het hele station C van de
+  computer.
+- Staat er een .cue naast de cd-image, dan de .cue nemen: alleen die kent de
+  muziek van de cd.
+- Meerdere cd’s: één image per regel. In het spel gaat Ctrl+F4 naar de
+  volgende, in DOSBox-X de hosttoets met D (meestal F12+D).
+- Sommige spellen controleren de naam van de cd. Die hoort in het veld
+  "Label".
+
+Volgorde
+--------
+DOSBox koppelt de stations van boven naar beneden, elke letter maar één keer.
+Gebruikelijk zijn A voor diskettes, C voor de harde schijf en D voor de cd.
+
+
+[settings]
+Instellingen van DBGL
+=====================
+
+Hier staat hoe DBGL zelf eruitziet en werkt. Instellingen voor één spel horen in
+het profiel ervan, die voor alle spellen van een DOSBox-versie in het
+configuratiebestand daarvan.
+
+Iets vinden
+-----------
+- Ctrl+K in het hoofdvenster zoekt in alle instellingen en menu’s en opent de
+  juiste plek.
+- De tooltips leggen elke instelling uit.
+
+De pagina’s
+-----------
+- "Algemeen": taal, updates, gedrag bij het starten van DOSBox, automatische
+  back-ups, standaardwaarden voor nieuwe profielen.
+- "Profielen Tabel": de kolommen van de lijst.
+- "Interface": licht of donker thema, lettertypen, knoppen, schermafbeeldingen
+  en tv-modus.
+- "Web Informatie Archieven": bronnen voor spelgegevens en covers. Sommige
+  hebben een eigen sleutel nodig.
+- "Omgeving": omgevingsvariabelen voor DOSBox.
+
+Goed om te weten
+----------------
+- Wijzigingen gelden met OK, enkele pas na een herstart van DBGL.
+- "Back-up maken" bewaart ook de instellingen.
+
+
+[dosboxversions]
+DOSBox-versies
+==============
+
+DBGL start elk spel met een van de ingevoerde DOSBox-versies. Meerdere naast
+elkaar is geen probleem.
+
+Welke versie waarvoor
+---------------------
+- DOSBox Staging: een goede keuze voor de meeste DOS-spellen, met modern beeld
+  en geluid.
+- DOSBox-X: voor Windows 3.x en 9x, PC-98 en bijzondere gevallen.
+- DOSBox 0.74-3: het origineel, als een spel daarmee beter loopt.
+- ScummVM: speelt veel adventures zonder DOSBox.
+
+Een versie invoeren
+-------------------
+- "DOSBox downloaden" downloadt haar en voert haar in.
+- "Zoek DOSBox installatie" vindt er een die al op de computer staat.
+- "Detecteren" leest familie en versienummer uit het programma. Die moeten
+  kloppen, anders passen de instellingen niet.
+- "Standaard of niet": nieuwe profielen krijgen dan deze versie.
+
+Het configuratiebestand
+-----------------------
+Elke versie heeft een configuratiebestand met de waarden voor al haar spellen.
+In het profiel staat alleen wat daarvan afwijkt.
+
+- Na een update van DOSBox vult "Configuratiebestand opnieuw laten schrijven"
+  de nieuwe instellingen aan. Het vorige bestand blijft ernaast bewaard.
+- "Profiel omzetten naar een andere DOSBox-versie" zet bestaande profielen om
+  en toont vooraf wat er verandert.
+
+
+[templates]
+Sjablonen
+=========
+
+Een sjabloon is als een profiel zonder spel: het bevat DOSBox-instellingen die
+nieuwe profielen overnemen.
+
+Waarvoor
+--------
+- Het bespaart werk als meerdere spellen dezelfde instellingen nodig hebben,
+  bijvoorbeeld voor Windows 95/98 of voor vroege spellen die een trage
+  processor willen.
+- Bestaande profielen blijven zoals ze zijn, ook als het sjabloon verandert.
+
+Zo gaat het
+-----------
+- Op het tabblad "Sjablonen" van het hoofdvenster met de rechtermuisknop
+  "Nieuw" kiezen.
+- "Standaard of niet" maakt het de basis voor nieuwe profielen.
+- "Importeren standaard sjablonen" in het menu "Sjablonen" haalt de
+  meegeleverde sjablonen.
+
+Bestaande profielen wijzigen
+----------------------------
+Daarvoor zijn er voorinstellingen: "Voorinstelling toepassen" in het contextmenu
+zet meerdere instellingen in één keer, ook in veel profielen.
+
+
+[steam]
+Spellen aan Steam toevoegen
+===========================
+
+De gekozen profielen verschijnen in Steam als niet-Steam-spellen, ook in Big
+Picture en op de Steam Deck.
+
+Zo gaat het
+-----------
+- Een of meer profielen selecteren en in het contextmenu "Aan Steam toevoegen"
+  kiezen.
+- Als Steam draait, moet het eerst afgesloten worden, anders overschrijft het
+  de wijziging. DBGL biedt dat aan.
+- Na de volgende start van Steam zijn de spellen er.
+
+Via DBGL starten
+----------------
+Dat is aanbevolen: alleen zo telt DBGL de speeltijd en maakt het back-ups van
+opgeslagen spellen, en spellen in ZIP-bestanden of in een Windows hebben het
+sowieso nodig. Het hoofdvenster van DBGL opent daarbij niet.
+
+Afbeeldingen
+------------
+- De cover van het profiel kan de afbeelding in de bibliotheek worden.
+- Banner, achtergrond en logo komen van SteamGridDB. De sleutel daarvoor hoort
+  in de instellingen, pagina "Web Informatie Archieven".
+
+Goed om te weten
+----------------
+Opnieuw toevoegen werkt het item bij. Een spel wordt in Steam zelf verwijderd.
+
+
+[startproblem]
+Waarom start mijn spel niet?
+============================
+
+Dit venster vat samen wat DBGL over een mislukte start weet. Het opent met de
+knop in het DOSBox-statusvenster of via het contextmenu van het profiel.
+
+Wat het toont
+-------------
+- De laatste start: hoe lang DOSBox liep en wat het einde betekent.
+- Wat "Profielen controleren" in dit profiel vindt, met oplossingen.
+- Opvallende regels uit het DOSBox-log. Niet elke waarschuwing is een
+  probleem.
+
+Als er niets gevonden wordt
+---------------------------
+- "Handmatig starten" opent DOSBox in de map van het spel zonder het te
+  starten. Wordt het programma daar ingetypt, dan blijft een foutmelding
+  staan.
+- De setup van het spel starten: een verkeerd ingestelde geluidskaart laat
+  sommige spellen hangen.
+- "Starten met" in het contextmenu probeert een andere DOSBox-versie zonder
+  het profiel te wijzigen.
+
+Veelvoorkomende meldingen
+-------------------------
+- "Illegal command" of "Bad command": het programma of het station ervan klopt
+  niet.
+- Het spel vraagt om de cd: de image ontbreekt onder "Opzetten" of heeft de
+  verkeerde naam.
+- Te weinig geheugen: XMS en EMS in het profiel inschakelen. Sommige spellen
+  willen juist een van beide uitgeschakeld.

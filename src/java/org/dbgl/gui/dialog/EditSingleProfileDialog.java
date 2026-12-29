@@ -155,6 +155,11 @@ public class EditSingleProfileDialog extends EditProfileDialog<Profile> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "profileeditor";
+	}
+
+	@Override
 	protected String getDialogTitle() {
 		String title;
 		if (editing_)

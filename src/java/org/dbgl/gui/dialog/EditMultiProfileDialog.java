@@ -61,6 +61,11 @@ public class EditMultiProfileDialog extends EditProfileDialog<List<Profile>> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "profileeditor";
+	}
+
+	@Override
 	protected String getDialogTitle() {
 		return text_.get("dialog.multiprofile.title.edit", new Object[] {profiles_.size()});
 	}

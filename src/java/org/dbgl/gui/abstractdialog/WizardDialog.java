@@ -77,13 +77,23 @@ public abstract class WizardDialog<T> extends SizeControlledDialog<T> {
 		shell_.setDefaultButton(nextButton_);
 
 		GridLayout gridLayoutOtherButtons = new GridLayout(2, true);
-		gridLayoutOtherButtons.marginWidth = 80;
+		gridLayoutOtherButtons.marginWidth = helpTopic() == null ? 80: 20; // alpha 60: room for two buttons
 		gridLayoutOtherButtons.marginHeight = 0;
 		Composite otherButtons = Composite_.on(buttons).layoutData(new GridData(SWT.BEGINNING, SWT.FILL, false, false)).layout(gridLayoutOtherButtons).build();
 
 		cancelButton_ = Button_.on(otherButtons).text().key("button.cancel").listen(closeShellAdapter).ctrl();
 
 		setLayoutDataButtons(backButton_, nextButton_, cancelButton_);
+		if (helpTopic() != null) {
+			Button help = Button_.on(otherButtons).text().txt(org.dbgl.gui.dialog.HelpDialog.label()).ctrl();
+			org.dbgl.gui.dialog.HelpDialog.attach(help, helpTopic());
+			setLayoutDataButtons(cancelButton_, help);
+		}
+	}
+
+	/** alpha 60: the topic of the help this window is about; null: none, no help button */
+	protected String helpTopic() {
+		return null;
 	}
 
 	protected void addStep(Group group) {

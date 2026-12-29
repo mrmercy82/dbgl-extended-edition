@@ -255,6 +255,11 @@ public class SettingsDialog extends SizeControlledTabbedDialog<Boolean> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "settings";
+	}
+
+	@Override
 	protected String getDialogTitle() {
 		return text_.get("dialog.settings.title");
 	}

@@ -576,3 +576,252 @@ Dobré vedieť
 - Predchádzajúca verzia zostane vedľa s príponou .dbgl-bak.
 - DBGL zapisuje súbory presne tak ako Windows. Diakritika zostane správna.
 - Ak profil zdieľa Windows s inými hrami, zmeny platia len pre túto hru.
+
+
+[addgame]
+Pridanie hry
+============
+
+Každá hra má v DBGL profil: názov, program a nastavenia pre DOSBox. K profilu
+vedie viac ciest.
+
+Ktorá cesta sa hodí
+-------------------
+- Hra je v priečinku alebo v ZIP: ponuka "Profily", "Importovať". DBGL nájde
+  program a pripojí jednotky, aj pre mnoho hier naraz.
+- Hra pochádza z GOG, Steam, eXoDOS alebo LaunchBox: tá istá ponuka má pre ne
+  vlastné položky.
+- Hru treba ešte nainštalovať: "Sprievodca pridaním hry" vedie krok za krokom
+  inštaláciou a profilom.
+- Všetko ručne: "Pridať".
+
+Tipy pre sprievodcu
+-------------------
+- Skontrolovať nájdený program. Väčšinou sa volá ako hra; SETUP a INSTALL sú
+  iné programy.
+- Po inštalácii zavrieť DOSBox, potom sprievodca pokračuje.
+
+Potom
+-----
+- Mnohé hry sa pri prvom spustení pýtajú na zvukovú kartu. Sound Blaster s
+  portom 220, IRQ 7 a DMA 1 zodpovedá predvoleným hodnotám DOSBoxu.
+- Ak sa hra nespustí, pomôže "Prečo sa moja hra nespustí?" v kontextovej
+  ponuke.
+
+
+[profileeditor]
+Úprava profilu
+==============
+
+Profil obsahuje údaje o hre a nastavenia, s ktorými ju DOSBox spúšťa. Ukladá sa
+až po OK.
+
+Najdôležitejšie strany
+----------------------
+- "Info": názov, vývojár, rok, poznámky a odkazy. Veľa z toho sa dá získať z
+  internetu.
+- "Mechaniky": ktoré priečinky a obrazy vidí DOSBox ako jednotky, k tomu
+  hlavný program a program nastavenia.
+- Ostatné strany: obraz, zvuk, procesor a ovládanie.
+
+Hľadanie a pochopenie nastavení
+-------------------------------
+- Vyhľadávacie pole nájde nastavenia podľa názvu a vysvetlenia.
+- Bublinová nápoveda uvádza názov v konfigurácii DOSBoxu, možné hodnoty a
+  predvolenú hodnotu zvolenej verzie DOSBoxu.
+- "Zobraziť všetky nastavenia" ukáže aj to, čo zvolená verzia DOSBoxu nemá
+  (sivé).
+
+Keď už niečo nesedí
+-------------------
+- "Odchýlky od predvolených" vymenuje, čo sa líši od predvolených hodnôt.
+- "Na predvolené" vráti nastavenia na predvolené hodnoty verzie DOSBoxu.
+- "Obnoviť staršiu verziu" v kontextovej ponuke vráti skorší stav.
+
+Viac profilov naraz
+-------------------
+Ak je označených viac profilov, editor ich mení spolu. Prevezme sa iba to, čo sa
+tam zmení; všetko ostatné zostane v každom profile, ako je.
+
+
+[mounts]
+Pripojenie jednotiek
+====================
+
+DOSBox vidí iba to, čo je pripojené ako jednotka. Väčšine hier stačí priečinok
+ako C, hrám na CD k tomu obraz ako D.
+
+Tri druhy
+---------
+- "Pripojiť priečinok": priečinok počítača ako pevný disk, disketa alebo
+  CD-ROM.
+- "Pripojiť obraz disku(ov)": obraz CD (.cue, .iso), diskety (.img, .ima)
+  alebo pevného disku (.img, .vhd).
+- "Pripojiť ZIP": hra, ktorá zostane zabalená. Čo ukladá, ide do priečinka v
+  poli "Priečinok pre rozbalenie".
+
+Tipy
+----
+- Pripojiť priečinok hry alebo ten nad ním, nie celú jednotku C počítača.
+- Ak vedľa obrazu CD leží .cue, použiť .cue: iba ten pozná hudbu z CD.
+- Viac CD: jeden obraz na riadok. V hre prepne Ctrl+F4 na ďalšie, v DOSBox-X
+  hostiteľský kláves s D (väčšinou F12+D).
+- Niektoré hry kontrolujú názov CD. Patrí do poľa "Meno mechaniky".
+
+Poradie
+-------
+DOSBox pripája jednotky zhora nadol, každé písmeno iba raz. Zvyčajne je A pre
+diskety, C pre pevný disk a D pre CD.
+
+
+[settings]
+Nastavenia DBGL
+===============
+
+Tu sa určuje, ako vyzerá a pracuje samotný DBGL. Nastavenia jednej hry patria do
+jej profilu, nastavenia všetkých hier jednej verzie DOSBoxu do jej
+konfiguračného súboru.
+
+Nájsť niečo
+-----------
+- Ctrl+K v hlavnom okne hľadá vo všetkých nastaveniach a ponukách a otvorí
+  správne miesto.
+- Bublinové nápovedy vysvetľujú každé nastavenie.
+
+Strany
+------
+- "Všeobecné": jazyk, aktualizácie, správanie pri spustení DOSBoxu,
+  automatické zálohy, hodnoty pre nové profily.
+- "Tabuľka profilu": stĺpce zoznamu.
+- "Vzhľad": svetlý alebo tmavý vzhľad, písma, tlačidlá, snímky obrazovky a
+  režim TV.
+- "Informačné archívy": zdroje údajov o hrách a obalov. Niektoré potrebujú
+  vlastný kľúč.
+- "Prostredie DOSBox-u": premenné prostredia pre DOSBox.
+
+Dobré vedieť
+------------
+- Zmeny platia po OK, niekoľko až po reštarte DBGL.
+- "Vytvoriť zálohu" zálohuje aj nastavenia.
+
+
+[dosboxversions]
+Verzie DOSBoxu
+==============
+
+DBGL spúšťa každú hru jednou z pridaných verzií DOSBoxu. Viac verzií vedľa seba
+nie je problém.
+
+Ktorá verzia na čo
+------------------
+- DOSBox Staging: dobrá voľba pre väčšinu hier pre DOS, s moderným obrazom a
+  zvukom.
+- DOSBox-X: pre Windows 3.x a 9x, PC-98 a zvláštne prípady.
+- DOSBox 0.74-3: originál, ak s ním hra beží lepšie.
+- ScummVM: hrá mnohé adventúry úplne bez DOSBoxu.
+
+Pridanie verzie
+---------------
+- "Stiahnuť DOSBox" ju stiahne a pridá.
+- "Pridať DOSBox verziu" nájde takú, ktorá už v počítači je.
+- "Zistiť" prečíta z programu rodinu a číslo verzie. Musia byť správne, inak
+  nastavenia nesedia.
+- "Prepnúť predvolené": nové profily potom dostanú túto verziu.
+
+Konfiguračný súbor
+------------------
+Každá verzia má konfiguračný súbor s hodnotami pre všetky svoje hry. V profile
+je iba to, čo sa od neho líši.
+
+- Po aktualizácii DOSBoxu doplní "Nechať znova zapísať konfiguračný súbor"
+  nové nastavenia. Doterajší súbor zostane vedľa.
+- "Prepnúť profil na inú verziu DOSBox" prestaví existujúce profily a najprv
+  ukáže, čo sa zmení.
+
+
+[templates]
+Šablóny
+=======
+
+Šablóna je ako profil bez hry: obsahuje nastavenia DOSBoxu, ktoré preberajú nové
+profily.
+
+Načo je
+-------
+- Ušetrí prácu, keď viac hier potrebuje rovnaké nastavenia, napríklad pre
+  Windows 95/98 alebo pre rané hry, ktoré chcú pomalý procesor.
+- Existujúce profily zostanú, ako sú, aj keď sa šablóna zmení.
+
+Ako na to
+---------
+- Na karte "Šablóny" hlavného okna zvoliť pravým tlačidlom myši "Pridať".
+- "Prepnúť predvolené" z nej urobí základ nových profilov.
+- "Importovať základné šablóny" v ponuke "Šablóny" načíta šablóny dodávané s
+  DBGL.
+
+Zmena existujúcich profilov
+---------------------------
+Na to sú predvoľby: "Použiť predvoľbu" v kontextovej ponuke zmení viac nastavení
+naraz, aj v mnohých profiloch.
+
+
+[steam]
+Pridanie hier do Steam
+======================
+
+Zvolené profily sa v Steam objavia ako hry mimo Steam, aj v Big Picture a na
+Steam Decku.
+
+Ako na to
+---------
+- Označiť jeden alebo viac profilov a v kontextovej ponuke zvoliť "Pridať do
+  služby Steam".
+- Ak Steam beží, treba ho najprv ukončiť, inak zmenu prepíše. DBGL to ponúkne.
+- Hry sú tam po ďalšom spustení Steam.
+
+Spúšťanie cez DBGL
+------------------
+Odporúča sa: iba tak DBGL počíta herný čas a zálohuje uložené hry, a hry v ZIP
+alebo vo Windows to potrebujú tak či tak. Hlavné okno DBGL sa pritom neotvorí.
+
+Obrázky
+-------
+- Obal z profilu môže byť obrázkom v knižnici.
+- Banner, pozadie a logo pochádzajú zo SteamGridDB. Jeho kľúč patrí do
+  nastavení, strana "Informačné archívy".
+
+Dobré vedieť
+------------
+Opätovné pridanie hry aktualizuje jej položku. Hra sa odstraňuje v samotnom
+Steam.
+
+
+[startproblem]
+Prečo sa moja hra nespustí?
+===========================
+
+Toto okno zhŕňa, čo DBGL vie o neúspešnom spustení. Otvorí ho tlačidlo v
+stavovom okne DOSBoxu alebo kontextová ponuka profilu.
+
+Čo ukazuje
+----------
+- Posledné spustenie: ako dlho DOSBox bežal a čo znamená jeho koniec.
+- Čo v tomto profile nájde "Skontrolovať profily", aj s riešeniami.
+- Nápadné riadky z logu DOSBoxu. Nie každé varovanie je problém.
+
+Keď sa nič nenájde
+------------------
+- "Spustiť ručne" otvorí DOSBox v priečinku hry bez jej spustenia. Keď sa tam
+  napíše program, chybové hlásenie zostane viditeľné.
+- Spustiť nastavenie hry: zle nastavená zvuková karta niektoré hry zasekne.
+- "Spustiť hru pomocou" v kontextovej ponuke vyskúša inú verziu DOSBoxu bez
+  zmeny profilu.
+
+Časté hlásenia
+--------------
+- "Illegal command" alebo "Bad command": program alebo jeho jednotka nie sú
+  správne.
+- Hra žiada svoje CD: v časti "Mechaniky" chýba obraz alebo má nesprávny
+  názov.
+- Málo pamäte: v profile zapnúť XMS a EMS. Niektoré hry potrebujú naopak jednu
+  z nich vypnutú.

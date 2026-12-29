@@ -598,3 +598,260 @@ Bom saber
   certos.
 - Se o perfil compartilha o Windows com outros jogos, as alterações valem só
   para este jogo.
+
+
+[addgame]
+Adicionar um jogo
+=================
+
+Cada jogo tem no DBGL um perfil: o título, o programa e as configurações para o
+DOSBox. Há vários caminhos para criá-lo.
+
+Qual caminho serve
+------------------
+- O jogo está em uma pasta ou em um ZIP: menu "Perfis", "Importar". O DBGL
+  procura o programa e monta as unidades, também para muitos jogos de uma vez.
+- O jogo vem do GOG, Steam, eXoDOS ou LaunchBox: o mesmo menu tem itens
+  próprios para eles.
+- O jogo ainda precisa ser instalado: "Adicionar Assistente de Jogo" conduz
+  passo a passo pela instalação e pelo perfil.
+- Tudo à mão: "Adicionar".
+
+Dicas para o assistente
+-----------------------
+- Verificar o programa encontrado. Em geral ele tem o nome do jogo; SETUP e
+  INSTALL são outros programas.
+- Depois de uma instalação, fechar o DOSBox; então o assistente continua.
+
+Depois
+------
+- Muitos jogos perguntam pela placa de som no primeiro início. Sound Blaster
+  com porta 220, IRQ 7 e DMA 1 combina com os padrões do DOSBox.
+- Se o jogo não inicia, "Por que meu jogo não inicia?" no menu de contexto
+  ajuda.
+
+
+[profileeditor]
+Editar um perfil
+================
+
+Um perfil contém os dados do jogo e as configurações com que o DOSBox o inicia.
+Nada é salvo antes do OK.
+
+As páginas mais importantes
+---------------------------
+- "Informação": título, desenvolvedor, ano, notas e links. Muito disso pode
+  vir da internet.
+- "Montagem": quais pastas e imagens o DOSBox vê como unidades, além do
+  programa principal e do de configuração.
+- As outras páginas: imagem, som, processador e entrada.
+
+Encontrar e entender as configurações
+-------------------------------------
+- O campo de busca encontra as configurações pelo nome e pela explicação.
+- A dica mostra o nome na configuração do DOSBox, os valores possíveis e o
+  padrão da versão escolhida.
+- "Mostrar todas as configurações" mostra também o que a versão do DOSBox
+  escolhida não tem (em cinza).
+
+Quando algo não está mais certo
+-------------------------------
+- "Diferenças em relação ao padrão" lista o que difere do padrão.
+- "Para o padrão" devolve as configurações ao padrão da versão do DOSBox.
+- "Restaurar uma versão anterior" no menu de contexto traz de volta um estado
+  anterior.
+
+Vários perfis de uma vez
+------------------------
+Com vários perfis selecionados, o editor os altera juntos. Só é aplicado o que
+for mudado ali; o resto fica em cada perfil como está.
+
+
+[mounts]
+Montar unidades
+===============
+
+O DOSBox só vê o que está montado como unidade. Para a maioria dos jogos basta
+uma pasta como C, e para os de CD também uma imagem como D.
+
+Três tipos
+----------
+- "Diretório de Montagem": uma pasta do computador como disco rígido, disquete
+  ou CD-ROM.
+- "Montar Imagem(ns)": a imagem de um CD (.cue, .iso), de um disquete (.img,
+  .ima) ou de um disco rígido (.img, .vhd).
+- "Montar Zip": um jogo que continua compactado. O que ele salva vai para a
+  pasta em "Escrever".
+
+Dicas
+-----
+- Montar a pasta do jogo ou a de cima, não toda a unidade C do computador.
+- Se houver um .cue ao lado da imagem do CD, usar o .cue: só ele conhece a
+  música do CD.
+- Vários CDs: uma imagem por linha. No jogo, Ctrl+F4 passa ao próximo; no
+  DOSBox-X, a tecla host com D (em geral F12+D).
+- Alguns jogos verificam o nome do CD. Ele vai no campo "Rótulo".
+
+Ordem
+-----
+O DOSBox monta as unidades de cima para baixo, cada letra só uma vez. O usual é
+A para disquetes, C para o disco rígido e D para o CD.
+
+
+[settings]
+Configurações do DBGL
+=====================
+
+Aqui se define a aparência e o funcionamento do próprio DBGL. As configurações
+de um só jogo ficam no perfil dele; as de todos os jogos de uma versão do
+DOSBox, no arquivo de configuração dela.
+
+Encontrar algo
+--------------
+- Ctrl+K na janela principal procura em todas as configurações e menus e abre
+  o lugar certo.
+- As dicas explicam cada configuração.
+
+As páginas
+----------
+- "Geral": idioma, atualizações, comportamento ao iniciar o DOSBox, backups
+  automáticos, padrões para perfis novos.
+- "Tabela de Perfil": as colunas da lista.
+- "Opções GUI": tema claro ou escuro, fontes, botões, capturas de tela e modo
+  TV.
+- "Arquivos de Informação na Web": fontes de dados e capas. Algumas precisam
+  de uma chave própria.
+- "Ambiente": variáveis de ambiente para o DOSBox.
+
+Bom saber
+---------
+- As mudanças valem com OK, algumas só depois de reiniciar o DBGL.
+- "Criar backup" salva também as configurações.
+
+
+[dosboxversions]
+Versões do DOSBox
+=================
+
+O DBGL inicia cada jogo com uma das versões do DOSBox registradas. Ter várias
+lado a lado não é problema.
+
+Qual versão para quê
+--------------------
+- DOSBox Staging: boa escolha para a maioria dos jogos de DOS, com imagem e
+  som modernos.
+- DOSBox-X: para Windows 3.x e 9x, PC-98 e casos especiais.
+- DOSBox 0.74-3: o original, se um jogo funciona melhor com ele.
+- ScummVM: roda muitos jogos de aventura sem DOSBox.
+
+Registrar uma versão
+--------------------
+- "Baixar DOSBox" a baixa e a registra.
+- "Localizar a instalação do DOSBox" encontra uma que já está no computador.
+- "Detectar" lê a família e o número da versão no programa. Eles precisam
+  estar certos, senão as configurações não combinam.
+- "Alternar padrão": os perfis novos recebem então esta versão.
+
+O arquivo de configuração
+-------------------------
+Cada versão tem um arquivo de configuração com os valores para todos os seus
+jogos. No perfil fica só o que difere.
+
+- Depois de uma atualização do DOSBox, "Mandar reescrever o arquivo de
+  configuração" acrescenta as configurações novas. O arquivo anterior fica
+  guardado ao lado.
+- "Mudar perfil para outra versão do DOSBox" muda perfis existentes e mostra
+  antes o que será alterado.
+
+
+[templates]
+Modelos
+=======
+
+Um modelo é como um perfil sem jogo: contém configurações do DOSBox que os
+perfis novos assumem.
+
+Para que serve
+--------------
+- Poupa trabalho quando vários jogos precisam das mesmas configurações, por
+  exemplo para Windows 95/98 ou para jogos antigos que pedem um processador
+  lento.
+- Os perfis existentes ficam como estão, mesmo que o modelo mude.
+
+Como fazer
+----------
+- Na aba "Modelos" da janela principal, escolher "Adicionar" com o botão
+  direito.
+- "Alternar padrão" faz dele a base dos perfis novos.
+- "Importar modelos padrão" no menu "Modelos" traz os modelos que acompanham o
+  DBGL.
+
+Mudar perfis existentes
+-----------------------
+Para isso existem as predefinições: "Aplicar predefinição" no menu de contexto
+muda várias configurações de uma vez, também em muitos perfis.
+
+
+[steam]
+Adicionar jogos ao Steam
+========================
+
+Os perfis escolhidos aparecem no Steam como jogos não Steam, também no Big
+Picture e no Steam Deck.
+
+Como fazer
+----------
+- Selecionar um ou mais perfis e escolher "Adicionar ao Steam" no menu de
+  contexto.
+- Se o Steam estiver aberto, é preciso fechá-lo antes, senão ele sobrescreve a
+  mudança. O DBGL oferece fazer isso.
+- Os jogos estarão lá depois do próximo início do Steam.
+
+Iniciar pelo DBGL
+-----------------
+É o recomendado: só assim o DBGL conta o tempo de jogo e faz backup dos jogos
+salvos, e jogos em ZIP ou dentro de um Windows precisam disso de qualquer modo.
+A janela principal do DBGL não se abre.
+
+Imagens
+-------
+- A capa do perfil pode ser a imagem na biblioteca.
+- Banner, fundo e logotipo vêm do SteamGridDB. A chave dele vai nas
+  configurações, página "Arquivos de Informação na Web".
+
+Bom saber
+---------
+Adicionar um jogo de novo atualiza o item dele. Um jogo é removido no próprio
+Steam.
+
+
+[startproblem]
+Por que meu jogo não inicia?
+============================
+
+Esta janela resume o que o DBGL sabe de um início que falhou. Ela se abre com o
+botão na janela de status do DOSBox ou pelo menu de contexto do perfil.
+
+O que ela mostra
+----------------
+- O último início: quanto tempo o DOSBox funcionou e o que significa o seu
+  fim.
+- O que "Verificar perfis" encontra neste perfil, com soluções.
+- Linhas que chamam atenção no log do DOSBox. Nem todo aviso é um problema.
+
+Quando nada é encontrado
+------------------------
+- "Iniciar manualmente" abre o DOSBox na pasta do jogo sem iniciá-lo. Se o
+  programa for digitado ali, uma mensagem de erro continua visível.
+- Iniciar a configuração do jogo: uma placa de som mal configurada trava
+  alguns jogos.
+- "Executar com" no menu de contexto testa outra versão do DOSBox sem mudar o
+  perfil.
+
+Mensagens comuns
+----------------
+- "Illegal command" ou "Bad command": o programa ou a unidade dele não está
+  certo.
+- O jogo pede o CD: a imagem falta em "Montagem" ou tem o nome errado.
+- Memória insuficiente: ativar XMS e EMS no perfil. Alguns jogos precisam do
+  contrário, uma delas desativada.

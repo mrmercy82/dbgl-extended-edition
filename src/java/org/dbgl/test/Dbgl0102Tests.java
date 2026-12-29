@@ -1568,11 +1568,65 @@ public class Dbgl0102Tests {
 		assertTrue(org.dbgl.gui.dialog.HelpDialog.topics("pt", "BR").stream().anyMatch(t -> t.title().equals("Verificar perfis")));
 		assertFalse(org.dbgl.gui.dialog.HelpDialog.topics("zh", "TW").stream().map(t -> t.id() + t.title()).toList().equals(org.dbgl.gui.dialog.HelpDialog.topics("zh", "").stream().map(t -> t.id() + t.title()).toList()));
 		assertEquals(java.util.Set.copyOf(org.dbgl.gui.dialog.HelpDialog.topics("en", "")), java.util.Set.copyOf(org.dbgl.gui.dialog.HelpDialog.topics("cs", null)));
-		assertEquals(28, org.dbgl.gui.dialog.HelpDialog.topics("fr", "").stream().filter(t -> !t.text().isEmpty()).count());
+		assertEquals(36, org.dbgl.gui.dialog.HelpDialog.topics("fr", "").stream().filter(t -> !t.text().isEmpty()).count());
 		// what the windows ask for
 		assertTrue(ids.toString(), ids.containsAll(List.of("backups", "checkprofiles", "complete", "conftakeover", "controller", "covers", "databasecleanup", "dbconf", "duplicates",
 			"exodos", "extras", "knowngames", "launchbox", "launchboxexport", "portable", "replacevalues", "savegames", "scummvm", "series", "soundfiles", "stores", "switchdosbox",
-			"win3drivers", "win3ini", "win3programs", "win3shared")));
+			"win3drivers", "win3ini", "win3programs", "win3shared", "addgame", "profileeditor", "mounts", "settings", "dosboxversions", "templates", "steam", "startproblem")));
+	}
+
+	/** alpha 60: "Show" in the window of what is new: one target for each point in every language, each target there */
+	@Test
+	public void testWhatsNewTargets() throws Exception {
+		java.util.Properties english = new java.util.Properties();
+		List<String> topics = org.dbgl.gui.dialog.HelpDialog.topics("en", "").stream().map(org.dbgl.gui.dialog.HelpDialog.Topic::id).toList();
+		for (String language: ",_de,_ar,_da,_el,_es,_fi,_fr,_it,_ko,_nl,_pl,_pt_BR,_ru,_sk,_sl,_sv,_zh,_zh_TW".split(",")) {
+			java.util.Properties texts = new java.util.Properties();
+			try (java.io.InputStream in = getClass().getClassLoader().getResourceAsStream("i18n/MessagesBundle" + language + ".properties")) {
+				texts.load(new java.io.InputStreamReader(in, StandardCharsets.UTF_8));
+			}
+			if (language.isEmpty())
+				english = texts;
+			assertEquals(language, org.dbgl.gui.dialog.WhatsNewDialog.TARGETS.size(), texts.getProperty("dialog.whatsnew.items").lines().filter(l -> !l.isBlank()).count());
+		}
+		for (String targets: org.dbgl.gui.dialog.WhatsNewDialog.TARGETS)
+			for (String target: targets.split("\\|"))
+				if (target.startsWith("menu:"))
+					assertNotNull(target, english.getProperty(target.substring(5)));
+				else if (!target.isEmpty())
+					assertTrue(target, target.startsWith("help:") && topics.contains(target.substring(5)));
+	}
+
+	/** alpha 60: what the end of DOSBox means, for "Why does my game not start?" */
+	@Test
+	public void testStartProblems() throws Exception {
+		java.util.function.BiFunction<org.dbgl.util.StartProblems.Start, String, List<String>> keys = (s, p) -> org.dbgl.util.StartProblems.causes(s, p).stream().map(org.dbgl.util.StartProblems.Cause::key).toList();
+		assertEquals(List.of("endedatonce", "type"), keys.apply(new org.dbgl.util.StartProblems.Start("", List.of("LOG: fine"), 0, 900), "GAME.EXE -x"));
+		assertEquals(List.of("endedatonce"), keys.apply(new org.dbgl.util.StartProblems.Start("", List.of(), 0, 900), null));
+		assertEquals(List.of("inside"), keys.apply(new org.dbgl.util.StartProblems.Start("", List.of(), 0, 90_000), "GAME.EXE"));
+		assertEquals(List.of("missingdll"), keys.apply(new org.dbgl.util.StartProblems.Start("", List.of(), -1073741515, 300), "GAME.EXE"));
+		assertEquals(List.of("wrongbits"), keys.apply(new org.dbgl.util.StartProblems.Start("", List.of(), -1073741701, 300), "GAME.EXE"));
+		assertEquals(List.of("crash"), keys.apply(new org.dbgl.util.StartProblems.Start("", List.of(), -1073741819, 60_000), "GAME.EXE"));
+		assertEquals(List.of("crash"), keys.apply(new org.dbgl.util.StartProblems.Start("", List.of(), 139, 60_000), null));
+		assertEquals("0xC0000005", org.dbgl.util.StartProblems.readable(-1073741819));
+		assertEquals("1", org.dbgl.util.StartProblems.readable(1));
+		assertEquals(List.of(), keys.apply(new org.dbgl.util.StartProblems.Start("", List.of(), 1, 900), "GAME.EXE"));
+		List<org.dbgl.util.StartProblems.Cause> told = org.dbgl.util.StartProblems.causes(new org.dbgl.util.StartProblems.Start("", List.of("Exit to error: DRC64:Unhandled memory reference",
+			"dosbox: error while loading shared libraries: libSDL2-2.0.so.0: cannot open shared object file: No such file or directory"), 1, 900), null);
+		assertEquals(List.of("DRC64:Unhandled memory reference"), told.get(0).args());
+		assertEquals(List.of("libSDL2-2.0.so.0"), told.get(1).args());
+		// the window could not be opened: only of a start that failed
+		List<String> noWindow = List.of("ERROR: SDL: Failed to create window: no OpenGL support");
+		assertEquals(List.of("nowindow"), keys.apply(new org.dbgl.util.StartProblems.Start("", noWindow, 1, 900), null));
+		assertEquals(List.of("inside"), keys.apply(new org.dbgl.util.StartProblems.Start("", noWindow, 0, 900_000), null));
+		// the lines worth reading, similar ones once, the harmless ones not
+		assertEquals(List.of("WARNING: channel 1 unknown", "ERROR: x"), org.dbgl.util.StartProblems.strikingLines(List.of("LOG: a", "WARNING: channel 1 unknown", "WARNING: channel 2 unknown",
+			"ERROR: Write 12 to rom at 34", "ERROR: x"), 12));
+		// kept by profile, only the last start of each
+		org.dbgl.util.StartProblems.remember(987654, new org.dbgl.util.StartProblems.Start("a", List.of(), 0, 1));
+		org.dbgl.util.StartProblems.remember(987654, new org.dbgl.util.StartProblems.Start("b", List.of(), 0, 1));
+		assertEquals("b", org.dbgl.util.StartProblems.last(987654).commandLine());
+		assertNull(org.dbgl.util.StartProblems.last(987655));
 	}
 
 	/** alpha 48: the text of a release (Markdown) as plain text in the changelog window, problems with GitHub in words */

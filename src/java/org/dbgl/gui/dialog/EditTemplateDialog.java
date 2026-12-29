@@ -58,6 +58,11 @@ public class EditTemplateDialog extends EditConfigurableDialog<Template> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "templates";
+	}
+
+	@Override
 	protected String getDialogTitle() {
 		return editing_ ? text_.get("dialog.template.title.edit", new Object[] {template_.getTitle(), template_.getId()}): text_.get("dialog.template.title.add");
 	}

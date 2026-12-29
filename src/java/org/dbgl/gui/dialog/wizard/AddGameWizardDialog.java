@@ -119,6 +119,11 @@ public class AddGameWizardDialog extends WizardDialog<Profile> {
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "addgame";
+	}
+
+	@Override
 	protected String getDialogTitle() {
 		return text_.get("dialog.addgamewizard.title");
 	}

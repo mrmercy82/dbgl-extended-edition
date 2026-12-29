@@ -74,6 +74,11 @@ public class EditDosboxVersionDialog extends SizeControlledTabbedDialog<DosboxVe
 	}
 
 	@Override
+	protected String helpTopic() {
+		return "dosboxversions";
+	}
+
+	@Override
 	protected String getDialogTitle() {
 		return (dbversion_ == null || (dbversion_.getId() == -1)) ? text_.get("dialog.dosboxversion.title.add")
 				: text_.get("dialog.dosboxversion.title.edit", new Object[] {dbversion_.getTitle(), dbversion_.getId()});

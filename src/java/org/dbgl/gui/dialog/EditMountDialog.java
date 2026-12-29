@@ -71,6 +71,11 @@ public class EditMountDialog extends SizeControlledButtonDialog<String> {
 	private Mount previous_;
 
 	@Override
+	protected String helpTopic() {
+		return "mounts";
+	}
+
+	@Override
 	protected String getDialogTitle() {
 		return (mount_ == null) ? text_.get("dialog.mount.title.add"): text_.get("dialog.mount.title.edit");
 	}

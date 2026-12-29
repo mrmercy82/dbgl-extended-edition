@@ -590,3 +590,256 @@ Hyvä tietää
 - DBGL kirjoittaa tiedostot täsmälleen kuten Windows. Ä ja ö pysyvät oikein.
 - Jos profiili jakaa Windowsinsa muiden pelien kanssa, muutokset koskevat vain
   tätä peliä.
+
+
+[addgame]
+Pelin lisääminen
+================
+
+Jokaisella pelillä on DBGL:ssä profiili: nimi, ohjelma ja DOSBoxin asetukset.
+Profiilin voi luoda monella tavalla.
+
+Mikä tapa sopii
+---------------
+- Peli on kansiossa tai ZIP-tiedostossa: valikko "Profiilit", "Tuo". DBGL
+  etsii ohjelman ja liittää asemat, myös monelle pelille kerralla.
+- Peli on GOGista, Steamista, eXoDOSista tai LaunchBoxista: samassa valikossa
+  on niille omat kohdat.
+- Peli on vielä asennettava: "Ohjattu ohjelmanlisäys" opastaa vaihe vaiheelta
+  asennuksen ja profiilin läpi.
+- Kaikki käsin: "Luo".
+
+Vinkkejä ohjattuun lisäykseen
+-----------------------------
+- Tarkista löydetty ohjelma. Se on yleensä pelin niminen; SETUP ja INSTALL
+  ovat muita ohjelmia.
+- Sulje DOSBox asennuksen jälkeen, niin lisäys jatkuu.
+
+Sen jälkeen
+-----------
+- Moni peli kysyy ensimmäisellä kerralla äänikorttia. Sound Blaster, portti
+  220, IRQ 7 ja DMA 1, sopii DOSBoxin oletuksiin.
+- Jos peli ei käynnisty, pikavalikon "Miksi pelini ei käynnisty?" auttaa.
+
+
+[profileeditor]
+Profiilin muokkaaminen
+======================
+
+Profiilissa ovat pelin tiedot ja asetukset, joilla DOSBox käynnistää sen. Mitään
+ei tallenneta ennen OK-painiketta.
+
+Tärkeimmät sivut
+----------------
+- "Info": nimi, kehittäjä, vuosi, muistiinpanot ja linkit. Suuren osan voi
+  hakea internetistä.
+- "Mounttaus": mitkä kansiot ja levykuvat DOSBox näkee asemina, sekä
+  pääohjelma ja asetusohjelma.
+- Muut sivut: kuva, ääni, suoritin ja ohjaus.
+
+Asetusten löytäminen ja ymmärtäminen
+------------------------------------
+- Hakukenttä löytää asetukset nimen ja selityksen perusteella.
+- Työkaluvihje kertoo nimen DOSBoxin asetustiedostossa, mahdolliset arvot ja
+  valitun DOSBox-version oletuksen.
+- "Näytä kaikki asetukset" näyttää myös sen, mitä valitussa DOSBox-versiossa
+  ei ole (harmaana).
+
+Kun jokin ei enää ole kunnossa
+------------------------------
+- "Erot oletuksiin" luettelee oletuksista poikkeavat asetukset.
+- "Oletusarvoihin" palauttaa asetukset DOSBox-version oletuksiin.
+- Pikavalikon "Palauta aiempi versio" palauttaa aiemman tilan.
+
+Monta profiilia kerralla
+------------------------
+Kun useita profiileja on valittu, muokkain muuttaa niitä yhdessä. Vain siellä
+muutettu otetaan käyttöön; kaikki muu pysyy kussakin profiilissa ennallaan.
+
+
+[mounts]
+Asemien liittäminen
+===================
+
+DOSBox näkee vain sen, mikä on liitetty asemaksi. Useimmille peleille riittää
+kansio C-asemana, CD-peleille lisäksi levykuva D-asemana.
+
+Kolme lajia
+-----------
+- "Mounttaa hakemisto": tietokoneen kansio kiintolevynä, levykkeenä tai
+  CD-ROM-levynä.
+- "Mounttaa kuvakke/kuvakkeet": CD-levyn (.cue, .iso), levykkeen (.img, .ima)
+  tai kiintolevyn (.img, .vhd) levykuva.
+- "Mounttaa zip-tiedosto": peli, joka pysyy pakattuna. Sen tallentamat
+  tiedostot menevät kohdan "Kirjoita" kansioon.
+
+Vinkkejä
+--------
+- Liitä pelin kansio tai sen yläkansio, ei tietokoneen koko C-asemaa.
+- Jos CD-levykuvan vieressä on .cue, käytä sitä: vain se tuntee CD-levyn
+  musiikin.
+- Monta CD-levyä: yksi levykuva riviä kohti. Pelissä Ctrl+F4 vaihtaa
+  seuraavaan, DOSBox-X:ssä isäntänäppäin ja D (yleensä F12+D).
+- Jotkin pelit tarkistavat CD-levyn nimen. Se kuuluu kenttään "Aseman nimike".
+
+Järjestys
+---------
+DOSBox liittää asemat ylhäältä alas, jokaisen kirjaimen vain kerran.
+Tavallisesti A on levykkeille, C kiintolevylle ja D CD-levylle.
+
+
+[settings]
+DBGL:n asetukset
+================
+
+Täällä määrätään, miltä DBGL itse näyttää ja miten se toimii. Yhden pelin
+asetukset kuuluvat sen profiiliin, DOSBox-version kaikkien pelien asetukset
+version asetustiedostoon.
+
+Etsiminen
+---------
+- Pääikkunassa Ctrl+K etsii kaikista asetuksista ja valikoista ja avaa oikean
+  paikan.
+- Työkaluvihjeet selittävät jokaisen asetuksen.
+
+Sivut
+-----
+- "Yleinen": kieli, päivitykset, toiminta DOSBoxin käynnistyessä,
+  automaattiset varmuuskopiot, uusien profiilien oletukset.
+- "Profiilitaulukko": luettelon sarakkeet.
+- "Graafisen käyttöliittymän asetukset": vaalea tai tumma teema, fontit,
+  painikkeet, kuvakaappaukset ja TV-tila.
+- "Verkon tietoarkistot": pelitietojen ja kansikuvien lähteet. Jotkin vaativat
+  oman avaimen.
+- "Ympäristö": DOSBoxin ympäristömuuttujat.
+
+Hyvä tietää
+-----------
+- Muutokset tulevat voimaan OK-painikkeella, muutama vasta DBGL:n
+  uudelleenkäynnistyksen jälkeen.
+- "Luo varmuuskopio" tallentaa myös asetukset.
+
+
+[dosboxversions]
+DOSBox-versiot
+==============
+
+DBGL käynnistää jokaisen pelin jollakin lisätyistä DOSBox-versioista. Useita voi
+olla rinnakkain.
+
+Mikä versio mihinkin
+--------------------
+- DOSBox Staging: hyvä valinta useimmille DOS-peleille, nykyaikainen kuva ja
+  ääni.
+- DOSBox-X: Windows 3.x ja 9x, PC-98 ja erikoistapaukset.
+- DOSBox 0.74-3: alkuperäinen, jos peli toimii sillä paremmin.
+- ScummVM: pyörittää monia seikkailupelejä ilman DOSBoxia.
+
+Version lisääminen
+------------------
+- "Lataa DOSBox" lataa ja lisää sen.
+- "Lisää uusi DOSBox applikaatio" löytää tietokoneella jo olevan.
+- "Tunnista" lukee ohjelmasta perheen ja versionumeron. Niiden on oltava
+  oikein, muuten asetukset eivät sovi.
+- "Aseta oletukseksi": uudet profiilit saavat silloin tämän version.
+
+Asetustiedosto
+--------------
+Jokaisella versiolla on asetustiedosto, jossa ovat kaikkien sen pelien arvot.
+Profiilissa on vain siitä poikkeava.
+
+- DOSBoxin päivityksen jälkeen "Kirjoituta asetustiedosto uudelleen" lisää
+  uudet asetukset. Aiempi tiedosto säilyy vieressä.
+- "Vaihda profiili toiseen DOSBox-versioon" vaihtaa olemassa olevat profiilit
+  ja näyttää ensin, mikä muuttuu.
+
+
+[templates]
+Mallit
+======
+
+Malli on kuin profiili ilman peliä: siinä on DOSBox-asetuksia, jotka uudet
+profiilit ottavat käyttöön.
+
+Mihin sitä tarvitaan
+--------------------
+- Se säästää työtä, kun moni peli tarvitsee samat asetukset, esimerkiksi
+  Windows 95/98:lle tai varhaisille peleille, jotka vaativat hitaan
+  suorittimen.
+- Olemassa olevat profiilit pysyvät ennallaan, vaikka malli muuttuisi.
+
+Näin se tehdään
+---------------
+- Valitse pääikkunan välilehdellä "Mallinteet" hiiren oikealla painikkeella
+  "Luo".
+- "Aseta oletukseksi" tekee siitä uusien profiilien pohjan.
+- Valikon "Mallinteet" kohta "Tuo oletusmallinteet" tuo DBGL:n mukana tulevat
+  mallit.
+
+Olemassa olevien profiilien muuttaminen
+---------------------------------------
+Sitä varten ovat esiasetukset: pikavalikon "Käytä esiasetusta" muuttaa useita
+asetuksia kerralla, myös monessa profiilissa.
+
+
+[steam]
+Pelien lisääminen Steamiin
+==========================
+
+Valitut profiilit näkyvät Steamissa muina kuin Steam-peleinä, myös Big
+Picturessa ja Steam Deckissä.
+
+Näin se tehdään
+---------------
+- Valitse yksi tai useampi profiili ja pikavalikosta "Lisää Steamiin".
+- Jos Steam on käynnissä, se on suljettava ensin, muuten se kirjoittaa
+  muutoksen yli. DBGL tarjoutuu tekemään sen.
+- Pelit ovat siellä Steamin seuraavan käynnistyksen jälkeen.
+
+Käynnistys DBGL:n kautta
+------------------------
+Tätä suositellaan: vain silloin DBGL laskee peliajan ja varmuuskopioi
+tallennukset, ja ZIP-tiedostoissa tai Windowsissa olevat pelit tarvitsevat sitä
+joka tapauksessa. DBGL:n pääikkuna ei avaudu.
+
+Kuvat
+-----
+- Profiilin kansikuva voi olla kirjaston kuva.
+- Banneri, tausta ja logo tulevat SteamGridDB:stä. Sen avain kuuluu
+  asetuksiin, sivulle "Verkon tietoarkistot".
+
+Hyvä tietää
+-----------
+Uudelleen lisääminen päivittää pelin kohdan. Peli poistetaan itse Steamissa.
+
+
+[startproblem]
+Miksi pelini ei käynnisty?
+==========================
+
+Ikkuna kokoaa, mitä DBGL tietää epäonnistuneesta käynnistyksestä. Se avautuu
+DOSBoxin tilaikkunan painikkeesta tai profiilin pikavalikosta.
+
+Mitä se näyttää
+---------------
+- Viimeisimmän käynnistyksen: kauanko DOSBox oli käynnissä ja mitä sen loppu
+  merkitsee.
+- Mitä "Tarkista profiilit" löytää tästä profiilista, ratkaisuineen.
+- Huomiota herättävät rivit DOSBoxin lokista. Jokainen varoitus ei ole
+  ongelma.
+
+Kun mitään ei löydy
+-------------------
+- "Käynnistä käsin" avaa DOSBoxin pelin kansiossa käynnistämättä peliä. Kun
+  ohjelman nimi kirjoitetaan siellä, virheilmoitus jää näkyviin.
+- Käynnistä pelin asetusohjelma: väärin asetettu äänikortti jumittaa joitakin
+  pelejä.
+- Pikavalikon "Aja" kokeilee toista DOSBox-versiota muuttamatta profiilia.
+
+Yleisiä ilmoituksia
+-------------------
+- "Illegal command" tai "Bad command": ohjelma tai sen asema on väärä.
+- Peli pyytää CD-levyään: levykuva puuttuu kohdasta "Mounttaus" tai sen nimi
+  on väärä.
+- Muisti ei riitä: ota XMS ja EMS käyttöön profiilissa. Jotkin pelit vaativat
+  päinvastoin toisen niistä pois käytöstä.
