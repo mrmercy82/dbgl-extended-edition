@@ -1540,7 +1540,7 @@ public class Dbgl0102Tests {
 	@Test
 	public void testHelpTopics() throws Exception {
 		List<String> ids = null;
-		for (String language: new String[] {"de", "en", "es"}) {
+		for (String language: "de en ar da el es fi fr it ko nl pl pt_BR ru sk sl sv zh zh_TW".split(" ")) {
 			String text;
 			try (java.io.InputStream in = getClass().getClassLoader().getResourceAsStream("doc/help_" + language + ".txt")) {
 				text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
@@ -1554,13 +1554,21 @@ public class Dbgl0102Tests {
 				assertEquals(t.id(), org.dbgl.gui.dialog.DocumentDialog.Kind.TITLE, blocks.get(0).kind());
 				assertEquals(t.title(), blocks.get(0).text());
 				assertTrue(t.id(), blocks.stream().filter(b -> b.kind() == org.dbgl.gui.dialog.DocumentDialog.Kind.SECTION).count() >= 1);
-				assertEquals(t.text().replaceAll("(?m)^\\s*[-=]{3,}\\s*$", "").replaceAll("(?m)^\\s*[-*] ", "").replaceAll("\\s+", " ").trim(),
-					blocks.stream().map(org.dbgl.gui.dialog.DocumentDialog.Block::text).collect(java.util.stream.Collectors.joining(" ")));
+				boolean spaces = !language.startsWith("zh");
+				assertEquals(t.text().replaceAll("(?m)^\\s*[-=]{3,}\\s*$", "").replaceAll("(?m)^\\s*[-*] ", "").replaceAll("\\s+", spaces ? " ": "").trim(),
+					blocks.stream().map(org.dbgl.gui.dialog.DocumentDialog.Block::text).collect(java.util.stream.Collectors.joining(" ")).replaceAll("\\s+", spaces ? " ": ""));
+				if (!language.equals("en"))
+					assertTrue(language + ' ' + t.id(), blocks.stream().noneMatch(b -> b.kind() == org.dbgl.gui.dialog.DocumentDialog.Kind.SUB));
 			}
 			List<String> here = topics.stream().map(org.dbgl.gui.dialog.HelpDialog.Topic::id).toList();
 			assertEquals(ids == null ? here: ids, here);
 			ids = here;
 		}
+		// in the language of DBGL, in English where there is none (the guides of Windows, a language without a help)
+		assertTrue(org.dbgl.gui.dialog.HelpDialog.topics("pt", "BR").stream().anyMatch(t -> t.title().equals("Verificar perfis")));
+		assertFalse(org.dbgl.gui.dialog.HelpDialog.topics("zh", "TW").stream().map(t -> t.id() + t.title()).toList().equals(org.dbgl.gui.dialog.HelpDialog.topics("zh", "").stream().map(t -> t.id() + t.title()).toList()));
+		assertEquals(java.util.Set.copyOf(org.dbgl.gui.dialog.HelpDialog.topics("en", "")), java.util.Set.copyOf(org.dbgl.gui.dialog.HelpDialog.topics("cs", null)));
+		assertEquals(28, org.dbgl.gui.dialog.HelpDialog.topics("fr", "").stream().filter(t -> !t.text().isEmpty()).count());
 		// what the windows ask for
 		assertTrue(ids.toString(), ids.containsAll(List.of("backups", "checkprofiles", "complete", "conftakeover", "controller", "covers", "databasecleanup", "dbconf", "duplicates",
 			"exodos", "extras", "knowngames", "launchbox", "launchboxexport", "portable", "replacevalues", "savegames", "scummvm", "series", "soundfiles", "stores", "switchdosbox",

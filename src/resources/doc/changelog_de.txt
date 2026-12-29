@@ -22,7 +22,7 @@ Neu
   Handeln braucht. Alles Weitere steht in der neuen Hilfe: Der Knopf "Hilfe"
   oder F1 öffnet sie neben dem Fenster, und beide lassen sich gleichzeitig
   benutzen. Alle Themen stehen unter Hilfe > Hilfethemen, auch Strg+K findet
-  sie. Die Hilfe selbst gibt es auf Deutsch, Englisch und Spanisch.
+  sie. Die Hilfe gibt es in allen 19 Sprachen von DBGL.
 - "Profile prüfen", Sound: DBGL liest die Einstellungsdateien des Spiels jetzt
   auch aus dem Ordner für Änderungen (Overlay) des Profils. Neue Hinweise: Das
   Spiel nutzt General MIDI oder AdLib, im Profil ist es aber ausgeschaltet; das

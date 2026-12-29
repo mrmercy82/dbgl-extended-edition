@@ -129,7 +129,9 @@ public class DocumentDialog extends SizeControlledButtonDialog<Object> {
 				kind = Kind.PARAGRAPH;
 				level = 0;
 			} else {
-				current.append(' ').append(trimmed);
+				if (!isEastAsian(current.charAt(current.length() - 1)) || !isEastAsian(trimmed.charAt(0))) // no spaces between words there
+					current.append(' ');
+				current.append(trimmed);
 			}
 		}
 		if (current != null)
@@ -137,10 +139,15 @@ public class DocumentDialog extends SizeControlledButtonDialog<Object> {
 		// a short line of its own right before entries is the heading of a part ("Fixed", "New", "Improved")
 		for (int i = 0; i + 1 < blocks.size(); i++) {
 			Block b = blocks.get(i);
-			if ((b.kind() == Kind.PARAGRAPH) && (b.text().length() <= 40) && !b.text().endsWith(".") && (blocks.get(i + 1).kind() == Kind.BULLET))
+			if ((b.kind() == Kind.PARAGRAPH) && (b.text().length() <= 40) && !b.text().endsWith(".") && !b.text().endsWith("\u3002") && !b.text().endsWith("\uFF1A") && (blocks.get(i + 1).kind() == Kind.BULLET))
 				blocks.set(i, new Block(Kind.SUB, b.text(), 0));
 		}
 		return blocks;
+	}
+
+	/** a Chinese or Japanese character, or a punctuation mark of theirs (Korean has spaces between its words) */
+	private static boolean isEastAsian(char c) {
+		return ((c >= 0x2E80) && (c < 0xAC00)) || ((c >= 0xF900) && (c < 0xFB00)) || (c >= 0xFF00);
 	}
 
 	private static final java.util.regex.Pattern URL_PATRN = java.util.regex.Pattern.compile("https?://[^\\s<>\"]*[^\\s<>\".,;:!?)\\]]");
@@ -165,9 +172,14 @@ public class DocumentDialog extends SizeControlledButtonDialog<Object> {
 		return link;
 	}
 
+	/** a text in Arabic marked as written from right to left: DBGL's windows are not, and its full stop stood at the wrong end */
+	static String directed(String text) {
+		return text.codePoints().anyMatch(c -> (c >= 0x0600) && (c <= 0x06FF)) ? '\u202B' + text + '\u202C': text;
+	}
+
 	private static Label labelOf(Composite page, String text) {
 		Label label = new Label(page, SWT.WRAP);
-		label.setText(text.replace("&", "&&"));
+		label.setText(directed(text).replace("&", "&&"));
 		return label;
 	}
 
@@ -222,7 +234,7 @@ public class DocumentDialog extends SizeControlledButtonDialog<Object> {
 				switch (b.kind()) {
 					case TITLE, SECTION, SUB -> {
 						Label l = new Label(page, SWT.WRAP);
-						l.setText(b.text().replace("&", "&&"));
+						l.setText(directed(b.text()).replace("&", "&&"));
 						l.setFont(b.kind() == Kind.TITLE ? titleFont: b.kind() == Kind.SECTION ? head: bold);
 						l.setData(DarkTheme.KEEP_FOREGROUND, Boolean.TRUE);
 						l.setForeground(important(b.text()) ? warn: strong); // alpha 49: "Wichtig"/"Important" in red

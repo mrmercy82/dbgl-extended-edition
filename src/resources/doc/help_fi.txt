@@ -1,0 +1,592 @@
+[databasecleanup]
+Siivoa tietokanta
+=================
+
+Ajan mittaan profiilien valintaluetteloihin kertyy kaksoiskappaleita ja
+käyttämättömiä merkintöjä, esimerkiksi tuonneista ja internetistä haetuista
+tiedoista. Siivous järjestää nämä luettelot: kehittäjä, julkaisija, tyylilaji,
+tila ja omat kentät.
+
+Mitä tapahtuu
+-------------
+- Kaksoiskappaleista tulee yksi merkintä. Ne eroavat vain välilyönneiltään tai
+  kirjainkooltaan, esimerkiksi kahdesti "Accolade, Inc.", joista toisessa on
+  MobyGamesin sitova välilyönti.
+- Käyttämättömät merkinnät poistetaan, eli kaikki, joita mikään profiili ei
+  enää käytä.
+- Samankaltaiset merkinnät näytetään sen jälkeen omassa ikkunassaan,
+  esimerkiksi "Sierra On-Line" ja "Sierra Online". Vain siellä valitut
+  yhdistetään; aluksi mitään ei ole valittu.
+
+Mikä säilyy ennallaan
+---------------------
+- Asetustiedostot, peliajat, kuvat ja tallennukset.
+- Itse profiilit. Ne saavat enintään jäljelle jäävän merkinnän nimen.
+
+Varmuuskopio
+------------
+Kun ruutu on valittu, DBGL tekee ensin varmuuskopion tietokannasta,
+profiileista, malleista ja asetuksista. Jos tulos ei miellytä, sen voi palauttaa
+kohdassa "Hallitse varmuuskopioita".
+
+
+[launchbox]
+Tuo pelejä LaunchBoxista
+========================
+
+DBGL luo omat profiilit LaunchBox-kokoelman MS-DOS-peleille. Itse LaunchBoxissa
+mikään ei muutu.
+
+Mitä otetaan mukaan
+-------------------
+- Pelin DOSBox-asetukset.
+- LaunchBoxin tiedot: kehittäjä, julkaisija, vuosi, tyylilaji ja kuvaus.
+- Kansikuva, muut kuvat ja käyttöohje, jos niitä on.
+- Käynnistysten määrä ja peliaika.
+
+Näin se tehdään
+---------------
+- Valitse uusien profiilien DOSBox-versio.
+- Valitse haluamasi pelit. Jos pelejä on paljon, hakukenttä auttaa; "Kaikki"
+  ja "Ei mitään" koskevat silloin vain näkyviä pelejä.
+- Luo profiilit alareunan painikkeella.
+
+Pelit, joilla on jo profiili, on merkitty luetteloon.
+
+Suositeltu DOSBox-versio
+------------------------
+Jotkin pelit tarvitsevat DOSBox-X:n, esimerkiksi koska ne käynnistävät Windows
+95:n. Kun suositellun version ruutu on valittu, nämä pelit saavat DOSBox-X:n,
+jos se on DBGL:ssä. Kaikki muut saavat valitun version.
+
+Miksi pelejä puuttuu
+--------------------
+- eXoDOSin pelit jätetään pois. Niille on oma tuontinsa: "Tuo eXoDOS-pelejä".
+- Pelit, joita LaunchBox ei käynnistä DOSBoxilla, jätetään pois.
+- Pelit, joiden käynnistystiedosto puuttuu, jätetään pois.
+
+
+[win3drivers]
+Windows 3.x:n ajurit
+====================
+
+Ikkuna vertaa Windowsin ajureita DOSBoxin asetuksiin. Valintamerkki tarkoittaa,
+että ne sopivat yhteen. Risti tarkoittaa, että jokin ei täsmää.
+
+Ennen jokaista muutosta
+-----------------------
+- Muutokset kirjoitetaan tiedostoon SYSTEM.INI ja ne ovat voimassa Windowsin
+  seuraavasta käynnistyksestä alkaen.
+- Edellinen tiedosto jää viereen nimellä SYSTEM.INI.dbgl-bak.
+- Jos Windows ei enää käynnisty uudella ajurilla, apuna on painike, joka
+  palauttaa viimeisimmän varmuuskopion, jos sellainen tehtiin ennen muutosta.
+
+Näyttö ja ääni
+--------------
+- Näytönohjaimen ajuri toimii vain sen kortin kanssa, jolle se on tehty.
+  DOSBox jäljittelee korttia asetuksella machine, esimerkiksi svga_s3 S3:lle.
+- Sound Blasterin portin, IRQ:n ja DMA:n on oltava samat Windowsissa ja
+  DOSBoxissa. Siitä huolehtii ääniosan painike.
+
+Lisäohjelmat
+------------
+Monet Windows 3.x -pelit tarvitsevat ohjelmia kuten Video for Windows, WinG tai
+Win32s. Luettelo näyttää, mitä tässä Windowsissa jo on. DBGL ei sisällä näitä
+ohjelmia. Asenna puuttuvat valitsemalla kansio, jossa lataukset ovat; ne voivat
+jäädä pakatuiksi.
+
+Ajurit asennustiedostosta
+-------------------------
+Nämä ovat ajureita, joita tarjoaa itse Windows (SETUP.INF) tai ajurilevyke
+(OEMSETUP.INF). DBGL asentaa ne niin kuin valmistaja on tarkoittanut:
+
+- Ajurin tiedostot kopioidaan kansioon SYSTEM.
+- Pakatut tiedostot (nimen lopussa on _) puretaan samalla.
+- Sitä ennen DBGL näyttää rivit, jotka kirjoitetaan tiedostoon SYSTEM.INI.
+
+Windowsin asennusohjelma
+------------------------
+Se on Windowsin oma ohjelma (SETUP.EXE DOSissa). Se muuttaa näytön, näppäimistön
+ja hiiren asetuksia kuin oikealla PC:llä. Hyväksy siellä lopuksi näytetty
+kokoonpano ja sulje sitten DOSBox.
+
+Jaettu Windows
+--------------
+Jos profiili jakaa Windowsinsa muiden pelien kanssa, muutokset menevät sen omaan
+muutoskansioon. Ne koskevat vain sitä peliä, ja jaettu Windows pysyy ennallaan.
+Lisäohjelmat sen sijaan asennetaan itse jaetun Windowsin profiilissa.
+
+
+[backups]
+Varmuuskopiot
+=============
+
+DBGL tekee varmuuskopioita itsestään ja pyynnöstä milloin tahansa. "Hallitse
+varmuuskopioita" näyttää ne kaikki.
+
+Mitä kopioita on
+----------------
+- DBGL:n varmuuskopiot: tietokanta, profiilit, mallit ja asetukset,
+  haluttaessa myös kuvakaappaukset ja tallennukset.
+- Tallennusten varmuuskopiot: profiileittain ennen jokaista käynnistystä, jos
+  ne on siellä otettu käyttöön.
+
+Lukitut varmuuskopiot
+---------------------
+Lukittua varmuuskopiota ei poisteta, ei käsin eikä DBGL:n siivotessa.
+Asetuksissa voi lukita pysyvästi kokonaisia tyyppejä. Sellaisia kopioita ei voi
+avata yksitellen. Näiden tyyppien automaattisten kopioiden määrää ei enää
+rajoiteta, joten niitä kertyy.
+
+Toinen paikka
+-------------
+Asetuksissa voi valita toisen kansion, esimerkiksi OneDrivessa tai Dropboxissa.
+Sinne menee vain kopioita, ja niitä säilyy yhtä monta kuin DBGL:ssä. Vain siellä
+olevat tallennusten varmuuskopiot voi hakea takaisin profiilin sivulla
+"Tallennukset".
+
+
+[savegames]
+Tallennusten varmuuskopiot
+==========================
+
+Jos varmuuskopiointi on käytössä profiilissa, DBGL pakkaa pelin tallennukset
+ZIP-tiedostoon ennen jokaista käynnistystä.
+
+Näin se tehdään
+---------------
+- Avaa profiilieditorissa sivu "Tallennukset" ja ota varmuuskopiointi
+  käyttöön.
+- "Ehdota" etsii tallennuksilta näyttäviä tiedostoja. Hakumallit voi myös
+  kirjoittaa itse, esimerkiksi *.SAV tai SAVES/.
+- Määritä, montako kopiota säilytetään.
+
+Hyvä tietää
+-----------
+- Jos mikään ei ole muuttunut, uutta kopiota ei tehdä.
+- Säilytettäväksi merkittyjä kopioita ei koskaan poisteta määrän vuoksi.
+- Ennen palautusta nykyinen tilanne tallennetaan omaan kopioonsa.
+- Kopiot ovat DBGL:n kansiossa savegames, profiilin numeron mukaan nimetyssä
+  kansiossa.
+
+
+[checkprofiles]
+Tarkista profiilit
+==================
+
+DBGL käy läpi profiilien asetukset ja kertoo, mikä estää peliä käynnistymästä
+tai mikä voisi toimia paremmin.
+
+Mitä tarkistetaan
+-----------------
+- Asemat ja tiedostot: ovatko kansiot, levykuvat ja käynnistystiedostot vielä
+  olemassa?
+- Asetukset: tunteeko profiilin DOSBox-versio ne, ja ovatko arvot kelvollisia?
+- Ääni: sopiiko pelin asennusohjelmassa tehty valinta profiilin asetuksiin?
+- ScummVM: pitävätkö pelin tunnus ja kansio vielä paikkansa?
+
+Ratkaisujen käyttö
+------------------
+- Ilmoituksilla, joihin on ratkaisu, on valintaruutu. Mitään ei muuteta ennen
+  vahvistusta esikatselussa.
+- Esikatselu näyttää jokaisen pelin tiedoston ennen ja jälkeen.
+- Valikon "Kumoa profiilien viimeisin muutos" palauttaa edellisen tilanteen.
+
+Huomautukset ja virheet
+-----------------------
+Kaikki luettelossa ei ole virheitä. Sanalla "Huomautus" alkava on ehdotus. Jos
+peli toimii hyvin, kaikki voi jäädä ennalleen.
+
+Vienti kehittäjälle
+-------------------
+Se sisältää tulokset ja profiilien asetukset sekä pelien pienten
+asetustiedostojen nimet ja sen, mitä niissä sanotaan äänestä. Näin DBGL oppii
+ymmärtämään useampia pelejä. Kansiot, käyttäjänimi ja tietokoneen nimi
+korvataan; muistiinpanot, linkit ja omat kentät jätetään pois. Koko teksti
+näytetään ennen tallentamista.
+
+
+[switchdosbox]
+Vaihto toiseen DOSBox-versioon
+==============================
+
+Vaihtaa valitut profiilit toiseen DOSBox-versioon ja sovittaa niiden asetukset.
+
+Mitä tapahtuu
+-------------
+- Asetukset, joilla on uudessa versiossa toinen nimi, saavat uuden nimen, jos
+  merkitys on sama.
+- Asetukset, joita siellä ei ole, jäävät pois.
+- Pois jäävät ja muuttuvat asetukset ovat luettelossa. Valintamerkillä entinen
+  rivi säilyy.
+
+Näin se tehdään
+---------------
+- Valitse uusi DOSBox-versio.
+- Katso esikatselu ja valitse tarvittaessa rivejä. Päivitä sitten esikatselu.
+- Vaihda. Raportin voi tallentaa.
+
+Kokeile pelejä sen jälkeen lyhyesti. "Kumoa profiilien viimeisin muutos"
+palauttaa entisen tilanteen.
+
+
+[conftakeover]
+Asetukset toisesta tiedostosta
+==============================
+
+Ottaa omia arvoja toisista DOSBox-asetuksista, esimerkiksi vanhemmasta
+versiosta, tämän version tiedostoon.
+
+Näin se tehdään
+---------------
+- Valitse toinen asetustiedosto. DBGL vertaa tiedostoja ja näyttää erot.
+- Valitse haluamasi rivit.
+- Katso esikatselu ja ota arvot käyttöön.
+
+Mitä tiedostolle tapahtuu
+-------------------------
+- Ensin nykyisestä tiedostosta tehdään kopio.
+- Kommentit säilyvät.
+- Uudelleen nimetyt asetukset tulevat uudella nimellään.
+
+
+[replacevalues]
+Korvaa arvoja profiileissa
+==========================
+
+Korvaa asetuksen arvon kaikissa valituissa profiileissa kerralla, esimerkiksi
+output=surface arvolla output=texture.
+
+Näin se tehdään
+---------------
+- Anna asetus sekä nykyinen ja uusi arvo.
+- Napsauta "Esikatselu".
+- Poista valinta profiileista, joiden pitää pysyä ennallaan.
+- Napsauta "Korvaa".
+
+Mikä arvo ratkaisee
+-------------------
+Vertailussa käytetään pelille voimassa olevaa arvoa: profiilin arvoa tai sen
+puuttuessa profiilin DOSBox-version asetusten arvoa.
+
+
+[complete]
+Täydennä profiilit
+==================
+
+Lisää nimet, tiedot ja kansikuvat monelle profiilille kerralla.
+
+Vaiheet
+-------
+- Nimi: DBGL etsii jokaisen profiilin mukana tulevasta MobyGames-tietokannasta
+  tai muuten pelikansion tekstitiedostoista.
+- Tiedot: valitut profiilit saavat kehittäjän, julkaisijan, vuoden, tyylilajin
+  ja kuvauksen, mutta vain siltä osin kuin ne puuttuvat.
+- Kansikuvat: haluttaessa ne haetaan lopuksi nimen perusteella.
+
+Värit
+-----
+- Vihreä: löytyi, tai profiililla on jo tiedot.
+- Keltainen: nimeä ehdotetaan. Tarkista se.
+- Punainen: mitään ei löytynyt. Kirjoita oikea nimi kaksoisnapsauttamalla.
+
+
+[covers]
+Kansikuvat profiileille ilman kuvia
+===================================
+
+DBGL kysyy pelitietokannasta kansikuvat kaikille profiileille, joilla ei vielä
+ole kuvaa.
+
+Näin se tehdään
+---------------
+- Valitse tietokanta ja aloita haku.
+- Tarkasti löytyneet nimet on valittu. Katso samankaltaiset ennen niiden
+  valitsemista.
+- Valitut kansikuvat menevät profiilin kuvakaappauskansioon.
+
+Kun profiileja on paljon
+------------------------
+Tietokannat vastaavat vain rajalliseen määrään kyselyjä kerralla, IGDB
+vähimpään. Siksi DBGL ei ota kaikkia profiileja samalla kertaa. Toista haku
+myöhemmin: profiilit, joilla on kansikuva, jäävät pois ja loput tulevat vuoroon.
+
+
+[duplicates]
+Kaksoisprofiilit
+================
+
+Etsii profiilit, jotka käynnistävät saman pelin eli saman ohjelman samoilla
+parametreilla.
+
+Mitä yhdistettäessä tapahtuu
+----------------------------
+- Kussakin ryhmässä säilyy profiili, jossa on eniten tietoja.
+- Vain valitussa profiilissa olevat tiedot siirtyvät siihen: kehittäjä, vuosi,
+  muistiinpanot, linkit ja niin edelleen.
+- Sen jälkeen valitut profiilit poistetaan.
+- Niiden kuvakaappaukset jäävät paikoilleen.
+
+
+[extras]
+Käyttöohjeet ja lisät
+=====================
+
+DBGL etsii pelikansioista käyttöohjeita, läpipeluuohjeita, karttoja ja
+musiikkia.
+
+Hyvä tietää
+-----------
+- Haku kattaa pääohjelman kansion ja enintään viisi tasoa sen alla.
+- Valitut tiedostot lisätään profiilien vapaisiin linkkikenttiin. Nykyiset
+  linkit säilyvät.
+- Itse tiedostot jäävät paikoilleen.
+
+
+[series]
+Pelisarjat
+==========
+
+DBGL tunnistaa nimistä, mitkä profiilit kuuluvat sarjaan, esimerkiksi kaikki
+Commander Keenin osat.
+
+Hyvä tietää
+-----------
+- Valitut profiilit liitetään sarjaan näytetyllä osalla. Niiden asetukset
+  eivät muutu.
+- Luettelon lopussa olevia sarjoja ei ole valittu: DBGL tunnisti ne vain
+  nimien ensimmäisistä sanoista ja on epävarmempi.
+- Sarjaa ja osaa voi myöhemmin muuttaa profiilieditorin sivulla "Info".
+
+
+[knowngames]
+Muistetut pelit
+===============
+
+DBGL muistaa profiilien pelit ja tunnistaa ne, kun ne löytyvät kansiosta.
+
+Muokkaus
+--------
+- Kaksoisnapsautus muuttaa tietoja tai valitsee käynnistysohjelman ja
+  asetusohjelman uudelleen.
+- Nimi ja tarkistussumma tulevat valitusta tiedostosta.
+- "Unohda" poistaa valitut pelit luettelosta. Profiileihin se ei vaikuta.
+- Jokainen muutos tallennetaan heti.
+
+
+[dbconf]
+Asetukset DBConfista
+====================
+
+DBConf on kokoelma monille peleille kokeiltuja asetuksia, tehty DOSBox 0.74:lle.
+Se tulee DBGL:n mukana.
+
+Mitä otetaan mukaan
+-------------------
+- Profiilit, joissa on DOSBox 0.74: merkinnän omat asetukset ja pelin
+  asetukset eli kone, muisti, CPU, EMS, XMS, UMB, äänikortit ja peliohjain.
+- Muut DOSBox-versiot: vain merkinnän omat asetukset. Muut arvot eivät usein
+  sovi niihin.
+- Arvot, joilla on DOSBox Stagingissa toinen nimi, tulevat uudella nimellään.
+- Ikkuna, näyttötapa, näppäimistö ja MIDI-laite pysyvät profiilin mukaisina.
+
+Kokeile peliä sen jälkeen.
+
+
+[controller]
+Peliohjain näppäimistönä
+========================
+
+Liittää näppäimistön näppäimiä peliohjaimen painikkeisiin pelejä varten, jotka
+eivät tue peliohjainta.
+
+Painikkeiden numerot
+--------------------
+Jokainen ohjain numeroi painikkeensa omalla tavallaan. Xbox-ohjaimissa ne ovat
+yleensä: A=0, B=1, X=2, Y=3, LB=4, RB=5, Back=6, Start=7.
+
+Tarkistus ja muutos
+-------------------
+DOSBoxin mapper näyttää liitokset. Muuta liitosta napsauttamalla siellä
+näppäintä, sitten "Add", ja paina lopuksi ohjaimen painiketta.
+
+
+[soundfiles]
+Äänitiedostot
+=============
+
+Jotkin äänilaitteet tarvitsevat omia tiedostoja, joita ei tule DOSBoxin eikä
+DBGL:n mukana.
+
+Mitä DBGL etsii
+---------------
+- SoundFontit (.sf2, .sf3) General MIDIä varten FluidSynthillä.
+- Roland MT-32:n ja CM-32L:n ROM-tiedostot.
+- Roland Sound Canvasin (SC-55) ROM-tiedostot DOSBox Stagingille.
+- Gravis Ultrasoundin soitintiedostot (kansio ULTRASND).
+
+Haku
+----
+Se ei muuta mitään. Löydetyt tiedostot voi sen jälkeen kopioida oikeaan
+paikkaan. Koko tietokoneen läpikäynti voi kestää muutaman minuutin.
+
+Gravis Ultrasound
+-----------------
+Pelit etsivät kansiota ULTRASND DOSBoxin sisäiseltä asemalta, kuten asetus
+ultradir kertoo. Kopioi kansio siksi pelikansioon, joka on liitetty tuoksi
+asemaksi, yleensä C:. DOSBoxin vieressä oleva kansio ei riitä.
+
+
+[stores]
+Tuo GOG- ja Steam-pelit
+=======================
+
+GOGin ja Steamin DOS-peleissä on mukana oma DOSBox asetuksineen. DBGL tekee
+siitä profiilin valitulle DOSBox-versiolle.
+
+Mitä otetaan mukaan
+-------------------
+- Käynnistys: asemat ja ohjelma.
+- Pelin asetukset, sikäli kuin valittu versio tuntee ne.
+- Näyttöasetukset pysyvät DBGL:n mukaisina.
+
+Hyvä tietää
+-----------
+Pelejä, joilla on jo profiili, ei ole valittu.
+
+
+[exodos]
+Tuo eXoDOS-pelejä
+=================
+
+eXoDOS-kokoelman peleissä on omat DOSBox-asetuksensa. DBGL tekee niistä
+profiilin valitulle DOSBox-versiolle.
+
+Mitä otetaan mukaan
+-------------------
+- Pelin asetukset.
+- LaunchBoxin tiedot: kehittäjä, julkaisija, vuosi, tyylilaji ja kuvaus.
+- Kansikuva.
+
+Miksi pelejä puuttuu
+--------------------
+Vain eXoDOSissa asennetut pelit näytetään. Jos jokin puuttuu, asenna se ensin
+siellä ja toista tuonti.
+
+
+[launchboxexport]
+Lisää LaunchBoxiin
+==================
+
+Tekee profiileista LaunchBoxin MS-DOS-alustan pelejä.
+
+Hyvä tietää
+-----------
+- Mukaan otetaan profiilin tiedot ja käyttöohje, haluttaessa myös kansikuva ja
+  kuvakaappaukset.
+- LaunchBoxissa jo olevat pelit pysyvät ennallaan.
+- Alustan edellisestä tiedostosta säilyy kopio nimellä MS-DOS.xml.dbgl-backup.
+
+
+[scummvm]
+ScummVM-pelit
+=============
+
+DBGL käynnistää pelejä myös ScummVM:llä ilman DOSBoxia. Jokaisesta ScummVM:ään
+lisätystä pelistä voi tehdä profiilin.
+
+Hyvä tietää
+-----------
+- Pelien asetukset pysyvät ScummVM:ssä. Tiedosto scummvm.ini vain luetaan.
+- Pelit, joilla on jo profiili, on merkitty.
+
+Peliaika
+--------
+ScummVM voi palata pelin jälkeen peliluetteloonsa sulkeutumisen sijasta. Silloin
+DBGL laskee peliaikaa, kunnes ScummVM suljetaan. Tämän voi poistaa käytöstä
+ScummVM:n yleisissä asetuksissa käyttöliittymän kohdalla.
+
+
+[portable]
+DBGL USB-tikulla
+================
+
+Avustaja luo ZIP-tiedoston, jossa on oma DBGL: ohjelma, sen asetukset ja valitut
+profiilit peleineen, kuvakaappauksineen ja DOSBox-versioineen.
+
+Näin se tehdään
+---------------
+- Valitse profiilit ja muu sisältö. Harmaa on aina mukana.
+- Luo ZIP-tiedosto ja pura se tikulle.
+- Käynnistä DBGL sieltä. Tikun asematunnuksella ei ole väliä.
+
+Hyvä tietää
+-----------
+- Käynnissä olevassa DBGL:ssä mikään ei muutu.
+- Tikku toimii vain siinä käyttöjärjestelmässä, jossa se luotiin. Luo tikku
+  toista varten siinä järjestelmässä.
+- Dosrootin ulkopuolella olevat pelit menevät tikun dosrootiin. Niiden polut
+  muutetaan siellä.
+- Java voi tulla mukaan: Eclipse Temurin 21, ilmainen ja pitkään tuettu.
+
+Paluu
+-----
+"Tuo takaisin USB-tikulta" tuo tallennukset, peliajan ja uudet kuvakaappaukset
+takaisin tähän DBGL:ään.
+
+
+[win3shared]
+Yksi Windows 3.x monelle pelille
+================================
+
+Yksi Windows 3.x -asennus riittää monelle pelille. Se pysyy ennallaan. Se, mitä
+Windows ja peli kirjoittavat, menee kunkin profiilin omaan muutoskansioon.
+
+Mitä tarvitaan
+--------------
+DOSBox Staging tai DOSBox-X. Muutoskansio on overlay, jota muut versiot eivät
+tue tällä tavalla.
+
+Pelin asentaminen
+-----------------
+- Aloita asennus: Windows käynnistyy tällä kertaa ilman muutoskansiota.
+- Suorita siellä pelin asennusohjelma tiedostonhallinnassa tai
+  järjestelmänhallinnassa valikosta Tiedosto, Suorita. Poistu sitten
+  Windowsista.
+- Viimeistele asennus: DBGL siirtää uudet tiedostot muutoskansioon ja
+  palauttaa jaetun Windowsin ennalleen.
+- Valitse pelin ohjelma ja vahvista painikkeella OK. Jatkossa Windows
+  käynnistää sen itsestään.
+
+Ennen kuin asennus on viimeistelty, muiden profiilien ei pitäisi käyttää tätä
+Windowsia.
+
+
+[win3programs]
+Windows 3.x:n ohjelmat profiileiksi
+===================================
+
+DBGL lukee järjestelmänhallinnan ryhmät ja tekee valituista ohjelmista omat
+profiilit.
+
+Hyvä tietää
+-----------
+- Jokainen uusi profiili on kopio Windowsin profiilista. Windows käynnistää
+  siinä ohjelman heti.
+- Windowsiin itseensä kuuluvat ohjelmat eivät ole luettelossa.
+
+
+[win3ini]
+Windows 3.x:n INI-tiedostot
+===========================
+
+Näyttää Windowsin INI-tiedostot, esimerkiksi WIN.INI ja SYSTEM.INI, ja muuttaa
+niitä käynnistämättä DOSBoxia.
+
+Hyvä tietää
+-----------
+- Muutokset ovat voimassa Windowsin seuraavasta käynnistyksestä alkaen.
+- Edellinen versio jää viereen päätteellä .dbgl-bak.
+- DBGL kirjoittaa tiedostot täsmälleen kuten Windows. Ä ja ö pysyvät oikein.
+- Jos profiili jakaa Windowsinsa muiden pelien kanssa, muutokset koskevat vain
+  tätä peliä.

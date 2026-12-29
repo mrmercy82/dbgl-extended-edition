@@ -1,0 +1,604 @@
+[databasecleanup]
+Pulisci database
+================
+
+Con il tempo, negli elenchi di scelta dei profili si accumulano voci doppie e
+inutilizzate, ad esempio per le importazioni e i dati da internet. La pulizia
+rimette in ordine questi elenchi: sviluppatore, editore, genere, stato e campi
+personali.
+
+Che cosa succede
+----------------
+- Le voci doppie diventano una sola. Sono quelle che si distinguono solo per
+  spazi o maiuscole, ad esempio due volte "Accolade, Inc.", una delle quali
+  con uno spazio unificatore di MobyGames.
+- Le voci inutilizzate vengono eliminate, cioè tutte quelle che nessun profilo
+  usa più.
+- Le voci simili vengono mostrate dopo in una finestra a parte, ad esempio
+  "Sierra On-Line" e "Sierra Online". Si unisce solo ciò che viene spuntato
+  lì; all’inizio non è spuntato nulla.
+
+Che cosa resta com’è
+--------------------
+- File di configurazione, tempi di gioco, immagini e salvataggi.
+- I profili stessi. Al massimo ricevono il nome della voce che resta.
+
+Il backup
+---------
+Con la casella spuntata, DBGL fa prima un backup di database, profili, modelli e
+impostazioni. Se il risultato non va bene, si può ripristinare in "Gestisci
+backup".
+
+
+[launchbox]
+Importa giochi da LaunchBox
+===========================
+
+DBGL crea profili propri per i giochi MS-DOS di una raccolta LaunchBox. In
+LaunchBox non cambia nulla.
+
+Che cosa viene ripreso
+----------------------
+- La configurazione DOSBox del gioco.
+- I dati di LaunchBox: sviluppatore, editore, anno, genere e descrizione.
+- Copertina, altre immagini e manuale, se ci sono.
+- Numero di avvii e tempo di gioco.
+
+Come si fa
+----------
+- Scegliere la versione di DOSBox per i nuovi profili.
+- Spuntare i giochi desiderati. Con molti giochi aiuta il campo di ricerca;
+  "Tutti" e "Nessuno" valgono allora solo per quelli mostrati.
+- Creare i profili con il pulsante in basso.
+
+I giochi che hanno già un profilo sono segnalati nell’elenco.
+
+La versione di DOSBox consigliata
+---------------------------------
+Alcuni giochi hanno bisogno di DOSBox-X, ad esempio perché avviano Windows 95.
+Con la casella della versione consigliata spuntata, questi giochi ricevono
+DOSBox-X, se è presente in DBGL. Tutti gli altri ricevono la versione scelta.
+
+Perché mancano dei giochi
+-------------------------
+- I giochi di eXoDOS vengono tralasciati. Per loro c’è un’importazione
+  apposita: "Importa giochi eXoDOS".
+- I giochi che LaunchBox non avvia con DOSBox vengono tralasciati.
+- I giochi il cui file di avvio manca vengono tralasciati.
+
+
+[win3drivers]
+Driver di Windows 3.x
+=====================
+
+La finestra mette i driver di Windows accanto alle impostazioni di DOSBox. Un
+segno di spunta significa che vanno d’accordo. Una croce significa che qualcosa
+non va.
+
+Prima di ogni modifica
+----------------------
+- Le modifiche vanno nel file SYSTEM.INI e valgono dal prossimo avvio di
+  Windows.
+- Il file precedente resta accanto come SYSTEM.INI.dbgl-bak.
+- Se con un nuovo driver Windows non parte più, aiuta il pulsante che
+  ripristina l’ultimo backup, purché ne sia stato fatto uno prima.
+
+Grafica e audio
+---------------
+- Un driver grafico funziona solo con la scheda per cui è stato fatto. DOSBox
+  imita la scheda con l’impostazione machine, ad esempio svga_s3 per S3.
+- Per la Sound Blaster, porta, IRQ e DMA devono essere uguali in Windows e in
+  DOSBox. Ci pensa il pulsante nella parte audio.
+
+Programmi aggiuntivi
+--------------------
+Molti giochi per Windows 3.x hanno bisogno di programmi come Video for Windows,
+WinG o Win32s. L’elenco mostra che cosa ha già questo Windows. DBGL non fornisce
+questi programmi. Per installare ciò che manca, scegliere la cartella con i
+download; possono restare compressi.
+
+Driver da un file di installazione
+----------------------------------
+Sono i driver offerti da Windows stesso (SETUP.INF) o da un dischetto di driver
+(OEMSETUP.INF). DBGL li installa come previsto dal produttore:
+
+- I file del driver vengono copiati nella cartella SYSTEM.
+- I file compressi (il nome finisce con _) vengono decompressi.
+- Prima, DBGL mostra le righe che verranno scritte in SYSTEM.INI.
+
+Il programma di installazione di Windows
+----------------------------------------
+È il programma di Windows stesso (SETUP.EXE sotto DOS). Cambia grafica, tastiera
+e mouse, come su un vero PC. Alla fine accettare lì la configurazione mostrata,
+poi chiudere DOSBox.
+
+Un Windows condiviso
+--------------------
+Se un profilo condivide il suo Windows con altri giochi, le modifiche vanno
+nella sua cartella delle modifiche. Valgono solo per quel gioco, il Windows
+condiviso resta com’è. I programmi aggiuntivi si installano invece nel profilo
+del Windows condiviso stesso.
+
+
+[backups]
+Backup
+======
+
+DBGL fa i backup da solo e, su richiesta, in qualsiasi momento. "Gestisci
+backup" li mostra tutti.
+
+Che cosa c’è
+------------
+- Backup di DBGL: database, profili, modelli e impostazioni, su richiesta
+  anche schermate e salvataggi.
+- Backup dei salvataggi: per profilo, prima di ogni avvio, se lì sono
+  attivati.
+
+Backup bloccati
+---------------
+Un backup bloccato non viene eliminato, né a mano né quando DBGL fa ordine.
+Nelle opzioni si possono bloccare interi tipi in modo permanente. Questi backup
+non si possono sbloccare uno per uno. Il numero dei backup automatici di questi
+tipi non ha più limiti, quindi si accumulano.
+
+La seconda posizione
+--------------------
+Nelle impostazioni si può scegliere una seconda cartella, ad esempio in OneDrive
+o Dropbox. Lì vanno solo copie, e ne restano tante quante in DBGL. I backup dei
+salvataggi che si trovano solo lì si recuperano nel profilo, alla pagina
+"Salvataggi".
+
+
+[savegames]
+Backup dei salvataggi
+=====================
+
+Se il backup è attivato nel profilo, DBGL mette i salvataggi del gioco in un
+file ZIP prima di ogni avvio.
+
+Come si fa
+----------
+- Aprire la pagina "Salvataggi" nell’editor dei profili e attivare il backup.
+- "Proponi" cerca i file che sembrano salvataggi. I modelli si possono anche
+  scrivere a mano, ad esempio *.SAV o SAVES/.
+- Stabilire quanti backup conservare.
+
+Buono a sapersi
+---------------
+- Se non è cambiato nulla, non si crea un nuovo backup.
+- I backup segnati da conservare non vengono mai eliminati per via del numero.
+- Prima di un ripristino, lo stato attuale va in un backup a parte.
+- I backup sono nella cartella savegames di DBGL, in una cartella con il
+  numero del profilo.
+
+
+[checkprofiles]
+Controlla profili
+=================
+
+DBGL esamina le configurazioni dei profili e dice che cosa impedisce a un gioco
+di partire o che cosa potrebbe andare meglio.
+
+Che cosa viene controllato
+--------------------------
+- Unità e file: esistono ancora cartelle, immagini e file di avvio?
+- Impostazioni: la versione di DOSBox del profilo le conosce, e i valori sono
+  validi?
+- Audio: la scelta nel setup del gioco corrisponde alle impostazioni del
+  profilo?
+- ScummVM: identificativo e cartella del gioco sono ancora giusti?
+
+Applicare le soluzioni
+----------------------
+- Le segnalazioni con una soluzione hanno una casella. Nulla cambia prima
+  della conferma nell’anteprima.
+- L’anteprima mostra il file di ogni gioco prima e dopo.
+- "Annulla l’ultima modifica di profili" nel menu permette di tornare
+  indietro.
+
+Note ed errori
+--------------
+Non tutto ciò che è nell’elenco è un errore. Ciò che inizia con "Nota" è un
+suggerimento. Se il gioco va bene, può restare tutto così.
+
+L’esportazione per lo sviluppatore
+----------------------------------
+Contiene i risultati e le configurazioni dei profili, più i nomi di piccoli file
+di impostazioni dei giochi e ciò che dicono sull’audio. Così DBGL impara a
+capire più giochi. Cartelle, nome utente e nome del computer vengono sostituiti;
+note, link e campi personali sono esclusi. Tutto il testo si vede prima di
+salvarlo.
+
+
+[switchdosbox]
+Passare a un’altra versione di DOSBox
+=====================================
+
+Passa i profili selezionati a un’altra versione di DOSBox e adatta le loro
+impostazioni.
+
+Che cosa succede
+----------------
+- Le impostazioni che nella nuova versione hanno un altro nome ricevono quello
+  nuovo, se il significato è lo stesso.
+- Le impostazioni che lì non esistono vengono tolte.
+- Ciò che viene tolto o cambia è in un elenco. Con un segno di spunta la riga
+  precedente resta.
+
+Come si fa
+----------
+- Scegliere la nuova versione di DOSBox.
+- Guardare l’anteprima e spuntare dove serve. Poi ripetere l’anteprima.
+- Passare alla nuova versione. Il rapporto si può salvare.
+
+Dopo, provare brevemente i giochi. "Annulla l’ultima modifica di profili"
+riporta lo stato precedente.
+
+
+[conftakeover]
+Impostazioni da un’altra configurazione
+=======================================
+
+Riprende valori propri da un’altra configurazione DOSBox, ad esempio quella di
+una versione precedente, nel file di questa versione.
+
+Come si fa
+----------
+- Scegliere l’altra configurazione. DBGL confronta i due file e mostra le
+  differenze.
+- Spuntare le righe desiderate.
+- Guardare l’anteprima e applicare.
+
+Che cosa succede al file
+------------------------
+- Prima viene fatta una copia del file attuale.
+- I commenti restano.
+- Le impostazioni rinominate arrivano con il nuovo nome.
+
+
+[replacevalues]
+Sostituire valori nei profili
+=============================
+
+Sostituisce il valore di un’impostazione in tutti i profili selezionati insieme,
+ad esempio output=surface con output=texture.
+
+Come si fa
+----------
+- Indicare l’impostazione, il valore attuale e quello nuovo.
+- Fare clic su "Anteprima".
+- Togliere la spunta ai profili che devono restare come sono.
+- Fare clic su "Sostituisci".
+
+Quale valore conta
+------------------
+Si confronta il valore che vale per il gioco: quello del profilo, altrimenti
+quello della configurazione della sua versione di DOSBox.
+
+
+[complete]
+Completa profili
+================
+
+Aggiunge titoli, dati e copertine a molti profili in una volta.
+
+I passi
+-------
+- Titolo: DBGL cerca ogni profilo nel database MobyGames fornito, altrimenti
+  nei file di testo della cartella del gioco.
+- Dati: i profili spuntati ricevono sviluppatore, editore, anno, genere e
+  descrizione, ma solo dove il profilo non li ha ancora.
+- Copertine: su richiesta vengono cercate dopo in base al titolo.
+
+I colori
+--------
+- Verde: trovato, oppure il profilo ha già i dati.
+- Giallo: viene proposto un titolo. Da controllare.
+- Rosso: non trovato. Scrivere il titolo giusto con un doppio clic.
+
+
+[covers]
+Copertine per profili senza immagini
+====================================
+
+DBGL chiede a un database di giochi le copertine di tutti i profili che non
+hanno ancora un’immagine.
+
+Come si fa
+----------
+- Scegliere il database e avviare la ricerca.
+- I titoli trovati con esattezza sono spuntati. Guardare quelli simili prima
+  di spuntarli.
+- Le copertine spuntate vanno nella cartella delle schermate del profilo.
+
+Con molti profili
+-----------------
+I database rispondono solo a un numero limitato di richieste per volta, IGDB al
+numero minore. Per questo DBGL non prende tutti i profili insieme. Ripetere poi
+l’operazione: i profili con copertina sono esclusi e tocca agli altri.
+
+
+[duplicates]
+Profili doppi
+=============
+
+Trova i profili che avviano lo stesso gioco, cioè lo stesso programma con gli
+stessi parametri.
+
+Che cosa succede unendoli
+-------------------------
+- In ogni gruppo resta il profilo con più dati.
+- I dati che ha solo un profilo spuntato passano lì: sviluppatore, anno, note,
+  link e così via.
+- Poi i profili spuntati vengono rimossi.
+- Le loro schermate restano dove sono.
+
+
+[extras]
+Manuali ed extra
+================
+
+DBGL cerca nelle cartelle dei giochi manuali, soluzioni, mappe e colonne sonore.
+
+Buono a sapersi
+---------------
+- Cerca nella cartella del programma principale e fino a cinque livelli sotto.
+- I file spuntati vanno nei campi link liberi dei profili. I link esistenti
+  restano.
+- I file stessi restano dove sono.
+
+
+[series]
+Serie di giochi
+===============
+
+DBGL riconosce dai titoli quali profili fanno parte di una serie, ad esempio
+tutti gli episodi di Commander Keen.
+
+Buono a sapersi
+---------------
+- I profili spuntati entrano nella serie con l’episodio mostrato. La loro
+  configurazione non cambia.
+- Le serie in fondo all’elenco non sono spuntate: DBGL le ha riconosciute solo
+  dalle prime parole dei titoli ed è meno sicuro.
+- Serie ed episodio si possono cambiare dopo nell’editor dei profili, alla
+  pagina "Info".
+
+
+[knowngames]
+Giochi memorizzati
+==================
+
+DBGL ricorda i giochi dei profili e li riconosce quando li trova in una
+cartella.
+
+Modificare
+----------
+- Un doppio clic cambia i dati o sceglie di nuovo il programma di avvio e il
+  setup.
+- Nome e somma di controllo vengono dal file scelto.
+- "Dimentica" toglie dall’elenco i giochi selezionati. I profili non vengono
+  toccati.
+- Ogni modifica viene salvata subito.
+
+
+[dbconf]
+Impostazioni da DBConf
+======================
+
+DBConf è una raccolta di configurazioni collaudate per molti giochi, fatta per
+DOSBox 0.74. DBGL la fornisce.
+
+Che cosa viene ripreso
+----------------------
+- Profili con DOSBox 0.74: le impostazioni proprie della voce e quelle del
+  gioco, cioè macchina, memoria, CPU, EMS, XMS, UMB, schede audio e joystick.
+- Altre versioni di DOSBox: solo le impostazioni proprie della voce. Gli altri
+  valori spesso non sono adatti.
+- I valori che DOSBox Staging chiama diversamente arrivano con il nuovo nome.
+- Finestra, uscita, tastiera e dispositivo MIDI restano come nel profilo.
+
+Dopo, provare il gioco.
+
+
+[controller]
+Controller come tastiera
+========================
+
+Assegna tasti della tastiera ai pulsanti di un controller, per giochi senza
+supporto per joystick.
+
+I numeri dei pulsanti
+---------------------
+Ogni controller conta i suoi pulsanti in modo diverso. Per i controller Xbox
+vale di solito: A=0, B=1, X=2, Y=3, LB=4, RB=5, Back=6, Start=7.
+
+Controllare e cambiare
+----------------------
+Il mapper di DOSBox mostra l’assegnazione. Per cambiarla, fare clic lì su un
+tasto, poi su "Add", poi premere il pulsante del controller.
+
+
+[soundfiles]
+File audio
+==========
+
+Alcuni dispositivi audio hanno bisogno di file che né DOSBox né DBGL forniscono.
+
+Che cosa cerca DBGL
+-------------------
+- SoundFont (.sf2, .sf3) per General MIDI con FluidSynth.
+- ROM del Roland MT-32 e del CM-32L.
+- ROM del Roland Sound Canvas (SC-55) per DOSBox Staging.
+- Patch della Gravis Ultrasound (cartella ULTRASND).
+
+La ricerca
+----------
+Non cambia nulla. Ciò che viene trovato si può poi copiare al posto giusto.
+Cercare in tutto il computer può richiedere alcuni minuti.
+
+Gravis Ultrasound
+-----------------
+I giochi cercano la cartella ULTRASND su un’unità dentro DOSBox, come indica
+l’impostazione ultradir. Va quindi copiata nella cartella dei giochi montata
+come quell’unità, di solito C:. Una cartella accanto a DOSBox non basta.
+
+
+[stores]
+Importa giochi GOG e Steam
+==========================
+
+I giochi DOS di GOG e Steam portano il proprio DOSBox con la sua configurazione.
+DBGL ne fa un profilo per la versione di DOSBox scelta.
+
+Che cosa viene ripreso
+----------------------
+- L’avvio: unità e programma.
+- Le impostazioni del gioco, per quanto la versione scelta le conosce.
+- Le impostazioni dello schermo restano quelle di DBGL.
+
+Buono a sapersi
+---------------
+I giochi che hanno già un profilo non sono spuntati.
+
+
+[exodos]
+Importa giochi eXoDOS
+=====================
+
+I giochi di una raccolta eXoDOS portano la propria configurazione DOSBox. DBGL
+ne fa un profilo per la versione di DOSBox scelta.
+
+Che cosa viene ripreso
+----------------------
+- La configurazione del gioco.
+- I dati di LaunchBox: sviluppatore, editore, anno, genere e descrizione.
+- La copertina.
+
+Perché mancano dei giochi
+-------------------------
+Vengono mostrati solo i giochi installati in eXoDOS. Se ne manca uno,
+installarlo prima lì e ripetere l’importazione.
+
+
+[launchboxexport]
+Aggiungi a LaunchBox
+====================
+
+Trasforma i profili in giochi della piattaforma MS-DOS di LaunchBox.
+
+Buono a sapersi
+---------------
+- Vengono ripresi i dati del profilo e il manuale, su richiesta anche
+  copertina e schermate.
+- I giochi già presenti in LaunchBox restano come sono.
+- Una copia del file precedente della piattaforma resta come
+  MS-DOS.xml.dbgl-backup.
+
+
+[scummvm]
+Giochi ScummVM
+==============
+
+DBGL avvia giochi anche con ScummVM, senza DOSBox. Ogni gioco configurato in
+ScummVM può diventare un profilo.
+
+Buono a sapersi
+---------------
+- Le impostazioni dei giochi restano in ScummVM. Il file scummvm.ini viene
+  solo letto.
+- I giochi che hanno già un profilo sono segnalati.
+
+Il tempo di gioco
+-----------------
+Dopo un gioco ScummVM può tornare al suo elenco invece di chiudersi. DBGL conta
+allora il tempo di gioco finché ScummVM non viene chiuso. Si può disattivare
+nelle opzioni globali di ScummVM, nella parte dell’interfaccia.
+
+
+[portable]
+DBGL sulla chiavetta USB
+========================
+
+La procedura guidata crea un file ZIP con un DBGL a sé: il programma, le sue
+impostazioni e i profili scelti con giochi, schermate e versioni di DOSBox.
+
+Come si fa
+----------
+- Scegliere i profili e gli altri contenuti. Ciò che è grigio è sempre
+  incluso.
+- Creare il file ZIP e decomprimerlo sulla chiavetta.
+- Avviare lì DBGL. La lettera dell’unità della chiavetta non ha importanza.
+
+Buono a sapersi
+---------------
+- Nel DBGL in uso non cambia nulla.
+- La chiavetta funziona solo con il sistema operativo con cui è stata creata.
+  Per un altro, crearla lì.
+- I giochi fuori da dosroot vanno nel dosroot della chiavetta. I loro percorsi
+  vengono adattati lì.
+- Java può essere incluso: Eclipse Temurin 21, gratuito e supportato a lungo.
+
+Il ritorno
+----------
+"Riporta dalla chiavetta USB" riporta salvataggi, tempo di gioco e nuove
+schermate in questo DBGL.
+
+
+[win3shared]
+Un Windows 3.x per molti giochi
+===============================
+
+Un’installazione di Windows 3.x basta per molti giochi. Resta com’è. Ciò che
+scrivono Windows e il gioco va in una cartella delle modifiche propria di ogni
+profilo.
+
+Che cosa serve
+--------------
+DOSBox Staging o DOSBox-X. La cartella delle modifiche è un "overlay", che le
+altre versioni non supportano in questo modo.
+
+Installare un gioco
+-------------------
+- Avviare l’installazione: questa volta Windows parte senza la cartella delle
+  modifiche.
+- Eseguire lì il programma di installazione del gioco, in File Manager oppure
+  con File, Esegui in Program Manager. Poi uscire da Windows.
+- Concludere l’installazione: DBGL sposta ciò che è nuovo nella cartella delle
+  modifiche e riporta il Windows condiviso allo stato di prima.
+- Scegliere il programma del gioco e confermare con OK. Da allora Windows lo
+  avvia da solo.
+
+Finché l’installazione non è conclusa, nessun altro profilo dovrebbe usare
+questo Windows.
+
+
+[win3programs]
+Programmi di Windows 3.x come profili
+=====================================
+
+DBGL legge i gruppi di Program Manager e crea profili propri dai programmi
+selezionati.
+
+Buono a sapersi
+---------------
+- Ogni nuovo profilo è una copia del profilo di Windows. Windows vi avvia
+  subito il programma.
+- I programmi che fanno parte di Windows non sono nell’elenco.
+
+
+[win3ini]
+File INI di Windows 3.x
+=======================
+
+Mostra e modifica i file INI di Windows, ad esempio WIN.INI e SYSTEM.INI, senza
+avviare DOSBox.
+
+Buono a sapersi
+---------------
+- Le modifiche valgono dal prossimo avvio di Windows.
+- La versione precedente resta accanto, con la terminazione .dbgl-bak.
+- DBGL scrive i file esattamente come fa Windows. Le lettere accentate restano
+  giuste.
+- Se il profilo condivide il suo Windows con altri giochi, le modifiche
+  valgono solo per questo gioco.

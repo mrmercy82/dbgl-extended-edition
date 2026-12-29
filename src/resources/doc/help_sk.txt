@@ -1,0 +1,578 @@
+[databasecleanup]
+Upratať databázu
+================
+
+Časom sa vo výberových zoznamoch profilov hromadia dvojité a nepoužívané
+položky, napríklad z importov a údajov z internetu. Upratanie dá tieto zoznamy
+do poriadku: vývojár, vydavateľ, žáner, stav a vlastné polia.
+
+Čo sa stane
+-----------
+- Z dvojitých položiek zostane jedna. Ide o položky, ktoré sa líšia len
+  medzerami alebo veľkosťou písmen, napríklad dvakrát "Accolade, Inc.", z toho
+  raz s pevnou medzerou z MobyGames.
+- Nepoužívané položky sa odstránia, teda všetky, ktoré už nepoužíva žiadny
+  profil.
+- Podobné položky sa potom ukážu vo vlastnom okne, napríklad "Sierra On-Line"
+  a "Sierra Online". Zlúči sa len to, čo sa tam zaškrtne; na začiatku nie je
+  zaškrtnuté nič.
+
+Čo zostane bez zmeny
+--------------------
+- Konfiguračné súbory, herné časy, obrázky a uložené hry.
+- Samotné profily. Nanajvýš dostanú názov položky, ktorá zostane.
+
+Záloha
+------
+Ak je políčko zaškrtnuté, DBGL najprv zálohuje databázu, profily, šablóny a
+nastavenia. Ak výsledok nevyhovuje, dá sa záloha obnoviť v okne "Spravovať
+zálohy".
+
+
+[launchbox]
+Importovať hry z LaunchBoxu
+===========================
+
+DBGL vytvorí vlastné profily pre hry MS-DOS zo zbierky LaunchBox. V samotnom
+LaunchBoxe sa nič nezmení.
+
+Čo sa prevezme
+--------------
+- Konfigurácia DOSBoxu danej hry.
+- Údaje z LaunchBoxu: vývojár, vydavateľ, rok, žáner a popis.
+- Obal, ďalšie obrázky a príručka, ak existujú.
+- Počet spustení a herný čas.
+
+Ako na to
+---------
+- Vybrať verziu DOSBoxu pre nové profily.
+- Zaškrtnúť požadované hry. Pri veľkom počte hier pomôže vyhľadávacie pole;
+  tlačidlá na označenie všetkého alebo ničoho potom platia len pre zobrazené
+  hry.
+- Vytvoriť profily tlačidlom dole.
+
+Hry, ktoré už majú profil, sú v zozname označené.
+
+Odporúčaná verzia DOSBoxu
+-------------------------
+Niektoré hry potrebujú DOSBox-X, napríklad preto, že spúšťajú Windows 95. Ak je
+políčko odporúčanej verzie zaškrtnuté, tieto hry dostanú DOSBox-X, ak je v DBGL.
+Všetky ostatné dostanú vybranú verziu.
+
+Prečo hry chýbajú
+-----------------
+- Hry z eXoDOS sa vynechajú. Majú vlastný import: "Importovať hry eXoDOS".
+- Hry, ktoré LaunchBox nespúšťa cez DOSBox, sa vynechajú.
+- Hry, ktorým chýba spúšťací súbor, sa vynechajú.
+
+
+[win3drivers]
+Ovládače Windows 3.x
+====================
+
+Okno porovnáva ovládače Windows s nastaveniami DOSBoxu. Značka znamená, že k
+sebe patria. Krížik znamená, že niečo nesedí.
+
+Pred každou zmenou
+------------------
+- Zmeny sa zapíšu do súboru SYSTEM.INI a platia od ďalšieho spustenia Windows.
+- Predchádzajúci súbor zostane vedľa ako SYSTEM.INI.dbgl-bak.
+- Ak sa Windows s novým ovládačom už nespustí, pomôže tlačidlo, ktoré obnoví
+  poslednú zálohu, ak bola predtým vytvorená.
+
+Obraz a zvuk
+------------
+- Grafický ovládač funguje len s kartou, pre ktorú vznikol. DOSBox napodobňuje
+  kartu nastavením machine, napríklad svga_s3 pre S3.
+- Pri Sound Blasteri musia byť port, IRQ a DMA vo Windows a v DOSBoxe rovnaké.
+  Postará sa o to tlačidlo v časti zvuku.
+
+Doplnkové programy
+------------------
+Mnohé hry pre Windows 3.x potrebujú programy ako Video for Windows, WinG alebo
+Win32s. Zoznam ukazuje, čo tento Windows už má. DBGL tieto programy nedodáva. Na
+doinštalovanie chýbajúcich vyberte priečinok so stiahnutými súbormi; môžu zostať
+zabalené.
+
+Ovládače z inštalačného súboru
+------------------------------
+Sú to ovládače, ktoré ponúka samotný Windows (SETUP.INF) alebo disketa s
+ovládačmi (OEMSETUP.INF). DBGL ich nainštaluje tak, ako to zamýšľal výrobca:
+
+- Súbory ovládača sa skopírujú do priečinka SYSTEM.
+- Zabalené súbory (názov končí na _) sa pritom rozbalia.
+- Predtým DBGL ukáže riadky, ktoré zapíše do SYSTEM.INI.
+
+Inštalátor Windows
+------------------
+Je to program samotného Windows (SETUP.EXE v DOSe). Mení obraz, klávesnicu a myš
+ako na skutočnom počítači. Na konci treba zobrazenú konfiguráciu prijať a potom
+zavrieť DOSBox.
+
+Spoločný Windows
+----------------
+Ak profil zdieľa Windows s inými hrami, zmeny idú do jeho vlastného priečinka
+zmien. Platia len pre túto hru, spoločný Windows zostane taký, aký je. Doplnkové
+programy sa naopak inštalujú v profile samotného spoločného Windows.
+
+
+[backups]
+Zálohy
+======
+
+DBGL vytvára zálohy samo a na želanie kedykoľvek. Okno "Spravovať zálohy"
+ukazuje všetky.
+
+Aké zálohy existujú
+-------------------
+- Zálohy DBGL: databáza, profily, šablóny a nastavenia, na želanie aj snímky
+  obrazovky a uložené hry.
+- Zálohy uložených hier: pre každý profil pred každým spustením, ak sú tam
+  zapnuté.
+
+Zamknuté zálohy
+---------------
+Zamknutá záloha sa neodstráni ručne ani pri upratovaní DBGL. Vo voľbách sa dajú
+natrvalo zamknúť celé druhy. Takéto zálohy sa nedajú odomknúť jednotlivo. Počet
+automatických záloh týchto druhov už nie je obmedzený, preto sa hromadia.
+
+Druhé miesto
+------------
+V nastaveniach sa dá vybrať druhý priečinok, napríklad v OneDrive alebo
+Dropboxe. Idú tam len kópie a zostáva ich toľko ako v DBGL. Zálohy uložených
+hier, ktoré sú len tam, sa dajú vrátiť v profile na stránke "Uložené hry".
+
+
+[savegames]
+Zálohy uložených hier
+=====================
+
+Ak je zálohovanie v profile zapnuté, DBGL pred každým spustením zabalí uložené
+hry do súboru ZIP.
+
+Ako na to
+---------
+- V editore profilu otvoriť stránku "Uložené hry" a zapnúť zálohovanie.
+- "Navrhnúť" hľadá súbory, ktoré vyzerajú ako uložené hry. Vzory sa dajú zadať
+  aj ručne, napríklad *.SAV alebo SAVES/.
+- Určiť, koľko záloh má zostať.
+
+Dobré vedieť
+------------
+- Ak sa nič nezmenilo, nová záloha nevznikne.
+- Zálohy označené na ponechanie sa nikdy neodstránia kvôli počtu.
+- Pred obnovením sa súčasný stav uloží do samostatnej zálohy.
+- Zálohy sú v priečinku savegames programu DBGL, v priečinku s číslom profilu.
+
+
+[checkprofiles]
+Skontrolovať profily
+====================
+
+DBGL prejde konfigurácie profilov a povie, čo bráni hre v spustení alebo čo by
+mohlo byť lepšie.
+
+Čo sa kontroluje
+----------------
+- Jednotky a súbory: existujú ešte priečinky, obrazy a spúšťacie súbory?
+- Nastavenia: pozná ich verzia DOSBoxu daného profilu a sú hodnoty platné?
+- Zvuk: hodí sa voľba v setupe hry k nastaveniam profilu?
+- ScummVM: sedí ešte označenie a priečinok hry?
+
+Použitie riešení
+----------------
+- Hlásenia s riešením majú políčko. Nič sa nezmení, kým sa to nepotvrdí v
+  ukážke.
+- Ukážka zobrazuje súbor každej hry pred zmenou a po nej.
+- "Vrátiť poslednú zmenu profilov" v ponuke vráti zmeny späť.
+
+Poznámky a chyby
+----------------
+Nie všetko v zozname je chyba. Čo sa začína slovom "Poznámka", je návrh. Ak hra
+funguje dobre, všetko môže zostať tak.
+
+Export pre vývojára
+-------------------
+Obsahuje výsledky a konfigurácie profilov, ako aj názvy malých súborov s
+nastaveniami hier a to, čo hovoria o zvuku. DBGL sa tak učí rozumieť viacerým
+hrám. Priečinky, používateľské meno a názov počítača sa nahradia; poznámky,
+odkazy a vlastné polia sa vynechajú. Celý text je vidieť pred uložením.
+
+
+[switchdosbox]
+Prepnutie na inú verziu DOSBoxu
+===============================
+
+Prepne vybrané profily na inú verziu DOSBoxu a prispôsobí ich nastavenia.
+
+Čo sa stane
+-----------
+- Nastavenia, ktoré sa v novej verzii volajú inak, dostanú nový názov, ak
+  znamenajú to isté.
+- Nastavenia, ktoré tam neexistujú, odpadnú.
+- Čo odpadne alebo sa zmení, je v zozname. Zaškrtnutím sa zachová pôvodný
+  riadok.
+
+Ako na to
+---------
+- Vybrať novú verziu DOSBoxu.
+- Pozrieť si ukážku a podľa potreby niečo zaškrtnúť. Potom ukážku obnoviť.
+- Prepnúť. Správa sa dá uložiť.
+
+Hry potom krátko vyskúšať. "Vrátiť poslednú zmenu profilov" vráti predchádzajúci
+stav.
+
+
+[conftakeover]
+Nastavenia z inej konfigurácie
+==============================
+
+Prevezme vlastné hodnoty z inej konfigurácie DOSBoxu, napríklad zo staršej
+verzie, do súboru tejto verzie.
+
+Ako na to
+---------
+- Vybrať inú konfiguráciu. DBGL porovná oba súbory a ukáže rozdiely.
+- Zaškrtnúť požadované riadky.
+- Pozrieť si ukážku a prevziať ich.
+
+Čo sa stane so súborom
+----------------------
+- Najprv sa vytvorí kópia súčasného súboru.
+- Komentáre zostanú zachované.
+- Premenované nastavenia prídu pod novým názvom.
+
+
+[replacevalues]
+Nahradiť hodnoty v profiloch
+============================
+
+Nahradí hodnotu nastavenia vo všetkých vybraných profiloch naraz, napríklad
+output=surface za output=texture.
+
+Ako na to
+---------
+- Zadať nastavenie, súčasnú a novú hodnotu.
+- Kliknúť na "Ukážka".
+- Zrušiť zaškrtnutie profilov, ktoré majú zostať bez zmeny.
+- Kliknúť na "Nahradiť".
+
+Ktorá hodnota rozhoduje
+-----------------------
+Porovnáva sa hodnota, ktorá platí pre hru: z profilu, inak z konfigurácie jeho
+verzie DOSBoxu.
+
+
+[complete]
+Doplniť profily
+===============
+
+Doplní názvy, údaje a obaly pre mnoho profilov naraz.
+
+Postup
+------
+- Názov: DBGL hľadá každý profil v dodanej databáze MobyGames, inak v
+  textových súboroch priečinka hry.
+- Údaje: zaškrtnuté profily dostanú vývojára, vydavateľa, rok, žáner a popis,
+  ale len tam, kde ich profil ešte nemá.
+- Obaly: na želanie sa potom vyhľadajú podľa názvu.
+
+Farby
+-----
+- Zelená: nájdené, alebo profil už údaje má.
+- Žltá: navrhuje sa názov. Treba ho skontrolovať.
+- Červená: nič sa nenašlo. Správny názov napísať po dvojitom kliknutí.
+
+
+[covers]
+Obaly pre profily bez obrázkov
+==============================
+
+DBGL sa pýta databázy hier na obaly všetkých profilov, ktoré ešte nemajú
+obrázok.
+
+Ako na to
+---------
+- Vybrať databázu a spustiť hľadanie.
+- Presne nájdené názvy sú zaškrtnuté. Podobné si najprv pozrieť, potom
+  zaškrtnúť.
+- Zaškrtnuté obaly prídu do priečinka so snímkami obrazovky profilu.
+
+Pri mnohých profiloch
+---------------------
+Databázy odpovedajú naraz len na obmedzený počet otázok, IGDB na najmenší. DBGL
+preto neberie všetky profily naraz. Postup potom zopakovať: profily s obalom
+odpadnú a na rad prídu ostatné.
+
+
+[duplicates]
+Duplicitné profily
+==================
+
+Nájde profily, ktoré spúšťajú tú istú hru, teda ten istý program s rovnakými
+parametrami.
+
+Čo sa stane pri zlúčení
+-----------------------
+- V každej skupine zostane profil s najväčším počtom údajov.
+- Údaje, ktoré má len zaškrtnutý profil, sa doň doplnia: vývojár, rok,
+  poznámky, odkazy a podobne.
+- Potom sa zaškrtnuté profily odstránia.
+- Ich snímky obrazovky zostanú tam, kde sú.
+
+
+[extras]
+Príručky a doplnky
+==================
+
+DBGL hľadá v priečinkoch hier príručky, návody, mapy a hudbu.
+
+Dobré vedieť
+------------
+- Hľadá sa v priečinku hlavného programu a najviac päť úrovní pod ním.
+- Zaškrtnuté súbory prídu do voľných polí odkazov v profiloch. Existujúce
+  odkazy zostanú.
+- Samotné súbory zostanú tam, kde sú.
+
+
+[series]
+Herné série
+===========
+
+DBGL spozná podľa názvov, ktoré profily patria do série, napríklad všetky časti
+hry Commander Keen.
+
+Dobré vedieť
+------------
+- Zaškrtnuté profily sa zaradia do série so zobrazenou časťou. Ich
+  konfigurácia sa nezmení.
+- Série na konci zoznamu nie sú zaškrtnuté: DBGL ich spoznal len podľa prvých
+  slov názvov a je si menej istý.
+- Séria a časť sa dajú neskôr zmeniť v editore profilu na stránke
+  "Informácie".
+
+
+[knowngames]
+Zapamätané hry
+==============
+
+DBGL si pamätá hry z profilov a spozná ich, keď ich nájde v priečinku.
+
+Úpravy
+------
+- Dvojité kliknutie zmení údaje alebo znova vyberie spúšťací program a setup.
+- Názov a kontrolný súčet pochádzajú z vybraného súboru.
+- "Zabudnúť" odstráni vybrané hry zo zoznamu. Profilov sa to netýka.
+- Každá zmena sa hneď uloží.
+
+
+[dbconf]
+Nastavenia z DBConf
+===================
+
+DBConf je zbierka overených konfigurácií pre mnoho hier, vytvorená pre DOSBox
+0.74. DBGL ju dodáva.
+
+Čo sa prevezme
+--------------
+- Profily s DOSBoxom 0.74: vlastné nastavenia položky a nastavenia hry, teda
+  stroj, pamäť, CPU, EMS, XMS, UMB, zvukové karty a joystick.
+- Iné verzie DOSBoxu: len vlastné nastavenia položky. Ostatné hodnoty tam
+  často nesedia.
+- Hodnoty, ktoré DOSBox Staging volá inak, prídu pod novým názvom.
+- Okno, výstup, klávesnica a zariadenie MIDI zostanú ako v profile.
+
+Hru potom vyskúšať.
+
+
+[controller]
+Ovládač ako klávesnica
+======================
+
+Priradí klávesy tlačidlám herného ovládača pre hry bez podpory joysticku.
+
+Čísla tlačidiel
+---------------
+Každý ovládač čísluje tlačidlá inak. Pri ovládačoch Xbox platí väčšinou: A=0,
+B=1, X=2, Y=3, LB=4, RB=5, Back=6, Start=7.
+
+Kontrola a zmena
+----------------
+Priradenie ukazuje mapper DOSBoxu. Na zmenu tam kliknúť na kláves, potom na
+"Add" a nakoniec stlačiť tlačidlo ovládača.
+
+
+[soundfiles]
+Zvukové súbory
+==============
+
+Niektoré zvukové zariadenia potrebujú vlastné súbory, ktoré DOSBox ani DBGL
+nedodávajú.
+
+Čo DBGL hľadá
+-------------
+- Súbory SoundFont (.sf2, .sf3) pre General MIDI s FluidSynth.
+- Súbory ROM zariadení Roland MT-32 a CM-32L.
+- Súbory ROM zariadenia Roland Sound Canvas (SC-55) pre DOSBox Staging.
+- Súbory nástrojov karty Gravis Ultrasound (priečinok ULTRASND).
+
+Hľadanie
+--------
+Nič nemení. Čo sa nájde, dá sa potom skopírovať na správne miesto. Prehľadanie
+celého počítača môže trvať niekoľko minút.
+
+Gravis Ultrasound
+-----------------
+Hry hľadajú priečinok ULTRASND na jednotke vnútri DOSBoxu, ako to určuje
+nastavenie ultradir. Preto ho treba skopírovať do priečinka s hrami, ktorý je
+pripojený ako táto jednotka, väčšinou C:. Priečinok vedľa DOSBoxu nestačí.
+
+
+[stores]
+Importovať hry z GOG a Steamu
+=============================
+
+Hry pre DOS z GOG a Steamu majú vlastný DOSBox s konfiguráciou. DBGL z toho
+vytvorí profil pre vybranú verziu DOSBoxu.
+
+Čo sa prevezme
+--------------
+- Spustenie: jednotky a program.
+- Nastavenia hry, pokiaľ ich vybraná verzia pozná.
+- Nastavenia obrazovky zostanú tie z DBGL.
+
+Dobré vedieť
+------------
+Hry, ktoré už majú profil, nie sú zaškrtnuté.
+
+
+[exodos]
+Importovať hry eXoDOS
+=====================
+
+Hry zo zbierky eXoDOS majú vlastnú konfiguráciu DOSBoxu. DBGL z nej vytvorí
+profil pre vybranú verziu DOSBoxu.
+
+Čo sa prevezme
+--------------
+- Konfigurácia hry.
+- Údaje z LaunchBoxu: vývojár, vydavateľ, rok, žáner a popis.
+- Obal.
+
+Prečo hry chýbajú
+-----------------
+Zobrazujú sa len hry nainštalované v eXoDOS. Ak niektorá chýba, najprv ju
+nainštalovať tam a import zopakovať.
+
+
+[launchboxexport]
+Pridať do LaunchBoxu
+====================
+
+Vytvorí z profilov hry platformy MS-DOS v LaunchBoxe.
+
+Dobré vedieť
+------------
+- Prevezmú sa údaje profilu a príručka, na želanie aj obal a snímky obrazovky.
+- Hry, ktoré už v LaunchBoxe sú, zostanú bez zmeny.
+- Kópia predchádzajúceho súboru platformy zostane ako MS-DOS.xml.dbgl-backup.
+
+
+[scummvm]
+Hry ScummVM
+===========
+
+DBGL spúšťa hry aj cez ScummVM, bez DOSBoxu. Z každej hry nastavenej v ScummVM
+sa môže stať profil.
+
+Dobré vedieť
+------------
+- Nastavenia hier zostanú v ScummVM. Súbor scummvm.ini sa len číta.
+- Hry, ktoré už majú profil, sú označené.
+
+Herný čas
+---------
+ScummVM sa môže po hre vrátiť do svojho zoznamu hier namiesto toho, aby sa
+zavrel. DBGL potom počíta herný čas, kým sa ScummVM nezavrie. Vypnúť sa to dá v
+globálnych nastaveniach ScummVM v časti rozhrania.
+
+
+[portable]
+DBGL na USB kľúči
+=================
+
+Sprievodca vytvorí súbor ZIP so samostatným DBGL: program, jeho nastavenia a
+vybrané profily s hrami, snímkami obrazovky a verziami DOSBoxu.
+
+Ako na to
+---------
+- Vybrať profily a ďalší obsah. Čo je sivé, je vždy súčasťou.
+- Vytvoriť súbor ZIP a rozbaliť ho na USB kľúč.
+- Spustiť tam DBGL. Na písmene jednotky kľúča nezáleží.
+
+Dobré vedieť
+------------
+- V bežiacom DBGL sa nič nezmení.
+- Kľúč funguje len v operačnom systéme, v ktorom vznikol. Pre iný ho treba
+  vytvoriť tam.
+- Hry mimo dosroot prídu do dosroot na kľúči. Ich cesty sa tam prispôsobia.
+- Java môže byť súčasťou: Eclipse Temurin 21, bezplatná a dlho podporovaná.
+
+Cesta späť
+----------
+"Preniesť späť z USB kľúča" prenesie uložené hry, herný čas a nové snímky
+obrazovky späť do tohto DBGL.
+
+
+[win3shared]
+Jeden Windows 3.x pre mnoho hier
+================================
+
+Jedna inštalácia Windows 3.x stačí pre mnoho hier. Zostane taká, aká je. Čo
+zapisuje Windows a hra, ide do vlastného priečinka zmien každého profilu.
+
+Čo treba
+--------
+DOSBox Staging alebo DOSBox-X. Priečinok zmien je overlay, ktorý iné verzie
+takto nepodporujú.
+
+Inštalácia hry
+--------------
+- Spustiť inštaláciu: Windows sa tentoraz spustí bez priečinka zmien.
+- Spustiť tam inštalačný program hry v Správcovi súborov alebo v Správcovi
+  programov cez Súbor, Spustiť. Potom ukončiť Windows.
+- Dokončiť inštaláciu: DBGL presunie to, čo pribudlo, do priečinka zmien a
+  vráti spoločný Windows do pôvodného stavu.
+- Vybrať program hry a potvrdiť tlačidlom OK. Odvtedy ho Windows spúšťa sám.
+
+Kým inštalácia nie je dokončená, nemal by tento Windows používať žiadny iný
+profil.
+
+
+[win3programs]
+Programy z Windows 3.x ako profily
+==================================
+
+DBGL číta skupiny Správcu programov a z vybraných programov vytvorí vlastné
+profily.
+
+Dobré vedieť
+------------
+- Každý nový profil je kópiou profilu Windows. Windows v ňom program hneď
+  spustí.
+- Programy, ktoré patria k samotnému Windows, v zozname nie sú.
+
+
+[win3ini]
+Súbory INI systému Windows 3.x
+==============================
+
+Zobrazuje a mení súbory INI systému Windows, napríklad WIN.INI a SYSTEM.INI, bez
+spustenia DOSBoxu.
+
+Dobré vedieť
+------------
+- Zmeny platia od ďalšieho spustenia Windows.
+- Predchádzajúca verzia zostane vedľa s príponou .dbgl-bak.
+- DBGL zapisuje súbory presne tak ako Windows. Diakritika zostane správna.
+- Ak profil zdieľa Windows s inými hrami, zmeny platia len pre túto hru.

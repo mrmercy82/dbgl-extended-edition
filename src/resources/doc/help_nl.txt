@@ -1,0 +1,617 @@
+[databasecleanup]
+Database opschonen
+==================
+
+In de loop van de tijd verzamelen de keuzelijsten van de profielen dubbele en
+ongebruikte vermeldingen, bijvoorbeeld door importeren en gegevens van internet.
+Het opschonen brengt deze lijsten op orde: ontwikkelaar, uitgever, genre, status
+en de eigen velden.
+
+Wat er gebeurt
+--------------
+- Dubbele vermeldingen worden er één. Dat zijn vermeldingen die alleen
+  verschillen in spaties of hoofdletters, bijvoorbeeld twee keer "Accolade,
+  Inc.", waarvan één met een vaste spatie van MobyGames.
+- Ongebruikte vermeldingen worden verwijderd, dus alles wat geen enkel profiel
+  meer gebruikt.
+- Vergelijkbare vermeldingen worden daarna in een eigen venster getoond,
+  bijvoorbeeld "Sierra On-Line" en "Sierra Online". Alleen wat daar is
+  aangevinkt wordt samengevoegd; in het begin is niets aangevinkt.
+
+Wat hetzelfde blijft
+--------------------
+- Configuratiebestanden, speeltijden, afbeeldingen en savegames.
+- De profielen zelf. Ze krijgen hooguit de naam van de vermelding die
+  overblijft.
+
+De back-up
+----------
+Met het vinkje maakt DBGL eerst een back-up van de database, de profielen, de
+sjablonen en de instellingen. Bevalt het resultaat niet, dan is die terug te
+zetten in "Back-ups beheren".
+
+
+[launchbox]
+Spellen uit LaunchBox importeren
+================================
+
+DBGL maakt eigen profielen voor de MS-DOS-spellen van een LaunchBox-verzameling.
+In LaunchBox zelf verandert niets.
+
+Wat wordt overgenomen
+---------------------
+- De DOSBox-configuratie van het spel.
+- De gegevens uit LaunchBox: ontwikkelaar, uitgever, jaar, genre en
+  beschrijving.
+- Hoesje, andere afbeeldingen en handleiding, als die er zijn.
+- Aantal starts en speeltijd.
+
+Zo werkt het
+------------
+- De DOSBox-versie voor de nieuwe profielen kiezen.
+- De gewenste spellen aanvinken. Bij veel spellen helpt het zoekveld; "Alle"
+  en "Geen" gelden dan alleen voor de getoonde spellen.
+- Met de knop onderaan de profielen maken.
+
+Spellen die al een profiel hebben, zijn in de lijst gemarkeerd.
+
+De aanbevolen DOSBox-versie
+---------------------------
+Sommige spellen hebben DOSBox-X nodig, bijvoorbeeld omdat ze Windows 95 starten.
+Is het vakje voor de aanbevolen versie aangevinkt, dan krijgen deze spellen
+DOSBox-X, als dat in DBGL staat. Alle andere krijgen de gekozen versie.
+
+Waarom spellen ontbreken
+------------------------
+- Spellen van eXoDOS worden overgeslagen. Daarvoor is er een eigen import:
+  "eXoDOS-spellen importeren".
+- Spellen die LaunchBox niet met DOSBox start, worden overgeslagen.
+- Spellen waarvan het startbestand ontbreekt, worden overgeslagen.
+
+
+[win3drivers]
+Stuurprogramma’s van Windows 3.x
+================================
+
+Het venster zet de stuurprogramma’s van Windows naast de instellingen van
+DOSBox. Een vinkje betekent dat beide bij elkaar passen. Een kruisje betekent
+dat er iets niet klopt.
+
+Voor elke wijziging
+-------------------
+- Wijzigingen komen in het bestand SYSTEM.INI en gelden vanaf de volgende
+  start van Windows.
+- Het vorige bestand staat er daarna naast als SYSTEM.INI.dbgl-bak.
+- Start Windows met een nieuw stuurprogramma niet meer, dan helpt de knop die
+  de laatste back-up terugzet, als er vooraf een is gemaakt.
+
+Beeld en geluid
+---------------
+- Een grafisch stuurprogramma werkt alleen met de kaart waarvoor het is
+  gemaakt. DOSBox bootst die kaart na met de instelling machine, bijvoorbeeld
+  svga_s3 voor S3.
+- Bij de Sound Blaster moeten poort, IRQ en DMA in Windows en DOSBox gelijk
+  zijn. De knop in het geluidsdeel zorgt daarvoor.
+
+Extra programma’s
+-----------------
+Veel spellen voor Windows 3.x hebben programma’s nodig zoals Video for Windows,
+WinG of Win32s. De lijst toont wat deze Windows al heeft. DBGL levert deze
+programma’s niet mee. Om te installeren wat ontbreekt, de map met de downloads
+kiezen; ze mogen ingepakt blijven.
+
+Stuurprogramma’s uit een setupbestand
+-------------------------------------
+Dit zijn de stuurprogramma’s die Windows zelf (SETUP.INF) of een diskette met
+stuurprogramma’s (OEMSETUP.INF) aanbiedt. DBGL installeert ze zoals de maker het
+heeft bedoeld:
+
+- De bestanden van het stuurprogramma worden naar de map SYSTEM gekopieerd.
+- Ingepakte bestanden (de naam eindigt op _) worden daarbij uitgepakt.
+- Vooraf toont DBGL de regels die in SYSTEM.INI worden geschreven.
+
+Windows Setup
+-------------
+Dat is het programma van Windows zelf (SETUP.EXE onder DOS). Het wijzigt beeld,
+toetsenbord en muis, zoals op een echte pc. Aan het eind daar de getoonde
+configuratie accepteren en dan DOSBox sluiten.
+
+Een gedeelde Windows
+--------------------
+Deelt een profiel zijn Windows met andere spellen, dan gaan wijzigingen naar
+zijn eigen map voor wijzigingen. Ze gelden alleen voor dat spel; de gedeelde
+Windows blijft zoals die is. Extra programma’s worden juist in het profiel van
+de gedeelde Windows zelf geïnstalleerd.
+
+
+[backups]
+Back-ups
+========
+
+DBGL maakt zelf back-ups en op verzoek altijd. "Back-ups beheren" toont ze
+allemaal.
+
+Wat er is
+---------
+- Back-ups van DBGL: database, profielen, sjablonen en instellingen,
+  desgewenst ook schermafbeeldingen en savegames.
+- Back-ups van savegames: per profiel, voor elke start, als dat daar is
+  ingeschakeld.
+
+Vergrendelde back-ups
+---------------------
+Een vergrendelde back-up wordt niet verwijderd, niet met de hand en ook niet als
+DBGL opruimt. In de opties zijn hele soorten blijvend te vergrendelen. Zulke
+back-ups zijn niet afzonderlijk te ontgrendelen. Automatische back-ups van deze
+soorten zijn niet meer beperkt in aantal en stapelen zich op.
+
+De tweede plek
+--------------
+In de instellingen is een tweede map te kiezen, bijvoorbeeld in OneDrive of
+Dropbox. Daar komen alleen kopieën, en er blijven er evenveel als in DBGL.
+Back-ups van savegames die alleen daar staan, zijn in het profiel terug te halen
+op de pagina "Opgeslagen spellen".
+
+
+[savegames]
+Back-ups van savegames
+======================
+
+Is de back-up in het profiel ingeschakeld, dan pakt DBGL de savegames van het
+spel voor elke start in een ZIP-bestand.
+
+Zo werkt het
+------------
+- In de profieleditor de pagina "Opgeslagen spellen" openen en de back-up
+  inschakelen.
+- "Voorstellen" zoekt bestanden die op savegames lijken. De patronen zijn ook
+  zelf in te vullen, bijvoorbeeld *.SAV of SAVES/.
+- Bepalen hoeveel back-ups blijven.
+
+Goed om te weten
+----------------
+- Is er niets veranderd, dan komt er geen nieuwe back-up.
+- Back-ups die zijn gemarkeerd om te bewaren, worden nooit vanwege het aantal
+  verwijderd.
+- Voor het terugzetten gaat de huidige stand in een eigen back-up.
+- De back-ups staan in de map savegames van DBGL, per profiel in een map met
+  zijn nummer.
+
+
+[checkprofiles]
+Profielen controleren
+=====================
+
+DBGL loopt de configuraties van de profielen na en zegt wat een spel verhindert
+te starten of wat beter kan.
+
+Wat wordt gecontroleerd
+-----------------------
+- Stations en bestanden: bestaan de mappen, images en startbestanden nog?
+- Instellingen: kent de DOSBox-versie van het profiel ze, en zijn de waarden
+  geldig?
+- Geluid: past de keuze in de setup van het spel bij de instellingen van het
+  profiel?
+- ScummVM: kloppen de aanduiding en de map van het spel nog?
+
+Oplossingen toepassen
+---------------------
+- Meldingen met een oplossing hebben een vakje. Er verandert niets voordat het
+  in het voorbeeld is bevestigd.
+- Het voorbeeld toont het bestand van elk spel ervoor en erna.
+- "Laatste wijziging van profielen ongedaan maken" in het menu draait het
+  terug.
+
+Opmerkingen en fouten
+---------------------
+Niet alles in de lijst is een fout. Wat met "Opmerking" begint, is een voorstel.
+Werkt het spel goed, dan kan alles zo blijven.
+
+De export voor de ontwikkelaar
+------------------------------
+Die bevat de resultaten en de configuraties van de profielen, plus de namen van
+kleine instellingenbestanden van de spellen en wat daarin over geluid staat. Zo
+leert DBGL meer spellen te begrijpen. Mappen, gebruikersnaam en computernaam
+worden vervangen; notities, links en eigen velden blijven weg. De hele tekst is
+te zien voordat hij wordt opgeslagen.
+
+
+[switchdosbox]
+Omzetten naar een andere DOSBox-versie
+======================================
+
+Zet de geselecteerde profielen om naar een andere DOSBox-versie en past hun
+instellingen aan.
+
+Wat er gebeurt
+--------------
+- Instellingen die in de nieuwe versie anders heten, krijgen de nieuwe naam
+  als ze hetzelfde betekenen.
+- Instellingen die daar niet bestaan, vervallen.
+- Wat vervalt of verandert, staat in een lijst. Met een vinkje blijft de oude
+  regel.
+
+Zo werkt het
+------------
+- De nieuwe DOSBox-versie kiezen.
+- Het voorbeeld bekijken en zo nodig aanvinken. Daarna het voorbeeld
+  vernieuwen.
+- Omzetten. Het rapport is op te slaan.
+
+De spellen daarna kort uitproberen. "Laatste wijziging van profielen ongedaan
+maken" brengt de oude stand terug.
+
+
+[conftakeover]
+Instellingen uit een andere configuratie
+========================================
+
+Neemt eigen waarden uit een andere DOSBox-configuratie, bijvoorbeeld die van een
+oudere versie, over in het bestand van deze versie.
+
+Zo werkt het
+------------
+- De andere configuratie kiezen. DBGL vergelijkt beide bestanden en toont de
+  verschillen.
+- De gewenste regels aanvinken.
+- Het voorbeeld bekijken en overnemen.
+
+Wat er met het bestand gebeurt
+------------------------------
+- Eerst wordt een kopie van het huidige bestand gemaakt.
+- Het commentaar blijft staan.
+- Hernoemde instellingen komen onder hun nieuwe naam aan.
+
+
+[replacevalues]
+Waarden in profielen vervangen
+==============================
+
+Vervangt de waarde van een instelling in alle geselecteerde profielen tegelijk,
+bijvoorbeeld output=surface door output=texture.
+
+Zo werkt het
+------------
+- De instelling, de huidige en de nieuwe waarde opgeven.
+- Op "Voorbeeld" klikken.
+- Het vinkje weghalen bij profielen die moeten blijven zoals ze zijn.
+- Op "Vervangen" klikken.
+
+Welke waarde telt
+-----------------
+Vergeleken wordt de waarde die voor het spel geldt: die uit het profiel, anders
+die uit de configuratie van zijn DOSBox-versie.
+
+
+[complete]
+Profielen aanvullen
+===================
+
+Vult titels, gegevens en hoesjes aan voor veel profielen tegelijk.
+
+De stappen
+----------
+- Titel: DBGL zoekt elk profiel in de meegeleverde MobyGames-database, anders
+  in de tekstbestanden van de map van het spel.
+- Gegevens: de aangevinkte profielen krijgen ontwikkelaar, uitgever, jaar,
+  genre en beschrijving, maar alleen waar het profiel ze nog niet heeft.
+- Hoesjes: desgewenst worden ze daarna op titel gezocht.
+
+De kleuren
+----------
+- Groen: gevonden, of het profiel heeft al gegevens.
+- Geel: er wordt een titel voorgesteld. Graag controleren.
+- Rood: niets gevonden. De juiste titel met een dubbelklik intypen.
+
+
+[covers]
+Hoesjes voor profielen zonder afbeeldingen
+==========================================
+
+DBGL vraagt een speldatabase naar de hoesjes van alle profielen die nog geen
+afbeelding hebben.
+
+Zo werkt het
+------------
+- De database kiezen en het zoeken starten.
+- Precies gevonden titels zijn aangevinkt. Vergelijkbare titels eerst
+  bekijken, dan aanvinken.
+- De aangevinkte hoesjes komen in de map met schermafbeeldingen van het
+  profiel.
+
+Bij veel profielen
+------------------
+De databases beantwoorden maar een beperkt aantal vragen tegelijk, IGDB het
+minst. Daarom neemt DBGL niet alle profielen in één keer. Daarna herhalen:
+profielen met een hoesje vallen weg en de rest komt aan de beurt.
+
+
+[duplicates]
+Dubbele profielen
+=================
+
+Vindt profielen die hetzelfde spel starten, dus hetzelfde programma met dezelfde
+parameters.
+
+Wat er bij het samenvoegen gebeurt
+----------------------------------
+- In elke groep blijft het profiel met de meeste gegevens.
+- Gegevens die alleen een aangevinkt profiel heeft, komen daarbij:
+  ontwikkelaar, jaar, notities, links enzovoort.
+- Daarna worden de aangevinkte profielen verwijderd.
+- Hun schermafbeeldingen blijven waar ze zijn.
+
+
+[extras]
+Handleidingen en extra’s
+========================
+
+DBGL zoekt in de spelmappen naar handleidingen, oplossingen, kaarten en
+soundtracks.
+
+Goed om te weten
+----------------
+- Er wordt gezocht in de map van het hoofdprogramma en tot vijf niveaus
+  daaronder.
+- De aangevinkte bestanden komen in vrije linkvelden van de profielen.
+  Bestaande links blijven.
+- De bestanden zelf blijven waar ze zijn.
+
+
+[series]
+Spelreeksen
+===========
+
+DBGL herkent aan de titels welke profielen bij een reeks horen, bijvoorbeeld
+alle delen van Commander Keen.
+
+Goed om te weten
+----------------
+- Aangevinkte profielen komen met het getoonde deel in de reeks. Hun
+  configuratie verandert niet.
+- Reeksen onderaan de lijst zijn niet aangevinkt: DBGL herkende ze alleen aan
+  de eerste woorden van de titels en is minder zeker.
+- Reeks en deel zijn later te wijzigen in de profieleditor, op de pagina
+  "Info".
+
+
+[knowngames]
+Onthouden spellen
+=================
+
+DBGL onthoudt spellen uit de profielen en herkent ze als ze in een map worden
+gevonden.
+
+Bewerken
+--------
+- Een dubbelklik wijzigt de gegevens of kiest startprogramma en setup opnieuw.
+- Naam en controlesom komen uit het gekozen bestand.
+- "Vergeten" haalt de geselecteerde spellen uit de lijst. Profielen blijven
+  onaangeroerd.
+- Elke wijziging wordt meteen opgeslagen.
+
+
+[dbconf]
+Instellingen uit DBConf
+=======================
+
+DBConf is een verzameling beproefde configuraties voor veel spellen, gemaakt
+voor DOSBox 0.74. DBGL levert die mee.
+
+Wat wordt overgenomen
+---------------------
+- Profielen met DOSBox 0.74: de eigen instellingen van de vermelding en die
+  voor het spel, dus machine, geheugen, CPU, EMS, XMS, UMB, geluidskaarten en
+  joystick.
+- Andere DOSBox-versies: alleen de eigen instellingen van de vermelding. De
+  overige waarden passen daar vaak niet.
+- Waarden die DOSBox Staging anders noemt, komen onder hun nieuwe naam aan.
+- Venster, uitvoer, toetsenbord en MIDI-apparaat blijven zoals ze in het
+  profiel zijn.
+
+Het spel daarna uitproberen.
+
+
+[controller]
+Controller als toetsenbord
+==========================
+
+Legt toetsen van het toetsenbord op de knoppen van een controller, voor spellen
+zonder joystickondersteuning.
+
+De nummers van de knoppen
+-------------------------
+Elke controller telt zijn knoppen anders. Bij Xbox-controllers is het meestal:
+A=0, B=1, X=2, Y=3, LB=4, RB=5, Back=6, Start=7.
+
+Controleren en wijzigen
+-----------------------
+De mapper van DOSBox toont de toewijzing. Om die te wijzigen daar op een toets
+klikken, dan op "Add", en dan de knop van de controller indrukken.
+
+
+[soundfiles]
+Geluidsbestanden
+================
+
+Sommige geluidsapparaten hebben eigen bestanden nodig die DOSBox en DBGL niet
+meeleveren.
+
+Wat DBGL zoekt
+--------------
+- SoundFonts (.sf2, .sf3) voor General MIDI met FluidSynth.
+- ROM’s van de Roland MT-32 en CM-32L.
+- ROM’s van de Roland Sound Canvas (SC-55) voor DOSBox Staging.
+- Patches van de Gravis Ultrasound (map ULTRASND).
+
+Het zoeken
+----------
+Het verandert niets. Wat wordt gevonden, is daarna naar de juiste plek te
+kopiëren. De hele computer doorzoeken kan enkele minuten duren.
+
+Gravis Ultrasound
+-----------------
+De spellen zoeken de map ULTRASND op een station binnen DOSBox, zoals de
+instelling ultradir aangeeft. Kopieer de map daarom naar de spelmap die als dat
+station is gekoppeld, meestal C:. Een map naast DOSBox is niet genoeg.
+
+
+[stores]
+GOG- en Steam-spellen importeren
+================================
+
+DOS-spellen van GOG en Steam brengen hun eigen DOSBox met configuratie mee. DBGL
+maakt daarvan een profiel voor de gekozen DOSBox-versie.
+
+Wat wordt overgenomen
+---------------------
+- De start: stations en programma.
+- De instellingen voor het spel, voor zover de gekozen versie ze kent.
+- De scherminstellingen blijven die van DBGL.
+
+Goed om te weten
+----------------
+Spellen die al een profiel hebben, zijn niet aangevinkt.
+
+
+[exodos]
+eXoDOS-spellen importeren
+=========================
+
+Spellen uit een eXoDOS-verzameling brengen hun eigen DOSBox-configuratie mee.
+DBGL maakt daarvan een profiel voor de gekozen DOSBox-versie.
+
+Wat wordt overgenomen
+---------------------
+- De configuratie van het spel.
+- De gegevens uit LaunchBox: ontwikkelaar, uitgever, jaar, genre en
+  beschrijving.
+- Het hoesje.
+
+Waarom spellen ontbreken
+------------------------
+Alleen spellen die in eXoDOS zijn geïnstalleerd, worden getoond. Ontbreekt er
+een, die eerst daar installeren en dan opnieuw importeren.
+
+
+[launchboxexport]
+Aan LaunchBox toevoegen
+=======================
+
+Maakt van profielen spellen van het platform MS-DOS in LaunchBox.
+
+Goed om te weten
+----------------
+- De gegevens van het profiel en de handleiding worden overgenomen, desgewenst
+  ook hoesje en schermafbeeldingen.
+- Spellen die al in LaunchBox staan, blijven zoals ze zijn.
+- Een kopie van het vorige bestand van het platform blijft bewaard als
+  MS-DOS.xml.dbgl-backup.
+
+
+[scummvm]
+ScummVM-spellen
+===============
+
+DBGL start ook spellen met ScummVM, zonder DOSBox. Elk spel dat in ScummVM is
+ingesteld, kan een profiel worden.
+
+Goed om te weten
+----------------
+- De instellingen van de spellen blijven in ScummVM. Het bestand scummvm.ini
+  wordt alleen gelezen.
+- Spellen die al een profiel hebben, zijn gemarkeerd.
+
+De speeltijd
+------------
+ScummVM kan na een spel terugkeren naar zijn spellenlijst in plaats van te
+sluiten. DBGL telt de speeltijd dan tot ScummVM wordt gesloten. Dit is uit te
+schakelen in de algemene opties van ScummVM, bij de gebruikersinterface.
+
+
+[portable]
+DBGL op een USB-stick
+=====================
+
+De assistent maakt een ZIP-bestand met een eigen DBGL: het programma, zijn
+instellingen en de gekozen profielen met hun spellen, schermafbeeldingen en
+DOSBox-versies.
+
+Zo werkt het
+------------
+- Profielen en verdere inhoud kiezen. Wat grijs is, gaat altijd mee.
+- Het ZIP-bestand maken en op de stick uitpakken.
+- DBGL daar starten. De stationsletter van de stick maakt niet uit.
+
+Goed om te weten
+----------------
+- In de huidige DBGL verandert niets.
+- De stick werkt alleen onder het besturingssysteem waarmee hij is gemaakt.
+  Voor een ander de stick daar maken.
+- Spellen buiten dosroot komen in de dosroot van de stick. Hun paden worden
+  daar aangepast.
+- Java kan mee: Eclipse Temurin 21, gratis en lang ondersteund.
+
+De weg terug
+------------
+"Terughalen van USB-stick" brengt savegames, speeltijd en nieuwe
+schermafbeeldingen terug in deze DBGL.
+
+
+[win3shared]
+Eén Windows 3.x voor veel spellen
+=================================
+
+Eén installatie van Windows 3.x is genoeg voor veel spellen. Die blijft zoals
+hij is. Wat Windows en het spel schrijven, gaat naar een eigen map voor
+wijzigingen per profiel.
+
+Wat nodig is
+------------
+DOSBox Staging of DOSBox-X. De map voor wijzigingen is een overlay, die andere
+versies niet op deze manier ondersteunen.
+
+Een spel installeren
+--------------------
+- De installatie starten: Windows start deze keer zonder de map voor
+  wijzigingen.
+- Daar het installatieprogramma van het spel uitvoeren, in Bestandsbeheer of
+  in Programmabeheer met Bestand, Uitvoeren. Daarna Windows afsluiten.
+- De installatie voltooien: DBGL verplaatst wat erbij is gekomen naar de map
+  voor wijzigingen en zet de gedeelde Windows terug zoals die was.
+- Het programma van het spel kiezen en met OK bevestigen. Windows start het
+  voortaan vanzelf.
+
+Zolang de installatie niet is voltooid, mag geen ander profiel deze Windows
+gebruiken.
+
+
+[win3programs]
+Programma’s uit Windows 3.x als profielen
+=========================================
+
+DBGL leest de groepen van Programmabeheer en maakt van de geselecteerde
+programma’s eigen profielen.
+
+Goed om te weten
+----------------
+- Elk nieuw profiel is een kopie van het profiel van Windows. Windows start
+  daarin meteen het programma.
+- Programma’s die bij Windows zelf horen, staan niet in de lijst.
+
+
+[win3ini]
+INI-bestanden van Windows 3.x
+=============================
+
+Toont en wijzigt de INI-bestanden van Windows, bijvoorbeeld WIN.INI en
+SYSTEM.INI, zonder DOSBox te starten.
+
+Goed om te weten
+----------------
+- Wijzigingen gelden vanaf de volgende start van Windows.
+- De vorige versie staat er daarna naast, met de extensie .dbgl-bak.
+- DBGL schrijft de bestanden precies zoals Windows dat doet. Letters met
+  accenten blijven goed.
+- Deelt het profiel zijn Windows met andere spellen, dan gelden de wijzigingen
+  alleen voor dit spel.

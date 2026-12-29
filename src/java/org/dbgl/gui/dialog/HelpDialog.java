@@ -37,7 +37,7 @@ import org.eclipse.swt.widgets.Shell;
 
 /**
  * alpha 60: the help: what a window is about, with what does not belong in the window itself (how things go together, examples).
- * The topics are in doc/help_en.txt, help_de.txt and help_es.txt, each below a line with its name in brackets, which a window gives
+ * The topics are in doc/help_en.txt, help_de.txt and so on, each below a line with its name in brackets, which a window gives
  * (see SizeControlledButtonDialog.helpTopic); the guides for Windows 3.x and 95/98 follow. Opened from a window it stays
  * beside it, and both can be used.
  */
@@ -117,12 +117,17 @@ public class HelpDialog extends DocumentDialog {
 
 	/** the topics in the language of DBGL, in English where there is no help in that language */
 	public static List<Topic> topics() {
-		String language = org.apache.commons.lang3.StringUtils.defaultIfBlank(SettingsService.getInstance().getValue("locale", "language"), "en");
-		List<Topic> result = new ArrayList<>(topics(read("help", language)));
-		java.text.Collator collator = java.text.Collator.getInstance(java.util.Locale.of(language));
+		SettingsService settings = SettingsService.getInstance();
+		return topics(org.apache.commons.lang3.StringUtils.defaultIfBlank(settings.getValue("locale", "language"), "en"), settings.getValue("locale", "country"));
+	}
+
+	/** @param country for the languages DBGL has in two forms (pt_BR, zh_TW), may be blank */
+	public static List<Topic> topics(String language, String country) {
+		List<Topic> result = new ArrayList<>(topics(read("help", language, country)));
+		java.text.Collator collator = java.text.Collator.getInstance(java.util.Locale.of(language, org.apache.commons.lang3.StringUtils.defaultString(country)));
 		result.sort((a, b) -> collator.compare(a.title(), b.title()));
 		for (String guide: new String[] {"win3guide", "win9xguide"}) {
-			String text = read(guide, language);
+			String text = read(guide, language, country);
 			result.add(new Topic(guide, titleOf(text), text));
 		}
 		return result;
@@ -152,9 +157,13 @@ public class HelpDialog extends DocumentDialog {
 		return text.strip().split("\\R", 2)[0].strip();
 	}
 
-	private static String read(String name, String language) {
-		String text = readIn(name, language);
-		return text.isEmpty() ? readIn(name, "en"): text;
+	private static String read(String name, String language, String country) {
+		for (String l: new String[] {language + '_' + country, language, "en"}) {
+			String text = readIn(name, l);
+			if (!text.isEmpty())
+				return text;
+		}
+		return "";
 	}
 
 	private static String readIn(String name, String language) {
@@ -193,7 +202,7 @@ public class HelpDialog extends DocumentDialog {
 		SashForm sash = createSashForm(contents_, 1);
 		list_ = new org.eclipse.swt.widgets.List(sash, SWT.SINGLE | SWT.BORDER | SWT.V_SCROLL | SWT.H_SCROLL);
 		for (Topic t: topics_)
-			list_.add(t.title());
+			list_.add(directed(t.title()));
 		right_ = new Composite(sash, SWT.NONE);
 		GridLayout layout = new GridLayout(1, false);
 		layout.marginWidth = layout.marginHeight = 0;
@@ -213,6 +222,11 @@ public class HelpDialog extends DocumentDialog {
 				at = i;
 		list_.select(at);
 		showSelected();
+		// where it is out of sight in the list, once the list has its size
+		shell_.getDisplay().asyncExec(() -> {
+			if (!list_.isDisposed())
+				list_.showSelection();
+		});
 	}
 
 	private void showSelected() {

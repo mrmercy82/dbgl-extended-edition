@@ -1,0 +1,585 @@
+[databasecleanup]
+Pospravi bazo podatkov
+======================
+
+Sčasoma se na izbirnih seznamih profilov naberejo podvojeni in neuporabljeni
+vnosi, na primer zaradi uvozov in podatkov iz interneta. Pospravljanje uredi te
+sezname: razvijalec, založnik, zvrst, stanje in lastna polja.
+
+Kaj se zgodi
+------------
+- Podvojeni vnosi postanejo eden. To so vnosi, ki se razlikujejo le v
+  presledkih ali velikosti črk, na primer dvakrat "Accolade, Inc.", enkrat z
+  nedeljivim presledkom z MobyGames.
+- Neuporabljeni vnosi se izbrišejo, torej vsi, ki jih noben profil več ne
+  uporablja.
+- Podobni vnosi se nato prikažejo v lastnem oknu, na primer "Sierra On-Line"
+  in "Sierra Online". Združi se le to, kar je tam označeno; na začetku ni
+  označeno nič.
+
+Kaj ostane nespremenjeno
+------------------------
+- Nastavitvene datoteke, časi igranja, slike in shranjene igre.
+- Sami profili. Kvečjemu dobijo ime vnosa, ki ostane.
+
+Varnostna kopija
+----------------
+Če je polje označeno, DBGL najprej naredi varnostno kopijo baze podatkov,
+profilov, predlog in nastavitev. Če rezultat ni dober, jo je mogoče obnoviti v
+oknu "Upravljanje varnostnih kopij".
+
+
+[launchbox]
+Uvozi igre iz LaunchBoxa
+========================
+
+DBGL ustvari lastne profile za igre MS-DOS iz zbirke LaunchBox. V samem
+LaunchBoxu se nič ne spremeni.
+
+Kaj se prevzame
+---------------
+- Nastavitve DOSBoxa za igro.
+- Podatki iz LaunchBoxa: razvijalec, založnik, leto, zvrst in opis.
+- Ovitek, druge slike in priročnik, če obstajajo.
+- Število zagonov in čas igranja.
+
+Kako poteka
+-----------
+- Izberite različico DOSBoxa za nove profile.
+- Označite želene igre. Pri veliko igrah pomaga iskalno polje; "Vse" in "Brez"
+  takrat veljata le za prikazane.
+- Ustvarite profile z gumbom spodaj.
+
+Igre, ki že imajo profil, so na seznamu označene.
+
+Priporočena različica DOSBoxa
+-----------------------------
+Nekatere igre potrebujejo DOSBox-X, na primer ker zaženejo Windows 95. Če je
+polje za priporočeno različico označeno, te igre dobijo DOSBox-X, če je v DBGL.
+Vse druge dobijo izbrano različico.
+
+Zakaj igre manjkajo
+-------------------
+- Igre iz eXoDOS so izpuščene. Zanje obstaja lasten uvoz: "Uvozi igre eXoDOS".
+- Igre, ki jih LaunchBox ne zažene z DOSBoxom, so izpuščene.
+- Igre, ki jim manjka zagonska datoteka, so izpuščene.
+
+
+[win3drivers]
+Gonilniki sistema Windows 3.x
+=============================
+
+Okno primerja gonilnike sistema Windows z nastavitvami DOSBoxa. Kljukica pomeni,
+da se ujemajo. Križec pomeni, da nekaj ni v redu.
+
+Pred vsako spremembo
+--------------------
+- Spremembe se zapišejo v datoteko SYSTEM.INI in veljajo od naslednjega zagona
+  sistema Windows.
+- Prejšnja datoteka ostane zraven kot SYSTEM.INI.dbgl-bak.
+- Če se Windows z novim gonilnikom ne zažene več, pomaga gumb, ki obnovi
+  zadnjo varnostno kopijo, če je bila prej narejena.
+
+Slika in zvok
+-------------
+- Grafični gonilnik deluje le s kartico, za katero je narejen. DOSBox posnema
+  kartico z nastavitvijo machine, na primer svga_s3 za S3.
+- Pri kartici Sound Blaster morajo biti vrata, IRQ in DMA v sistemu Windows in
+  v DOSBoxu enaki. Za to poskrbi gumb v delu za zvok.
+
+Dodatni programi
+----------------
+Številne igre za Windows 3.x potrebujejo programe, kot so Video for Windows,
+WinG ali Win32s. Seznam kaže, kaj ta Windows že ima. DBGL teh programov ne
+vsebuje. Za namestitev manjkajočih izberite mapo s prenosi; lahko ostanejo
+stisnjeni.
+
+Gonilniki iz namestitvene datoteke
+----------------------------------
+To so gonilniki, ki jih ponuja sam Windows (SETUP.INF) ali disketa z gonilniki
+(OEMSETUP.INF). DBGL jih namesti, kot je predvidel proizvajalec:
+
+- Datoteke gonilnika se kopirajo v mapo SYSTEM.
+- Stisnjene datoteke (ime se konča z _) se pri tem razširijo.
+- Pred tem DBGL pokaže vrstice, ki jih bo zapisal v SYSTEM.INI.
+
+Namestitveni program sistema Windows
+------------------------------------
+To je program samega sistema Windows (SETUP.EXE v DOS-u). Spremeni sliko,
+tipkovnico in miško kot na pravem računalniku. Na koncu tam sprejmite prikazano
+konfiguracijo in nato zaprite DOSBox.
+
+Skupni Windows
+--------------
+Če si profil deli Windows z drugimi igrami, gredo spremembe v njegovo lastno
+mapo sprememb. Veljajo le za to igro, skupni Windows ostane, kakršen je. Dodatni
+programi pa se namestijo v profilu samega skupnega sistema Windows.
+
+
+[backups]
+Varnostne kopije
+================
+
+DBGL dela varnostne kopije sam, na željo pa kadar koli. Okno "Upravljanje
+varnostnih kopij" pokaže vse.
+
+Katere kopije obstajajo
+-----------------------
+- Kopije DBGL: baza podatkov, profili, predloge in nastavitve, na željo tudi
+  posnetki zaslona in shranjene igre.
+- Kopije shranjenih iger: za vsak profil pred vsakim zagonom, če so tam
+  vklopljene.
+
+Zaklenjene kopije
+-----------------
+Zaklenjena kopija se ne izbriše niti ročno niti ob pospravljanju DBGL. Med
+možnostmi je mogoče trajno zakleniti cele vrste. Takih kopij ni mogoče odkleniti
+posamično. Število samodejnih kopij teh vrst ni več omejeno, zato se kopičijo.
+
+Drugo mesto
+-----------
+V nastavitvah je mogoče izbrati drugo mapo, na primer v storitvi OneDrive ali
+Dropbox. Tja gredo le kopije in ostane jih toliko kot v DBGL. Kopije shranjenih
+iger, ki so le tam, je mogoče vrniti v profilu na strani "Shranjene igre".
+
+
+[savegames]
+Kopije shranjenih iger
+======================
+
+Če je kopiranje v profilu vklopljeno, DBGL pred vsakim zagonom shranjene igre
+zapakira v datoteko ZIP.
+
+Kako poteka
+-----------
+- V urejevalniku profila odprite stran "Shranjene igre" in vklopite kopiranje.
+- "Predlagaj" poišče datoteke, ki so videti kot shranjene igre. Vzorce lahko
+  vpišete tudi sami, na primer *.SAV ali SAVES/.
+- Določite, koliko kopij ostane.
+
+Dobro je vedeti
+---------------
+- Če se nič ni spremenilo, nova kopija ne nastane.
+- Kopije, označene za ohranitev, se nikoli ne izbrišejo zaradi števila.
+- Pred obnovitvijo gre trenutno stanje v lastno kopijo.
+- Kopije so v mapi savegames programa DBGL, v mapi s številko profila.
+
+
+[checkprofiles]
+Preveri profile
+===============
+
+DBGL pregleda nastavitve profilov in pove, kaj igri preprečuje zagon ali kaj bi
+lahko delovalo bolje.
+
+Kaj se preveri
+--------------
+- Pogoni in datoteke: ali mape, slike diskov in zagonske datoteke še
+  obstajajo?
+- Nastavitve: ali jih različica DOSBoxa v profilu pozna in ali so vrednosti
+  veljavne?
+- Zvok: ali se izbira v nastavitvenem programu igre ujema z nastavitvami
+  profila?
+- ScummVM: ali sta oznaka in mapa igre še pravi?
+
+Uporaba rešitev
+---------------
+- Sporočila z rešitvijo imajo potrditveno polje. Nič se ne spremeni, dokler ni
+  potrjeno v predogledu.
+- Predogled pokaže datoteko vsake igre prej in potem.
+- "Razveljavi zadnjo spremembo profilov" v meniju vrne prejšnje stanje.
+
+Opombe in napake
+----------------
+Ni vse na seznamu napaka. Kar se začne z "Opomba", je predlog. Če igra dobro
+deluje, lahko vse ostane, kot je.
+
+Izvoz za razvijalca
+-------------------
+Vsebuje rezultate in nastavitve profilov ter imena majhnih nastavitvenih datotek
+iger in kar piše v njih o zvoku. Tako se DBGL uči razumeti več iger. Mape,
+uporabniško ime in ime računalnika se zamenjajo; opombe, povezave in lastna
+polja so izpuščena. Celotno besedilo je vidno pred shranjevanjem.
+
+
+[switchdosbox]
+Preklop na drugo različico DOSBoxa
+==================================
+
+Preklopi izbrane profile na drugo različico DOSBoxa in prilagodi njihove
+nastavitve.
+
+Kaj se zgodi
+------------
+- Nastavitve, ki se v novi različici imenujejo drugače, dobijo novo ime, če
+  pomenijo isto.
+- Nastavitve, ki jih tam ni, odpadejo.
+- Kar odpade ali se spremeni, je na seznamu. S kljukico ostane prejšnja
+  vrstica.
+
+Kako poteka
+-----------
+- Izberite novo različico DOSBoxa.
+- Oglejte si predogled in po potrebi kaj označite. Nato predogled osvežite.
+- Preklopite. Poročilo je mogoče shraniti.
+
+Igre nato na kratko preizkusite. "Razveljavi zadnjo spremembo profilov" vrne
+prejšnje stanje.
+
+
+[conftakeover]
+Nastavitve iz druge konfiguracije
+=================================
+
+Prevzame lastne vrednosti iz druge konfiguracije DOSBoxa, na primer iz starejše
+različice, v datoteko te različice.
+
+Kako poteka
+-----------
+- Izberite drugo konfiguracijo. DBGL primerja datoteki in pokaže razlike.
+- Označite želene vrstice.
+- Oglejte si predogled in jih prevzemite.
+
+Kaj se zgodi z datoteko
+-----------------------
+- Najprej se naredi kopija trenutne datoteke.
+- Komentarji ostanejo.
+- Preimenovane nastavitve pridejo pod novim imenom.
+
+
+[replacevalues]
+Zamenjava vrednosti v profilih
+==============================
+
+Zamenja vrednost nastavitve v vseh izbranih profilih hkrati, na primer
+output=surface z output=texture.
+
+Kako poteka
+-----------
+- Vnesite nastavitev, trenutno in novo vrednost.
+- Kliknite "Predogled".
+- Odstranite kljukico pri profilih, ki naj ostanejo, kot so.
+- Kliknite "Zamenjaj".
+
+Katera vrednost šteje
+---------------------
+Primerja se vrednost, ki velja za igro: tista iz profila, sicer tista iz
+konfiguracije njegove različice DOSBoxa.
+
+
+[complete]
+Dopolni profile
+===============
+
+Dopolni naslove, podatke in ovitke za veliko profilov hkrati.
+
+Koraki
+------
+- Naslov: DBGL poišče vsak profil v priloženi bazi MobyGames, sicer v
+  besedilnih datotekah v mapi igre.
+- Podatki: označeni profili dobijo razvijalca, založnika, leto, zvrst in opis,
+  vendar le tam, kjer jih profil še nima.
+- Ovitki: na željo se nato poiščejo po naslovu.
+
+Barve
+-----
+- Zelena: najdeno ali pa profil že ima podatke.
+- Rumena: predlagan je naslov. Preverite ga.
+- Rdeča: nič ni najdeno. Pravi naslov vpišite z dvojnim klikom.
+
+
+[covers]
+Ovitki za profile brez slik
+===========================
+
+DBGL vpraša bazo iger po ovitkih vseh profilov, ki še nimajo slike.
+
+Kako poteka
+-----------
+- Izberite bazo in začnite iskanje.
+- Natančno najdeni naslovi so označeni. Podobne si najprej oglejte in jih nato
+  označite.
+- Označeni ovitki gredo v mapo s posnetki zaslona profila.
+
+Pri veliko profilih
+-------------------
+Baze odgovorijo naenkrat le na omejeno število poizvedb, IGDB na najmanj. Zato
+DBGL ne vzame vseh profilov hkrati. Postopek nato ponovite: profili z ovitkom
+odpadejo in na vrsto pridejo drugi.
+
+
+[duplicates]
+Podvojeni profili
+=================
+
+Poišče profile, ki zaženejo isto igro, torej isti program z istimi parametri.
+
+Kaj se zgodi pri združitvi
+--------------------------
+- V vsaki skupini ostane profil z največ podatki.
+- Podatki, ki jih ima le označeni profil, gredo vanj: razvijalec, leto,
+  opombe, povezave in tako naprej.
+- Nato se označeni profili odstranijo.
+- Njihovi posnetki zaslona ostanejo, kjer so.
+
+
+[extras]
+Priročniki in dodatki
+=====================
+
+DBGL v mapah iger išče priročnike, rešitve, zemljevide in glasbo.
+
+Dobro je vedeti
+---------------
+- Išče v mapi glavnega programa in do pet ravni pod njo.
+- Označene datoteke gredo v prosta polja povezav v profilih. Obstoječe
+  povezave ostanejo.
+- Same datoteke ostanejo, kjer so.
+
+
+[series]
+Serije iger
+===========
+
+DBGL po naslovih prepozna, kateri profili spadajo v serijo, na primer vsi deli
+igre Commander Keen.
+
+Dobro je vedeti
+---------------
+- Označeni profili gredo v serijo s prikazanim delom. Njihove nastavitve se ne
+  spremenijo.
+- Serije na koncu seznama niso označene: DBGL jih je prepoznal le po prvih
+  besedah naslovov in je manj prepričan.
+- Serijo in del je mogoče pozneje spremeniti v urejevalniku profila na strani
+  "Podrobnosti".
+
+
+[knowngames]
+Zapomnjene igre
+===============
+
+DBGL si zapomni igre iz profilov in jih prepozna, ko jih najde v mapi.
+
+Urejanje
+--------
+- Dvojni klik spremeni podatke ali znova izbere zagonski in nastavitveni
+  program.
+- Ime in kontrolna vsota prideta iz izbrane datoteke.
+- "Pozabi" odstrani izbrane igre s seznama. Na profile to ne vpliva.
+- Vsaka sprememba se shrani takoj.
+
+
+[dbconf]
+Nastavitve iz DBConf
+====================
+
+DBConf je zbirka preizkušenih nastavitev za številne igre, narejena za DOSBox
+0.74. Priložena je programu DBGL.
+
+Kaj se prevzame
+---------------
+- Profili z DOSBoxom 0.74: lastne nastavitve vnosa in nastavitve za igro,
+  torej računalnik, pomnilnik, CPU, EMS, XMS, UMB, zvočne kartice in igralna
+  palica.
+- Druge različice DOSBoxa: le lastne nastavitve vnosa. Druge vrednosti tam
+  pogosto niso primerne.
+- Vrednosti, ki jih DOSBox Staging imenuje drugače, pridejo pod novim imenom.
+- Okno, izhod, tipkovnica in naprava MIDI ostanejo, kot so v profilu.
+
+Igro nato preizkusite.
+
+
+[controller]
+Krmilnik kot tipkovnica
+=======================
+
+Dodeli tipke tipkovnice gumbom krmilnika za igre brez podpore za igralno palico.
+
+Številke gumbov
+---------------
+Vsak krmilnik šteje gumbe drugače. Pri krmilnikih Xbox večinoma velja: A=0, B=1,
+X=2, Y=3, LB=4, RB=5, Back=6, Start=7.
+
+Preverjanje in spreminjanje
+---------------------------
+Dodelitve pokaže mapper DOSBoxa. Za spremembo tam kliknite tipko, nato "Add" in
+pritisnite gumb krmilnika.
+
+
+[soundfiles]
+Zvočne datoteke
+===============
+
+Nekatere zvočne naprave potrebujejo lastne datoteke, ki jih ne vsebujeta ne
+DOSBox ne DBGL.
+
+Kaj DBGL išče
+-------------
+- Datoteke SoundFont (.sf2, .sf3) za General MIDI s FluidSynth.
+- Datoteke ROM naprav Roland MT-32 in CM-32L.
+- Datoteke ROM naprave Roland Sound Canvas (SC-55) za DOSBox Staging.
+- Datoteke glasbil kartice Gravis Ultrasound (mapa ULTRASND).
+
+Iskanje
+-------
+Ničesar ne spremeni. Najdeno je mogoče nato kopirati na pravo mesto. Pregled
+celotnega računalnika lahko traja nekaj minut.
+
+Gravis Ultrasound
+-----------------
+Igre iščejo mapo ULTRASND na pogonu znotraj DOSBoxa, kot določa nastavitev
+ultradir. Zato jo kopirajte v mapo iger, ki je priklopljena kot ta pogon,
+večinoma C:. Mapa ob DOSBoxu ne zadostuje.
+
+
+[stores]
+Uvozi igre iz GOG in Steama
+===========================
+
+Igre za DOS iz GOG in Steama imajo svoj DOSBox z nastavitvami. DBGL iz tega
+naredi profil za izbrano različico DOSBoxa.
+
+Kaj se prevzame
+---------------
+- Zagon: pogoni in program.
+- Nastavitve za igro, kolikor jih izbrana različica pozna.
+- Nastavitve zaslona ostanejo tiste iz DBGL.
+
+Dobro je vedeti
+---------------
+Igre, ki že imajo profil, niso označene.
+
+
+[exodos]
+Uvozi igre eXoDOS
+=================
+
+Igre iz zbirke eXoDOS imajo svoje nastavitve DOSBoxa. DBGL iz njih naredi profil
+za izbrano različico DOSBoxa.
+
+Kaj se prevzame
+---------------
+- Nastavitve igre.
+- Podatki iz LaunchBoxa: razvijalec, založnik, leto, zvrst in opis.
+- Ovitek.
+
+Zakaj igre manjkajo
+-------------------
+Prikazane so le igre, nameščene v eXoDOS. Če katera manjka, jo najprej namestite
+tam in ponovite uvoz.
+
+
+[launchboxexport]
+Dodaj v LaunchBox
+=================
+
+Iz profilov naredi igre platforme MS-DOS v LaunchBoxu.
+
+Dobro je vedeti
+---------------
+- Prevzamejo se podatki profila in priročnik, na željo tudi ovitek in posnetki
+  zaslona.
+- Igre, ki so že v LaunchBoxu, ostanejo, kot so.
+- Kopija prejšnje datoteke platforme ostane kot MS-DOS.xml.dbgl-backup.
+
+
+[scummvm]
+Igre ScummVM
+============
+
+DBGL zaganja igre tudi s programom ScummVM, brez DOSBoxa. Iz vsake igre,
+nastavljene v ScummVM, lahko nastane profil.
+
+Dobro je vedeti
+---------------
+- Nastavitve iger ostanejo v ScummVM. Datoteka scummvm.ini se le bere.
+- Igre, ki že imajo profil, so označene.
+
+Čas igranja
+-----------
+ScummVM se lahko po igri vrne na svoj seznam iger, namesto da bi se zaprl.
+Takrat DBGL šteje čas igranja, dokler se ScummVM ne zapre. To je mogoče
+izklopiti v splošnih možnostih programa ScummVM, v delu za vmesnik.
+
+
+[portable]
+DBGL na ključku USB
+===================
+
+Čarovnik ustvari datoteko ZIP s samostojnim DBGL: program, njegove nastavitve in
+izbrane profile z igrami, posnetki zaslona in različicami DOSBoxa.
+
+Kako poteka
+-----------
+- Izberite profile in drugo vsebino. Kar je sivo, je vedno zraven.
+- Ustvarite datoteko ZIP in jo razširite na ključek.
+- Tam zaženite DBGL. Črka pogona ključka ni pomembna.
+
+Dobro je vedeti
+---------------
+- V delujočem DBGL se nič ne spremeni.
+- Ključek deluje le v operacijskem sistemu, v katerem je bil narejen. Za
+  drugega ga naredite tam.
+- Igre zunaj mape dosroot gredo v dosroot na ključku. Njihove poti se tam
+  prilagodijo.
+- Zraven je lahko Java: Eclipse Temurin 21, brezplačna in dolgo podprta.
+
+Pot nazaj
+---------
+"Prenesi nazaj s ključka USB" prinese shranjene igre, čas igranja in nove
+posnetke zaslona nazaj v ta DBGL.
+
+
+[win3shared]
+En Windows 3.x za veliko iger
+=============================
+
+Ena namestitev sistema Windows 3.x zadostuje za veliko iger. Ostane, kakršna je.
+Kar zapišeta Windows in igra, gre v lastno mapo sprememb vsakega profila.
+
+Kaj je potrebno
+---------------
+DOSBox Staging ali DOSBox-X. Mapa sprememb je prekrivna plast (overlay), ki je
+druge različice ne podpirajo na ta način.
+
+Namestitev igre
+---------------
+- Začnite namestitev: Windows se tokrat zažene brez mape sprememb.
+- Tam zaženite namestitveni program igre, v Upravitelju datotek ali v
+  Upravitelju programov z Datoteka, Zaženi. Nato zaprite Windows.
+- Končajte namestitev: DBGL premakne novo v mapo sprememb in vrne skupni
+  Windows v prejšnje stanje.
+- Izberite program igre in potrdite z gumbom V redu. Odtlej ga Windows zažene
+  sam.
+
+Dokler namestitev ni končana, naj tega sistema Windows ne uporablja noben drug
+profil.
+
+
+[win3programs]
+Programi iz Windows 3.x kot profili
+===================================
+
+DBGL prebere skupine Upravitelja programov in iz izbranih programov naredi
+lastne profile.
+
+Dobro je vedeti
+---------------
+- Vsak nov profil je kopija profila sistema Windows. Windows v njem takoj
+  zažene program.
+- Programov, ki spadajo k samemu sistemu Windows, na seznamu ni.
+
+
+[win3ini]
+Datoteke INI sistema Windows 3.x
+================================
+
+Prikaže in spremeni datoteke INI sistema Windows, na primer WIN.INI in
+SYSTEM.INI, brez zagona DOSBoxa.
+
+Dobro je vedeti
+---------------
+- Spremembe veljajo od naslednjega zagona sistema Windows.
+- Prejšnja različica ostane zraven s končnico .dbgl-bak.
+- DBGL zapisuje datoteke natanko tako kot Windows. Šumniki ostanejo pravilni.
+- Če si profil deli Windows z drugimi igrami, spremembe veljajo le za to igro.
