@@ -57,6 +57,8 @@ Behoben
 - Menü "Hilfe": auf Dänisch, Russisch und Schwedisch jetzt übersetzt, auf
   Finnisch mit dem richtigen Wort.
 - Rund 60 ältere deutsche Texte ohne "Sie", wie die neuen.
+- "Profile prüfen", Sound: Einstellungsdateien mit sehr vielen leeren Zeilen
+  hielten die Prüfung auf.
 
 
 0.101 alpha 59 (2026-12-28)

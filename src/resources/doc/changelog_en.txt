@@ -55,6 +55,8 @@ Fixed
 - Menu "Help": translated in Danish, Russian and Swedish now, and with the right
   word in Finnish.
 - About 60 older German texts use the neutral form of the new ones.
+- "Check profiles", sound: settings files with a lot of empty lines held up the
+  check.
 
 
 0.101 alpha 59 (2026-12-28)

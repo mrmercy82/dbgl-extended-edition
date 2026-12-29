@@ -12093,6 +12093,8 @@ public class Dbgl0102Tests {
 		assertEquals("midi mpu401 intelligent, midi mididevice auto", set.apply(new String[] {"midi"}, new Object[] {silent, false, false}));
 		version.setValue("sdl", "fullscreen_mode", "standard"); // DOSBox Staging 0.83 has no "auto" there
 		assertEquals("midi mpu401 intelligent, midi mididevice port", set.apply(new String[] {"midi"}, new Object[] {silent, false, false}));
+		assertEquals("a=1\n  b=2\nc", org.dbgl.util.GameHints.withoutBlankLines("\r\n\n  \t\na=1\r\n\r\n  b=2\r \rc"));
+		assertEquals("", org.dbgl.util.GameHints.withoutBlankLines(" \n\n"));
 		Configuration ess = new Configuration();
 		ess.setValue("sblaster", "sbtype", "ess"); // a card like the Sound Blaster Pro
 		assertEquals("sblaster sbtype sb16", set.apply(new String[] {"sb", "220", "16"}, new Object[] {ess, false, false}));

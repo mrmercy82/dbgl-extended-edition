@@ -389,7 +389,7 @@ public final class GameHints {
 
 		String text() {
 			byte[] b = length() <= MAX_SIZE ? bytes(): null;
-			return b == null ? null: new String(b, StandardCharsets.ISO_8859_1);
+			return b == null ? null: withoutBlankLines(new String(b, StandardCharsets.ISO_8859_1));
 		}
 
 		public String shown() {
@@ -791,13 +791,36 @@ public final class GameHints {
 		return onOff && value.equals("true") ? "on": onOff && value.equals("false") ? "off": value;
 	}
 
+	/**
+	 * the text without its empty lines: the patterns here allow white space before what they look for, and that includes line ends -
+	 * with thousands of empty lines in a row each of them was tried from each line to the last (seconds for a file of 60 KB)
+	 */
+	public static String withoutBlankLines(String text) {
+		StringBuilder sb = new StringBuilder(text.length());
+		int start = 0;
+		boolean blank = true;
+		for (int i = 0; i < text.length(); i++) {
+			char c = text.charAt(i);
+			if ((c == '\n') || (c == '\r')) {
+				if (!blank)
+					sb.append(text, start, i).append('\n');
+				start = i + 1;
+				blank = true;
+			} else if ((c != ' ') && (c != '\t') && (c != '\f') && (c != '\u000B')) {
+				blank = false;
+			}
+		}
+		return blank ? sb.toString(): sb.append(text, start, text.length()).toString();
+	}
+
 	private static String usual(Configuration version, String section, String item, String otherwise) {
 		String own = version == null ? null: value(version, section, item);
 		return StringUtils.isBlank(own) || OFF.contains(own) ? otherwise: own;
 	}
 
 	/** the types of a Sound Blaster a driver for the Sound Blaster 16 finds nothing on */
-	private static final Set<String> BELOW_SB16 = Set.of("sb1", "sb2", "sbpro1", "sbpro2", "gb", "ess");
+	private static final Set<String> BELOW_SB16 = Set.of("sb1", "sb2", "sbpro1", "sbpro2", "gb", "ess", // DOSBox-X knows more of them
+		"sb1.0", "sb1.5", "sb2.0", "sb2.01", "ess688", "ess1688");
 
 	/** where DOSBox has the MPU-401: 330h, in DOSBox-X where "mpubase" says (0: there too) */
 	private static Integer mpuPort(Configuration conf) {
@@ -865,7 +888,7 @@ public final class GameHints {
 						return false;
 					byte[] all = new byte[(int)size];
 					in.readFully(all);
-					String text = new String(all, StandardCharsets.ISO_8859_1);
+					String text = withoutBlankLines(new String(all, StandardCharsets.ISO_8859_1));
 					return ext.equals("ccd") ? text.contains("[CloneCD]"): CUE_FILE.matcher(text).find() && CUE_TRACK.matcher(text).find();
 				}
 				case "iso", "toast", "cdr" -> {
@@ -915,7 +938,7 @@ public final class GameHints {
 				continue;
 			String text;
 			try {
-				text = java.nio.file.Files.readString(cue.toPath(), StandardCharsets.ISO_8859_1);
+				text = withoutBlankLines(java.nio.file.Files.readString(cue.toPath(), StandardCharsets.ISO_8859_1));
 			} catch (java.io.IOException e) {
 				continue;
 			}
