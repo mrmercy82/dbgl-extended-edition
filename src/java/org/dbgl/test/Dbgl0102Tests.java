@@ -1766,6 +1766,13 @@ public class Dbgl0102Tests {
 		assertTrue(html, html.contains("Tom &amp; &lt;Jerry&gt;") && !html.contains("<Jerry>") && !html.contains("http://") && html.trim().endsWith("</html>"));
 		String text = org.dbgl.util.ProfileReports.statistics(profiles, List.of(), GenericTextService.getInstance(), java.util.Locale.ENGLISH, now);
 		assertTrue(text.contains("Tom & <Jerry>"));
+		// alpha 61: a long date (English, two digits for day and hour) does not touch the title, the titles stay in line
+		a.setStats(new org.dbgl.model.GenericStats(new java.util.GregorianCalendar(2026, 11, 19, 23, 42).getTime(), null, null, 0));
+		b.setStats(new org.dbgl.model.GenericStats(new java.util.GregorianCalendar(2026, 11, 2, 18, 48).getTime(), null, null, 0));
+		List<String> dated = org.dbgl.util.ProfileReports.statistics(profiles, List.of(), GenericTextService.getInstance(), java.util.Locale.US, now).lines().filter(l -> l.startsWith("Dec ") && l.contains("PM")).toList();
+		assertEquals(dated.toString(), 2, dated.size());
+		assertTrue(dated.get(0), dated.get(0).endsWith("PM  Tom & <Jerry>"));
+		assertEquals(dated.get(0).indexOf("Tom"), dated.get(1).indexOf("Doom"));
 		String csv = org.dbgl.util.ProfileReports.statisticsCsv(profiles, List.of(), GenericTextService.getInstance(), java.util.Locale.GERMAN, now);
 		assertTrue(csv.startsWith("\uFEFF"));
 		assertTrue(csv, csv.contains(";\"Doom; \"\"II\"\"\"\r\n")); // ; in German (the comma is the decimal sign), the title quoted

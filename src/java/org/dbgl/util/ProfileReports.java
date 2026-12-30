@@ -196,32 +196,56 @@ public final class ProfileReports {
 	}
 
 	static final class TextOut implements Out {
-		final StringBuilder sb_ = new StringBuilder();
+		private final StringBuilder sb_ = new StringBuilder();
+		/** alpha 61: the rows of the section so far: its columns get as wide as the widest value needs ("Dec 19, 2026, 11:42 PM") */
+		private final List<String[]> rows_ = new ArrayList<>();
+		private int[] widths_ = {};
+
+		private void flush() {
+			for (String[] r: rows_) {
+				for (int i = 0; i < r.length - 1; i++)
+					sb_.append(pad(r[i], widths_[i]));
+				sb_.append(r[r.length - 1]).append(NL);
+			}
+			rows_.clear();
+			widths_ = new int[0];
+		}
 
 		public void line(String line) {
+			flush();
 			sb_.append(line).append(NL);
 		}
 
 		public void section(String title) {
+			flush();
 			sb_.append(NL).append(title).append(NL).append("-".repeat(Math.max(3, title.length()))).append(NL);
 		}
 
 		public void row(int[] widths, String[] cells, String label, long bar) {
+			if (widths_.length != cells.length) {
+				flush();
+				widths_ = widths.clone();
+			}
+			String[] row = java.util.Arrays.copyOf(cells, cells.length + 1);
+			row[cells.length] = label;
+			rows_.add(row);
 			for (int i = 0; i < cells.length; i++)
-				sb_.append(pad(cells[i], widths[i]));
-			sb_.append(label).append(NL);
+				widths_[i] = Math.max(widths_[i], cells[i].length() + 2);
 		}
 
 		public void more() {
+			flush();
 			sb_.append("...").append(NL);
 		}
 
 		public void empty() {
+			flush();
 			sb_.append("-").append(NL);
 		}
 
 		@Override
 		public String toString() {
+			flush();
 			return sb_.toString();
 		}
 	}

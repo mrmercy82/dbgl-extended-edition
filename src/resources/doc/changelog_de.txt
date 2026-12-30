@@ -4,6 +4,14 @@ DBGL Extended Edition - Änderungen seit 0.100 beta 17
 Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellcode.
 
 
+0.101 alpha 61 (in Arbeit)
+--------------------------
+
+Behoben
+- Statistik: In den Listen mit Datum klebten lange englische Datumsangaben am
+  Titel des Spiels.
+
+
 0.101 alpha 60 (2026-12-30)
 ---------------------------
 
