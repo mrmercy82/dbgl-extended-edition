@@ -7,7 +7,13 @@ Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source cod
 0.101 alpha 61 (in progress)
 ----------------------------
 
+New
+- DOSBox-X 2027.01.01 is supported.
+
 Fixed
+- Search for new DOSBox versions: DOSBox-X now also comes in an edition with AI
+  changes ("-ai"), which GitHub may show as the latest one. DBGL offers the
+  normal edition, on Windows only once its files are there.
 - Statistics: in the lists with a date, long English dates touched the title of
   the game.
 

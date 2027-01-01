@@ -45,9 +45,15 @@ public final class DosboxUpdateChecker {
 
 	private static final String[][] SOURCES = {
 		{SettingsService.STAGING_DOSBOX_FAM.title_, "https://api.github.com/repos/dosbox-staging/dosbox-staging/releases/latest", "https://www.dosbox-staging.org/releases/"},
-		{SettingsService.DOSBOX_X_DOSBOX_FAM.title_, "https://api.github.com/repos/joncampbell123/dosbox-x/releases/latest", "https://github.com/joncampbell123/dosbox-x/releases"}};
+		{SettingsService.DOSBOX_X_DOSBOX_FAM.title_, "https://api.github.com/repos/joncampbell123/dosbox-x/releases?per_page=30", "https://github.com/joncampbell123/dosbox-x/releases"}};
 
 	private static final Pattern X_VERSION_PATRN = Pattern.compile("(20\\d\\d\\.\\d\\d\\.\\d\\d)");
+	/**
+	 * alpha 61: DOSBox-X is released in several editions, each with a tag of its own: "dosbox-x-v2027.01.01", "...-ai" (with
+	 * changes made by an AI, 187 settings more) and "...-osfree". Any of them may be marked as the latest release on GitHub;
+	 * DBGL offers the normal one
+	 */
+	private static final Pattern X_TAG_PATRN = Pattern.compile("dosbox-x-v20\\d\\d\\.\\d\\d\\.\\d\\d");
 	private static final Pattern STAGING_VERSION_PATRN = Pattern.compile("(\\d+\\.\\d+(?:\\.\\d+)?)");
 
 	private DosboxUpdateChecker() {
@@ -151,6 +157,38 @@ public final class DosboxUpdateChecker {
 		return best == null ? null: new Release(Scummvm.FAMILY, best, SCUMMVM_PAGE, List.of());
 	}
 
+	private static Release release(String family, JSONObject json, String page) {
+		String version = versionOfTag(family, json.optString("tag_name", null));
+		if (version == null)
+			return null;
+		List<String[]> assets = new ArrayList<>();
+		org.json.JSONArray list = json.optJSONArray("assets");
+		for (int i = 0; (list != null) && (i < list.length()); i++) {
+			JSONObject asset = list.getJSONObject(i);
+			assets.add(new String[] {asset.optString("name", ""), asset.optString("browser_download_url", ""), asset.optString("digest", "")});
+		}
+		return new Release(family, version, json.optString("html_url", page), assets);
+	}
+
+	/**
+	 * alpha 61: the newest release of the normal edition of DOSBox-X in a list of releases, or null. On Windows one whose files
+	 * for Windows are there already, if any: they are added one after the other, up to hours after the release itself
+	 */
+	public static Release newestDosboxX(org.json.JSONArray releases, String page, boolean windows, boolean arm) {
+		Release newest = null, ready = null;
+		for (int i = 0; i < releases.length(); i++) {
+			JSONObject json = releases.getJSONObject(i);
+			if (json.optBoolean("draft") || json.optBoolean("prerelease") || !X_TAG_PATRN.matcher(json.optString("tag_name", "")).matches())
+				continue;
+			Release r = release(SettingsService.DOSBOX_X_DOSBOX_FAM.title_, json, page);
+			if ((newest == null) || (compareVersions(r.version(), newest.version()) > 0))
+				newest = r;
+			if (windows && !DosboxInstaller.candidates(r.assets(), true, false, arm).isEmpty() && ((ready == null) || (compareVersions(r.version(), ready.version()) > 0)))
+				ready = r;
+		}
+		return ready != null ? ready: newest;
+	}
+
 	/** @return the latest releases that could be found; failures are left out */
 	public static List<Release> latestReleases() {
 		List<Release> result = new ArrayList<>();
@@ -162,17 +200,11 @@ public final class DosboxUpdateChecker {
 				HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 				if (response.statusCode() != 200)
 					continue;
-				JSONObject json = new JSONObject(response.body());
-				String version = versionOfTag(source[0], json.optString("tag_name", null));
-				if (version != null) {
-					List<String[]> assets = new ArrayList<>();
-					org.json.JSONArray list = json.optJSONArray("assets");
-					for (int i = 0; (list != null) && (i < list.length()); i++) {
-						JSONObject asset = list.getJSONObject(i);
-						assets.add(new String[] {asset.optString("name", ""), asset.optString("browser_download_url", ""), asset.optString("digest", "")});
-					}
-					result.add(new Release(source[0], version, json.optString("html_url", source[2]), assets));
-				}
+				Release release = SettingsService.DOSBOX_X_DOSBOX_FAM.title_.equals(source[0])
+						? newestDosboxX(new org.json.JSONArray(response.body()), source[2], SystemUtils.IS_WINDOWS, System.getProperty("os.arch", "").toLowerCase(java.util.Locale.ROOT).contains("aarch64"))
+						: release(source[0], new JSONObject(response.body()), source[2]);
+				if (release != null)
+					result.add(release);
 			} catch (Exception e) {
 				// no connection, rate limit, ...: try again another day
 				System.out.println("DOSBox update check for " + source[0] + " failed: " + e);

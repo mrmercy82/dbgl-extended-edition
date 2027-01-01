@@ -1,4 +1,4 @@
-# the defaults of DOSBox-X (2023.10.06 to 2026.12.01, from the reference files of 19 releases; the second values are what its setup for Windows writes), for "Take over settings" (a value that differs by system or setup: both, split by " || ")
+# the defaults of DOSBox-X (2023.10.06 to 2027.01.01, from the reference files of 20 releases; the second values are what its setup for Windows writes), for "Take over settings" (a value that differs by system or setup: both, split by " || ")
 sdl|fullscreen=false
 sdl|fulldouble=false
 sdl|fullresolution=desktop
