@@ -690,7 +690,7 @@ public final class DataTests {
 		check("taken over: nothing more", found(p, "gamesettings")[0].startsWith("nothing"));
 		Files.writeString(p.getConfigurationCanonicalFile().toPath(), "[cpu]\ncpu_cycles=9000\n[gus]\ngusbase=260\n\n" + start);
 		r = found(p, "gamesettings");
-		check("what the profile sets itself is left alone: " + r[0], !r[0].contains("cpu_cycles") && !r[0].contains("gusbase") && r[0].contains("sbtype = none"));
+		check("a speed of its own is left alone, other values are told: " + r[0], !r[0].contains("cpu_cycles") && r[0].contains("gusbase = 220") && r[0].contains("sbtype = none"));
 		List<org.dbgl.util.ProfileFindings.Finding> all = org.dbgl.util.ProfileFindings.collect(List.of(now(p)), versions_, org.dbgl.service.TextService.getInstance()).profiles().values().iterator().next();
 		check("only a note, chosen by hand", all.stream().filter(f -> f.kind().equals("gamesettings")).allMatch(f -> f.hint() && org.dbgl.util.ProfileFindings.onlyByHand(f)));
 
@@ -700,6 +700,14 @@ public final class DataTests {
 		Files.writeString(p.getConfigurationCanonicalFile().toPath(), start);
 		r = found(p, "gamesettings");
 		check("the CD version, and why: " + r[0], r[0].contains("sbmixer = off") && r[0].contains(org.dbgl.service.TextService.getInstance().get("dialog.checkprofiles.gamesettings.cdmusic")));
+		for (String on: new String[] {"on", "true"}) { // switched on by hand, in the words of either
+			Files.writeString(p.getConfigurationCanonicalFile().toPath(), "[cpu]\ncpu_cycles=23000\n[sblaster]\nsbmixer=" + on + "\n\n" + start);
+			r = found(p, "gamesettings");
+			check("the mixer " + on + " by hand: told", r[0].contains("sbmixer = off") && !r[0].contains("cpu_cycles") && r[1].contains("sbmixer=off"));
+		}
+		Files.writeString(p.getConfigurationCanonicalFile().toPath(), "[cpu]\ncpu_cycles=23000\n[sblaster]\nsbmixer=false\n\n" + start);
+		check("off as false: nothing", found(p, "gamesettings")[0].startsWith("nothing"));
+		Files.writeString(p.getConfigurationCanonicalFile().toPath(), start);
 		other = now(p);
 		other.setTitle("Jurassic Park");
 		new ProfileRepository().update(other);

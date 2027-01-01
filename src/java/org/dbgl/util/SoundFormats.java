@@ -303,7 +303,7 @@ final class SoundFormats {
 	}
 
 	private static String hmiId(String id) {
-		return StringUtils.removeStart(StringUtils.defaultString(id).trim().toLowerCase(Locale.ROOT), "0x");
+		return org.apache.commons.lang3.Strings.CS.removeStart(StringUtils.defaultString(id).trim().toLowerCase(Locale.ROOT), "0x");
 	}
 
 	private static Sound sound(String shown, String device) {

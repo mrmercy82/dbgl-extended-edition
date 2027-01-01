@@ -45,8 +45,9 @@ import org.dbgl.service.SettingsService;
 /**
  * Alpha 61: settings that proved themselves for about a hundred DOS games (gamesettings.txt: speed, memory, sound...), tried with
  * DOSBox Staging 0.83.1. Suggested after an import and by "Check profiles", taken over only when the user says so. A speed is a
- * fixed number: the same on each computer that is fast enough. What the profile itself sets is never touched, nor suggested
- * what its DOSBox version does not know; a MIDI device only where its ROMs are.
+ * fixed number: the same on each computer that is fast enough. A speed the profile itself sets is left alone; anything else that
+ * differs is told, also if it was set by hand (a user switched the mixer on and waited for the note). Not suggested is what its
+ * DOSBox version does not know, and a MIDI device only where its ROMs are.
  */
 public final class GameSettings {
 
@@ -148,7 +149,7 @@ public final class GameSettings {
 		for (Map.Entry<String, String> e: game.settings().entrySet()) {
 			if (e.getKey().equals("loadfix"))
 				continue;
-			Value v = e.getKey().startsWith("cycles") ? cycles(e.getKey(), e.getValue(), own, applies): value(e.getKey(), e.getValue(), prof, own, applies);
+			Value v = e.getKey().startsWith("cycles") ? cycles(e.getKey(), e.getValue(), own, applies): value(e.getKey(), e.getValue(), prof, applies);
 			if (v != null)
 				values.add(v);
 		}
@@ -169,9 +170,9 @@ public final class GameSettings {
 		return now.equals(number) || now.equalsIgnoreCase(advised) ? null: new Value("cpu", item, now, advised);
 	}
 
-	private static Value value(String key, String wanted, Profile prof, Configuration own, Configuration applies) {
+	private static Value value(String key, String wanted, Profile prof, Configuration applies) {
 		String section = StringUtils.substringBefore(key, "."), item = StringUtils.substringAfter(key, ".");
-		if (own.hasValue(section, item) || !applies.hasValue(section, item))
+		if (!applies.hasValue(section, item))
 			return null;
 		DosboxVersion db = prof.getDosboxVersion();
 		String now = StringUtils.trimToEmpty(applies.getValue(section, item)), lower = now.toLowerCase(Locale.ROOT);

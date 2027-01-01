@@ -10,7 +10,8 @@ Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellco
 Neu
 - Erprobte Einstellungen für über 100 DOS-Spiele (Geschwindigkeit, Speicher,
   Soundkarte...): DBGL bietet sie nach dem Import an und nennt sie in "Profile
-  prüfen". Übernommen werden sie erst auf Klick; eigene Werte bleiben.
+  prüfen". Übernommen werden sie erst auf Klick; eine eigene Geschwindigkeit
+  bleibt.
 - DOSBox-X 2027.01.01 wird unterstützt.
 - Linux: "DOSBox herunterladen" richtet jetzt auch DOSBox-X ein. Das gibt es ab
   2027.01.01 als AppImage (für 64-Bit-PCs).

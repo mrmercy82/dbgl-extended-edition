@@ -127,7 +127,7 @@ public record SettingTip(String section, String item, String english, String bod
 	}
 
 	private static String clean(String s) {
-		return StringUtils.removeEnd(StringUtils.defaultString(s).replace("&", "").strip(), ":").strip();
+		return org.apache.commons.lang3.Strings.CS.removeEnd(StringUtils.defaultString(s).replace("&", "").strip(), ":").strip();
 	}
 
 	private static String letters(String s) {
