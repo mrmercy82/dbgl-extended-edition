@@ -149,9 +149,12 @@ public final class ProfileFindings {
 	/** alpha 53: a configuration of DBConf for the game (DOSBox 0.74 only) */
 	public static final String DBCONF = "dbconf";
 
+	/** alpha 61: settings that proved themselves for the game (GameSettings) */
+	public static final String GAME_SETTINGS = "gamesettings";
+
 	/** alpha 53: solvable, but only chosen by hand (not at first, not by "Choose all solvable"): DBConf was sent in by users */
 	public static boolean onlyByHand(Finding f) {
-		return DBCONF.equals(f.kind()) || EXODOS.equals(f.kind());
+		return DBCONF.equals(f.kind()) || EXODOS.equals(f.kind()) || GAME_SETTINGS.equals(f.kind());
 	}
 
 	/**
@@ -211,7 +214,7 @@ public final class ProfileFindings {
 	public static final String EXODOS = "exodos";
 
 	/** what ProfileChecks finds that is only for information */
-	private static final Set<String> HINTS = Set.of("gusnopatches", "cohortoptional", "lurecm32l", "dm2sbpro", "paw1942jemmex", "scummvmsame", "scummvmother", "sounddeviceoff", "soundcardtype", "gamemidiport", "gamenosound", "gamewantsmt32", "cdimageunused", "cdnomusic", "gameadvice", "soundmismatch", "win3start", "win3startsound", "autoexecmissing", "win16inwindows", "win3programs", "win3itemsgone", "win9xstartup", "win9xprograms", "win9xgone", "runpcap", "runmkdir", "runbadvalue", "runbadvaluedb", "shortsessions", "runmt32");
+	private static final Set<String> HINTS = Set.of("gusnopatches", "cohortoptional", "lurecm32l", "dm2sbpro", "paw1942jemmex", "scummvmsame", "scummvmother", "sounddeviceoff", "soundcardtype", "gamemidiport", "gamenosound", "gamewantsmt32", "cdimageunused", "cdnomusic", "gameadvice", "gamesettings", "soundmismatch", "win3start", "win3startsound", "autoexecmissing", "win16inwindows", "win3programs", "win3itemsgone", "win9xstartup", "win9xprograms", "win9xgone", "runpcap", "runmkdir", "runbadvalue", "runbadvaluedb", "shortsessions", "runmt32");
 
 	private static final Fix REWRITE = fix((p, v) -> {
 		// nothing to change: saving writes it as DOSBox needs it
@@ -670,6 +673,27 @@ public final class ProfileFindings {
 					fix = fix((p, vs) -> p.getConfiguration().setValue(setting[0], setting[1], advised), (p, t) -> t.setRaw(setting[0], setting[1], advised));
 				}
 			}
+			case GAME_SETTINGS -> { // alpha 61
+				List<String> told = GameHints.advice(prof.getTitle(), null, prof.getConfiguration(), prof.getCombinedConfigurationForReading()).stream().map(p -> String.valueOf(p.args()[0])).toList();
+				GameSettings.Proposal tried = GameSettings.without(GameSettings.proposal(prof), told);
+				if (tried != null) {
+					solution = "setgamesettings";
+					fix = fix((p, vs) -> GameSettings.apply(tried, p), (p, t) -> tried.values().forEach(v -> t.setRaw(v.section(), v.item(), v.advised())));
+					rewrite = tried.loadfix() > 0;
+					if (tried.game().flags().contains("cdmusic"))
+						shown += ". " + text.get("dialog.checkprofiles.gamesettings.cdmusic");
+					if (tried.sound())
+						shown += ". " + text.get("dialog.checkprofiles.gamesettings.sound");
+				}
+			}
+			case "paw1942jemmex" -> { // alpha 61: the line and the settings, if the program is there
+				if (GameSettings.jemmexThere(prof)) {
+					solution = "setjemmex";
+					fix = fix((p, vs) -> GameSettings.applyJemmex(p), (p, t) -> {
+					});
+					rewrite = true;
+				}
+			}
 			case "windowsprogram", "win16program" -> {
 				// alpha 53: a Windows program as the setup program (TEST14: Ultima VII Part Two, its SETUP.EXE sets up a screen
 				// saver for Windows 3.x): it can go from the profile; a start program is only told
@@ -741,7 +765,7 @@ public final class ProfileFindings {
 			}
 		}
 		if ((fix != null) && (fix != REWRITE) && (setting == null) && !pr.key().equals("charsetmismatch") && !"setsound".equals(solution) && !(fix instanceof TextFix)
-				&& !"removesetup".equals(solution) && !"setupviawin".equals(solution))
+				&& !"removesetup".equals(solution) && !"setupviawin".equals(solution) && !"setgamesettings".equals(solution) && !"setjemmex".equals(solution))
 			fix = null;
 		boolean hint = HINTS.contains(pr.key()); // only for information: no warning sign, nothing to solve
 		return new Finding(prof, prof.getDosboxVersion(), pr.key(), pr.args(), shown, hint, solution, fix, rewrite);

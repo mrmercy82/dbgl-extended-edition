@@ -667,6 +667,66 @@ public final class DataTests {
 		return new String[] {of.get(0).text(), of.get(0).fixable() ? org.dbgl.util.ProfileFindings.readable(org.dbgl.util.ProfileFindings.preview(read, of, versions_)[1], read): "-"};
 	}
 
+	/** alpha 61: the tried settings for a game, as its DOSBox version writes them, and JEMMEX for 1942 */
+	private static void gameSettings(DosboxVersion one) throws Exception {
+		System.out.println("Tried settings");
+		DosboxVersion staging = dosbox("Tried", "DOSBox Staging", "0.83.1", "DOSBox-tried", "dosbox-staging.conf");
+		// (the versions here have only a few settings in their files: those of the lists of DBGL for them)
+		Files.writeString(staging.getConfigurationCanonicalFile().toPath(), "[dosbox]\nmemsize=16\ndos_rate=default\n[cpu]\ncore=auto\ncputype=auto\ncpu_cycles=3000\ncpu_cycles_protected=60000\n"
+				+ "[midi]\nmididevice=port\nmpu401=intelligent\n[sblaster]\nsbtype=sb16\nirq=7\nsbmixer=on\noplmode=auto\n[gus]\ngus=off\ngusbase=240\n[speaker]\npcspeaker=impulse\ntandy=auto\n"
+				+ "[dos]\nxms=on\nems=on\numb=on\n[autoexec]\n");
+		staging.resetAndLoadConfiguration();
+		versions_ = new DosboxVersionRepository().listAll();
+		for (DosboxVersion v: versions_)
+			v.resetAndLoadConfiguration();
+		String start = "[autoexec]\nmount c \"TRIED\"\nc:\ncd \\\nGAME.EXE\n";
+		Profile p = profile(staging, "Reunion", "TRIED");
+		Files.writeString(p.getConfigurationCanonicalFile().toPath(), start);
+		String[] r = found(p, "gamesettings");
+		check("told: " + r[0], r[0].contains("[cpu] cpu_cycles = 3500, [gus] gus = on, gusbase = 220, [sblaster] sbtype = none, oplmode = none, [midi] mpu401 = none, mididevice = none, [speaker] pcspeaker = off, tandy = off")
+				&& r[0].endsWith(org.dbgl.service.TextService.getInstance().get("dialog.checkprofiles.gamesettings.sound")));
+		check("its solution has them all", r[1].contains("cpu_cycles=3500") && r[1].contains("gus=on") && r[1].contains("gusbase=220") && r[1].contains("sbtype=none") && r[1].endsWith(start));
+		Files.writeString(p.getConfigurationCanonicalFile().toPath(), r[1]);
+		check("taken over: nothing more", found(p, "gamesettings")[0].startsWith("nothing"));
+		Files.writeString(p.getConfigurationCanonicalFile().toPath(), "[cpu]\ncpu_cycles=9000\n[gus]\ngusbase=260\n\n" + start);
+		r = found(p, "gamesettings");
+		check("what the profile sets itself is left alone: " + r[0], !r[0].contains("cpu_cycles") && !r[0].contains("gusbase") && r[0].contains("sbtype = none"));
+		List<org.dbgl.util.ProfileFindings.Finding> all = org.dbgl.util.ProfileFindings.collect(List.of(now(p)), versions_, org.dbgl.service.TextService.getInstance()).profiles().values().iterator().next();
+		check("only a note, chosen by hand", all.stream().filter(f -> f.kind().equals("gamesettings")).allMatch(f -> f.hint() && org.dbgl.util.ProfileFindings.onlyByHand(f)));
+
+		Profile other = now(p);
+		other.setTitle("Jurassic Park (CD-ROM)");
+		new ProfileRepository().update(other);
+		Files.writeString(p.getConfigurationCanonicalFile().toPath(), start);
+		r = found(p, "gamesettings");
+		check("the CD version, and why: " + r[0], r[0].contains("sbmixer = off") && r[0].contains(org.dbgl.service.TextService.getInstance().get("dialog.checkprofiles.gamesettings.cdmusic")));
+		other = now(p);
+		other.setTitle("Jurassic Park");
+		new ProfileRepository().update(other);
+		check("without the ROMs no Sound Canvas", found(p, "gamesettings")[0].startsWith("nothing"));
+
+		other = now(p);
+		other.setTitle("Might and Magic II: Gates to Another World");
+		new ProfileRepository().update(other);
+		r = found(p, "gamesettings");
+		check("loadfix before the game", r[1].replace("\r", "").contains("loadfix -4\nGAME.EXE"));
+
+		other = now(p);
+		other.setTitle("1942: The Pacific Air War");
+		new ProfileRepository().update(other);
+		check("1942 without the memory manager: told only", found(p, "paw1942jemmex")[0].contains("JEMMEX.EXE FRAME=E000 LOAD") && found(p, "paw1942jemmex")[1].equals("-"));
+		Files.write(new File(FileLocationService.getInstance().getDosroot(), "TRIED/jemmex.exe").toPath(), new byte[] {1});
+		r = found(p, "paw1942jemmex");
+		check("with it: its line right before the game, the memory of DOSBox off: " + r[1].replaceAll("\\R", " | "), r[1].replaceAll("\r|@REM [^\n]*\n", "").contains("JEMMEX.EXE FRAME=E000 LOAD\nGAME.EXE") && r[1].contains("xms=off") && r[1].contains("ems=off") && r[1].contains("umb=off"));
+		Files.writeString(p.getConfigurationCanonicalFile().toPath(), r[1]);
+		check("then no note", found(p, "paw1942jemmex")[0].startsWith("nothing"));
+
+		Profile old = profile(one, "Stunts", "TRIED2");
+		Files.writeString(old.getConfigurationCanonicalFile().toPath(), start.replace("TRIED", "TRIED2"));
+		r = found(old, "gamesettings");
+		check("for DOSBox 0.74: " + r[0], r[0].contains("[cpu] cycles = fixed 7000") && r[1].contains("cycles=fixed 7000"));
+	}
+
 	/** alpha 60: CD images without their music, the Sound Canvas without ROMs, quotation marks without a counterpart */
 	private static void profileChecks(DosboxVersion one) throws Exception {
 		System.out.println("Check profiles");
@@ -782,9 +842,16 @@ public final class DataTests {
 		}
 		try {
 			profileChecks(one);
+			
 		} catch (Exception e) {
 			e.printStackTrace();
 			check("check profiles: " + e, false);
+		}
+		try {
+			gameSettings(one);
+		} catch (Exception e) {
+			e.printStackTrace();
+			check("tried settings: " + e, false);
 		}
 		System.out.println(failed_.isEmpty() ? "DATA TESTS OK (" + checks_ + " checks)": "DATA TESTS FAILED (" + failed_.size() + " of " + checks_ + "): " + failed_);
 		System.exit(failed_.isEmpty() ? 0: 1);

@@ -1,0 +1,115 @@
+# Settings that proved themselves for DOS games, tried with DOSBox Staging 0.83.1 (GameSettings reads them).
+# name | title (a pattern, as GameHints.titleKey writes titles: small letters, without what is in brackets) | flags | settings
+# flags: cd / nocd: only if the title says that it is the CD version / does not; cdmusic: a note of its own
+# cycles: the speed in real mode, cycles_protected: in protected mode (cpu_cycles, cpu_cycles_protected; other DOSBox: cycles = fixed)
+Dark Universe | dark universe |  | cycles=1500
+Sid Meier's Civilization | sid meier s civilization|civilization |  | cycles=2000
+Ultima IV: Quest of the Avatar | ultima (iv|4)( quest of the avatar)? |  | cycles=2000
+Ishar: Legend of the Fortress | ishar( 1)?( legend of the fortress)? |  | cycles=3500; sblaster.sbtype=sb2; sblaster.irq=5
+R.O.M. Gold: Rings of Medusa | r o m gold( rings of medusa)?|rings of medusa gold |  | cycles=3500
+Reunion | reunion |  | cycles=3500; gus.gus=true; gus.gusbase=220; sblaster.sbtype=none; sblaster.oplmode=none; midi.mpu401=none; midi.mididevice=none; speaker.pcspeaker=false; speaker.tandy=off
+Pinball Dreams | pinball dreams |  | cycles=4000; gus.gus=true; sblaster.sbtype=none; sblaster.oplmode=none; midi.mpu401=none; midi.mididevice=none; speaker.pcspeaker=false; speaker.tandy=off
+Cannon Fodder 2 | cannon fodder (2|ii)( .*)? |  | cycles=5000
+Das Schwarze Auge 1: Die Schicksalsklinge | das schwarze auge( 1| i)? die schicksalsklinge|realms of arkania( 1| i)? blade of destiny |  | cycles=5000
+Dune II | dune (ii|2)( .*)? |  | cycles=5000
+Eye of the Beholder | eye of the beholder( 1| i)? |  | cycles=5000
+Hilfe für Amajambere | hilfe f r amajambere |  | cycles=5000
+Joe & Mac: Caveman Ninja | joe mac( caveman ninja)? |  | cycles=5000
+King's Quest VI | king s quest (vi|6)( .*)? |  | cycles=5000
+Wing Commander Academy | wing commander academy |  | cycles=5000
+Wing Commander II | wing commander (ii|2)( .*)? |  | cycles=5000
+Cannon Fodder | cannon fodder |  | cycles=5500
+Sid Meier's Colonization | (sid meier s )?colonization |  | cycles=5500
+Silent Service II | silent service (ii|2) |  | cycles=5500
+Alone in the Dark | alone in the dark( 1)? |  | cycles=6000; dos.xms=false
+The Chaos Engine | (the )?chaos engine |  | cycles=6000; dosbox.memsize=32; cpu.cputype=386
+Flashback: The Quest for Identity | flashback( the quest for identity)? |  | cycles=6500
+Gunship 2000 | gunship 2000( cd rom edition)? |  | cycles=6500
+Millennia: Altered Destinies | millennia altered destinies |  | cycles=6500
+Star Trek: 25th Anniversary | star trek 25th anniversary |  | cycles=6500; dos.xms=false
+Wizardry: Crusaders of the Dark Savant | wizardry( 7| vii)? crusaders of the dark savant |  | cycles=6500
+Stunts (4D Sports Driving) | stunts|4d sports driving |  | cycles=7000
+Red Baron | red baron( mission builder)? |  | cycles=8500
+Der Seelenturm | der seelenturm |  | cycles=9000
+Might and Magic III: Isles of Terra | might and magic (iii|3)( isles of terra)? |  | cycles=9000
+Ishar 2: Messengers of Doom | ishar (2|ii)( messengers of doom)? |  | cycles=10000
+Veil of Darkness | veil of darkness |  | cycles=12000
+Ultima VII: Part Two - Serpent Isle | (ultima (vii|7) )?(part (two|2|ii) )?(the )?serpent isle( the silver seed)? |  | cycles=14000; dos.ems=false; gus.gus=true
+Ultima VII: The Black Gate | ultima (vii|7)( the black gate)?( the forge of virtue)? |  | cycles=14000; dos.ems=false; gus.gus=true
+Aces of the Pacific | aces of the pacific |  | cycles=15000; dos.xms=false
+Aces over Europe | aces over europe |  | cycles=15000
+B-17 Flying Fortress | b 17 flying fortress |  | cycles=15000
+Battle Isle II | battle isle (ii|2)( das erbe des titan)? |  | cycles=15000
+Darklands | darklands |  | cycles=15000; dos.xms=false
+Eye of the Beholder III: Assault on Myth Drannor | eye of the beholder (iii|3)( assault on myth drannor)? |  | cycles=15000
+Universe | universe |  | cycles=15000
+Lost Eden | lost eden |  | cycles=20000; dosbox.memsize=64
+Ultima Underworld | ultima underworld( .*)? |  | cycles=20000
+1942: The Pacific Air War | 1942 (the )?pacific air ?war( .*)? |  | cycles=40000
+Slicks 'n' Slide | slicks n slide |  | cycles=40000; gus.gus=true
+Star Crusader | star crusader |  | cycles=45000
+Master of Orion | master of orion( 1| i)? |  | cycles=50000; dosbox.memsize=32
+The Elder Scrolls: Arena | (the )?(elder scrolls )?(chapter (1|i) )?arena |  | cycles=50000; dosbox.dos_rate=60
+Master of Magic | master of magic |  | cycles=53000; cpu.core=normal; dos.xms=false
+Might and Magic: World of Xeen | might and magic world of xeen |  | cycles=60000; cpu.core=dynamic; midi.mididevice=soundcanvas
+Jurassic Park (CD-ROM) | jurassic park | cd,cdmusic | cycles=23000; sblaster.sbmixer=false
+Jurassic Park | jurassic park | nocd | midi.mididevice=soundcanvas
+Star Wars: X-Wing (CD-ROM) | (star wars )?x wing( .*)? | cd | cycles=45000; joystick.timed=false
+Bundesliga Manager Hattrick | bundesliga manager hattrick |  | cycles_protected=2600
+Ishar 3: The Seven Gates of Infinity | ishar (3|iii)( the seven gates of infinity)? |  | cycles_protected=3000; cpu.cputype=386; cpu.core=normal
+Theme Park | theme park |  | cycles_protected=3000
+Wing Commander: Armada | wing commander armada |  | cycles_protected=5000
+Comanche: Maximum Overkill | comanche( maximum overkill)? |  | cycles_protected=15000
+Das Schwarze Auge 2: Sternenschweif | das schwarze auge( 2| ii)? sternenschweif|realms of arkania( 2| ii)? star trail |  | cycles_protected=20000
+Robinson's Requiem | robinson s requiem |  | cycles_protected=20000; dosbox.memsize=32; cpu.core=dynamic; cpu.cputype=pentium
+MegaRace 2 | megarace (2|ii) |  | cycles_protected=30000
+DOOM | doom|(the )?ultimate doom |  | cycles_protected=35000
+IndyCar Racing | indycar racing |  | cycles_protected=35000
+Hi-Octane | hi octane |  | cycles_protected=40000
+NASCAR Racing | nascar racing |  | cycles_protected=40000
+Rise of the Triad: Dark War | rise of the triad( dark war)? |  | cycles_protected=40000
+DOOM II | doom (ii|2)( hell on earth)? |  | cycles_protected=45000
+Das Schwarze Auge 3: Schatten über Riva | das schwarze auge( 3| iii)? schatten ber riva|realms of arkania( 3| iii)? shadows over riva |  | cycles_protected=45000
+Heretic | heretic( shadow of the serpent riders)? |  | cycles_protected=45000
+Hexen: Beyond Heretic | hexen( beyond heretic)? |  | cycles_protected=45000
+System Shock | system shock( enhanced edition)? |  | cycles_protected=45000
+Warcraft II: Tides of Darkness | warcraft (ii|2)( .*)? |  | cycles_protected=45000
+Menzoberranzan | menzoberranzan |  | cycles_protected=50000
+Privateer 2: The Darkening | (wing commander )?privateer (2|ii)( the darkening)? |  | cycles_protected=50000
+The Elder Scrolls: Daggerfall | (the )?(elder scrolls )?(chapter )?(ii |2 )?daggerfall |  | cycles_protected=50000; dosbox.memsize=63
+Wing Commander IV: The Price of Freedom | wing commander (iv|4)( the price of freedom)? |  | cycles_protected=50000; dosbox.memsize=32
+Ravenloft: Stone Prophet | ravenloft stone prophet |  | cycles_protected=60000; midi.mididevice=soundcanvas
+Ravenloft: Strahd's Possession | ravenloft strahd s possession |  | cycles_protected=60000
+Star Wars: Rebel Assault II | (star wars )?rebel assault (ii|2)( .*)? |  | cycles_protected=60000
+Albion | albion |  | cycles_protected=70000
+M.A.X.: Mechanized Assault & Exploration | m a x( mechanized assault (and )?exploration)? |  | cycles_protected=70000
+Star Wars: TIE Fighter | (star wars )?tie fighter( .*)? |  | cycles_protected=70000; joystick.timed=false
+Descent | descent |  | cycles_protected=100000
+FIFA Soccer 96 | fifa soccer 96 |  | cycles_protected=100000; dos.ems=false
+Terminal Velocity | terminal velocity |  | cycles_protected=100000
+Wing Commander III: Heart of the Tiger | wing commander (iii|3)( heart of the tiger)? |  | cycles_protected=100000; dosbox.memsize=32
+Pro Pinball: The Web | pro pinball the web |  | cycles_protected=120000; dosbox.memsize=32; dosbox.vmemsize=8; dosbox.dos_rate=60
+Pro Pinball: Timeshock! | pro pinball timeshock |  | cycles_protected=120000; dosbox.memsize=32; dosbox.vmemsize=8; dosbox.dos_rate=60; gus.gus=true; sblaster.sbtype=none; sblaster.oplmode=none; midi.mpu401=none; midi.mididevice=none; speaker.pcspeaker=false; speaker.tandy=off
+Blood | blood |  | cycles_protected=140000; dosbox.machine=svga_paradise; dosbox.memsize=32
+Duke Nukem 3D | duke nukem 3d( atomic edition)? |  | cycles_protected=150000; dosbox.memsize=32
+Grand Prix 2 | grand prix (2|ii) |  | cycles_protected=150000
+ranSoccer | ransoccer |  | cycles_protected=150000
+Grand Theft Auto | grand theft auto |  | cycles_protected=200000
+Lands of Lore II | lands of lore (ii|2)( .*)?|lands of lore (g tterd mmerung|guardians of destiny) |  | cycles_protected=200000; dosbox.memsize=64
+Shadow Warrior | shadow warrior |  | cycles_protected=200000
+Chronicles of the Sword | chronicles of the sword |  | cycles_protected=235000
+Quake | quake |  | cycles_protected=250000; dosbox.memsize=32
+IndyCar Racing II | indycar racing (ii|2) |  | cycles_protected=400000; dosbox.memsize=32; cpu.cputype=pentium
+X-COM: Terror from the Deep | x com( 2)? terror from the deep |  | gus.gus=true; sblaster.sbtype=none; sblaster.oplmode=none; midi.mpu401=none; midi.mididevice=none; speaker.pcspeaker=false; speaker.tandy=off
+Wings of Glory | wings of glory |  | dos.ems=false; joystick.timed=false
+Command & Conquer | command conquer( der tiberiumkonflikt| tiberian dawn)? |  | dosbox.memsize=32
+Der Clou! | der clou | nocd | dos.ems=false
+FIFA International Soccer | fifa international soccer |  | cpu.cputype=386_prefetch; cpu.core=normal
+Frontier: Elite II | frontier elite (ii|2) |  | dos.xms=false
+Pool of Radiance | pool of radiance |  | cpu.cputype=386; cpu.core=normal; speaker.pcspeaker=false; speaker.tandy=on
+Might and Magic II: Gates to Another World | might and magic (ii|2)( gates to another world)? |  | loadfix=4
+Lure of the Temptress | lure of the temptress |  | midi.mididevice=mt32
+Space Quest III: The Pirates of Pestulon | space quest (iii|3)( the pirates of pestulon)? |  | midi.mididevice=mt32
+Panzer General | panzer general |  | midi.mididevice=soundcanvas
+Ultima VIII: Pagan | (pagan )?ultima (viii|8)( pagan)?( gold edition)? |  | midi.mididevice=soundcanvas
+Turrican II: The Final Fight | turrican (ii|2)( the final fight)? |  | cpu.core=normal

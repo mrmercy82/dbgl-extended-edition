@@ -4413,6 +4413,31 @@ public class Dbgl0102Tests {
 			assertEquals(d[1], org.dbgl.util.Win9xEquipment.directX(d[0]));
 	}
 
+	/** alpha 61: the list of tried settings: all lines can be read, and a title finds only its game */
+	@Test
+	public void testGameSettings() throws Exception {
+		assertTrue(org.dbgl.util.GameSettings.games().size() > 100);
+		for (org.dbgl.util.GameSettings.Game g: org.dbgl.util.GameSettings.games()) {
+			assertFalse(g.name(), g.settings().isEmpty());
+			for (String k: g.settings().keySet())
+				assertTrue(g.name() + " " + k, k.matches("cycles|cycles_protected|loadfix|(dosbox|cpu|dos|midi|sblaster|gus|speaker|joystick)\\.[a-z0-9_]+"));
+			org.dbgl.util.GameSettings.Game found = org.dbgl.util.GameSettings.find(g.name());
+			assertNotNull(g.name(), found);
+			assertEquals(g.name(), found.name()); // each one by its own name, and no other one before it
+		}
+		for (String[] t: new String[][] {{"The Ultimate DOOM", "DOOM"}, {"Doom 2: Hell on Earth", "DOOM II"}, {"Ultima Underworld II: Labyrinth of Worlds", "Ultima Underworld"},
+				{"Chaos Engine, The", "The Chaos Engine"}, {"X-Wing (CD)", "Star Wars: X-Wing (CD-ROM)"}, {"Jurassic Park (CD-ROM)", "Jurassic Park (CD-ROM)"}, {"Jurassic Park", "Jurassic Park"}})
+			assertEquals(t[0], t[1], org.dbgl.util.GameSettings.find(t[0]).name());
+		for (String t: new String[] {"Descent II", "Quake II", "Doom 3", "Hexen II", "Alone in the Dark 2", "X-Wing", "Der Clou! (CD-ROM)", "Grand Prix", ""})
+			assertNull(t, org.dbgl.util.GameSettings.find(t));
+		java.lang.reflect.Method names = org.dbgl.util.GameSettings.class.getDeclaredMethod("candidates", String.class, String.class, boolean.class);
+		names.setAccessible(true);
+		assertEquals(List.of("386_slow", "386"), names.invoke(null, "386", "auto", false)); // DOSBox 0.74: its "386" is a fast one
+		assertEquals(List.of("386"), names.invoke(null, "386", "auto", true));
+		assertEquals("off", ((List<?>)names.invoke(null, "false", "impulse", true)).get(0));
+		assertEquals("false", ((List<?>)names.invoke(null, "false", "true", false)).get(0));
+	}
+
 	/** alpha 61: folder and title of the copy of a Windows */
 	@Test
 	public void testWin9xCopyNames() throws Exception {

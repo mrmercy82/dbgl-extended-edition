@@ -1139,7 +1139,12 @@ public final class GameHints {
 		for (Problem pr: soundProblems(sounds, conf, staging || dosboxX))
 			if (!(lure && pr.key().equals("gamewantsmt32")))
 				result.add(pr);
-		result.addAll(advice(prof.getTitle(), main, prof.getConfiguration(), conf, prof.getDosboxVersion() == null ? conf: prof.getDosboxVersion().getConfiguration()));
+		List<Problem> documented = advice(prof.getTitle(), main, prof.getConfiguration(), conf, prof.getDosboxVersion() == null ? conf: prof.getDosboxVersion().getConfiguration());
+		result.addAll(documented);
+		// alpha 61: settings that proved themselves, as one note for the game; without those told just before
+		GameSettings.Proposal tried = GameSettings.without(GameSettings.proposal(prof), documented.stream().map(p -> String.valueOf(p.args()[0])).toList());
+		if (tried != null)
+			result.add(new Problem("gamesettings", tried.game().name(), tried.advised(), tried.current()));
 		Problem setup = setupAdvice(prof.getTitle(), conf, main);
 		if (setup != null)
 			result.add(setup);
@@ -1174,7 +1179,7 @@ public final class GameHints {
 				// not readable: as if it did not
 			}
 		}
-		return new Problem("paw1942jemmex", title, "JEMMEX.EXE FRAME=E000 LOAD");
+		return new Problem("paw1942jemmex", title, GameSettings.JEMMEX_LINE);
 	}
 
 	private static boolean loadsJemmex(String line) {

@@ -1006,7 +1006,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				if (requireDefaultDBVersion() == null)
 					return;
 
-				updateWithAddedProfile(new AddGameWizardDialog(shell_).open());
+				addWithWizard();
 			}
 		});
 		// alpha 48: the assistant for a USB stick, next to the profile assistant (the chosen profiles ticked)
@@ -4336,7 +4336,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 					if (requireDefaultDBVersion() == null)
 						return;
 
-					updateWithAddedProfile(new AddGameWizardDialog(shell_).open());
+					addWithWizard();
 				}
 			}
 		});
@@ -4411,6 +4411,66 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		constructProfilesList();
 
 		updateProfilesList(selectedProfileIds);
+	}
+
+	/** the profile assistant; alpha 61: then the tried settings for the game, if DBGL knows some */
+	private void addWithWizard() {
+		Profile profile = new AddGameWizardDialog(shell_).open();
+		updateWithAddedProfile(profile);
+		if (profile != null)
+			offerGameSettings(java.util.Set.of(profile.getId()));
+	}
+
+	/** alpha 61: settings that proved themselves for the games just added (GameSettings), taken over if the user wants them */
+	private void offerGameSettings(java.util.Set<Integer> ids) {
+		try {
+			List<Profile> all = new ProfileRepository().list(" ORDER BY LOWER(GAM.TITLE)", null, dbversionsList_);
+			List<Profile> known = all.stream().filter(p -> ids.contains(p.getId()) && (org.dbgl.util.GameSettings.find(p.getTitle()) != null)).toList();
+			if (known.isEmpty())
+				return;
+			java.util.Map<Profile, List<org.dbgl.util.ProfileFindings.Finding>> found = new java.util.LinkedHashMap<>();
+			for (java.util.Map.Entry<Profile, List<org.dbgl.util.ProfileFindings.Finding>> e: org.dbgl.util.ProfileFindings.collect(known, all, dbversionsList_, text_).profiles().entrySet()) {
+				List<org.dbgl.util.ProfileFindings.Finding> of = e.getValue().stream().filter(f -> org.dbgl.util.ProfileFindings.GAME_SETTINGS.equals(f.kind()) || f.kind().equals("paw1942jemmex")).toList();
+				if (!of.isEmpty())
+					found.put(e.getKey(), of);
+			}
+			if (found.isEmpty())
+				return;
+			StringBuilder games = new StringBuilder();
+			String cdMusic = text_.get("dialog.checkprofiles.gamesettings.cdmusic");
+			List<String> more = new ArrayList<>(); // what 1942 needs besides
+			int shown = 0;
+			for (java.util.Map.Entry<Profile, List<org.dbgl.util.ProfileFindings.Finding>> e: found.entrySet()) {
+				shown++;
+				for (org.dbgl.util.ProfileFindings.Finding f: e.getValue())
+					if (!org.dbgl.util.ProfileFindings.GAME_SETTINGS.equals(f.kind()))
+						more.add(f.text());
+					else if (shown <= 8)
+						games.append(games.isEmpty() ? "": "\n").append("- ").append(e.getKey().getTitle()).append(": ").append(f.args()[1]).append(f.text().contains(cdMusic) ? " (" + cdMusic + ")": "");
+			}
+			if (shown > 8)
+				games.append("\n").append(text_.get("dialog.gamesettings.more", new Object[] {shown - 8}));
+			String message = games.isEmpty() ? String.join("\n\n", more): text_.get("dialog.gamesettings.offer", new Object[] {games.toString()}) + (more.isEmpty() ? "": "\n\n" + String.join("\n\n", more));
+			boolean solvable = found.values().stream().flatMap(List::stream).anyMatch(org.dbgl.util.ProfileFindings.Finding::fixable);
+			int answer = Mess_.on(shell_).txt(message).choose(text_.get("dialog.gamesettings.title"), solvable ? text_.get("dialog.gamesettings.apply"): null,
+				text_.get("dialog.gamesettings.view"), text_.get("dialog.gamesettings.later"));
+			if (answer == SWT.YES) {
+				for (java.util.Map.Entry<Profile, List<org.dbgl.util.ProfileFindings.Finding>> e: found.entrySet()) {
+					List<org.dbgl.util.ProfileFindings.Finding> chosen = e.getValue().stream().filter(org.dbgl.util.ProfileFindings.Finding::fixable).toList();
+					if (!chosen.isEmpty())
+						org.dbgl.util.ProfileFindings.apply(e.getKey(), chosen, dbversionsList_);
+				}
+			} else if (answer == SWT.NO) {
+				new CheckProfilesDialog(shell_, new ArrayList<>(found.keySet())).open();
+			} else {
+				return;
+			}
+			found.keySet().forEach(p -> org.dbgl.util.ProfileWarnings.forget(p.getId()));
+			updateProfilesList(ids);
+			displayProfileInformation(false);
+		} catch (IOException | SQLException | RuntimeException e) {
+			Mess_.on(shell_).exception(e).warning();
+		}
 	}
 
 	private void updateWithAddedProfile(Profile profile) {
@@ -8292,6 +8352,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				updateProfilesList(getSelectedProfileIds());
 				displayProfileInformation(false);
 			}
+			if (!imported.isEmpty())
+				offerGameSettings(imported); // alpha 61
 		}
 	}
 
