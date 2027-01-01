@@ -13,6 +13,9 @@ New
   from 2027.01.01 on (for 64-bit PCs).
 - Windows 95/98: the Windows itself can have an exchange drive too, to install
   drivers or DirectX before the first game is added.
+- Windows 95/98: "Copy Windows..." makes a second Windows with a profile of its
+  own. It can be changed, also if games are built on the first one already; they
+  stay there and go on running.
 
 Improved
 - Windows 95/98: DBGLSET says more clearly that it copies the setup files in the

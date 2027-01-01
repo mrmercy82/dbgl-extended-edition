@@ -622,7 +622,32 @@ public final class WindowTests {
 		System.out.println("7 the menus of the main window");
 		// not online: a newer DOSBox-X than the one entered here was asked about in the middle of this (2027-01-01, on GitHub)
 		SettingsService.getInstance().setBooleanValue("dosbox", "checkforupdates", false);
-		profile(x, "ZZ the Windows itself", base, null); // the last one in the list
+		Profile itself = profile(x, "ZZ the Windows itself", base, null);
+		// alpha 61: copied: a folder, a hard disk file and a profile of its own, not write-protected, the original as it was
+		System.out.println("a copy of a Windows");
+		Win9xSetup.noteInfo(base, "Windows 98", "de");
+		base.setReadOnly();
+		itself.resetAndLoadConfiguration();
+		File copyFolder = org.dbgl.util.Win9xCopy.freeFolder(base);
+		check("its folder: " + copyFolder.getName(), copyFolder.getName().equals("WIN982") && !copyFolder.exists());
+		try {
+			org.dbgl.util.Win9xCopy.copy(base, copyFolder, new java.util.concurrent.atomic.AtomicInteger(), () -> true);
+			check("stopped", false);
+		} catch (java.io.IOException e) {
+			check("stopped: nothing stays", !copyFolder.exists() && base.isFile());
+		}
+		File copied = org.dbgl.util.Win9xCopy.copy(base, copyFolder, new java.util.concurrent.atomic.AtomicInteger(), () -> false);
+		check("the same content", java.util.Arrays.equals(Files.readAllBytes(base.toPath()), Files.readAllBytes(copied.toPath())));
+		check("only the disk and what was noted of it", Set.of(copyFolder.list()).equals(Set.of(Win9xSetup.BASE, Win9xSetup.INFO)) && Win9xSetup.info(copied)[1].equals("de"));
+		check("not write-protected, the original is", !Win9xSetup.isFrozen(copied) && Win9xSetup.isFrozen(base));
+		String copyTitle = org.dbgl.util.Win9xCopy.freeTitle(itself.getTitle(), List.of(itself.getTitle()));
+		Profile ofCopy = org.dbgl.util.Win9xCopy.profile(itself, base, copied, copyTitle);
+		List<Profile> withCopy = new ProfileRepository().list("", "", versions);
+		check("its profile starts the copy", copied.getCanonicalFile().equals(Win9xSetup.baseOf(profileOf(withCopy, ofCopy)).getCanonicalFile())
+				&& profileOf(withCopy, ofCopy).getTitle().equals("ZZ the Windows itself (2)"));
+		check("the other one the original", base.getCanonicalFile().equals(Win9xSetup.baseOf(profileOf(withCopy, itself)).getCanonicalFile()));
+		check("the games are those of the original", game.getCanonicalFile().equals(Win9xSetup.gameOf(profileOf(withCopy, ofGame)).getCanonicalFile()) && Win9xSetup.games(copied).isEmpty());
+		check("games can be added to it", Win9xSetup.allBases(dosroot).stream().anyMatch(b -> b.getAbsoluteFile().equals(copied.getAbsoluteFile())));
 		org.dbgl.gui.dialog.MainWindow[] main = {null};
 		window("main window", parent, () -> (main[0] = new org.dbgl.gui.dialog.MainWindow()).open(), shell -> {
 			Menu bar = shell.getMenuBar();
@@ -672,13 +697,17 @@ public final class WindowTests {
 							check("an exchange drive for the Windows: " + e, false);
 						}
 					}
-					table.setSelection(table.getItemCount() - 1);
+					table.setSelection(table.getItemCount() - 2); // (the last one is its copy)
 					table.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
 					table.getMenu().notifyListeners(SWT.Show, new org.eclipse.swt.widgets.Event());
 					MenuItem create = null, remove = null;
 					for (MenuItem item: table.getMenu().getItems())
 						if (item.getText().equals(text("dialog.main.profile.win9xoptions")) && (item.getMenu() != null))
 							for (MenuItem i: item.getMenu().getItems()) {
+								if (frozen && i.getText().equals(text("dialog.main.profile.win9xcopy")))
+									check("copying right above write-protecting, below a line", item.getMenu().getItem(item.getMenu().indexOf(i) + 1).getText()
+											.equals(Win9xSetup.menuLabel(TextService.getInstance(), "dialog.main.profile.win9xfreeze"))
+											&& ((item.getMenu().getItem(item.getMenu().indexOf(i) - 1).getStyle() & SWT.SEPARATOR) != 0));
 								if (frozen && i.getText().equals(Win9xSetup.menuLabel(TextService.getInstance(), "dialog.main.profile.win9xverify")))
 									check("write-protecting right above checking it", item.getMenu().getItem(item.getMenu().indexOf(i) - 1).getText()
 											.equals(Win9xSetup.menuLabel(TextService.getInstance(), "dialog.main.profile.win9xfreeze")));

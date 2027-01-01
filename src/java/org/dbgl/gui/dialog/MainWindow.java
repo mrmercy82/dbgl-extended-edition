@@ -4089,6 +4089,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 								showWin9xEquipment(win9xBase, prof);
 							}
 						}).build();
+						new MenuItem(baseMenu, SWT.SEPARATOR);
 						// alpha 61: an exchange drive for the Windows itself, for drivers and DirectX before the first game is added
 						MenuItem exchange = MenuItem_.on(baseMenu).txt(win9xLabel("dialog.main.profile.win9xexchange")).image(ImageService.IMG_EXCHANGE).listen(new SelectionAdapter() {
 							@Override
@@ -4117,6 +4118,13 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 							}
 						}).build();
 						noExchange.setEnabled(org.dbgl.util.Win9xExchange.of(win9xBase).isFile());
+						new MenuItem(baseMenu, SWT.SEPARATOR);
+						MenuItem_.on(baseMenu).key("dialog.main.profile.win9xcopy").image(ImageService.IMG_DUPLICATE).listen(new SelectionAdapter() { // alpha 61
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								copyWin9x(prof, win9xBase);
+							}
+						}).build();
 						MenuItem freeze = MenuItem_.on(baseMenu).txt(win9xLabel("dialog.main.profile.win9xfreeze")).image(ImageService.IMG_LOCK).listen(new SelectionAdapter() { // alpha 59
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
@@ -7698,12 +7706,16 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		List<String> games = win9xGamesOn(base);
 		String names = games.isEmpty() ? "-": "\n\n" + String.join("\n", games);
 		int choice = Mess_.on(parent).key("dialog.win9xbase.locked", new Object[] {prof.getTitle(), names}).choose(prof.getTitle(), text_.get("dialog.win9xbase.addgame"),
-			text_.get("dialog.win9xbase.unlock"), text_.get("button.cancel"));
+			text_.get("dialog.main.profile.win9xcopy"), text_.get("dialog.win9xbase.unlock"), text_.get("button.cancel"));
 		if (choice == SWT.YES) {
 			addWin9xGame(base);
 			return false;
 		}
-		if (choice != SWT.NO)
+		if (choice == SWT.NO) { // alpha 61: one to change, the games stay with this one
+			copyWin9x(prof, base);
+			return false;
+		}
+		if (choice != SWT.OK)
 			return false;
 		if (!games.isEmpty() && !Mess_.on(parent).key("dialog.win9xbase.unlockconfirm", new Object[] {prof.getTitle(), String.join("\n", games)}).confirm())
 			return false;
@@ -7715,6 +7727,47 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		} catch (IOException e) {
 			Mess_.on(parent).exception(e).warning();
 			return false;
+		}
+	}
+
+	/** alpha 61: a second Windows from this one, in a folder and with a profile of its own (Win9xCopy) */
+	private void copyWin9x(Profile prof, java.io.File base) {
+		// (one that is write-protected is not written to, whatever runs)
+		if (!org.dbgl.util.Win9xSetup.isFrozen(base) && !Win9xFreeze.notRunning(shell_, dbversionsList_))
+			return;
+		java.io.File folder = org.dbgl.util.Win9xCopy.freeFolder(base);
+		java.util.concurrent.atomic.AtomicBoolean cancelled = new java.util.concurrent.atomic.AtomicBoolean();
+		try {
+			String title = org.dbgl.util.Win9xCopy.freeTitle(prof.getTitle(), new ProfileRepository().list("", null, dbversionsList_).stream().map(Profile::getTitle).toList());
+			java.util.Locale locale = org.dbgl.util.DiskUsage.uiLocale();
+			String size = org.dbgl.util.DiskUsage.format(base.length(), locale);
+			long free = folder.getParentFile().getUsableSpace();
+			if (free < base.length() + (50L << 20)) {
+				Mess_.on(shell_).key("dialog.win9xsetup.space", new Object[] {size, org.dbgl.util.DiskUsage.format(free, locale), folder.getParent()}).warning();
+				return;
+			}
+			String name = text_.get("dialog.main.profile.win9xcopy").replace("...", "");
+			if (Mess_.on(shell_).key("dialog.win9xcopy.info", new Object[] {title, folder.getPath(), size}).choose(name, name, null, text_.get("button.cancel")) != SWT.YES)
+				return;
+			prof.resetAndLoadConfiguration();
+			java.util.concurrent.atomic.AtomicInteger megabytes = new java.util.concurrent.atomic.AtomicInteger();
+			java.io.File copy = org.dbgl.gui.controls.BusyTask.run(shell_, text_.get("dialog.win9xcopy.copying", new Object[] {folder.getPath()}), megabytes,
+				(int)Math.max(1, base.length() >> 20), () -> org.dbgl.util.Win9xCopy.copy(base, folder, megabytes, cancelled::get));
+			Profile added;
+			try {
+				added = org.dbgl.util.Win9xCopy.profile(prof, base, copy, title);
+			} catch (IOException | SQLException | RuntimeException e) {
+				org.dbgl.util.Win9xCopy.delete(folder);
+				throw e;
+			}
+			win9xSeenAt_ = 0; // one Windows more
+			updateProfilesList(java.util.Set.of(added.getId()));
+			displayProfileInformation(false);
+			Mess_.on(shell_).key("dialog.win9xcopy.done", new Object[] {title, text_.get("dialog.win9xbase.addgame")}).display();
+		} catch (org.dbgl.gui.controls.BusyTask.Cancelled e) {
+			cancelled.set(true); // the copying stops then and takes away what it wrote
+		} catch (Exception e) {
+			Mess_.on(shell_).exception(e).warning();
 		}
 	}
 

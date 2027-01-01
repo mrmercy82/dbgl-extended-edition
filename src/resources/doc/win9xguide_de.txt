@@ -169,10 +169,16 @@ die eigene Windows-CD als Abbild und der eigene Produktschlüssel.
     Festplattendateien, zu denen es kein Profil gibt. Die Spalte "Nutzbar"
     sagt, ob ein Spiel noch zum Windows passt oder ob dieses inzwischen
     verändert wurde. Ein Doppelklick springt zum Profil.
+  - "Windows-95/98-Optionen", "Windows kopieren...", nur am Profil des
+    Windows selbst: macht daraus ein zweites in einem eigenen Ordner, mit
+    eigenem Profil. So lassen sich Treiber ergänzen, wenn schon Spiele auf
+    dem Windows aufbauen. Die Spiele bleiben beim ersten, neue kommen auf
+    das zweite. Es braucht so viel Platz wie das erste, etwa 2 GB.
   - Am Profil des Windows selbst: Kontextmenü, "Windows-95/98-Optionen" mit
     "Spiel hinzufügen..." und "Windows prüfen...".
   - Das Windows selbst ändern: sein Profil starten, "Entsperren und starten".
-    Danach passen die Spiele, die darauf aufbauen, womöglich nicht mehr.
+    Danach passen die Spiele, die darauf aufbauen, womöglich nicht mehr:
+    Bauen schon welche darauf auf, lieber "Windows kopieren..." nehmen.
     Ist es fertig: "Windows-95/98-Optionen", "Schreibschutz setzen...".
   - Sichern: den ganzen Ordner des Windows kopieren. Das Windows, seine
     Spiele, ihre Disketten und Austauschlaufwerke liegen dort zusammen und

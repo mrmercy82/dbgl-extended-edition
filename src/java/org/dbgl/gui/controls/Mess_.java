@@ -266,6 +266,10 @@ public class Mess_ {
 				labels_.put(SWT.NO, no);
 				style_ |= SWT.NO;
 			}
+			if (third_ != null) {
+				labels_.put(SWT.OK, third_);
+				style_ |= SWT.OK;
+			}
 			if (cancel != null) {
 				labels_.put(SWT.CANCEL, cancel);
 				style_ |= SWT.CANCEL;
@@ -275,6 +279,14 @@ public class Mess_ {
 			printStream_.println(title_ + ": " + msg);
 			return shell_ == null ? SWT.CANCEL: darkBox(msg);
 		}
+
+		/** alpha 61: the same with a third choice before Cancel, @return SWT.OK for that one */
+		public int choose(String title, String yes, String no, String third, String cancel) {
+			third_ = third;
+			return choose(title, yes, no, cancel);
+		}
+
+		private String third_;
 
 		/** alpha 48: a question to be answered with OK (go on) or Cancel, e.g. after doing something outside DBGL */
 		public boolean okCancel() {

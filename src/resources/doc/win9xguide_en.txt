@@ -157,10 +157,16 @@ Windows CD as an image and your own product key.
     without a profile. The column "Usable" tells whether a game still fits
     the Windows or whether that was changed in the meantime. A double click
     goes to the profile.
+  - "Windows 95/98 options", "Copy Windows...", only at the profile of the
+    Windows itself: makes a second one in a folder of its own, with a
+    profile of its own. So drivers can be added when games are built on the
+    Windows already. The games stay with the first one, new ones go onto the
+    second. It takes as much room as the first one, about 2 GB.
   - At the profile of the Windows itself: context menu, "Windows 95/98
     options" with "Add a game..." and "Check the Windows...".
   - Changing the Windows itself: start its profile, "Unlock and start".
-    After that the games built on it may no longer fit. When it is ready:
+    After that the games built on it may no longer fit: if there are some,
+    better take "Copy Windows...". When it is ready:
     "Windows 95/98 options", "Write-protect...".
   - Backing up: copy the whole folder of the Windows. The Windows, its
     games, their floppy disks and exchange drives are there together and

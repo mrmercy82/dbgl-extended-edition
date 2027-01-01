@@ -13,6 +13,9 @@ Neu
   2027.01.01 als AppImage (für 64-Bit-PCs).
 - Windows 95/98: Auch das Windows selbst kann ein Austauschlaufwerk bekommen, um
   Treiber oder DirectX zu installieren, bevor das erste Spiel dazukommt.
+- Windows 95/98: "Windows kopieren..." macht aus einem Windows ein zweites mit
+  eigenem Profil. Es lässt sich ändern, auch wenn auf dem ersten schon Spiele
+  aufbauen; diese bleiben dort und laufen weiter.
 
 Verbessert
 - Windows 95/98: DBGLSET sagt deutlicher, dass es die Setup-Dateien im

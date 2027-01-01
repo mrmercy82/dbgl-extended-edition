@@ -4413,6 +4413,25 @@ public class Dbgl0102Tests {
 			assertEquals(d[1], org.dbgl.util.Win9xEquipment.directX(d[0]));
 	}
 
+	/** alpha 61: folder and title of the copy of a Windows */
+	@Test
+	public void testWin9xCopyNames() throws Exception {
+		assertEquals("Windows 98 SE (2)", org.dbgl.util.Win9xCopy.freeTitle("Windows 98 SE", List.of("Windows 98 SE")));
+		assertEquals("Windows 98 (3)", org.dbgl.util.Win9xCopy.freeTitle("Windows 98 (2)", List.of("Windows 98", "windows 98 (2)")));
+		assertEquals("(2) (2)", org.dbgl.util.Win9xCopy.freeTitle("(2)", List.of()));
+		File dir = Files.createTempDirectory("dbgl-w9names-").toFile();
+		try {
+			for (String[] n: new String[][] {{"WIN98SE", "WIN98SE2"}, {"WIN98SE2", "WIN98SE3"}, {"WIN98", "WIN982"}, {"WIN95", "WIN952"}, {"Mine", "Mine2"}}) {
+				File f = new File(dir, n[0]);
+				f.mkdirs();
+				assertEquals(n[1], org.dbgl.util.Win9xCopy.freeFolder(new File(f, "base.vhd")).getName());
+				new File(dir, n[1]).mkdirs();
+			}
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+	}
+
 	/** alpha 61: what DBGLSET says while it copies: in each language that has the characters, no line too long for DOS or the Scripting Host */
 	@Test
 	public void testWin9xCopyingTexts() throws Exception {
