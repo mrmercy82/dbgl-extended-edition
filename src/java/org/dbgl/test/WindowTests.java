@@ -770,6 +770,35 @@ public final class WindowTests {
 				}
 				table.setSelection(0);
 				table.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+				// alpha 61: what the main window offers after a game was added, taken over into its file
+				Runnable[] accept = new Runnable[1];
+				int[] waited = {0};
+				accept[0] = () -> {
+					Shell offer = java.util.Arrays.stream(shell.getDisplay().getShells()).filter(s -> !s.isDisposed() && s.isVisible() && s.getText().equals(text("dialog.gamesettings.title"))).findFirst().orElse(null);
+					if (offer == null) {
+						if (waited[0]++ < 40)
+							shell.getDisplay().timerExec(250, accept[0]);
+						return;
+					}
+					List<Control> inOffer = new ArrayList<>();
+					all(offer, inOffer);
+					((Button)inOffer.stream().filter(c -> (c instanceof Button b) && b.getText().equals(text("dialog.gamesettings.apply"))).findFirst().orElseThrow()).notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+				};
+				shell.getDisplay().timerExec(500, accept[0]);
+				try {
+					Profile added = new ProfileRepository().list("", null, versions).stream().filter(p -> p.getTitle().equals("DOOM")).findFirst().orElseThrow();
+					added.resetAndLoadConfiguration();
+					added.setTitle("Command & Conquer");
+					new ProfileRepository().update(added);
+					List<String> before = Files.readAllLines(added.getConfigurationCanonicalFile().toPath());
+					java.lang.reflect.Method offer = org.dbgl.gui.dialog.MainWindow.class.getDeclaredMethod("offerGameSettings", Set.class);
+					offer.setAccessible(true);
+					offer.invoke(main[0], Set.of(added.getId()));
+					List<String> after = new ArrayList<>(Files.readAllLines(added.getConfigurationCanonicalFile().toPath()));
+					check("the tried setting offered by the main window is in the file, and nothing else changed: " + after, after.remove("memsize=32") && after.equals(before) && after.contains("GAME.EXE"));
+				} catch (ReflectiveOperationException | java.io.IOException | java.sql.SQLException e) {
+					check("the tried settings offered by the main window: " + (e.getCause() == null ? e: e.getCause()), false);
+				}
 				// alpha 60: "Show" of each novelty opens a window, with a profile chosen its own one and not the help
 				for (String targets: org.dbgl.gui.dialog.WhatsNewDialog.TARGETS) {
 					String[] title = {null};

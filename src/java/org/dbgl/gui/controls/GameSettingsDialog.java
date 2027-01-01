@@ -112,6 +112,8 @@ public final class GameSettingsDialog {
 						own ? text.get("dialog.gamesettings.own"): ProfileFindings.needsSetup(f) ? setup: f.text().endsWith(cdMusic) ? cdMusic: ""});
 				boxes.add(item, !own && !ProfileFindings.needsSetup(f), false);
 			}
+		// the whole text of a line, also where a column is too narrow for it (and what JEMMEX needs)
+		TableTips.install(table, (row, column) -> table.getItem(row).getData() instanceof Finding f ? f.text(): null);
 		if (!more.isEmpty()) {
 			Label besides = new Label(dlg, SWT.WRAP);
 			besides.setText(String.join("\n\n", more));

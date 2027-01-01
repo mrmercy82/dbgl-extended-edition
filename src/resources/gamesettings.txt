@@ -105,7 +105,7 @@ Wings of Glory | wings of glory |  | dos.ems=false; joystick.timed=false
 Command & Conquer | command conquer( der tiberiumkonflikt| tiberian dawn)? |  | dosbox.memsize=32
 Der Clou! | der clou | nocd | dos.ems=false
 FIFA International Soccer | fifa international soccer |  | cpu.cputype=386_prefetch; cpu.core=normal
-Frontier: Elite II | frontier elite (ii|2) |  | dos.xms=false
+Frontier: Elite II | frontier( elite (ii|2))? |  | dos.xms=false
 Pool of Radiance | pool of radiance |  | cpu.cputype=386; cpu.core=normal; speaker.pcspeaker=false; speaker.tandy=on
 Might and Magic II: Gates to Another World | might and magic (ii|2)( gates to another world)? |  | loadfix=4
 Lure of the Temptress | lure of the temptress |  | midi.mididevice=mt32

@@ -2201,18 +2201,24 @@ public class Dbgl0102Tests {
 		String ai = String.format(tag, "2027.01.01-ai", String.format(asset, "2027.01.01")), free = String.format(tag, "2027.01.01-osfree", String.format(asset, "2027.01.01"));
 		String old = String.format(tag, "2026.12.01", String.format(asset, "2026.12.01"));
 		org.json.JSONArray uploading = new org.json.JSONArray("[" + ai + "," + free + "," + String.format(tag, "2027.01.01", "") + "," + old + "]");
-		assertEquals("2026.12.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(uploading, "", true, false, now).version());
-		assertEquals("2027.01.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(uploading, "", false, false, now).version());
+		assertEquals("2026.12.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(uploading, "", true, false, false, now).version());
+		assertEquals("2027.01.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(uploading, "", false, false, false, now).version());
 		org.json.JSONArray complete = new org.json.JSONArray("[" + ai + "," + old + "," + String.format(tag, "2027.01.01", String.format(asset, "2027.01.01")) + "]");
-		assertEquals("2027.01.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(complete, "", true, false, now).version());
-		assertNull(org.dbgl.util.DosboxUpdateChecker.newestDosboxX(new org.json.JSONArray("[" + ai + "]"), "", true, false, now));
+		assertEquals("2027.01.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(complete, "", true, false, false, now).version());
+		assertNull(org.dbgl.util.DosboxUpdateChecker.newestDosboxX(new org.json.JSONArray("[" + ai + "]"), "", true, false, false, now));
 		// while the files are being added: the one for old computers and the one for ARM came first
 		String part = "{\"name\":\"dosbox-x-mingw32_lowend-2027.01.01-portable.zip\"},{\"name\":\"dosbox-x-vsbuild-arm32-2027.01.01-portable.zip\"},{\"name\":\"dosbox-x_2027.01.01_amd64.AppImage.zip\"}";
 		org.json.JSONArray partly = new org.json.JSONArray("[" + String.format(tag, "2027.01.01", part) + "," + old + "]");
 		partly.getJSONObject(0).put("published_at", "2027-01-01T08:00:00Z");
-		assertEquals("2026.12.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(partly, "", true, false, now).version());
-		assertEquals("2027.01.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(partly, "", false, false, now).version());
-		assertEquals("2027.01.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(partly, "", true, false, now.plus(java.time.Duration.ofDays(4))).version());
+		assertEquals("2026.12.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(partly, "", true, false, false, now).version());
+		assertEquals("2027.01.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(partly, "", false, false, false, now).version());
+		assertEquals("2027.01.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(partly, "", false, true, false, now).version()); // Linux: its AppImage is there
+		org.json.JSONArray next = new org.json.JSONArray("[" + String.format(tag, "2027.02.01", "") + "," + partly.getJSONObject(0) + "]");
+		next.getJSONObject(0).put("published_at", "2027-02-01T08:00:00Z");
+		java.time.Instant then = java.time.Instant.parse("2027-02-01T12:00:00Z");
+		assertEquals("2027.01.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(next, "", false, true, false, then).version());
+		assertEquals("2027.02.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(next, "", false, true, false, then.plus(java.time.Duration.ofDays(4))).version());
+		assertEquals("2027.01.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(partly, "", true, false, false, now.plus(java.time.Duration.ofDays(4))).version());
 		assertTrue(org.dbgl.util.DosboxUpdateChecker.compareVersions("0.83.1", "0.83.0") > 0);
 		assertTrue(org.dbgl.util.DosboxUpdateChecker.compareVersions("0.84", "0.83.9") > 0);
 		assertEquals(0, org.dbgl.util.DosboxUpdateChecker.compareVersions("0.83.0", "0.83"));
@@ -4426,7 +4432,8 @@ public class Dbgl0102Tests {
 			assertEquals(g.name(), found.name()); // each one by its own name, and no other one before it
 		}
 		for (String[] t: new String[][] {{"The Ultimate DOOM", "DOOM"}, {"Doom 2: Hell on Earth", "DOOM II"}, {"Ultima Underworld II: Labyrinth of Worlds", "Ultima Underworld"},
-				{"Chaos Engine, The", "The Chaos Engine"}, {"X-Wing (CD)", "Star Wars: X-Wing (CD-ROM)"}, {"Jurassic Park (CD-ROM)", "Jurassic Park (CD-ROM)"}, {"Jurassic Park", "Jurassic Park"}})
+				{"Chaos Engine, The", "The Chaos Engine"}, {"X-Wing (CD)", "Star Wars: X-Wing (CD-ROM)"}, {"Jurassic Park (CD-ROM)", "Jurassic Park (CD-ROM)"}, {"Jurassic Park", "Jurassic Park"}, {"Might & Magic III", "Might and Magic III: Isles of Terra"},
+				{"Command and Conquer", "Command & Conquer"}, {"Joe and Mac: Caveman Ninja", "Joe & Mac: Caveman Ninja"}})
 			assertEquals(t[0], t[1], org.dbgl.util.GameSettings.find(t[0]).name());
 		for (String t: new String[] {"Jurassic Park CD-ROM", "Jurassic Park CDROM", "Jurassic Park (CDROM)", "Jurassic Park - CD", "Jurassic Park [CD]", "Jurassic Park (1993) (CD-Version)", "Jurassic Park - The CD-ROM Edition"})
 			assertEquals(t, "Jurassic Park (CD-ROM)", org.dbgl.util.GameSettings.find(t).name());
@@ -4482,6 +4489,12 @@ public class Dbgl0102Tests {
 				}
 			}
 			assertTrue(v[0], values > 80);
+			if (v[1].equals("0.74-3")) {
+				org.dbgl.model.aggregate.Profile p = org.dbgl.model.factory.ProfileFactory.create(version, (org.dbgl.model.aggregate.Template)null);
+				p.setTitle("Pool of Radiance");
+				p.setValue("cpu", "cputype", "386");
+				assertTrue(org.dbgl.util.GameSettings.proposal(p).values().stream().anyMatch(x -> x.item().equals("cputype") && x.advised().equals("386_slow")));
+			}
 			org.apache.commons.io.FileUtils.deleteQuietly(folder);
 		}
 		java.lang.reflect.Method names = org.dbgl.util.GameSettings.class.getDeclaredMethod("candidates", String.class, String.class, boolean.class);

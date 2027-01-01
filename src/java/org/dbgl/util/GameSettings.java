@@ -121,9 +121,11 @@ public final class GameSettings {
 	/** @param cdMounted the profile has a CD */
 	public static Game find(String title, boolean cdMounted) {
 		boolean cd = cdMounted || CD.matcher(StringUtils.defaultString(title)).find();
-		String key = CD_AT_END.matcher(GameHints.titleKey(title)).replaceFirst("");
+		// "Might & Magic" is "Might and Magic", and "Command and Conquer" is "Command & Conquer"
+		String given = StringUtils.defaultString(title), plain = CD_AT_END.matcher(GameHints.titleKey(given)).replaceFirst("");
+		Set<String> keys = new java.util.LinkedHashSet<>(List.of(plain, CD_AT_END.matcher(GameHints.titleKey(given.replace("&", " and "))).replaceFirst(""), plain.replace(" and ", " ")));
 		for (Game g: games())
-			if (!(g.flags().contains("cd") && !cd) && !(g.flags().contains("nocd") && cd) && g.title().matcher(key).matches())
+			if (!(g.flags().contains("cd") && !cd) && !(g.flags().contains("nocd") && cd) && keys.stream().anyMatch(k -> g.title().matcher(k).matches()))
 				return g;
 		return null;
 	}
@@ -181,11 +183,13 @@ public final class GameSettings {
 		// (the words of the version, not of the profile: a "true" of its own where the version says "on")
 		String version = StringUtils.trimToEmpty(db.getConfiguration().getValue(section, item)).toLowerCase(Locale.ROOT);
 		List<String> names = candidates(wanted, version, SettingsService.STAGING_DOSBOX_FAM.title_.equals(db.getFamily()));
-		if (names.contains(lower))
-			return null; // so it is
-		for (String v: names)
+		if (names.contains(lower) && (wanted.equals("true") || wanted.equals("false")))
+			return null; // so it is, in whatever words
+		for (String v: names) // (not so "386": in DOSBox 0.74 that is another one than "386_slow")
 			if (allowed.isEmpty() || allowed.contains(v))
-				return new Value(section, item, now, v);
+				return lower.equals(v) ? null: new Value(section, item, now, v);
+		if (names.contains(lower))
+			return null;
 		// a number, and off for a device, DOSBox takes also where its list of values does not name them (DOSBox Staging 0.83:
 		// dos_rate "default, host", pcspeaker "impulse, discrete")
 		return wanted.matches("\\d+") || wanted.equals("false") ? new Value(section, item, now, names.get(0)): null;

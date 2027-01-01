@@ -173,9 +173,10 @@ public final class DosboxUpdateChecker {
 	/**
 	 * alpha 61: the newest release of the normal edition of DOSBox-X in a list of releases, or null. On Windows one whose
 	 * recommended file is there already, if any: the files are added one after the other, hours after the release itself (on
-	 * 2027-01-01 the one for old computers, mingw32_lowend, came first). After three days any file for Windows will do
+	 * 2027-01-01 the one for old computers, mingw32_lowend, came first). After three days any file for Windows will do. On Linux
+	 * one whose AppImage is there, after three days also without (then its page is shown, as before there were AppImages)
 	 */
-	public static Release newestDosboxX(org.json.JSONArray releases, String page, boolean windows, boolean arm, java.time.Instant now) {
+	public static Release newestDosboxX(org.json.JSONArray releases, String page, boolean windows, boolean linux, boolean arm, java.time.Instant now) {
 		Release newest = null, ready = null;
 		for (int i = 0; i < releases.length(); i++) {
 			JSONObject json = releases.getJSONObject(i);
@@ -184,8 +185,9 @@ public final class DosboxUpdateChecker {
 			Release r = release(SettingsService.DOSBOX_X_DOSBOX_FAM.title_, json, page);
 			if ((newest == null) || (compareVersions(r.version(), newest.version()) > 0))
 				newest = r;
-			List<String[]> files = windows ? DosboxInstaller.candidates(r.assets(), true, false, arm): List.of();
-			if (!files.isEmpty() && (DosboxInstaller.recommendedForWindows(files.get(0)[0]) || olderThanThreeDays(json.optString("published_at", ""), now)) && ((ready == null) || (compareVersions(r.version(), ready.version()) > 0)))
+			List<String[]> files = windows || linux ? DosboxInstaller.candidates(r.assets(), windows, linux, arm): List.of();
+			boolean there = !files.isEmpty() && (linux || DosboxInstaller.recommendedForWindows(files.get(0)[0]));
+			if ((there || ((linux || !files.isEmpty()) && olderThanThreeDays(json.optString("published_at", ""), now))) && ((ready == null) || (compareVersions(r.version(), ready.version()) > 0)))
 				ready = r;
 		}
 		return ready != null ? ready: newest;
@@ -211,7 +213,7 @@ public final class DosboxUpdateChecker {
 				if (response.statusCode() != 200)
 					continue;
 				Release release = SettingsService.DOSBOX_X_DOSBOX_FAM.title_.equals(source[0])
-						? newestDosboxX(new org.json.JSONArray(response.body()), source[2], SystemUtils.IS_WINDOWS, System.getProperty("os.arch", "").toLowerCase(java.util.Locale.ROOT).contains("aarch64"), java.time.Instant.now())
+						? newestDosboxX(new org.json.JSONArray(response.body()), source[2], SystemUtils.IS_WINDOWS, SystemUtils.IS_LINUX, System.getProperty("os.arch", "").toLowerCase(java.util.Locale.ROOT).contains("aarch64"), java.time.Instant.now())
 						: release(source[0], new JSONObject(response.body()), source[2]);
 				if (release != null)
 					result.add(release);
