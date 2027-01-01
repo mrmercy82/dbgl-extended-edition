@@ -2594,13 +2594,13 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 					if (!Mess_.on(shell_).key("dialog.dosboxdownload.uptodate", new Object[] {names}).confirm())
 						return;
 				}
-				org.dbgl.gui.controls.DosboxDownload.Choice choice = org.dbgl.gui.controls.DosboxDownload.open(shell_, releases, present, FileLocationService.getInstance().getDosboxDir());
+				org.dbgl.gui.controls.DosboxDownload.Choice choice = org.dbgl.gui.controls.DosboxDownload.open(shell_, releases, present, FileLocationService.getInstance().getDosboxDir(), dbversionsList_);
 				if (choice == null)
 					return;
 				String[] asset = choice.asset();
 				if (((asset.length < 3) || StringUtils.isBlank(asset[2])) && !Mess_.on(shell_).key("dialog.main.confirm.nochecksum", new Object[] {asset[0]}).confirm())
 					return;
-				installDosboxRelease(choice.release(), asset, choice.dir());
+				installDosboxRelease(choice.release(), asset, choice.dir(), choice.from());
 			}));
 		}, "DOSBox releases");
 		fetcher.setDaemon(true);
@@ -2635,7 +2635,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			}
 			if (((asset.length < 3) || StringUtils.isBlank(asset[2])) && !Mess_.on(shell_).key("dialog.main.confirm.nochecksum", new Object[] {asset[0]}).confirm())
 				return false;
-			installDosboxRelease(r, asset, null);
+			// alpha 61: it can take over from the version before it, if there is one of its kind
+			installDosboxRelease(r, asset, null, org.dbgl.util.DosboxHandover.sources(r.family(), r.version(), null, dbversionsList_).stream().filter(v -> r.family().equalsIgnoreCase(v.getFamily())).findFirst().orElse(null));
 			return true;
 		}
 		if (((asset != null) && (answer == SWT.NO)) || ((asset == null) && (answer == SWT.YES))) {
@@ -2646,12 +2647,12 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	}
 
 	/** download and unpack a release into the DOSBox folder, then add it with the DOSBox version dialog */
-	private void installDosboxRelease(DosboxUpdateChecker.Release r, String[] asset, File chosenDir) {
+	private void installDosboxRelease(DosboxUpdateChecker.Release r, String[] asset, File chosenDir, DosboxVersion from) {
 		// alpha 49: every window of the download with the symbol of its menu entry, also the progress and what is said at the end
-		org.dbgl.gui.abstractdialog.BaseDialog.withWindowImage(ImageService.IMG_IMPORT, () -> installDosboxReleaseNow(r, asset, chosenDir)).run();
+		org.dbgl.gui.abstractdialog.BaseDialog.withWindowImage(ImageService.IMG_IMPORT, () -> installDosboxReleaseNow(r, asset, chosenDir, from)).run();
 	}
 
-	private void installDosboxReleaseNow(DosboxUpdateChecker.Release r, String[] asset, File chosenDir) {
+	private void installDosboxReleaseNow(DosboxUpdateChecker.Release r, String[] asset, File chosenDir, DosboxVersion from) {
 		// where to: a sub folder named after the release in the folder the user picks (DBGL's DOSBox folder by default)
 		String folderName = org.dbgl.util.DosboxInstaller.folderName(r.family(), r.version());
 		File wanted = chosenDir; // alpha 49: chosen in the download window already
@@ -2758,7 +2759,9 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				DosboxVersion added = new EditDosboxVersionDialog(shell_, BaseRepository.findDefault(dbversionsList_) == null, fresh).open();
 				if (added != null) {
 					updateDosboxVersionList(added);
-					if (!profilesList_.isEmpty() && Mess_.on(shell_).key("dialog.main.confirm.switchtonewdosbox", new Object[] {added.getTitle()}).confirm()
+					if (from != null)
+						handOver(from, added);
+					else if (!profilesList_.isEmpty() && Mess_.on(shell_).key("dialog.main.confirm.switchtonewdosbox", new Object[] {added.getTitle()}).confirm()
 							&& Boolean.TRUE.equals(new SwitchDosboxVersionDialog(shell_).open())) {
 						updateProfilesList(getSelectedProfileIds());
 						displayProfileInformation(false);
@@ -2768,6 +2771,63 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		}, "DOSBox download");
 		worker.setDaemon(true);
 		worker.start();
+	}
+
+	/**
+	 * alpha 61: the settings, the files and the profiles of an older DOSBox version for a newer one, in one window
+	 *
+	 * @param from the version chosen for it from the start, or null for the likely one
+	 */
+	private void handOver(DosboxVersion from, DosboxVersion to) {
+		DosboxVersion target = dbversionsList_.stream().filter(v -> v.getId() == to.getId()).findFirst().orElse(to);
+		org.dbgl.gui.controls.DosboxHandoverDialog.Result result;
+		try {
+			java.util.Map<Integer, Long> used = new ProfileRepository().list("", null, dbversionsList_).stream().filter(p -> p.getDosboxVersion() != null)
+					.collect(Collectors.groupingBy(p -> p.getDosboxVersion().getId(), Collectors.counting()));
+			result = org.dbgl.gui.controls.DosboxHandoverDialog.open(shell_, target, from, dbversionsList_, v -> used.getOrDefault(v.getId(), 0L));
+			if (result == null)
+				return;
+			StringBuilder said = new StringBuilder(result.said());
+			if (result.asDefault()) {
+				target.setDefault(true);
+				new DosboxVersionRepository().update(target);
+				said.append("\n- ").append(text_.get("dialog.dosboxhandover.default"));
+			}
+			updateDosboxVersionList(target); // read again from the file that was written
+			if (result.profiles() && Boolean.TRUE.equals(new SwitchDosboxVersionDialog(shell_).withVersions(result.from().getId(), target.getId()).open())) {
+				int moved = movePathsOfProfiles(result.from(), target);
+				said.append("\n- ").append(text_.get("dialog.dosboxhandover.profiles"));
+				if (moved > 0)
+					said.append("\n- ").append(text_.get("dialog.dosboxhandover.done.paths", new Object[] {moved}));
+			}
+			updateProfilesList(getSelectedProfileIds());
+			displayProfileInformation(false);
+			if (!said.isEmpty())
+				Mess_.on(shell_).key("dialog.dosboxhandover.done", new Object[] {target.getTitle(), said.toString().strip(), result.from().getTitle()}).display();
+		} catch (SQLException | IOException | RuntimeException e) {
+			Mess_.on(shell_).exception(e).warning();
+		}
+	}
+
+	/** alpha 61: profiles that name a ROM, SoundFont or shader in the folder of the old DOSBox: the one in the new folder, if it is there */
+	private int movePathsOfProfiles(DosboxVersion from, DosboxVersion to) throws SQLException, IOException {
+		File oldDir = org.dbgl.util.DosboxHandover.folder(from), newDir = org.dbgl.util.DosboxHandover.folder(to), dosroot = FileLocationService.getInstance().getDosroot();
+		int moved = 0;
+		if ((oldDir == null) || (newDir == null) || oldDir.equals(newDir))
+			return moved;
+		for (Profile p: new ProfileRepository().list("", null, dbversionsList_)) {
+			File conf = p.getConfigurationCanonicalFile();
+			if ((p.getDosboxVersion() == null) || (p.getDosboxVersion().getId() != to.getId()) || !conf.isFile())
+				continue;
+			String text = org.dbgl.util.ConfTakeover.read(conf), now = org.dbgl.util.DosboxHandover.movePaths(text, oldDir, newDir, dosroot);
+			if (now.equals(text))
+				continue;
+			byte[] before = org.dbgl.util.ProfileHistory.read(p);
+			java.nio.file.Files.write(conf.toPath(), now.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1));
+			org.dbgl.util.ProfileHistory.recordIfChanged(p, before);
+			moved++;
+		}
+		return moved;
 	}
 
 	/**
@@ -5545,6 +5605,15 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				int index = dbversionTable_.getSelectionIndex();
 				if (index != -1)
 					doRewriteDosboxConf(dbversionsList_.get(index));
+			}
+		}).build();
+		// alpha 61: everything of an older version in one window: settings, files (ROMs, shaders...), profiles
+		MenuItem_.on(menu).key("dialog.main.dosboxversion.handover").image(ImageService.IMG_IMPORT).listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				int index = dbversionTable_.getSelectionIndex();
+				if ((index != -1) && !org.dbgl.util.Scummvm.is(dbversionsList_.get(index)))
+					handOver(null, dbversionsList_.get(index));
 			}
 		}).build();
 		// alpha 49: the own settings of the file of another (older) DOSBox version taken over into the one of this version

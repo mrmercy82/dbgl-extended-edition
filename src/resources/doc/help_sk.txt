@@ -747,6 +747,13 @@ je iba to, čo sa od neho líši.
 - "Prepnúť profil na inú verziu DOSBox" prestaví existujúce profily a najprv
   ukáže, čo sa zmení.
 
+Prevziať zo staršej verzie
+--------------------------
+- Po stiahnutí okno ukáže, čo môže nová verzia prevziať: vlastné nastavenia,
+  vlastné súbory (ROM, SoundFonty, shadery) a profily.
+- Prevezme sa iba to, čo je označené. Súbory sa kopírujú a konfigurácia sa
+  najprv uloží ako kópia: stará verzia zostane, aká je.
+
 
 [templates]
 Šablóny

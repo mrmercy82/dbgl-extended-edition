@@ -755,6 +755,13 @@ profilen står bara det som avviker.
 - "Byt profil till en annan DOSBox-version" ställer om befintliga profiler och
   visar först vad som ändras.
 
+Ta över från en äldre version
+-----------------------------
+- Efter hämtningen visar ett fönster vad den nya versionen kan ta över: egna
+  inställningar, egna filer (ROM, SoundFonts, shaders) och profilerna.
+- Bara det som är markerat tas över. Filer kopieras och konfigurationen sparas
+  först som kopia: den gamla versionen förblir som den är.
+
 
 [templates]
 Mallar

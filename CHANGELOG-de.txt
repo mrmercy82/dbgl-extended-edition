@@ -9,6 +9,12 @@ Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellco
 
 Neu
 - DOSBox-X 2027.01.01 wird unterstützt.
+- Neue DOSBox-Version, alles in einem Fenster: Nach dem Download übernimmt sie
+  auf Wunsch, was bei der Vorgängerversion selbst geändert oder dazugelegt
+  wurde: Einstellungen, ROMs, SoundFonts, Shader, Plugins und die Profile.
+  Pfade in den alten Ordner werden angepasst, die alte Version bleibt, wie sie
+  ist. Auch später: im Kontextmenü einer DOSBox-Version, "Von älterer Version
+  übernehmen...".
 - Erprobte Einstellungen für über 100 DOS-Spiele (cycles, Speicher, Soundkarte,
   MIDI...): DBGL bietet sie beim Hinzufügen an und nennt sie in "Profile
   prüfen". Jeder Vorschlag lässt sich einzeln annehmen oder ablehnen. Eigene

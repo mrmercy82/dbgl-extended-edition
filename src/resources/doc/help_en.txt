@@ -768,6 +768,13 @@ profile only holds what differs from it.
 - "Switch profile to another DOSBox version" switches existing profiles and
   shows beforehand what changes.
 
+Take over from an older version
+-------------------------------
+- After the download a window shows what the new version can take over: own
+  settings, own files (ROMs, SoundFonts, shaders) and the profiles.
+- Only what is ticked is taken over. Files are copied and the configuration is
+  saved as a copy first: the old version stays as it is.
+
 
 [templates]
 Templates

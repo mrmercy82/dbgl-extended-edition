@@ -778,6 +778,14 @@ Nel profilo c’è solo ciò che se ne discosta.
 - "Passa il profilo a un'altra versione di DOSBox" cambia i profili esistenti
   e mostra prima che cosa si modifica.
 
+Riprendi da una versione precedente
+-----------------------------------
+- Dopo il download una finestra mostra che cosa può riprendere la nuova
+  versione: impostazioni proprie, file propri (ROM, SoundFont, shader) e i
+  profili.
+- Viene ripreso solo ciò che è spuntato. I file vengono copiati e della
+  configurazione si salva prima una copia: la vecchia versione resta com’è.
+
 
 [templates]
 Modelli

@@ -793,6 +793,14 @@ In het profiel staat alleen wat daarvan afwijkt.
 - "Profiel omzetten naar een andere DOSBox-versie" zet bestaande profielen om
   en toont vooraf wat er verandert.
 
+Overnemen van oudere versie
+---------------------------
+- Na het downloaden toont een venster wat de nieuwe versie kan overnemen: eigen
+  instellingen, eigen bestanden (ROM’s, SoundFonts, shaders) en de profielen.
+- Alleen wat is aangevinkt, wordt overgenomen. Bestanden worden gekopieerd en
+  van de configuratie wordt eerst een kopie bewaard: de oude versie blijft
+  zoals ze is.
+
 
 [templates]
 Sjablonen

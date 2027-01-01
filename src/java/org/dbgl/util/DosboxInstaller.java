@@ -201,7 +201,13 @@ public final class DosboxInstaller {
 		File tmp = Files.createTempDirectory("dbgl-unpack").toFile();
 		try {
 			extract(archive, tmp);
-			return copyTree(contentRoot(tmp).toPath(), dir.toPath(), overwrite);
+			int kept = copyTree(contentRoot(tmp).toPath(), dir.toPath(), overwrite);
+			try {
+				DosboxPackage.write(contentRoot(tmp).toPath(), dir); // alpha 61: to tell the user's own files from these later
+			} catch (IOException e) {
+				System.err.println("The files of the package could not be noted: " + e);
+			}
+			return kept;
 		} finally {
 			try (Stream<Path> files = Files.walk(tmp.toPath())) {
 				files.sorted(java.util.Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);

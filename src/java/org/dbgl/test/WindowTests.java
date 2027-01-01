@@ -563,6 +563,37 @@ public final class WindowTests {
 		dos.setTitle("Z game");
 		dos.getConfiguration().getAutoexec().load(List.of("mount C \"DOSGAME\"", "C:", "cd \\", "GAME.EXE", "exit"), null, null);
 		Profile ofDos = new ProfileRepository().add(dos);
+		// alpha 61: what a new DOSBox takes over from the one before it: its profiles first, then settings and files
+		File older = new File(here, "DOSBox-X-old");
+		Files.createDirectories(new File(older, "roms").toPath());
+		Files.writeString(new File(older, "dosbox-x.conf").toPath(), "[sdl]\noutput=ttf\n[dosbox]\nmemsize=16\n[cpu]\ncore=auto\n[autoexec]\n");
+		Files.write(new File(older, "dosbox-x").toPath(), new byte[] {1});
+		Files.writeString(new File(older, "roms/MT32_CONTROL.ROM").toPath(), "rom");
+		DosboxVersion previous = new DosboxVersionRepository().add(DosboxVersionFactory.create("DOSBox-X old", SettingsService.DOSBOX_X_DOSBOX_FAM.title_, "2026.10.01", false, true, false,
+			new java.util.LinkedHashMap<>(), "DOSBox-X-old", "", "", "DOSBox-X-old/dosbox-x.conf"));
+		previous.resetAndLoadConfiguration();
+		org.dbgl.gui.controls.DosboxHandoverDialog.Result[] handed = {null};
+		byte[] confOfX = Files.readAllBytes(x.getConfigurationCanonicalFile().toPath());
+		window("take over from an older DOSBox", parent, () -> handed[0] = org.dbgl.gui.controls.DosboxHandoverDialog.open(parent, x, null, List.of(x, previous), v -> v == previous ? 3: 0), shell -> {
+			List<Control> controls = new ArrayList<>();
+			all(shell, controls);
+			org.eclipse.swt.widgets.Table table = (org.eclipse.swt.widgets.Table)controls.stream().filter(c -> c instanceof org.eclipse.swt.widgets.Table).findFirst().orElseThrow();
+			List<String> ticked = java.util.Arrays.stream(table.getItems()).filter(org.dbgl.gui.controls.CheckColumn::checked).map(i -> i.getText(0) + " " + i.getText(1)).toList();
+			check("profiles, settings and files are ticked: " + ticked, (ticked.size() == 3) && ticked.get(0).equals(text("dialog.dosboxhandover.profiles") + " 3") && ticked.get(1).equals("[sdl] output ttf") && ticked.get(2).startsWith("roms/"));
+			((Button)controls.stream().filter(c -> (c instanceof Button b) && b.getText().equals(text("dialog.gamesettings.apply"))).findFirst().orElseThrow()).notifyListeners(org.eclipse.swt.SWT.Selection, new org.eclipse.swt.widgets.Event());
+		});
+		check("taken over: the file is there, the setting too, the profiles are left to the main window", new File(dbx, "roms/MT32_CONTROL.ROM").isFile() && new File(older, "roms/MT32_CONTROL.ROM").isFile()
+				&& Files.readString(x.getConfigurationCanonicalFile().toPath()).contains("output=ttf") && (handed[0] != null) && handed[0].profiles() && !handed[0].asDefault());
+		Files.write(x.getConfigurationCanonicalFile().toPath(), confOfX);
+		new DosboxVersionRepository().remove(previous);
+		org.dbgl.util.DosboxUpdateChecker.Release next84 = new org.dbgl.util.DosboxUpdateChecker.Release(SettingsService.DOSBOX_X_DOSBOX_FAM.title_, "2027.02.01", "u",
+			List.<String[]>of(new String[] {"dosbox-x_2027.02.01_amd64.AppImage.zip", "u", ""}));
+		window("download a DOSBox", parent, () -> org.dbgl.gui.controls.DosboxDownload.open(parent, List.of(next84), r -> false, here, versions), shell -> {
+			List<Control> controls = new ArrayList<>();
+			all(shell, controls);
+			check("the version before it is chosen to take over from", controls.stream().anyMatch(c -> (c instanceof org.eclipse.swt.widgets.Combo b) && b.getText().equals("DOSBox-X") && (b.getItemCount() == 2)));
+		});
+
 		// alpha 61: the tried settings, a line with a box for each: own values are not ticked, and any can be declined
 		Profile reunion = ProfileFactory.create(x, (org.dbgl.model.aggregate.Template)null);
 		reunion.setTitle("DOOM");

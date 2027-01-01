@@ -4506,6 +4506,92 @@ public class Dbgl0102Tests {
 		assertEquals("false", ((List<?>)names.invoke(null, "false", "true", false)).get(0));
 	}
 
+	/** alpha 61: the files of the user in the folder of a DOSBox: found, copied, and the paths that name them */
+	@Test
+	public void testDosboxHandover() throws Exception {
+		// the likely one first: the newest older one of its kind
+		List<org.dbgl.model.aggregate.DosboxVersion> all = new java.util.ArrayList<>();
+		for (String[] v: new String[][] {{"DOSBox", "0.74-3"}, {"DOSBox Staging", "0.82.2"}, {"DOSBox Staging", "0.83.1"}, {"DOSBox Staging", "0.83.0"}, {"DOSBox-X", "2026.12.01"}})
+			all.add(org.dbgl.model.factory.DosboxVersionFactory.create(v[1], v[0], v[1], false, true, false, null, "x", "", "", "x/c.conf"));
+		assertEquals(List.of("0.83.0", "0.82.2", "0.83.1", "0.74-3", "2026.12.01"), org.dbgl.util.DosboxHandover.sources("DOSBox Staging", "0.83.1", null, all).stream().map(org.dbgl.model.aggregate.DosboxVersion::getVersion).toList());
+		File dir = Files.createTempDirectory("dbgl-handover").toFile().getCanonicalFile();
+		try {
+			File dosroot = new File(dir, "dosroot"), old = new File(dir, "DOSBox old/0.83.0"), fresh = new File(dir, "DOSBox old/0.83.1");
+			java.util.function.BiConsumer<File, String[]> put = (folder, names) -> {
+				try {
+					for (String n: names) {
+						File f = new File(folder, n.substring(0, n.indexOf('=')));
+						Files.createDirectories(f.getParentFile().toPath());
+						Files.writeString(f.toPath(), n.substring(n.indexOf('=') + 1));
+					}
+				} catch (java.io.IOException e) {
+					throw new java.io.UncheckedIOException(e);
+				}
+			};
+			String[] shipped = {"dosbox.exe=1", "SDL2.dll=1", "resources/glshaders/crt-old.glsl=1", "resources/glshaders/crt.glsl=1", "doc/readme.txt=1"}, next = {"dosbox.exe=2", "SDL2.dll=2", "resources/glshaders/crt.glsl=2"};
+			put.accept(old, shipped);
+			put.accept(fresh, next);
+			put.accept(old, new String[] {"mt32-roms/MT32_CONTROL.ROM=rom", "mt32-roms/MT32_PCM.ROM=pcm", "soundfonts/My font.sf2=font", "glshaders/mine.glsl=s", "plugins/Nuked.clap=p", "dosbox.conf=c",
+					"dosbox-staging.conf=c", "stdout.txt=x", "capture/image.png=x", "mapper-sdl2-0.83.0.map=m", "shared.sf2=mine"});
+			put.accept(fresh, new String[] {"shared.sf2=theirs", "dosbox.conf=c"});
+			put.accept(new File(old, "other"), new String[] {"dosbox.exe=1", "x.rom=1"}); // another DOSBox in it: left out
+			String[] mappers = {"mapper-sdl2-0.83.0.map", "mapper-sdl2-0.83.1.map"};
+			java.util.function.Function<List<org.dbgl.util.DosboxHandover.Item>, java.util.Map<String, String>> shown = l -> l.stream()
+					.collect(java.util.stream.Collectors.toMap(org.dbgl.util.DosboxHandover.Item::name, i -> i.state() + (i.preselected() ? " x": "") + (i.target() == null ? "": " " + i.target()), (a, b) -> a + "," + b, java.util.TreeMap::new));
+			// nothing noted of the package: a shader the new one lacks may have come with the old one
+			List<org.dbgl.util.DosboxHandover.Item> items = org.dbgl.util.DosboxHandover.files(old, fresh, true, List.of(new File(old, "other"), dosroot, dir), mappers);
+			assertEquals("{capture=UNCLEAR, dosbox-staging.conf=PORTABLE x, glshaders=OWN x, mapper-sdl2-0.83.0.map=OWN x mapper-sdl2-0.83.1.map, mt32-roms=OWN x, plugins=OWN x, resources/glshaders=UNCLEAR, shared.sf2=DIFFERENT, soundfonts=OWN x}",
+				shown.apply(items).toString());
+
+			// noted: what came with it is known for sure, and what of it was changed
+			File zip = new File(dir, "p.zip");
+			try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(Files.newOutputStream(zip.toPath()))) {
+				for (String n: shipped) {
+					z.putNextEntry(new java.util.zip.ZipEntry("dosbox-0.83.0/" + n.substring(0, n.indexOf('='))));
+					z.write(n.substring(n.indexOf('=') + 1).getBytes(StandardCharsets.UTF_8));
+				}
+			}
+			org.dbgl.util.DosboxInstaller.unpack(zip, old, false);
+			assertEquals(5, org.dbgl.util.DosboxPackage.read(old).size());
+			put.accept(old, new String[] {"resources/glshaders/crt.glsl=changed by me", "resources/glshaders/mine2.glsl=s", "tool.exe=1"});
+			items = org.dbgl.util.DosboxHandover.files(old, fresh, true, List.of(new File(old, "other")), mappers);
+			assertEquals("{capture=UNCLEAR, dosbox-staging.conf=PORTABLE x, glshaders=OWN x, mapper-sdl2-0.83.0.map=OWN x mapper-sdl2-0.83.1.map, mt32-roms=OWN x, plugins=OWN x, resources/glshaders=OWN x, resources/glshaders/crt.glsl=DIFFERENT, "
+					+ "shared.sf2=DIFFERENT, soundfonts=OWN x, tool.exe=UNCLEAR}", shown.apply(items).toString());
+
+			java.util.concurrent.atomic.AtomicInteger kb = new java.util.concurrent.atomic.AtomicInteger();
+			List<org.dbgl.util.DosboxHandover.Item> chosen = items.stream().filter(i -> i.preselected() || i.name().equals("shared.sf2")).toList();
+			org.dbgl.util.DosboxHandover.Copied copied = org.dbgl.util.DosboxHandover.copy(old, fresh, chosen, kb, () -> false);
+			assertEquals(List.of(), copied.failed());
+			assertEquals(9, copied.files());
+			assertEquals("rom", Files.readString(new File(fresh, "mt32-roms/MT32_CONTROL.ROM").toPath()));
+			assertEquals("mine", Files.readString(new File(fresh, "shared.sf2").toPath()));
+			assertEquals("theirs", Files.readString(new File(fresh, "shared.sf2.orig").toPath()));
+			assertEquals("m", Files.readString(new File(fresh, "mapper-sdl2-0.83.1.map").toPath()));
+			assertTrue(Files.readString(new File(fresh, "dosbox-staging.conf").toPath()).startsWith("# "));
+			assertEquals("2", Files.readString(new File(fresh, "resources/glshaders/crt.glsl").toPath()));
+			assertTrue(new File(old, "mt32-roms/MT32_CONTROL.ROM").isFile()); // copied, not moved
+			assertEquals(List.of("capture", "resources/glshaders/crt.glsl", "tool.exe"), org.dbgl.util.DosboxHandover.files(old, fresh, true, List.of(new File(old, "other")), mappers).stream()
+					.map(org.dbgl.util.DosboxHandover.Item::name).sorted().toList()); // what was taken over is not offered again
+
+			// the paths: absolute, relative to the DOSroot, with something behind them; only to what is there
+			String s = File.separator, o = old.getPath(), n = fresh.getPath();
+			String conf = "[mt32]\r\nromdir = " + o + s + "mt32-roms\r\n[fluidsynth]\r\nsoundfont = " + o + s + "soundfonts" + s + "My font.sf2 50\r\n[render]\r\nglshader=../DOSBox old/0.83.0/glshaders/mine.glsl\r\n"
+					+ "[autoexec]\r\nmount u \"" + o + s + "ULTRASND\"\r\nmount v \"" + o + "\"\r\nmount w \"" + o + "0" + s + "mt32-roms\"\r\n";
+			assertEquals("[mt32]\r\nromdir = " + n + s + "mt32-roms\r\n[fluidsynth]\r\nsoundfont = " + n + s + "soundfonts" + s + "My font.sf2 50\r\n[render]\r\nglshader=.." + s + "DOSBox old" + s + "0.83.1/glshaders/mine.glsl\r\n"
+					+ "[autoexec]\r\nmount u \"" + o + s + "ULTRASND\"\r\nmount v \"" + o + "\"\r\nmount w \"" + o + "0" + s + "mt32-roms\"\r\n", org.dbgl.util.DosboxHandover.movePaths(conf, old, fresh, dosroot));
+
+			// a folder with letters that are two bytes each in the file
+			if (!java.nio.charset.Charset.forName(System.getProperty("sun.jnu.encoding", "UTF-8")).newEncoder().canEncode("\u00E4\u00FC"))
+				return; // (no such names on this computer)
+			File oldU = new File(dir, "Spiel\u00E4/a"), newU = new File(dir, "Spiel\u00E4/b");
+			put.accept(newU, new String[] {"roms/\u00FC.rom=1"});
+			String utf8 = new String(("romdir = " + oldU.getPath() + s + "roms" + s + "\u00FC.rom\n").getBytes(StandardCharsets.UTF_8), StandardCharsets.ISO_8859_1);
+			assertEquals("romdir = " + newU.getPath() + s + "roms" + s + "\u00FC.rom\n", new String(org.dbgl.util.DosboxHandover.movePaths(utf8, oldU, newU, dosroot).getBytes(StandardCharsets.ISO_8859_1), StandardCharsets.UTF_8));
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+	}
+
 	/** alpha 61: folder and title of the copy of a Windows */
 	@Test
 	public void testWin9xCopyNames() throws Exception {

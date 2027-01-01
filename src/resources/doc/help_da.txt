@@ -758,6 +758,13 @@ profilen står kun det, der afviger.
 - "Skift profil til en anden DOSBox-version" skifter eksisterende profiler og
   viser først, hvad der ændres.
 
+Overtag fra en ældre version
+----------------------------
+- Efter hentningen viser et vindue, hvad den nye version kan overtage: egne
+  indstillinger, egne filer (ROM’er, SoundFonts, shadere) og profilerne.
+- Kun det, der er markeret, overtages. Filer kopieres, og konfigurationen
+  gemmes først som kopi: Den gamle version forbliver, som den er.
+
 
 [templates]
 Skabeloner

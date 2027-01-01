@@ -762,6 +762,13 @@ Profiilissa on vain siitä poikkeava.
 - "Vaihda profiili toiseen DOSBox-versioon" vaihtaa olemassa olevat profiilit
   ja näyttää ensin, mikä muuttuu.
 
+Siirrä vanhemmasta versiosta
+----------------------------
+- Latauksen jälkeen ikkuna näyttää, mitä uusi versio voi ottaa käyttöön: omat
+  asetukset, omat tiedostot (ROMit, SoundFontit, varjostimet) ja profiilit.
+- Vain valitut siirretään. Tiedostot kopioidaan, ja asetustiedostosta
+  tallennetaan ensin kopio: vanha versio pysyy ennallaan.
+
 
 [templates]
 Mallit

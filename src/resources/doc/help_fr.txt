@@ -799,6 +799,15 @@ jeux. Le profil ne contient que ce qui en diffère.
 - "Basculer le profil vers une autre version de DOSBox" change la version de
   profils existants et montre avant ce qui est modifié.
 
+Reprendre d’une version antérieure
+----------------------------------
+- Après le téléchargement, une fenêtre montre ce que la nouvelle version peut
+  reprendre : réglages personnels, fichiers personnels (ROM, SoundFonts,
+  shaders) et profils.
+- Seul ce qui est coché est repris. Les fichiers sont copiés et la
+  configuration est d’abord sauvegardée : l’ancienne version reste telle
+  quelle.
+
 
 [templates]
 Modèles

@@ -794,6 +794,15 @@ Im Profil steht nur, was davon abweicht.
 - "Profil auf andere DOSBox-Version umstellen" stellt vorhandene Profile um
   und zeigt vorher, was sich ändert.
 
+Von älterer Version übernehmen
+------------------------------
+- Nach dem Download zeigt ein Fenster, was die neue Version übernehmen kann:
+  eigene Einstellungen, eigene Dateien (ROMs, SoundFonts, Shader) und die
+  Profile.
+- Übernommen wird nur, was angekreuzt ist. Dateien werden kopiert, die
+  Konfiguration wird vorher als Kopie gesichert: Die alte Version bleibt, wie
+  sie ist.
+
 
 [templates]
 Vorlagen

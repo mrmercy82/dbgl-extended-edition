@@ -52,8 +52,12 @@ import org.eclipse.swt.widgets.Text;
  */
 public final class DosboxDownload {
 
-	/** what to download and into which folder (the files lie directly in it) */
-	public record Choice(Release release, String[] asset, File dir) {
+	/**
+	 * what to download and into which folder (the files lie directly in it)
+	 *
+	 * @param from alpha 61: the DOSBox version whose settings, files and profiles the new one takes over, or null
+	 */
+	public record Choice(Release release, String[] asset, File dir, org.dbgl.model.aggregate.DosboxVersion from) {
 	}
 
 	private DosboxDownload() {
@@ -115,9 +119,10 @@ public final class DosboxDownload {
 	/**
 	 * @param present true for a release that is set up in DBGL already (this version or a newer one)
 	 * @param baseDir the folder proposed (DBGL's folder for DOSBox)
+	 * @param versions the DOSBox versions there are, one of which the new one can take over from
 	 * @return what was chosen to download, null if the window was closed (or the download page was opened)
 	 */
-	public static Choice open(Shell shell, List<Release> releases, Predicate<Release> present, File baseDir) {
+	public static Choice open(Shell shell, List<Release> releases, Predicate<Release> present, File baseDir, List<org.dbgl.model.aggregate.DosboxVersion> versions) {
 		ITextService text = TextService.getInstance();
 		Display display = shell.getDisplay();
 		boolean arm = System.getProperty("os.arch").toLowerCase().contains("aarch64") || System.getProperty("os.arch").toLowerCase().contains("arm");
@@ -188,6 +193,26 @@ public final class DosboxDownload {
 		name.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
 		name.setToolTipText(text.get("dialog.dosboxdownload.foldername.tooltip"));
 		boolean[] nameByHand = {false}, settingName = {false};
+
+		// alpha 61: the version it takes over from: the one before it of the same kind, if there is one
+		Label fromLabel = new Label(dlg, SWT.NONE);
+		fromLabel.setText(text.get("dialog.dosboxdownload.from"));
+		Combo from = new Combo(dlg, SWT.READ_ONLY);
+		from.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1));
+		from.setToolTipText(text.get("dialog.dosboxdownload.from.tooltip"));
+		List<org.dbgl.model.aggregate.DosboxVersion> sources = new ArrayList<>();
+		Runnable showSources = () -> {
+			int sel = table.getSelectionIndex();
+			sources.clear();
+			from.removeAll();
+			from.add(text.get("dialog.dosboxdownload.from.none"));
+			boolean dosbox = (sel >= 0) && !org.dbgl.util.Scummvm.FAMILY.equals(releases.get(sel).family());
+			if (dosbox)
+				sources.addAll(org.dbgl.util.DosboxHandover.sources(releases.get(sel).family(), releases.get(sel).version(), null, versions));
+			sources.forEach(v -> from.add(v.getTitle()));
+			from.select(!sources.isEmpty() && String.valueOf(sources.get(0).getFamily()).equalsIgnoreCase(releases.get(sel).family()) ? 1: 0);
+			from.setEnabled(!sources.isEmpty());
+		};
 
 		Label target = new Label(dlg, SWT.WRAP);
 		GridData targetData = new GridData(SWT.FILL, SWT.BEGINNING, true, false, 3, 1);
@@ -264,6 +289,7 @@ public final class DosboxDownload {
 		table.addListener(SWT.Selection, e -> {
 			nameByHand[0] = false; // another release: its own name
 			showBuilds.run();
+			showSources.run();
 		});
 		build.addListener(SWT.Selection, e -> {
 			showHint.run();
@@ -295,7 +321,8 @@ public final class DosboxDownload {
 			Release r = releases.get(sel);
 			if (name.getText().isBlank())
 				return;
-			result[0] = new Choice(r, candidates.get(sel).get(Math.max(0, build.getSelectionIndex())), new File(dir.getText().strip(), name.getText().strip()));
+			result[0] = new Choice(r, candidates.get(sel).get(Math.max(0, build.getSelectionIndex())), new File(dir.getText().strip(), name.getText().strip()),
+				from.getSelectionIndex() > 0 ? sources.get(from.getSelectionIndex() - 1): null);
 			dlg.close();
 		});
 		page.addListener(SWT.Selection, e -> {
@@ -306,6 +333,7 @@ public final class DosboxDownload {
 		close.addListener(SWT.Selection, e -> dlg.close());
 
 		showBuilds.run();
+		showSources.run();
 		DarkTheme.apply(dlg);
 		dlg.pack();
 		Rectangle area = shell.getMonitor().getClientArea(), parent = shell.getBounds();

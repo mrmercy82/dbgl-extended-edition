@@ -147,6 +147,13 @@ public class SwitchDosboxVersionDialog extends SizeControlledButtonDialog<Boolea
 		return this;
 	}
 
+	/** alpha 61: both chosen beforehand, still to be changed */
+	public SwitchDosboxVersionDialog withVersions(int from, int to) {
+		fromId_ = from;
+		targetId_ = to;
+		return this;
+	}
+
 	/** the DOSBox version to switch from, chosen beforehand, or -1 */
 	private int fromId_ = -1;
 	/** what the profiles were written for, chosen beforehand (null: as the DOSBox version says) */

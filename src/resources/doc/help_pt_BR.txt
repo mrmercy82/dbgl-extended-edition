@@ -772,6 +772,14 @@ jogos. No perfil fica só o que difere.
 - "Mudar perfil para outra versão do DOSBox" muda perfis existentes e mostra
   antes o que será alterado.
 
+Aproveitar de uma versão anterior
+---------------------------------
+- Após o download, uma janela mostra o que a nova versão pode aproveitar:
+  configurações próprias, arquivos próprios (ROMs, SoundFonts, shaders) e os
+  perfis.
+- Só é aproveitado o que estiver marcado. Os arquivos são copiados e antes é
+  salva uma cópia da configuração: a versão antiga fica como está.
+
 
 [templates]
 Modelos

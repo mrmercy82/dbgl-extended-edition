@@ -753,6 +753,13 @@ profilu je samo tisto, kar od nje odstopa.
 - "Preklopi profil na drugo različico DOSBox" preklopi obstoječe profile in
   prej pokaže, kaj se spremeni.
 
+Prevzemi iz starejše različice
+------------------------------
+- Po prenosu okno pokaže, kaj lahko nova različica prevzame: lastne nastavitve,
+  lastne datoteke (ROM-i, SoundFonti, senčilniki) in profile.
+- Prevzame se samo označeno. Datoteke se kopirajo, konfiguracija pa se najprej
+  shrani kot kopija: stara različica ostane, kakršna je.
+
 
 [templates]
 Predloge

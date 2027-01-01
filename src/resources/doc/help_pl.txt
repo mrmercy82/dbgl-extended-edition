@@ -758,6 +758,13 @@ profilu jest tylko to, co od niego odbiega.
 - "Przełącz profil na inną wersję DOSBox" przestawia istniejące profile i
   najpierw pokazuje, co się zmieni.
 
+Przejmij ze starszej wersji
+---------------------------
+- Po pobraniu okno pokazuje, co nowa wersja może przejąć: własne ustawienia,
+  własne pliki (ROM-y, SoundFonty, shadery) i profile.
+- Przejmowane jest tylko to, co zaznaczone. Pliki są kopiowane, a konfiguracja
+  najpierw zapisywana jako kopia: stara wersja pozostaje bez zmian.
+
 
 [templates]
 Szablony
