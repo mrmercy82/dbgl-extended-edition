@@ -55,7 +55,9 @@ die eigene Windows-CD als Abbild und der eigene Produktschlüssel.
     später in jedem Spiel auf diesem Windows das Spiel von selbst startet.
     Dabei die CD von Windows im Laufwerk lassen: DBGLSET kopiert auch ihre
     Setup-Dateien nach C: (etwa 120 MB bei Windows 98). Windows fragt dann
-    beim Nachinstallieren von Treibern nicht mehr nach seiner CD.
+    beim Nachinstallieren von Treibern nicht mehr nach seiner CD. Das
+    Kopieren läuft im Hintergrund und dauert 1 bis 2 Minuten: warten, bis
+    die Meldung "Fertig" erscheint.
   - Ist Windows fertig und heruntergefahren: "Windows ist eingerichtet".
   - Treiber und Einstellungen, die alle Spiele haben sollen, jetzt in
     diesem Windows vornehmen (über sein Profil starten), bevor das erste
@@ -63,6 +65,12 @@ die eigene Windows-CD als Abbild und der eigene Produktschlüssel.
     eingerichtet hat: Systemsteuerung, Multimedia, MIDI, "SB16 MIDI Out
     [330]". QuickTime, WinG oder Visual C++ gehören dagegen in das Spiel,
     das sie braucht.
+  - Die Dateien dafür bringt ein Austauschlaufwerk hinein: Windows
+    herunterfahren, dann am Profil des Windows Kontextmenü,
+    "Windows-95/98-Optionen", "Austauschlaufwerk...". Beim nächsten Start
+    ist es Laufwerk D:, das CD-Laufwerk ist dann E:. Ist alles
+    installiert: "Austauschlaufwerk entfernen..." am selben Ort. Es geht
+    nur, solange das Windows nicht schreibgeschützt ist.
 
 
 3. EIN SPIEL HINZUFÜGEN

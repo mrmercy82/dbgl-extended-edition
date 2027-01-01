@@ -325,7 +325,7 @@ public final class DiskUsage {
 				File win9x = Win9xSetup.gameOf(copy), win9xBase = Win9xSetup.baseOf(copy);
 				if ((win9x != null) || (win9xBase != null)) {
 					File own = win9x != null ? win9x: win9xBase;
-					CACHE.put(profile.getId(), new Entry(win9x != null ? win9xSize(win9x): own.length(), own.getCanonicalPath(), System.currentTimeMillis()));
+					CACHE.put(profile.getId(), new Entry(win9x != null ? win9xSize(win9x): Win9xSetup.bytesOf(win9xBase), own.getCanonicalPath(), System.currentTimeMillis()));
 					archives++;
 					continue;
 				}

@@ -202,7 +202,7 @@ public class DeleteProfilesDialog extends SizeControlledButtonDialog<List<Profil
 					+ sizeOf(org.dbgl.util.Win9xFiles.mirrorOf(g)))
 			.sum());
 		room(composite, deleteWin9xBases, win9xBases.values().stream().mapToLong(b -> sizeOf(b) + sizeOf(new java.io.File(b.getParentFile(), org.dbgl.util.Win9xSetup.CHECKSUM))
-				+ sizeOf(new java.io.File(b.getParentFile(), org.dbgl.util.Win9xSetup.INFO)) + sizeOf(org.dbgl.util.Win9xStart.floppyOf(b))).sum());
+				+ sizeOf(new java.io.File(b.getParentFile(), org.dbgl.util.Win9xSetup.INFO)) + sizeOf(org.dbgl.util.Win9xStart.floppyOf(b)) + sizeOf(org.dbgl.util.Win9xExchange.of(b))).sum());
 
 		if (!kept.isEmpty()) { // told, so that nobody looks for the choice
 			org.eclipse.swt.custom.StyledText keptShared = org.dbgl.gui.controls.ListText.create(composite,
@@ -271,6 +271,7 @@ public class DeleteProfilesDialog extends SizeControlledButtonDialog<List<Profil
 									new java.io.File(folder, org.dbgl.util.Win9xSetup.CHECKSUM).delete();
 									new java.io.File(folder, org.dbgl.util.Win9xSetup.INFO).delete();
 									org.dbgl.util.Win9xStart.floppyOf(base).delete();
+									org.dbgl.util.Win9xExchange.of(base).delete();
 									folder.delete();
 								}
 							}

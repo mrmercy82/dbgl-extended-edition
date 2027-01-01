@@ -4097,6 +4097,34 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 							}
 						}).build();
 						freeze.setEnabled(!org.dbgl.util.Win9xSetup.isFrozen(win9xBase)); // (unlocked it is when it is started)
+						// alpha 61: an exchange drive for the Windows itself, for drivers and DirectX before the first game is added
+						MenuItem exchange = MenuItem_.on(baseMenu).txt(win9xLabel("dialog.main.profile.win9xexchange")).image(ImageService.IMG_EXCHANGE).listen(new SelectionAdapter() {
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								// only once DBGLSET was run: the setup of Windows needs its CD as drive D, and so has DBGLSET copied its files
+								if (!org.dbgl.util.Win9xStart.isSetUp(win9xBase)) {
+									Mess_.on(shell_).key("dialog.win9xexchange.notyet").warning();
+									return;
+								}
+								createWin9xExchange(win9xBase);
+								org.dbgl.util.DiskUsage.forget(prof.getId());
+							}
+						}).build();
+						exchange.setEnabled(!org.dbgl.util.Win9xSetup.isFrozen(win9xBase));
+						MenuItem noExchange = MenuItem_.on(baseMenu).key("dialog.main.profile.win9xexchangeremove").image(ImageService.IMG_DELETE).listen(new SelectionAdapter() {
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								if (!Mess_.on(shell_).key("dialog.win9xexchange.removeconfirm").confirm() || !Win9xFreeze.notRunning(shell_, dbversionsList_))
+									return;
+								try {
+									java.nio.file.Files.deleteIfExists(org.dbgl.util.Win9xExchange.of(win9xBase).toPath());
+								} catch (IOException e) {
+									Mess_.on(shell_).exception(e).warning();
+								}
+								org.dbgl.util.DiskUsage.forget(prof.getId());
+							}
+						}).build();
+						noExchange.setEnabled(org.dbgl.util.Win9xExchange.of(win9xBase).isFile());
 						MenuItem_.on(baseMenu).txt(win9xLabel("dialog.main.profile.win9xverify")).image(ImageService.IMG_CHECKPROFILES).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
@@ -7848,6 +7876,8 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		String info = text_.get("dialog.win9xexchange.info", new Object[] {setup, where});
 		if (info.lastIndexOf("\n- ") > 0)
 			info = info.substring(0, info.lastIndexOf("\n- "));
+		if (game.getName().equalsIgnoreCase(org.dbgl.util.Win9xSetup.BASE)) // alpha 61: the Windows itself
+			info = text_.get("dialog.win9xexchange.baseinfo", new Object[] {text_.get("dialog.main.profile.win9xexchangeremove").replace("...", "")});
 		int choice = Mess_.on(shell_).txt(info + "\n\n" + text_.get("dialog.win9xexchange.source"))
 				.choose(text_.get("dialog.main.profile.win9xexchange").replace("...", ""), text_.get("dialog.win9xexchange.folder"), text_.get("dialog.win9xexchange.zip"), text_.get("button.cancel"));
 		String dir;

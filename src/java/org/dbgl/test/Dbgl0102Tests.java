@@ -4413,6 +4413,38 @@ public class Dbgl0102Tests {
 			assertEquals(d[1], org.dbgl.util.Win9xEquipment.directX(d[0]));
 	}
 
+	/** alpha 61: what DBGLSET says while it copies: in each language that has the characters, no line too long for DOS or the Scripting Host */
+	@Test
+	public void testWin9xCopyingTexts() throws Exception {
+		File dir = Files.createTempDirectory("dbgl-w9copy-").toFile();
+		try {
+			String english = org.dbgl.util.Win9xStart.texts("en")[3];
+			for (String l: List.of("en", "de", "ar", "da", "el", "es", "fi", "fr", "it", "ko", "nl", "pl", "pt_BR", "ru", "sk", "sl", "sv", "zh", "zh_TW")) {
+				File f = new File(dir, "base.vhd");
+				String text = org.dbgl.util.Win9xStart.plainQuotes(org.dbgl.util.Win9xStart.texts(l)[3]);
+				assertEquals(l, 5, text.split("\n\n").length); // the last one is about the button
+				assertEquals(l, l.equals("en"), text.equals(org.dbgl.util.Win9xStart.plainQuotes(english)));
+				// the word to wait for is the one the last message starts with
+				String done = org.dbgl.util.Win9xStart.texts(l)[1].split("\n")[0].replaceAll("[.\u3002]$", "");
+				assertTrue(l + " " + done, text.contains('"' + done + '"'));
+				org.dbgl.util.Win9xStart.writeFloppy(f, null, l, org.dbgl.util.Win9xStart.texts(l));
+				org.dbgl.util.FloppyImage floppy = org.dbgl.util.FloppyImage.open(org.dbgl.util.Win9xStart.floppyOf(f));
+				for (org.dbgl.util.FloppyImage.Entry e: floppy.files()) {
+					if (!e.path().startsWith("DBGLSET"))
+						continue;
+					boolean script = e.path().endsWith(".VBS");
+					String all = new String(floppy.read(e), StandardCharsets.ISO_8859_1); // a character a byte
+					for (String line: all.split("\r\n"))
+						assertTrue(l + " " + e.path() + " " + line.length() + ": " + line, line.length() <= (script ? 500: 127));
+					// (Arabic: the DOS of that Windows is written to in English)
+					assertEquals(l + " " + e.path(), l.equals("en") || l.equals("ar"), all.contains("IN THE BACKGROUND"));
+				}
+			}
+		} finally {
+			org.apache.commons.io.FileUtils.deleteQuietly(dir);
+		}
+	}
+
 	/** alpha 59: DBGLSET copies the files of the setup, but only in the Windows itself */
 	@Test
 	public void testWin9xSetupFiles() throws Exception {
@@ -4425,7 +4457,7 @@ public class Dbgl0102Tests {
 			assertTrue(script, (blocks >= 0) && (loops >= 0));
 		}
 		assertEquals(0, blocks + loops);
-		assertTrue(script, script.contains("s.Popup \"Copying \"\"now\"\"\", 5, \"DBGL\", 64") && script.contains("f.CopyFile c & \"\\*.*\", z & \"\\\", True")
+		assertTrue(script, script.contains("m = \"Copying \"\"now\"\"\"\r\ns.Popup m, 20, \"DBGL\", 64") && script.contains("f.CopyFile c & \"\\*.*\", z & \"\\\", True")
 				&& script.contains("CurrentVersion\\Setup\\SourcePath\", z\r\n") && (script.indexOf("CopyFile c") < script.indexOf("MsgBox")));
 		assertFalse(org.dbgl.util.Win9xStart.setupScript("Shut down", "Done.").contains("SourcePath"));
 		String batch = org.dbgl.util.Win9xStart.setupBatch("Done.", null, "Copying > now");
@@ -4443,7 +4475,8 @@ public class Dbgl0102Tests {
 					String text = new String(floppy.read(e), "windows-1252");
 					assertEquals(name + " " + e.path(), name.equals("base.vhd"), text.contains("SourcePath"));
 					if (name.equals("base.vhd"))
-						assertTrue(text, text.contains("Die Dateien von Windows werden auf Laufwerk C kopiert."));
+						assertTrue(text, text.contains(e.path().endsWith(".VBS") ? "werden jetzt IM HINTERGRUND auf Laufwerk C kopiert.": "werden jetzt IM HINTERGRUND auf Laufwerk C")
+							&& (text.contains("20 Sekunden") == e.path().endsWith(".VBS")) && text.contains("Fertig."));
 				}
 			}
 		} finally {

@@ -53,13 +53,19 @@ Windows CD as an image and your own product key.
     itself later in every game on this Windows. Leave the CD of Windows in
     its drive for that: DBGLSET also copies its setup files to C: (about
     120 MB with Windows 98). Windows does not ask for its CD any more then
-    when drivers are installed later.
+    when drivers are installed later. The copying runs in the background and
+    takes 1 to 2 minutes: wait until the message "Done" appears.
   - When Windows is ready and shut down: "Windows is set up".
   - Install drivers and change settings that all games are to have now, in
     this Windows (start it with its profile), before the first game is
     added. DirectX 9.0c makes sense. With MIDI set up in DOSBox-X: Control
     Panel, Multimedia, MIDI, "SB16 MIDI Out [330]". QuickTime, WinG or
     Visual C++ belong into the game that needs them.
+  - An exchange drive brings the files for it in: shut Windows down, then
+    at the profile of the Windows context menu, "Windows 95/98 options",
+    "Exchange drive...". It is drive D: at the next start, the CD drive is
+    E: then. When everything is installed: "Remove exchange drive..." at the
+    same place. This works only while the Windows is not write-protected.
 
 
 3. ADDING A GAME

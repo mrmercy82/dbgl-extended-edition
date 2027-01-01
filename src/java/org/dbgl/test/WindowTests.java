@@ -622,6 +622,7 @@ public final class WindowTests {
 		System.out.println("7 the menus of the main window");
 		// not online: a newer DOSBox-X than the one entered here was asked about in the middle of this (2027-01-01, on GitHub)
 		SettingsService.getInstance().setBooleanValue("dosbox", "checkforupdates", false);
+		profile(x, "ZZ the Windows itself", base, null); // the last one in the list
 		org.dbgl.gui.dialog.MainWindow[] main = {null};
 		window("main window", parent, () -> (main[0] = new org.dbgl.gui.dialog.MainWindow()).open(), shell -> {
 			Menu bar = shell.getMenuBar();
@@ -659,6 +660,33 @@ public final class WindowTests {
 					check("between lines, after the series and before \"check profile\": " + entries.subList(Math.max(0, at - 2), Math.min(entries.size(), at + 3)),
 						"-".equals(entries.get(at - 1)) && "-".equals(entries.get(at + 1)) && (entries.indexOf(text("dialog.main.profile.seriesparts")) == at - 2)
 								&& (entries.indexOf(text("dialog.main.profile.checkprofile")) > at));
+				// alpha 61: the exchange drive of the Windows itself: not while it is write-protected; taken away only where there is one
+				String drive = Win9xSetup.menuLabel(TextService.getInstance(), "dialog.main.profile.win9xexchange"), gone = text("dialog.main.profile.win9xexchangeremove");
+				for (boolean frozen: new boolean[] {true, false}) {
+					if (!frozen) {
+						new File(windows, Win9xSetup.CHECKSUM).delete();
+						base.setWritable(true);
+						try {
+							Win9xExchange.createEmpty(Win9xExchange.of(base));
+						} catch (java.io.IOException e) {
+							check("an exchange drive for the Windows: " + e, false);
+						}
+					}
+					table.setSelection(table.getItemCount() - 1);
+					table.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+					table.getMenu().notifyListeners(SWT.Show, new org.eclipse.swt.widgets.Event());
+					MenuItem create = null, remove = null;
+					for (MenuItem item: table.getMenu().getItems())
+						if (item.getText().equals(text("dialog.main.profile.win9xoptions")) && (item.getMenu() != null))
+							for (MenuItem i: item.getMenu().getItems()) {
+								create = i.getText().equals(drive) ? i: create;
+								remove = i.getText().equals(gone) ? i: remove;
+							}
+					check("the Windows itself, " + (frozen ? "write-protected: no": "unlocked: an") + " exchange drive to create", (create != null) && (create.isEnabled() == !frozen));
+					check("and " + (frozen ? "none": "one") + " to take away", (remove != null) && (remove.isEnabled() == !frozen));
+				}
+				table.setSelection(0);
+				table.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
 				// alpha 60: "Show" of each novelty opens a window, with a profile chosen its own one and not the help
 				for (String targets: org.dbgl.gui.dialog.WhatsNewDialog.TARGETS) {
 					String[] title = {null};

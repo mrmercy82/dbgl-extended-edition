@@ -11,6 +11,12 @@ New
 - DOSBox-X 2027.01.01 is supported.
 - Linux: "Download DOSBox" now sets up DOSBox-X too. It comes as an AppImage
   from 2027.01.01 on (for 64-bit PCs).
+- Windows 95/98: the Windows itself can have an exchange drive too, to install
+  drivers or DirectX before the first game is added.
+
+Improved
+- Windows 95/98: DBGLSET says more clearly that it copies the setup files in the
+  background, how long that takes and when it is done.
 
 Fixed
 - Search for new DOSBox versions: DOSBox-X now also comes in an edition with AI

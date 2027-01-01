@@ -148,7 +148,9 @@ public final class Win9xStart {
 	 */
 	private static final String WAIT = "choice /c:y /t:y,8 /n > nul";
 
-	private static final String COPYING = "The files of Windows are being copied to drive C. Please wait.";
+	private static final String COPYING = "The setup files of Windows are now copied to drive C IN THE BACKGROUND.\n\nThis can take 1 to 2 minutes, and nothing of it can be seen.\n\n"
+			+ "Please wait until the message \"Done\" appears, and do not shut Windows down before.\n\nAfterwards Windows no longer asks for its CD when drivers are installed.\n\n"
+			+ "OK starts the copying at once, otherwise it starts by itself after 20 seconds.";
 
 	private static String stem(File game) {
 		String name = game.getName();
@@ -307,12 +309,20 @@ public final class Win9xStart {
 	}
 
 	public static String plainQuotes(String text) {
-		return text.replaceAll("\u00AB[\u00A0\u202F]?|[\u00A0\u202F]?\u00BB|[\u201C\u201D\u201E\u201F\u300C\u300D]", "\"").replaceAll("[\u2018\u2019\u201A\u2039\u203A]", "\u0027");
+		return text.replaceAll("\u00AB[ \u00A0\u202F]?|[ \u00A0\u202F]?\u00BB|[\u201C\u201D\u201E\u201F\u300C\u300D]", "\"").replaceAll("[\u2018\u2019\u201A\u2039\u203A]", "\u0027");
 	}
 
 	/** a text as a string of VBScript, its lines joined by vbCrLf */
 	public static String vbs(String text) {
 		return List.of(text.split("\\R", -1)).stream().map(l -> '"' + l.replace("\"", "\"\"") + '"').collect(Collectors.joining(" & vbCrLf & "));
+	}
+
+	/** a longer text put together in a variable, a statement for each of its lines: none gets too long for the Scripting Host */
+	private static String lines(String variable, String text) {
+		List<String> result = new ArrayList<>();
+		for (String l: text.split("\\R", -1))
+			result.add(variable + " = " + (result.isEmpty() ? "": variable + " & vbCrLf & ") + vbs(l));
+		return String.join("\r\n", result);
 	}
 
 	/**
@@ -335,7 +345,7 @@ public final class Win9xStart {
 	public static String setupScript(String shutdown, String done, String copying) {
 		String copy = copying == null ? "": String.join("\r\n", "c = \"\"", "On Error Resume Next", "For Each d In f.Drives", "If d.DriveType = 4 Then", "If d.IsReady Then",
 			"For Each e In Array(\"WIN95\", \"WIN98\")", "If f.FileExists(d.DriveLetter & \":\\\" & e & \"\\PRECOPY1.CAB\") Then", "c = d.DriveLetter & \":\\\" & e", "z = \"C:\\\" & e", "End If", "Next",
-			"End If", "End If", "Next", "If c <> \"\" Then", "If Not f.FileExists(z & \"\\PRECOPY1.CAB\") And f.GetDrive(\"C:\").FreeSpace > 419430400 Then", "s.Popup " + vbs(copying) + ", 5, \"DBGL\", 64",
+			"End If", "End If", "Next", "If c <> \"\" Then", "If Not f.FileExists(z & \"\\PRECOPY1.CAB\") And f.GetDrive(\"C:\").FreeSpace > 419430400 Then", lines("m", copying), "s.Popup m, 20, \"DBGL\", 64",
 			"If Not f.FolderExists(z) Then f.CreateFolder z", "Err.Clear", "f.CopyFile c & \"\\*.*\", z & \"\\\", True",
 			"If Err.Number = 0 Then s.RegWrite \"HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Setup\\SourcePath\", z", "End If", "End If", "On Error GoTo 0", "");
 		String name = shutdown.replaceAll("[\\\\/:*?\"<>|]", " ").strip();
@@ -410,6 +420,26 @@ public final class Win9xStart {
 		return setupBatch(done, told, null);
 	}
 
+	/**
+	 * alpha 61: a text for the DOS window of a batch file, its lines broken at the width of the screen: COMMAND.COM takes at most 127
+	 * characters a line. Without the last paragraph, which is about the button of the box of the script
+	 */
+	static List<String> echoes(String text) {
+		List<String> result = new ArrayList<>();
+		int last = text.lastIndexOf("\n\n");
+		for (String line: (last > 0 ? text.substring(0, last): text).split("\n", -1)) {
+			String rest = line.strip();
+			int width = rest.chars().anyMatch(c -> c >= 0x1100) ? 36: 74; // (two bytes, and two columns, each)
+			while (rest.length() > width) {
+				int at = rest.lastIndexOf(' ', width);
+				result.add(echo(rest.substring(0, at > 0 ? at: width)));
+				rest = rest.substring(at > 0 ? at: width).strip();
+			}
+			result.add(echo(rest));
+		}
+		return result;
+	}
+
 	/** @param copying as with {@link #setupScript(String, String, String)}, null: nothing is copied */
 	public static String setupBatch(String done, String told, String copying) {
 		String go = "%windir%\\" + STUB_BAT, reg = "%windir%\\dbgl.reg", run = "%windir%\\dbglrun1.bat";
@@ -430,7 +460,9 @@ public final class Win9xStart {
 			for (String folder: List.of("win95", "win98"))
 				for (String set: List.of("dbglcd=%%d:\\" + folder, "dbglto=" + folder))
 					lines.add("for %%d in (d e) do if exist %%d:\\" + folder + "\\precopy1.cab set " + set);
-			lines.addAll(List.of("if \"%dbglcd%\"==\"\" goto copied", "if exist c:\\%dbglto%\\precopy1.cab goto copied", echo(copying), "if not exist c:\\%dbglto%\\nul md c:\\%dbglto%",
+			lines.addAll(List.of("if \"%dbglcd%\"==\"\" goto copied", "if exist c:\\%dbglto%\\precopy1.cab goto copied"));
+			lines.addAll(echoes(copying));
+			lines.addAll(List.of("if not exist c:\\%dbglto%\\nul md c:\\%dbglto%",
 				"copy %dbglcd%\\*.* c:\\%dbglto% > nul", "if not exist c:\\%dbglto%\\precopy1.cab goto copied", "echo REGEDIT4> " + reg, "echo.>> " + reg,
 				"echo [HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Setup]>> " + reg, "echo \"SourcePath\"=\"C:\\\\%dbglto%\">> " + reg, "regedit /s " + reg, ":copied",
 				"set dbglcd=", "set dbglto=", "echo."));
@@ -780,7 +812,7 @@ public final class Win9xStart {
 		// language) or cannot show one of the texts
 		if (StringUtils.isBlank(language) || !cs.newEncoder().canEncode(shutdown) || !cs.newEncoder().canEncode(done)) {
 			shutdown = "Shut down Windows";
-			done = "DBGL is set up in this Windows.\n\nFrom now on DBGL starts the game by itself.\nTo shut Windows down use \"" + shutdown + "\" on the desktop.";
+			done = "Done.\n\nDBGL is set up in this Windows.\n\nFrom now on DBGL starts the game by itself.\nTo shut Windows down use \"" + shutdown + "\" on the desktop.";
 		}
 		// the same for the batch file, in the characters of the DOS of that Windows: what it says is the text above without
 		// its last line (the shortcut on the desktop, which a batch file cannot make)
@@ -788,7 +820,7 @@ public final class Win9xStart {
 		// (instead of that line: Windows is shut down by its Start menu)
 		String said = done.contains("\n") ? done.substring(0, done.lastIndexOf('\n')).strip(): done, told = (texts.length > 2) ? plainQuotes(texts[2]): "";
 		if (StringUtils.isBlank(language) || StringUtils.isBlank(told) || !oem.newEncoder().canEncode(said) || !oem.newEncoder().canEncode(told)) {
-			said = "DBGL is set up in this Windows.\n\nFrom now on DBGL starts the game by itself.";
+			said = "Done.\n\nDBGL is set up in this Windows.\n\nFrom now on DBGL starts the game by itself.";
 			told = "To shut Windows down, use the Start menu.";
 		}
 		Map<String, byte[]> files = new LinkedHashMap<>();

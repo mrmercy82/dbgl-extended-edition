@@ -601,6 +601,9 @@ public class ExecuteUtils {
 					Win9xStart.writeFloppy(win9xBase, null, Win9xSetup.info(win9xBase)[1], Win9xStart.texts(Win9xSetup.info(win9xBase)[1]));
 					String lines = String.join(SystemUtils.EOLN,
 						Win9xStart.baseMountLines(FilesUtils.makeRelativeTo(FileLocationService.getInstance().getDosroot(), Win9xStart.floppyOf(win9xBase)).getPath()));
+					File baseExchange = Win9xExchange.of(win9xBase); // alpha 61: for drivers and DirectX, if the user wants one
+					if (baseExchange.isFile())
+						lines += SystemUtils.EOLN + Win9xExchange.mountLine(FilesUtils.makeRelativeTo(FileLocationService.getInstance().getDosroot(), baseExchange).getPath());
 					// where the profile starts the hard disk: after the label of the lines of the installation while it still
 					// has them (before it the CD is started, from a floppy disk of its own in drive A), else at their place
 					preparedProfile.getConfiguration().getAutoexec().setCustomSection(1,
