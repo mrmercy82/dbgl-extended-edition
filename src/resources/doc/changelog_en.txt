@@ -4,8 +4,8 @@ DBGL Extended Edition - Changes since 0.100 beta 17
 Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source code.
 
 
-0.101 alpha 61 (in progress)
-----------------------------
+0.101 alpha 61 (2027-01-02)
+---------------------------
 
 New
 - DOSBox-X 2027.01.01 is supported.

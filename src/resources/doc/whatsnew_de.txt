@@ -18,6 +18,23 @@ Thema der Extended Edition im VOGONS-Forum (Neuigkeiten, Fragen, Probleme):
 https://www.vogons.org/viewtopic.php?t=113077
 
 
+DAS NEUESTE IN 0.101 ALPHA 61
+-----------------------------
+  - Neue DOSBox-Version herunterladen und alles übernehmen: Einstellungen,
+    ROMs, SoundFonts, Shader, Plugins, Profile und Vorlagen der alten, in
+    einem Fenster. Auch später: Kontextmenü einer DOSBox-Version oder Menü
+    DOSBox, "Von älterer Version übernehmen...".
+  - Erprobte Einstellungen für über 100 DOS-Spiele: beim Hinzufügen und in
+    "Profile prüfen", jede einzeln annehmen oder ablehnen.
+  - Windows 95/98: "Windows kopieren..." macht aus einem Windows ein zweites
+    mit eigenem Profil. Auch das Windows selbst kann ein Austauschlaufwerk
+    bekommen, etwa für Treiber oder DirectX.
+  - DOSBox-X 2027.01.01 wird unterstützt. Unter Linux lädt DBGL es jetzt
+    auch herunter (AppImage); Tester sind willkommen.
+  - Liste der DOSBox-Versionen: "Genutzt von" zeigt, wie viele Profile und
+    Vorlagen eine Version verwenden.
+
+
 DAS NEUESTE IN 0.101 ALPHA 60
 -----------------------------
   - Neue Tooltips für die DOSBox-Einstellungen: Name in der Konfiguration,
@@ -392,7 +409,7 @@ GROSSE NEUERUNGEN
    ein eigenes Feld: CRT-Farbprofil, Deinterlacing, Dedithering,
    Bildanpassungen, Sound Canvas, Rauschunterdrückung, Laufwerksgeräusche u. a.
 
-2. DOSBox-X bis 2026.12.01
+2. DOSBox-X bis 2027.01.01
    Rund 100 gebräuchliche Einstellungen haben echte Felder ("Zusätzliche
    Optionen"). Die Konfiguration wird vollständig erzeugt; in 0.100 beta 17
    fehlte rund die Hälfte der Einstellungen.

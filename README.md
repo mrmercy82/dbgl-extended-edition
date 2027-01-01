@@ -16,7 +16,7 @@ Ronald Blankendaal developed DBGL up to version 0.100 beta 17 and is **not invol
 ## Highlights
 
 - Full support for DOSBox Staging up to 0.83.1 and DOSBox-X up to 2027.01.01: every setting of every DOSBox version in the profile dialog, renamed settings converted automatically
-- DOSBox Staging and DOSBox-X downloaded directly from GitHub (checksum verified), with an optional daily check for new versions
+- DOSBox Staging and DOSBox-X downloaded directly from GitHub (checksum verified), with an optional daily check for new versions; a new version takes over the settings, ROMs, SoundFonts, shaders, plugins, profiles and templates of the one before it, in one window (from 0.101 alpha 61 on)
 - TV mode: the games full screen as large covers, chosen and started with the keyboard or an XInput controller (e.g. an Xbox controller), at any time with F11
 - Stand-alone packages for Windows (with Java; also as a setup and with Scoop), Linux and macOS, and a one-click update of the Extended Edition itself
 - A welcome wizard at the first start: language, appearance, DOSBox, the first games
@@ -28,6 +28,7 @@ Ronald Blankendaal developed DBGL up to version 0.100 beta 17 and is **not invol
 - Savegames backed up before each start and restored with a click, with a manager for the backups
 - Check and repair profiles, warning signs, presets, backups, undo for bulk changes
 - Help beside almost every window (F1) in all languages, tooltips that fit the DOSBox version chosen, and "Why does my game not start?" with causes and solutions (from 0.101 alpha 60 on)
+- Tried settings (cycles, memory, sound card, MIDI...) for more than 100 DOS games, each one to take or decline (from 0.101 alpha 61 on)
 - Switching profiles to another DOSBox version with a preview; lines added by hand to the [autoexec] are never lost
 - Game information and covers from IGDB, TheGamesDB, MobyGames, RAWG, ScreenScraper and SteamGridDB
 - Controller as keyboard, Add to Steam, an assistant for a USB stick

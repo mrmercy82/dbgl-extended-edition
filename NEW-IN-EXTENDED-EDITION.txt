@@ -17,6 +17,23 @@ Thread of the Extended Edition on VOGONS (news, questions, problems):
 https://www.vogons.org/viewtopic.php?t=113077
 
 
+THE LATEST IN 0.101 ALPHA 61
+----------------------------
+  - Download a new DOSBox version and take everything over: settings, ROMs,
+    SoundFonts, shaders, plugins, profiles and templates of the old one, in
+    one window. Also later: context menu of a DOSBox version or menu DOSBox,
+    "Take over from an older version...".
+  - Tried settings for more than 100 DOS games: when a game is added and in
+    "Check profiles", each one to take or decline.
+  - Windows 95/98: "Copy Windows..." makes a second Windows with a profile of
+    its own. The Windows itself can have an exchange drive, too, for drivers
+    or DirectX, say.
+  - DOSBox-X 2027.01.01 is supported. On Linux DBGL now downloads it, too
+    (AppImage); testers are welcome.
+  - List of DOSBox versions: "Used by" shows how many profiles and templates
+    use a version.
+
+
 THE LATEST IN 0.101 ALPHA 60
 ----------------------------
   - New tooltips for the DOSBox settings: name in the configuration,
@@ -378,7 +395,7 @@ MAJOR NEW FEATURES
    profile, deinterlacing, dedithering, image adjustments, Sound Canvas,
    denoiser, drive noises and more.
 
-2. DOSBox-X up to 2026.12.01
+2. DOSBox-X up to 2027.01.01
    About 100 common settings have real fields ("Additional options"). The
    configuration is generated completely; in 0.100 beta 17 about half of the
    settings were missing.
