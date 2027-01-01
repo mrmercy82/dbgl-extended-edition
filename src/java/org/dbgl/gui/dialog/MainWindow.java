@@ -3394,6 +3394,17 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 				}
 			}
 		}).build();
+		// alpha 61: also here (and so in the search for commands): for the DOSBox version selected in its list, else the one entered last
+		MenuItem_.on(dbversionsMenu).key("dialog.main.dosboxversion.handover").image(ImageService.IMG_IMPORT).listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				int index = dbversionTable_.isVisible() ? dbversionTable_.getSelectionIndex(): -1;
+				DosboxVersion to = (index != -1) && !org.dbgl.util.Scummvm.is(dbversionsList_.get(index)) ? dbversionsList_.get(index)
+						: dbversionsList_.stream().filter(v -> !org.dbgl.util.Scummvm.is(v)).max(java.util.Comparator.comparingInt(DosboxVersion::getId)).orElse(null);
+				if (to != null)
+					handOver(null, to);
+			}
+		}).build();
 		// alpha 50: for a version DBGL does not know yet: what is new in its settings, to send to the developer;
 		// alpha 51: only in the menu while such a version is selected
 		MenuItem[] reportItem = new MenuItem[1];
@@ -6125,6 +6136,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		if (!quickSearchShown() || !searchField_.isFocusControl()) // alpha 49: typing into the quick search goes on
 			profileTable_.setFocus();
 		showSearchCount();
+		showUseOfVersions(); // alpha 61: profiles added, removed or switched
 		if (diskSpaceWanted())
 			scheduleDiskUsage(listed_); // alpha 49: sizes not known yet are found in the background
 	}

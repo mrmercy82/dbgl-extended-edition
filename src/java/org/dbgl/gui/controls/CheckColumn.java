@@ -68,8 +68,12 @@ public final class CheckColumn {
 		});
 		table.addListener(SWT.KeyDown, e -> {
 			if (e.character == ' ') {
-				for (TableItem item: table.getSelection())
-					if ((item.getData(CHECKED) != null) || (item.getData(HEADING) != null))
+				java.util.List<TableItem> selected = java.util.Arrays.stream(table.getSelection()).filter(i -> (i.getData(CHECKED) != null) || (i.getData(HEADING) != null)).toList();
+				// a heading stands for its lines: selected with it, they are not turned back again
+				java.util.Set<TableItem> covered = new java.util.HashSet<>();
+				selected.stream().filter(i -> i.getData(HEADING) != null).forEach(i -> covered.addAll(below(i)));
+				for (TableItem item: selected)
+					if (!covered.contains(item))
 						toggle(item);
 				e.doit = false;
 			}

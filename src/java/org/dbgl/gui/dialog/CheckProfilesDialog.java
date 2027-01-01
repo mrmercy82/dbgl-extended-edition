@@ -719,6 +719,11 @@ public class CheckProfilesDialog extends SizeControlledButtonDialog<Boolean> {
 	/** the boxes of these lines clicked: a message on/off; a game all on, or all off if all are on already */
 	private void toggle(List<TreeItem> items) {
 		for (TreeItem item: items) {
+			boolean covered = false; // its game or group is among them, which stands for it: not turned back again
+			for (TreeItem parent = item.getParentItem(); parent != null; parent = parent.getParentItem())
+				covered |= items.contains(parent) && !(parent.getData() instanceof List);
+			if (covered)
+				continue;
 			if (item.getData() instanceof Finding f) {
 				if (f.fixable())
 					setChosen(f, !chosen_.contains(f.dismissKey()));

@@ -632,7 +632,12 @@ public final class WindowTests {
 			press.accept(0);
 			press.accept(4);
 			check("none, and the other heading: " + ticks.get(), ticks.get().equals("-----x"));
-			press.accept(5);
+			table.selectAll(); // a heading and its lines at once: on, not on and off again
+			org.eclipse.swt.widgets.Event both = new org.eclipse.swt.widgets.Event();
+			both.character = ' ';
+			table.notifyListeners(org.eclipse.swt.SWT.KeyDown, both);
+			check("everything selected: " + ticks.get(), ticks.get().equals("-xxx--")); // (the sound card was on: off)
+			press.accept(0);
 			press.accept(1);
 			((Button)controls.stream().filter(c -> (c instanceof Button b) && b.getText().equals(text("dialog.gamesettings.apply"))).findFirst().orElseThrow()).notifyListeners(org.eclipse.swt.SWT.Selection, new org.eclipse.swt.widgets.Event());
 		});
