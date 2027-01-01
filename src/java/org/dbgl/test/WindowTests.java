@@ -620,6 +620,8 @@ public final class WindowTests {
 		});
 
 		System.out.println("7 the menus of the main window");
+		// not online: a newer DOSBox-X than the one entered here was asked about in the middle of this (2027-01-01, on GitHub)
+		SettingsService.getInstance().setBooleanValue("dosbox", "checkforupdates", false);
 		org.dbgl.gui.dialog.MainWindow[] main = {null};
 		window("main window", parent, () -> (main[0] = new org.dbgl.gui.dialog.MainWindow()).open(), shell -> {
 			Menu bar = shell.getMenuBar();
