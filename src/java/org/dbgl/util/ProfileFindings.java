@@ -152,6 +152,11 @@ public final class ProfileFindings {
 	/** alpha 61: settings that proved themselves for the game (GameSettings) */
 	public static final String GAME_SETTINGS = "gamesettings";
 
+	/** alpha 61: a tried setting for which the profile has a value of its own */
+	public static boolean ownValue(Finding f) {
+		return GAME_SETTINGS.equals(f.kind()) && "own".equals(f.args()[4]);
+	}
+
 	/** alpha 53: solvable, but only chosen by hand (not at first, not by "Choose all solvable"): DBConf was sent in by users */
 	public static boolean onlyByHand(Finding f) {
 		return DBCONF.equals(f.kind()) || EXODOS.equals(f.kind()) || GAME_SETTINGS.equals(f.kind());
@@ -676,13 +681,18 @@ public final class ProfileFindings {
 			case GAME_SETTINGS -> { // alpha 61
 				List<String> told = GameHints.advice(prof.getTitle(), null, prof.getConfiguration(), prof.getCombinedConfigurationForReading()).stream().map(p -> String.valueOf(p.args()[0])).toList();
 				GameSettings.Proposal tried = GameSettings.without(GameSettings.proposal(prof), told);
-				if (tried != null) {
+				boolean loadfix = "loadfix".equals(pr.args()[0]);
+				GameSettings.Proposal one = tried == null ? null: new GameSettings.Proposal(tried.game(),
+					tried.values().stream().filter(v -> ("[" + v.section() + "] " + v.item()).equals(pr.args()[0])).toList(), loadfix ? tried.loadfix(): 0);
+				if (!"".equals(pr.args()[4]))
+					shown = text.get("dialog.checkprofiles.gamesettings.own", pr.args());
+				if ((one != null) && (loadfix || !one.values().isEmpty())) {
 					solution = "setgamesettings";
-					fix = fix((p, vs) -> GameSettings.apply(tried, p), (p, t) -> tried.values().forEach(v -> t.setRaw(v.section(), v.item(), v.advised())));
-					rewrite = tried.loadfix() > 0;
-					if (tried.game().flags().contains("cdmusic"))
+					fix = fix((p, vs) -> GameSettings.apply(one, p), (p, t) -> one.values().forEach(v -> t.setRaw(v.section(), v.item(), v.advised())));
+					rewrite = loadfix;
+					if (one.game().flags().contains("cdmusic") && String.valueOf(pr.args()[0]).endsWith("mixer"))
 						shown += ". " + text.get("dialog.checkprofiles.gamesettings.cdmusic");
-					if (tried.sound())
+					if (one.sound())
 						shown += ". " + text.get("dialog.checkprofiles.gamesettings.sound");
 				}
 			}

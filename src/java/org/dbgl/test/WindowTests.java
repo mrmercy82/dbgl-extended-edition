@@ -563,6 +563,38 @@ public final class WindowTests {
 		dos.setTitle("Z game");
 		dos.getConfiguration().getAutoexec().load(List.of("mount C \"DOSGAME\"", "C:", "cd \\", "GAME.EXE", "exit"), null, null);
 		Profile ofDos = new ProfileRepository().add(dos);
+		// alpha 61: the tried settings, a line with a box for each: own values are not ticked, and any can be declined
+		Profile reunion = ProfileFactory.create(x, (org.dbgl.model.aggregate.Template)null);
+		reunion.setTitle("DOOM");
+		reunion.getConfiguration().getAutoexec().load(List.of("mount C \"DOSGAME\"", "C:", "cd \\", "GAME.EXE", "exit"), null, null);
+		Profile ofTried = new ProfileRepository().add(reunion);
+		java.util.function.BiFunction<String, String, org.dbgl.util.ProfileFindings.Finding> line = (setting, own) -> new org.dbgl.util.ProfileFindings.Finding(ofTried, x, org.dbgl.util.ProfileFindings.GAME_SETTINGS,
+			new Object[] {setting, "220", "240", "DOOM", own}, setting, true, "setgamesettings", new org.dbgl.util.ProfileFindings.Fix() {
+				@Override
+				public void apply(Profile prof, List<DosboxVersion> all) {
+					// only chosen here
+				}
+
+				@Override
+				public void edit(Profile prof, org.dbgl.util.ProfileFindings.ConfText file) {
+					// only chosen here
+				}
+			}, false);
+		List<org.dbgl.util.ProfileFindings.Finding> lines = List.of(line.apply("[gus] gus", ""), line.apply("[gus] gusbase", "own"), line.apply("[sblaster] sbtype", ""));
+		java.util.Map<Profile, List<org.dbgl.util.ProfileFindings.Finding>> taken = new java.util.HashMap<>();
+		window("tried settings", parent, () -> taken.putAll(org.dbgl.gui.controls.GameSettingsDialog.open(parent, java.util.Map.of(ofTried, lines))), shell -> {
+			List<Control> controls = new ArrayList<>();
+			all(shell, controls);
+			org.eclipse.swt.widgets.Table table = (org.eclipse.swt.widgets.Table)controls.stream().filter(c -> c instanceof org.eclipse.swt.widgets.Table).findFirst().orElseThrow();
+			check("a line each, the own value not ticked and said so", (table.getItemCount() == 3) && org.dbgl.gui.controls.CheckColumn.checked(table.getItem(0)) && !org.dbgl.gui.controls.CheckColumn.checked(table.getItem(1))
+					&& table.getItem(1).getText(4).equals(text("dialog.gamesettings.own")) && org.dbgl.gui.controls.CheckColumn.checked(table.getItem(2)));
+			table.setSelection(2); // declined with the space bar
+			org.eclipse.swt.widgets.Event space = new org.eclipse.swt.widgets.Event();
+			space.character = ' ';
+			table.notifyListeners(org.eclipse.swt.SWT.KeyDown, space);
+			((Button)controls.stream().filter(c -> (c instanceof Button b) && b.getText().equals(text("dialog.gamesettings.apply"))).findFirst().orElseThrow()).notifyListeners(org.eclipse.swt.SWT.Selection, new org.eclipse.swt.widgets.Event());
+		});
+		check("only the one ticked is taken over", List.of(lines.get(0)).equals(taken.get(ofTried)));
 		org.dbgl.util.StartProblems.remember(ofDos.getId(), new org.dbgl.util.StartProblems.Start("dosbox -conf x", List.of("LOG: fine", "WARNING: something not found"), 0, 1200));
 		window("why a game does not start", parent, () -> next[0] = new org.dbgl.gui.dialog.StartProblemDialog(parent, ofDos).open(), shell -> {
 			List<String> said = texts(shell);

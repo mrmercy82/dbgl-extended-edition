@@ -62,26 +62,6 @@ public final class GameSettings {
 	/** what is suggested for a profile; loadfix 0: none */
 	public record Proposal(Game game, List<Value> values, int loadfix) {
 
-		public String advised() {
-			return shown(true);
-		}
-
-		public String current() {
-			return shown(false);
-		}
-
-		private String shown(boolean advised) {
-			List<String> parts = new ArrayList<>();
-			String section = null;
-			for (Value v: values) { // "[gus] gus = on, gusbase = 220, [sblaster] sbtype = none"
-				parts.add((v.section().equals(section) ? "": "[" + v.section() + "] ") + v.item() + " = " + (advised ? v.advised(): v.current()));
-				section = v.section();
-			}
-			if (loadfix > 0)
-				parts.add(advised ? "loadfix -" + loadfix: "loadfix -");
-			return String.join(", ", parts);
-		}
-
 		/** the setup of the game has to know of it, too */
 		public boolean sound() {
 			return values.stream().anyMatch(v -> Set.of("gus", "midi", "speaker").contains(v.section()) || v.item().matches("sbtype|irq"));

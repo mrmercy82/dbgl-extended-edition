@@ -1141,10 +1141,15 @@ public final class GameHints {
 				result.add(pr);
 		List<Problem> documented = advice(prof.getTitle(), main, prof.getConfiguration(), conf, prof.getDosboxVersion() == null ? conf: prof.getDosboxVersion().getConfiguration());
 		result.addAll(documented);
-		// alpha 61: settings that proved themselves, as one note for the game; without those told just before
+		// alpha 61: settings that proved themselves, a note for each, so that each can be declined; without those told just before
 		GameSettings.Proposal tried = GameSettings.without(GameSettings.proposal(prof), documented.stream().map(p -> String.valueOf(p.args()[0])).toList());
-		if (tried != null)
-			result.add(new Problem("gamesettings", tried.game().name(), tried.advised(), tried.current()));
+		if (tried != null) {
+			for (GameSettings.Value v: tried.values())
+				result.add(new Problem("gamesettings", "[" + v.section() + "] " + v.item(), v.advised(), v.current(), tried.game().name(),
+						prof.getConfiguration().hasValue(v.section(), v.item()) ? "own": ""));
+			if (tried.loadfix() > 0)
+				result.add(new Problem("gamesettings", "loadfix", "-" + tried.loadfix(), "-", tried.game().name(), ""));
+		}
 		Problem setup = setupAdvice(prof.getTitle(), conf, main);
 		if (setup != null)
 			result.add(setup);

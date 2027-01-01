@@ -4436,35 +4436,11 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			}
 			if (found.isEmpty())
 				return;
-			StringBuilder games = new StringBuilder();
-			String cdMusic = text_.get("dialog.checkprofiles.gamesettings.cdmusic");
-			List<String> more = new ArrayList<>(); // what 1942 needs besides
-			int shown = 0;
-			for (java.util.Map.Entry<Profile, List<org.dbgl.util.ProfileFindings.Finding>> e: found.entrySet()) {
-				shown++;
-				for (org.dbgl.util.ProfileFindings.Finding f: e.getValue())
-					if (!org.dbgl.util.ProfileFindings.GAME_SETTINGS.equals(f.kind()))
-						more.add(f.text());
-					else if (shown <= 8)
-						games.append(games.isEmpty() ? "": "\n").append("- ").append(e.getKey().getTitle()).append(": ").append(f.args()[1]).append(f.text().contains(cdMusic) ? " (" + cdMusic + ")": "");
-			}
-			if (shown > 8)
-				games.append("\n").append(text_.get("dialog.gamesettings.more", new Object[] {shown - 8}));
-			String message = games.isEmpty() ? String.join("\n\n", more): text_.get("dialog.gamesettings.offer", new Object[] {games.toString()}) + (more.isEmpty() ? "": "\n\n" + String.join("\n\n", more));
-			boolean solvable = found.values().stream().flatMap(List::stream).anyMatch(org.dbgl.util.ProfileFindings.Finding::fixable);
-			int answer = Mess_.on(shell_).txt(message).choose(text_.get("dialog.gamesettings.title"), solvable ? text_.get("dialog.gamesettings.apply"): null,
-				text_.get("dialog.gamesettings.view"), text_.get("dialog.gamesettings.later"));
-			if (answer == SWT.YES) {
-				for (java.util.Map.Entry<Profile, List<org.dbgl.util.ProfileFindings.Finding>> e: found.entrySet()) {
-					List<org.dbgl.util.ProfileFindings.Finding> chosen = e.getValue().stream().filter(org.dbgl.util.ProfileFindings.Finding::fixable).toList();
-					if (!chosen.isEmpty())
-						org.dbgl.util.ProfileFindings.apply(e.getKey(), chosen, dbversionsList_);
-				}
-			} else if (answer == SWT.NO) {
-				new CheckProfilesDialog(shell_, new ArrayList<>(found.keySet())).open();
-			} else {
+			java.util.Map<Profile, List<org.dbgl.util.ProfileFindings.Finding>> chosen = org.dbgl.gui.controls.GameSettingsDialog.open(shell_, found);
+			if (chosen.isEmpty())
 				return;
-			}
+			for (java.util.Map.Entry<Profile, List<org.dbgl.util.ProfileFindings.Finding>> e: chosen.entrySet())
+				org.dbgl.util.ProfileFindings.apply(e.getKey(), e.getValue(), dbversionsList_);
 			found.keySet().forEach(p -> org.dbgl.util.ProfileWarnings.forget(p.getId()));
 			updateProfilesList(ids);
 			displayProfileInformation(false);

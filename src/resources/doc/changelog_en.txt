@@ -8,36 +8,43 @@ Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source cod
 ----------------------------
 
 New
-- Tried settings for more than 100 DOS games (speed, memory, sound card...):
-  DBGL offers them after an import and names them in "Check profiles". They are
-  taken over only on a click; a speed of your own stays.
 - DOSBox-X 2027.01.01 is supported.
-- Linux: "Download DOSBox" now sets up DOSBox-X too. It comes as an AppImage
+- Tried settings for more than 100 DOS games (cycles, memory, sound card,
+  MIDI...): DBGL offers them when a game is added and names them in "Check
+  profiles". Each suggestion can be taken or declined by itself. Values of your
+  own are marked and stay unless you tick them; for cycles of your own DBGL
+  suggests nothing.
+- Linux: "Download DOSBox" now sets up DOSBox-X, too. It comes as an AppImage
   from 2027.01.01 on (for 64-bit PCs).
-- Windows 95/98: the Windows itself can have an exchange drive too, to install
-  drivers or DirectX before the first game is added.
+  Testers wanted: does it run on your distribution? Please tell on GitHub or
+  Vogons.
 - Windows 95/98: "Copy Windows..." makes a second Windows with a profile of its
-  own. It can be changed, also if games are built on the first one already; they
-  stay there and go on running. Also onto another drive.
+  own out of one, in another folder if you like. Games built on the first one
+  stay there and keep running.
+- Windows 95/98: the Windows itself can have an exchange drive, too, to install
+  drivers or DirectX before the first game is added.
 
 Improved
 - DBConf: its configurations are suggested only for profiles with the official
-  DOSBox 0.74 or newer, which they were made for.
-- 1942: The Pacific Air War: "Check profiles" can enter JEMMEX for the digital
-  sound effects by itself now, if it is in the folder of the game.
-- Windows 95/98: DBGLSET says more clearly that it copies the setup files in the
-  background, how long that takes and when it is done.
-- Windows 95/98: the menu "Windows 95/98 options" is arranged in blocks.
-- Windows 95/98: the lines of the setup leave the profile by themselves, also if
-  "Windows is set up" was not clicked.
+  DOSBox from 0.74 on, which they were made for.
+- 1942: The Pacific Air War: "Check profiles" can now enter JEMMEX for the
+  digital sound effects itself, if it is in the folder of the game.
+- Windows 95/98: a clearer message while DBGLSET copies the setup files; the
+  menu "Windows 95/98 options" is arranged in blocks; the lines of the setup
+  leave the profile by themselves.
 
 Fixed
-- Search for new DOSBox versions: DOSBox-X now also comes in an edition with AI
-  changes ("-ai"), which GitHub may show as the latest one. DBGL offers the
-  normal edition, on Windows only once its recommended file is there.
-- "Check profiles" took a line DBGL itself writes to set up a Windows 95/98
+- Search for new DOSBox versions, DOSBox-X:
+  Never offered: the special editions "-ai" (with changes made by an AI) and
+  "-osfree", even if GitHub names one of them as the latest.
+  On Windows, DBGL tells of a new version only once the recommended file is
+  there: vsbuild-win64, on ARM PCs vsbuild-arm64.
+  Only to choose, not preselected: mingw64, the 32-bit builds (win32, mingw32)
+  and those for old PCs (lowend, lowend9x). If the recommended file is still
+  missing after three days, DBGL suggests the best one there is.
+- "Check profiles" took a line with which DBGL itself sets up a Windows 95/98
   (imgmount a -bootcd d) for a mistake.
-- Statistics: in the lists with a date, long English dates touched the title of
+- Statistics: in the lists with dates, long English dates touched the title of
   the game.
 
 

@@ -8,35 +8,40 @@ Grundlage: DBGL 0.100 beta 17 von Ronald Blankendaal (https://dbgl.org), Quellco
 --------------------------
 
 Neu
-- Erprobte Einstellungen für über 100 DOS-Spiele (Geschwindigkeit, Speicher,
-  Soundkarte...): DBGL bietet sie nach dem Import an und nennt sie in "Profile
-  prüfen". Übernommen werden sie erst auf Klick; eine eigene Geschwindigkeit
-  bleibt.
 - DOSBox-X 2027.01.01 wird unterstützt.
+- Erprobte Einstellungen für über 100 DOS-Spiele (cycles, Speicher, Soundkarte,
+  MIDI...): DBGL bietet sie beim Hinzufügen an und nennt sie in "Profile
+  prüfen". Jeder Vorschlag lässt sich einzeln annehmen oder ablehnen. Eigene
+  Werte sind gekennzeichnet und bleiben, solange sie nicht angekreuzt werden;
+  zu eigenen cycles macht DBGL keinen Vorschlag.
 - Linux: "DOSBox herunterladen" richtet jetzt auch DOSBox-X ein. Das gibt es ab
   2027.01.01 als AppImage (für 64-Bit-PCs).
+  Tester gesucht: Läuft es auf deiner Distribution? Rückmeldungen bitte auf
+  GitHub oder Vogons.
+- Windows 95/98: "Windows kopieren..." macht aus einem Windows ein zweites mit
+  eigenem Profil, auf Wunsch in einem anderen Ordner. Spiele, die auf dem ersten
+  aufbauen, bleiben dort und laufen weiter.
 - Windows 95/98: Auch das Windows selbst kann ein Austauschlaufwerk bekommen, um
   Treiber oder DirectX zu installieren, bevor das erste Spiel dazukommt.
-- Windows 95/98: "Windows kopieren..." macht aus einem Windows ein zweites mit
-  eigenem Profil. Es lässt sich ändern, auch wenn auf dem ersten schon Spiele
-  aufbauen; diese bleiben dort und laufen weiter. Auch auf ein anderes Laufwerk.
 
 Verbessert
 - DBConf: Die Konfigurationen werden nur noch für Profile mit dem offiziellen
   DOSBox ab 0.74 vorgeschlagen, für das sie gemacht sind.
 - 1942: The Pacific Air War: "Profile prüfen" kann JEMMEX für die digitalen
   Klang-Effekte jetzt selbst eintragen, wenn es im Ordner des Spiels liegt.
-- Windows 95/98: DBGLSET sagt deutlicher, dass es die Setup-Dateien im
-  Hintergrund kopiert, wie lange das dauert und wann es fertig ist.
-- Windows 95/98: Das Menü "Windows-95/98-Optionen" ist in Blöcke geordnet.
-- Windows 95/98: Die Zeilen der Einrichtung verschwinden von selbst aus dem
-  Profil, auch wenn "Windows ist eingerichtet" nicht angeklickt wurde.
+- Windows 95/98: klarere Meldung, während DBGLSET die Setup-Dateien kopiert; das
+  Menü "Windows-95/98-Optionen" ist in Blöcke geordnet; die Zeilen der
+  Einrichtung verschwinden von selbst aus dem Profil.
 
 Behoben
-- Suche nach neuen DOSBox-Versionen: DOSBox-X gibt es jetzt zusätzlich in einer
-  Ausgabe mit KI-Änderungen ("-ai"), die auf GitHub als neueste gelten kann.
-  DBGL bietet die normale Ausgabe an, unter Windows erst, wenn ihre empfohlene
-  Datei da ist.
+- Suche nach neuen DOSBox-Versionen, DOSBox-X:
+  Nie angeboten werden die Sonderausgaben "-ai" (mit KI-Änderungen) und
+  "-osfree", auch wenn GitHub eine davon als neueste nennt.
+  Unter Windows meldet DBGL eine neue Version erst, wenn die empfohlene Datei da
+  ist: vsbuild-win64, auf ARM-PCs vsbuild-arm64.
+  Nur zur Wahl, nicht voreingestellt: mingw64, die 32-Bit-Ausgaben (win32,
+  mingw32) und die für alte PCs (lowend, lowend9x). Fehlt die empfohlene Datei
+  auch nach drei Tagen, schlägt DBGL die beste vorhandene vor.
 - "Profile prüfen" hielt eine Zeile, mit der DBGL selbst ein Windows 95/98
   einrichtet (imgmount a -bootcd d), für einen Fehler.
 - Statistik: In den Listen mit Datum klebten lange englische Datumsangaben am

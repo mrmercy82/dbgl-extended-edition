@@ -667,6 +667,16 @@ public final class DataTests {
 		return new String[] {of.get(0).text(), of.get(0).fixable() ? org.dbgl.util.ProfileFindings.readable(org.dbgl.util.ProfileFindings.preview(read, of, versions_)[1], read): "-"};
 	}
 
+	/** the tried settings told, a line each, and the file after all of them */
+	private static String[] tried(Profile p) throws Exception {
+		Profile read = now(p);
+		List<org.dbgl.util.ProfileFindings.Finding> of = org.dbgl.util.ProfileFindings.collect(List.of(read), versions_, org.dbgl.service.TextService.getInstance()).profiles().getOrDefault(read, List.of()).stream()
+				.filter(f -> f.kind().equals("gamesettings")).toList();
+		if (of.isEmpty())
+			return new String[] {"nothing", "-"};
+		return new String[] {String.join("\n", of.stream().map(org.dbgl.util.ProfileFindings.Finding::text).toList()), org.dbgl.util.ProfileFindings.readable(org.dbgl.util.ProfileFindings.preview(read, of, versions_)[1], read)};
+	}
+
 	/** alpha 61: the tried settings for a game, as its DOSBox version writes them, and JEMMEX for 1942 */
 	private static void gameSettings(DosboxVersion one) throws Exception {
 		System.out.println("Tried settings");
@@ -682,46 +692,55 @@ public final class DataTests {
 		String start = "[autoexec]\nmount c \"TRIED\"\nc:\ncd \\\nGAME.EXE\n";
 		Profile p = profile(staging, "Reunion", "TRIED");
 		Files.writeString(p.getConfigurationCanonicalFile().toPath(), start);
-		String[] r = found(p, "gamesettings");
-		check("told: " + r[0], r[0].contains("[cpu] cpu_cycles = 3500, [gus] gus = on, gusbase = 220, [sblaster] sbtype = none, oplmode = none, [midi] mpu401 = none, mididevice = none, [speaker] pcspeaker = off, tandy = off")
-				&& r[0].endsWith(org.dbgl.service.TextService.getInstance().get("dialog.checkprofiles.gamesettings.sound")));
+		String[] r = tried(p);
+		for (String w: new String[] {"[cpu] cpu_cycles = 3500", "[gus] gus = on", "[gus] gusbase = 220", "[sblaster] sbtype = none", "[sblaster] oplmode = none", "[midi] mpu401 = none", "[midi] mididevice = none", "[speaker] pcspeaker = off", "[speaker] tandy = off"})
+			check("told: " + w, r[0].contains(w + " ("));
+		check("nine lines, the sound card with what to do in the setup: " + r[0], (r[0].lines().count() == 9) && r[0].contains(org.dbgl.service.TextService.getInstance().get("dialog.checkprofiles.gamesettings.sound")));
 		check("its solution has them all", r[1].contains("cpu_cycles=3500") && r[1].contains("gus=on") && r[1].contains("gusbase=220") && r[1].contains("sbtype=none") && r[1].endsWith(start));
 		Files.writeString(p.getConfigurationCanonicalFile().toPath(), r[1]);
-		check("taken over: nothing more", found(p, "gamesettings")[0].startsWith("nothing"));
+		check("taken over: nothing more", tried(p)[0].startsWith("nothing"));
 		Files.writeString(p.getConfigurationCanonicalFile().toPath(), "[cpu]\ncpu_cycles=9000\n[gus]\ngusbase=260\n\n" + start);
-		r = found(p, "gamesettings");
+		r = tried(p);
 		check("a speed of its own is left alone, other values are told: " + r[0], !r[0].contains("cpu_cycles") && r[0].contains("gusbase = 220") && r[0].contains("sbtype = none"));
+		check("the own one is told as such, the others not: " + r[0], r[0].lines().filter(l -> l.contains(" 260;")).count() == 1);
 		List<org.dbgl.util.ProfileFindings.Finding> all = org.dbgl.util.ProfileFindings.collect(List.of(now(p)), versions_, org.dbgl.service.TextService.getInstance()).profiles().values().iterator().next();
 		check("only a note, chosen by hand", all.stream().filter(f -> f.kind().equals("gamesettings")).allMatch(f -> f.hint() && org.dbgl.util.ProfileFindings.onlyByHand(f)));
+		List<org.dbgl.util.ProfileFindings.Finding> lines = all.stream().filter(f -> f.kind().equals("gamesettings")).toList();
+		check("one value of its own", lines.stream().filter(org.dbgl.util.ProfileFindings::ownValue).map(f -> String.valueOf(f.args()[0])).toList().equals(List.of("[gus] gusbase")));
+		List<org.dbgl.util.ProfileFindings.Finding> two = lines.stream().filter(f -> f.args()[0].equals("[gus] gus") || f.args()[0].equals("[sblaster] sbtype")).toList();
+		org.dbgl.util.ProfileFindings.apply(now(p), two, versions_);
+		String after = Files.readString(p.getConfigurationCanonicalFile().toPath());
+		check("only the ones chosen are written: " + after.replaceAll("\\R", " | "), after.contains("gus=on") && after.contains("sbtype=none") && after.contains("gusbase=260") && after.contains("cpu_cycles=9000") && !after.contains("oplmode") && !after.contains("mpu401"));
+		check("the others are still told", !tried(p)[0].contains("gus = on") && tried(p)[0].contains("oplmode = none"));
 
 		Profile other = now(p);
 		other.setTitle("Jurassic Park (CD-ROM)");
 		new ProfileRepository().update(other);
 		Files.writeString(p.getConfigurationCanonicalFile().toPath(), start);
-		r = found(p, "gamesettings");
+		r = tried(p);
 		check("the CD version, and why: " + r[0], r[0].contains("sbmixer = off") && r[0].contains(org.dbgl.service.TextService.getInstance().get("dialog.checkprofiles.gamesettings.cdmusic")));
 		for (String on: new String[] {"on", "true"}) { // switched on by hand, in the words of either
 			Files.writeString(p.getConfigurationCanonicalFile().toPath(), "[cpu]\ncpu_cycles=23000\n[sblaster]\nsbmixer=" + on + "\n\n" + start);
-			r = found(p, "gamesettings");
+			r = tried(p);
 			check("the mixer " + on + " by hand: told", r[0].contains("sbmixer = off") && !r[0].contains("cpu_cycles") && r[1].contains("sbmixer=off"));
 		}
 		Files.writeString(p.getConfigurationCanonicalFile().toPath(), "[cpu]\ncpu_cycles=23000\n[sblaster]\nsbmixer=false\n\n" + start);
-		check("off as false: nothing", found(p, "gamesettings")[0].startsWith("nothing"));
+		check("off as false: nothing", tried(p)[0].startsWith("nothing"));
 		Files.writeString(p.getConfigurationCanonicalFile().toPath(), start);
 		other = now(p);
 		other.setTitle("Jurassic Park");
 		new ProfileRepository().update(other);
-		check("without the ROMs no Sound Canvas", found(p, "gamesettings")[0].startsWith("nothing"));
+		check("without the ROMs no Sound Canvas", tried(p)[0].startsWith("nothing"));
 		for (String cd: new String[] {"imgmount d \"TRIED/JP.CUE\" -t iso", "mount d \"TRIED\" -t cdrom", "imgmount d \"TRIED/JP.ISO\" -t cdrom"}) { // the title says nothing of a CD, the profile has one
 			Files.writeString(p.getConfigurationCanonicalFile().toPath(), "[sblaster]\nsbmixer=true\n\n" + start.replace("c:\n", cd + "\nc:\n"));
-			r = found(p, "gamesettings");
+			r = tried(p);
 			check("the CD version by its CD, " + cd + ": " + r[0], r[0].contains("sbmixer = off"));
 		}
 
 		other = now(p);
 		other.setTitle("Might and Magic II: Gates to Another World");
 		new ProfileRepository().update(other);
-		r = found(p, "gamesettings");
+		r = tried(p);
 		check("loadfix before the game", r[1].replace("\r", "").contains("loadfix -4\nGAME.EXE"));
 
 		other = now(p);
@@ -736,7 +755,7 @@ public final class DataTests {
 
 		Profile old = profile(one, "Stunts", "TRIED2");
 		Files.writeString(old.getConfigurationCanonicalFile().toPath(), start.replace("TRIED", "TRIED2"));
-		r = found(old, "gamesettings");
+		r = tried(old);
 		check("for DOSBox 0.74: " + r[0], r[0].contains("[cpu] cycles = fixed 7000") && r[1].contains("cycles=fixed 7000"));
 	}
 
