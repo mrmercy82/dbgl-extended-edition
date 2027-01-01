@@ -4425,7 +4425,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	private void offerGameSettings(java.util.Set<Integer> ids) {
 		try {
 			List<Profile> all = new ProfileRepository().list(" ORDER BY LOWER(GAM.TITLE)", null, dbversionsList_);
-			List<Profile> known = all.stream().filter(p -> ids.contains(p.getId()) && (org.dbgl.util.GameSettings.find(p.getTitle()) != null)).toList();
+			List<Profile> known = all.stream().filter(p -> ids.contains(p.getId()) && ((org.dbgl.util.GameSettings.find(p.getTitle(), false) != null) || (org.dbgl.util.GameSettings.find(p.getTitle(), true) != null))).toList();
 			if (known.isEmpty())
 				return;
 			java.util.Map<Profile, List<org.dbgl.util.ProfileFindings.Finding>> found = new java.util.LinkedHashMap<>();

@@ -712,6 +712,11 @@ public final class DataTests {
 		other.setTitle("Jurassic Park");
 		new ProfileRepository().update(other);
 		check("without the ROMs no Sound Canvas", found(p, "gamesettings")[0].startsWith("nothing"));
+		for (String cd: new String[] {"imgmount d \"TRIED/JP.CUE\" -t iso", "mount d \"TRIED\" -t cdrom", "imgmount d \"TRIED/JP.ISO\" -t cdrom"}) { // the title says nothing of a CD, the profile has one
+			Files.writeString(p.getConfigurationCanonicalFile().toPath(), "[sblaster]\nsbmixer=true\n\n" + start.replace("c:\n", cd + "\nc:\n"));
+			r = found(p, "gamesettings");
+			check("the CD version by its CD, " + cd + ": " + r[0], r[0].contains("sbmixer = off"));
+		}
 
 		other = now(p);
 		other.setTitle("Might and Magic II: Gates to Another World");

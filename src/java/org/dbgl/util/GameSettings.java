@@ -88,7 +88,8 @@ public final class GameSettings {
 		}
 	}
 
-	private static final Pattern CD = Pattern.compile("(?i)\\bcd\\b");
+	private static final Pattern CD = Pattern.compile("(?i)\\bcd(rom)?\\b"), CD_AT_END = Pattern.compile(" (the )?(cd rom|cdrom|cd)( version| edition| fassung)?$"),
+			CD_MOUNTED = Pattern.compile("(?i) -t (iso|cdrom)\\b|\\.(cue|iso|chd|ccd|mds)\\b");
 
 	private static List<Game> games_;
 
@@ -129,8 +130,18 @@ public final class GameSettings {
 
 	/** the game of this title, null if it is not in the list */
 	public static Game find(String title) {
-		String key = GameHints.titleKey(title);
-		boolean cd = CD.matcher(StringUtils.defaultString(title)).find();
+		return find(title, false);
+	}
+
+	/** the game of this profile: the CD version is known by its title ("(CD-ROM)", "CDROM"...) or by the CD the profile mounts */
+	public static Game find(Profile prof) {
+		return find(prof.getTitle(), prof.getNettoMountingPoints().stream().anyMatch(m -> CD_MOUNTED.matcher(m.toString()).find()));
+	}
+
+	/** @param cdMounted the profile has a CD */
+	public static Game find(String title, boolean cdMounted) {
+		boolean cd = cdMounted || CD.matcher(StringUtils.defaultString(title)).find();
+		String key = CD_AT_END.matcher(GameHints.titleKey(title)).replaceFirst("");
 		for (Game g: games())
 			if (!(g.flags().contains("cd") && !cd) && !(g.flags().contains("nocd") && cd) && g.title().matcher(key).matches())
 				return g;
@@ -141,7 +152,7 @@ public final class GameSettings {
 	public static Proposal proposal(Profile prof) {
 		DosboxVersion db = prof.getDosboxVersion();
 		Autoexec autoexec = prof.getConfiguration().getAutoexec();
-		Game game = (db == null) || Scummvm.is(db) ? null: find(prof.getTitle());
+		Game game = (db == null) || Scummvm.is(db) ? null: find(prof);
 		if ((game == null) || !Boolean.TRUE.equals(autoexec.isDos()) || StringUtils.defaultString(autoexec.getMain()).toLowerCase(Locale.ROOT).matches("(.*[\\\\/])?win\\.com"))
 			return null;
 		Configuration own = prof.getConfiguration(), applies = prof.getCombinedConfigurationForReading();
@@ -189,7 +200,9 @@ public final class GameSettings {
 		for (String v: candidates(wanted, lower, SettingsService.STAGING_DOSBOX_FAM.title_.equals(db.getFamily()))) {
 			if (lower.equals(v))
 				return null; // so it is
-			if ((advised == null) && (allowed.isEmpty() || allowed.contains(v)))
+			// a number, and off for a device, DOSBox takes also where its list of values does not name them (DOSBox Staging 0.83:
+			// dos_rate "default, host", pcspeaker "impulse, discrete")
+			if ((advised == null) && (allowed.isEmpty() || allowed.contains(v) || v.matches("\\d+") || v.equals("off") || v.equals("false")))
 				advised = v;
 		}
 		return advised == null ? null: new Value(section, item, now, advised);
@@ -199,7 +212,7 @@ public final class GameSettings {
 	static List<String> candidates(String wanted, String now, boolean staging) {
 		return switch (wanted) {
 			case "true" -> "on".equals(now) || "off".equals(now) ? List.of("on", "true"): List.of("true", "on");
-			case "false" -> "on".equals(now) || "off".equals(now) || staging ? List.of("off", "false", "none"): List.of("false", "off", "none");
+			case "false" -> "on".equals(now) || "off".equals(now) || staging ? List.of("off", "none", "false"): List.of("false", "off", "none");
 			// "386" of DOSBox Staging 0.83 is the "386_slow" of DOSBox 0.74, whose "386" is a fast one
 			case "386" -> staging ? List.of("386"): List.of("386_slow", "386");
 			case "pentium" -> List.of("pentium", "pentium_slow");
