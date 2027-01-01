@@ -13,7 +13,7 @@ New
 Fixed
 - Search for new DOSBox versions: DOSBox-X now also comes in an edition with AI
   changes ("-ai"), which GitHub may show as the latest one. DBGL offers the
-  normal edition, on Windows only once its files are there.
+  normal edition, on Windows only once its recommended file is there.
 - Statistics: in the lists with a date, long English dates touched the title of
   the game.
 

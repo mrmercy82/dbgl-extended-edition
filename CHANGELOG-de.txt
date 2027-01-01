@@ -13,8 +13,8 @@ Neu
 Behoben
 - Suche nach neuen DOSBox-Versionen: DOSBox-X gibt es jetzt zusätzlich in einer
   Ausgabe mit KI-Änderungen ("-ai"), die auf GitHub als neueste gelten kann.
-  DBGL bietet die normale Ausgabe an, unter Windows erst, wenn ihre Dateien da
-  sind.
+  DBGL bietet die normale Ausgabe an, unter Windows erst, wenn ihre empfohlene
+  Datei da ist.
 - Statistik: In den Listen mit Datum klebten lange englische Datumsangaben am
   Titel des Spiels.
 

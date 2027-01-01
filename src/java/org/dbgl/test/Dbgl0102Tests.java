@@ -2155,14 +2155,22 @@ public class Dbgl0102Tests {
 		assertEquals("2026.10.01", org.dbgl.util.DosboxUpdateChecker.versionOfTag(SettingsService.DOSBOX_X_DOSBOX_FAM.title_, "dosbox-x-v2026.10.01"));
 		// alpha 61: the normal edition of DOSBox-X, not the one marked as latest (first in the list); with its files for Windows
 		String asset = "{\"name\":\"dosbox-x-vsbuild-win64-%s-portable.zip\",\"browser_download_url\":\"u\",\"digest\":\"\"}", tag = "{\"tag_name\":\"dosbox-x-v%s\",\"html_url\":\"p\",\"assets\":[%s]}";
+		java.time.Instant now = java.time.Instant.parse("2027-01-01T12:00:00Z");
 		String ai = String.format(tag, "2027.01.01-ai", String.format(asset, "2027.01.01")), free = String.format(tag, "2027.01.01-osfree", String.format(asset, "2027.01.01"));
 		String old = String.format(tag, "2026.12.01", String.format(asset, "2026.12.01"));
 		org.json.JSONArray uploading = new org.json.JSONArray("[" + ai + "," + free + "," + String.format(tag, "2027.01.01", "") + "," + old + "]");
-		assertEquals("2026.12.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(uploading, "", true, false).version());
-		assertEquals("2027.01.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(uploading, "", false, false).version());
+		assertEquals("2026.12.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(uploading, "", true, false, now).version());
+		assertEquals("2027.01.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(uploading, "", false, false, now).version());
 		org.json.JSONArray complete = new org.json.JSONArray("[" + ai + "," + old + "," + String.format(tag, "2027.01.01", String.format(asset, "2027.01.01")) + "]");
-		assertEquals("2027.01.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(complete, "", true, false).version());
-		assertNull(org.dbgl.util.DosboxUpdateChecker.newestDosboxX(new org.json.JSONArray("[" + ai + "]"), "", true, false));
+		assertEquals("2027.01.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(complete, "", true, false, now).version());
+		assertNull(org.dbgl.util.DosboxUpdateChecker.newestDosboxX(new org.json.JSONArray("[" + ai + "]"), "", true, false, now));
+		// while the files are being added: the one for old computers and the one for ARM came first
+		String part = "{\"name\":\"dosbox-x-mingw32_lowend-2027.01.01-portable.zip\"},{\"name\":\"dosbox-x-vsbuild-arm32-2027.01.01-portable.zip\"},{\"name\":\"dosbox-x_2027.01.01_amd64.AppImage.zip\"}";
+		org.json.JSONArray partly = new org.json.JSONArray("[" + String.format(tag, "2027.01.01", part) + "," + old + "]");
+		partly.getJSONObject(0).put("published_at", "2027-01-01T08:00:00Z");
+		assertEquals("2026.12.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(partly, "", true, false, now).version());
+		assertEquals("2027.01.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(partly, "", false, false, now).version());
+		assertEquals("2027.01.01", org.dbgl.util.DosboxUpdateChecker.newestDosboxX(partly, "", true, false, now.plus(java.time.Duration.ofDays(4))).version());
 		assertTrue(org.dbgl.util.DosboxUpdateChecker.compareVersions("0.83.1", "0.83.0") > 0);
 		assertTrue(org.dbgl.util.DosboxUpdateChecker.compareVersions("0.84", "0.83.9") > 0);
 		assertEquals(0, org.dbgl.util.DosboxUpdateChecker.compareVersions("0.83.0", "0.83"));

@@ -107,6 +107,12 @@ public final class DosboxInstaller {
 		}
 	}
 
+	/** alpha 61: is this the build of DOSBox-X its project recommends for Windows today: Visual Studio, 64 bits, not for old computers */
+	static boolean recommendedForWindows(String name) {
+		String n = name.toLowerCase(Locale.ROOT);
+		return n.contains("vsbuild") && (n.contains("win64") || n.contains("arm64")) && !n.contains("lowend");
+	}
+
 	static int score(String name, boolean windows, boolean linux, boolean arm) {
 		boolean archive = name.endsWith(".zip") || name.endsWith(".tar.xz") || name.endsWith(".tar.gz") || name.endsWith(".tar.bz2");
 		if (!archive || name.contains("source") || name.contains("src") || name.contains("debug") || name.contains("pdb") || name.contains("symbols") || name.contains("installer"))
