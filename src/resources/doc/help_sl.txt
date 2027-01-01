@@ -201,6 +201,15 @@ iger in kar piše v njih o zvoku. Tako se DBGL uči razumeti več iger. Mape,
 uporabniško ime in ime računalnika se zamenjajo; opombe, povezave in lastna
 polja so izpuščena. Celotno besedilo je vidno pred shranjevanjem.
 
+Preizkušene nastavitve
+----------------------
+- Za več kot 100 iger DOS DBGL ob dodajanju igre ponudi preizkušene nastavitve.
+  Navede jih tudi preverjanje profilov.
+- Prevzame se samo označeno. Lastne vrednosti v profilih niso označene in
+  ostanejo. Lastnih cycles sploh ni na seznamu.
+- Tudi nastavitve zvočne kartice niso označene: pomagajo le, če je v
+  nastavitvah igre izbrana ista.
+
 
 [switchdosbox]
 Preklop na drugo različico DOSBoxa

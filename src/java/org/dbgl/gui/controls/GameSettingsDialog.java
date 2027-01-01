@@ -47,7 +47,8 @@ import org.eclipse.swt.widgets.TableItem;
 
 /**
  * Alpha 61: the tried settings (GameSettings) for games just added, one line with a box for each, so that each can be declined.
- * Values a profile has of its own are not ticked at first and say so.
+ * Values a profile has of its own are not ticked at first and say so; nor are those of the sound card, as the setup of the game has
+ * to know of it.
  */
 public final class GameSettingsDialog {
 
@@ -96,7 +97,7 @@ public final class GameSettingsDialog {
 			apply.redraw();
 		};
 		CheckColumn boxes = CheckColumn.on(table, changed);
-		String cdMusic = text.get("dialog.checkprofiles.gamesettings.cdmusic");
+		String setup = text.get("dialog.checkprofiles.gamesettings.sound"), cdMusic = text.get("dialog.checkprofiles.gamesettings.cdmusic");
 		List<String> more = new ArrayList<>(); // what DBGL cannot do itself (1942 without its memory manager)
 		for (Map.Entry<Profile, List<Finding>> e: found.entrySet())
 			for (Finding f: e.getValue()) {
@@ -106,10 +107,10 @@ public final class GameSettingsDialog {
 				}
 				TableItem item = new TableItem(table, SWT.NONE);
 				item.setData(f);
-				boolean tried = ProfileFindings.GAME_SETTINGS.equals(f.kind()), own = tried && ProfileFindings.ownValue(f);
+				boolean tried = ProfileFindings.GAME_SETTINGS.equals(f.kind()), own = tried ? ProfileFindings.ownValue(f): ownMemory(e.getKey());
 				item.setText(new String[] {e.getKey().getTitle(), tried ? String.valueOf(f.args()[0]): "[autoexec]", tried ? String.valueOf(f.args()[2]): "", tried ? String.valueOf(f.args()[1]): GameSettings.JEMMEX_LINE,
-						own ? text.get("dialog.gamesettings.own"): f.text().endsWith(cdMusic) ? cdMusic: ""});
-				boxes.add(item, !own, false);
+						own ? text.get("dialog.gamesettings.own"): ProfileFindings.needsSetup(f) ? setup: f.text().endsWith(cdMusic) ? cdMusic: ""});
+				boxes.add(item, !own && !ProfileFindings.needsSetup(f), false);
 			}
 		if (!more.isEmpty()) {
 			Label besides = new Label(dlg, SWT.WRAP);
@@ -166,6 +167,11 @@ public final class GameSettingsDialog {
 			if (!display.readAndDispatch())
 				display.sleep();
 		return result;
+	}
+
+	/** does the profile set the memory itself, which the solution for 1942 (JEMMEX) switches off? */
+	private static boolean ownMemory(Profile prof) {
+		return List.of("xms", "ems", "umb").stream().anyMatch(i -> prof.getConfiguration().hasValue("dos", i));
 	}
 
 	private static GridData wide() {

@@ -207,6 +207,15 @@ Assim o DBGL aprende a entender mais jogos. Pastas, nome de usuário e nome do
 computador são substituídos; notas, links e campos próprios ficam de fora. O
 texto inteiro aparece antes de ser salvo.
 
+Configurações testadas
+----------------------
+- Para mais de 100 jogos de DOS, o DBGL oferece configurações testadas ao
+  adicionar um jogo. A verificação dos perfis também as indica.
+- Só é adotado o que estiver marcado. Os valores próprios dos perfis não estão
+  marcados e permanecem. Os cycles próprios nem aparecem na lista.
+- As configurações da placa de som também não estão marcadas: só ajudam se a
+  mesma estiver escolhida na configuração do jogo.
+
 
 [switchdosbox]
 Mudar para outra versão do DOSBox

@@ -209,6 +209,15 @@ capire più giochi. Cartelle, nome utente e nome del computer vengono sostituiti
 note, link e campi personali sono esclusi. Tutto il testo si vede prima di
 salvarlo.
 
+Impostazioni provate
+--------------------
+- Per oltre 100 giochi DOS, DBGL propone impostazioni provate quando si
+  aggiunge un gioco. Anche il controllo dei profili le indica.
+- Viene adottato solo ciò che è spuntato. I valori propri dei profili non sono
+  spuntati e restano. I cycles propri non compaiono nemmeno nell’elenco.
+- Anche le impostazioni della scheda audio non sono spuntate: servono solo se
+  nel setup del gioco è scelta la stessa.
+
 
 [switchdosbox]
 Passare a un’altra versione di DOSBox

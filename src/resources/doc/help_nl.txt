@@ -215,6 +215,16 @@ leert DBGL meer spellen te begrijpen. Mappen, gebruikersnaam en computernaam
 worden vervangen; notities, links en eigen velden blijven weg. De hele tekst is
 te zien voordat hij wordt opgeslagen.
 
+Beproefde instellingen
+----------------------
+- Voor meer dan 100 DOS-spellen biedt DBGL bij het toevoegen beproefde
+  instellingen aan. De controle van de profielen noemt ze ook.
+- Alleen wat is aangevinkt, wordt overgenomen. Eigen waarden in de profielen
+  zijn niet aangevinkt en blijven. Eigen cycles staan helemaal niet in de
+  lijst.
+- Ook instellingen van de geluidskaart zijn niet aangevinkt: ze helpen alleen
+  als in de setup van het spel dezelfde is gekozen.
+
 
 [switchdosbox]
 Omzetten naar een andere DOSBox-versie

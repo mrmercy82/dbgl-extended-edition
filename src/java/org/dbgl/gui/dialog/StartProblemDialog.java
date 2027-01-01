@@ -193,7 +193,7 @@ public class StartProblemDialog extends DocumentDialog {
 			}
 		}
 		heading(sb, text.get("dialog.startproblem.found"));
-		List<Finding> problems = found.stream().filter(f -> !f.hint()).toList(), hints = found.stream().filter(Finding::hint).toList();
+		List<Finding> problems = found.stream().filter(f -> !f.hint()).toList(), hints = found.stream().filter(f -> f.hint() && !org.dbgl.util.ProfileFindings.needsSetup(f)).toList();
 		if (problems.isEmpty())
 			sb.append(text.get("dialog.startproblem.nothing")).append("\n");
 		problems.forEach(f -> finding(sb, text, f));

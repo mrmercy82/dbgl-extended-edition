@@ -205,6 +205,15 @@ ymmärtämään useampia pelejä. Kansiot, käyttäjänimi ja tietokoneen nimi
 korvataan; muistiinpanot, linkit ja omat kentät jätetään pois. Koko teksti
 näytetään ennen tallentamista.
 
+Kokeillut asetukset
+-------------------
+- Yli 100 DOS-pelille DBGL tarjoaa kokeiltuja asetuksia, kun peli lisätään.
+  Myös profiilien tarkistus mainitsee ne.
+- Vain valitut otetaan käyttöön. Profiilien omia arvoja ei ole valittu, ja ne
+  säilyvät. Omat cycles-arvot eivät ole luettelossa lainkaan.
+- Äänikortin asetuksiakaan ei ole valittu: ne auttavat vain, jos pelin
+  asetusohjelmassa on valittu sama kortti.
+
 
 [switchdosbox]
 Vaihto toiseen DOSBox-versioon

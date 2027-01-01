@@ -54,7 +54,7 @@ Master of Magic | master of magic |  | cycles=53000; cpu.core=normal; dos.xms=fa
 Might and Magic: World of Xeen | might and magic world of xeen |  | cycles=60000; cpu.core=dynamic; midi.mididevice=soundcanvas
 Jurassic Park (CD-ROM) | jurassic park | cd,cdmusic | cycles=23000; sblaster.sbmixer=false
 Jurassic Park | jurassic park | nocd | midi.mididevice=soundcanvas
-Star Wars: X-Wing (CD-ROM) | (star wars )?x wing( .*)? | cd | cycles=45000; joystick.timed=false
+Star Wars: X-Wing (CD-ROM) | (star wars )?x wing( (?!vs|versus).*)? | cd | cycles=45000; joystick.timed=false
 Bundesliga Manager Hattrick | bundesliga manager hattrick |  | cycles_protected=2600
 Ishar 3: The Seven Gates of Infinity | ishar (3|iii)( the seven gates of infinity)? |  | cycles_protected=3000; cpu.cputype=386; cpu.core=normal
 Theme Park | theme park |  | cycles_protected=3000

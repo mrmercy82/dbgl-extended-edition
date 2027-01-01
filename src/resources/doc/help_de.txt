@@ -212,6 +212,16 @@ DBGL, mehr Spiele zu verstehen. Ordner, Benutzername und Name des Rechners
 werden ersetzt; Notizen, Links und eigene Felder bleiben weg. Der ganze Text ist
 vor dem Speichern zu sehen.
 
+Erprobte Einstellungen
+----------------------
+- Für über 100 DOS-Spiele bietet DBGL beim Hinzufügen erprobte Einstellungen
+  an. "Profile prüfen" nennt sie ebenfalls.
+- Übernommen wird nur, was angekreuzt ist. Eigene Werte in den Profilen sind
+  nicht angekreuzt und bleiben. Eigene cycles stehen gar nicht erst in der
+  Liste.
+- Auch Einstellungen zur Soundkarte sind nicht angekreuzt: Sie helfen nur, wenn
+  im Setup des Spiels dieselbe gewählt ist.
+
 
 [switchdosbox]
 Auf andere DOSBox-Version umstellen

@@ -199,6 +199,15 @@ inställningsfiler i spelen och vad de säger om ljud. Så lär sig DBGL att fö
 fler spel. Mappar, användarnamn och datorns namn ersätts; anteckningar, länkar
 och egna fält utelämnas. Hela texten visas innan den sparas.
 
+Beprövade inställningar
+-----------------------
+- För över 100 DOS-spel erbjuder DBGL beprövade inställningar när ett spel
+  läggs till. Kontrollen av profilerna nämner dem också.
+- Bara det som är markerat tas över. Profilernas egna värden är inte markerade
+  och blir kvar. Egna cycles finns inte ens med i listan.
+- Inte heller inställningar för ljudkortet är markerade: de hjälper bara om
+  samma är valt i spelets inställningsprogram.
+
 
 [switchdosbox]
 Byt till en annan DOSBox-version

@@ -218,6 +218,16 @@ ainsi à comprendre plus de jeux. Les dossiers, le nom d’utilisateur et le nom
 l’ordinateur sont remplacés ; notes, liens et champs personnels sont omis. Tout
 le texte est visible avant l’enregistrement.
 
+Réglages éprouvés
+-----------------
+- Pour plus de 100 jeux DOS, DBGL propose des réglages éprouvés lors de l’ajout
+  d’un jeu. La vérification des profils les indique aussi.
+- Seul ce qui est coché est repris. Les valeurs propres aux profils ne sont pas
+  cochées et sont conservées. Les cycles propres ne figurent même pas dans la
+  liste.
+- Les réglages de la carte son ne sont pas cochés non plus : ils n’aident que
+  si la même est choisie dans la configuration du jeu.
+
 
 [switchdosbox]
 Basculer vers une autre version de DOSBox

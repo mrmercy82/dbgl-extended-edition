@@ -213,6 +213,16 @@ sonido. Así DBGL aprende a entender más juegos. Las carpetas, el nombre de
 usuario y el nombre del equipo se sustituyen; las notas, los enlaces y los
 campos propios no se incluyen. El texto completo se ve antes de guardarlo.
 
+Ajustes probados
+----------------
+- Para más de 100 juegos de DOS, DBGL ofrece ajustes probados al añadir un
+  juego. La comprobación de los perfiles también los indica.
+- Solo se adopta lo que está marcado. Los valores propios de los perfiles no
+  están marcados y se conservan. Los cycles propios ni siquiera aparecen en la
+  lista.
+- Los ajustes de la tarjeta de sonido tampoco están marcados: solo ayudan si en
+  la configuración del juego se elige la misma.
+
 
 [switchdosbox]
 Cambiar a otra versión de DOSBox

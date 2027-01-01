@@ -198,6 +198,15 @@ nastaveniami hier a to, čo hovoria o zvuku. DBGL sa tak učí rozumieť viacer�
 hrám. Priečinky, používateľské meno a názov počítača sa nahradia; poznámky,
 odkazy a vlastné polia sa vynechajú. Celý text je vidieť pred uložením.
 
+Vyskúšané nastavenia
+--------------------
+- Pre viac ako 100 hier pre DOS ponúka DBGL pri pridaní hry vyskúšané
+  nastavenia. Uvádza ich aj kontrola profilov.
+- Prevezme sa iba to, čo je označené. Vlastné hodnoty v profiloch nie sú
+  označené a zostanú. Vlastné cycles v zozname vôbec nie sú.
+- Ani nastavenia zvukovej karty nie sú označené: pomôžu len vtedy, ak je v
+  nastavení hry vybraná tá istá.
+
 
 [switchdosbox]
 Prepnutie na inú verziu DOSBoxu

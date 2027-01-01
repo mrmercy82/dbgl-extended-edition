@@ -199,6 +199,15 @@ i to, co mówią o dźwięku. W ten sposób DBGL uczy się rozumieć więcej gie
 Foldery, nazwa użytkownika i nazwa komputera są zastępowane; notatki, odnośniki
 i pola własne są pomijane. Cały tekst widać przed zapisaniem.
 
+Sprawdzone ustawienia
+---------------------
+- Dla ponad 100 gier DOS program DBGL proponuje sprawdzone ustawienia przy
+  dodawaniu gry. Podaje je też sprawdzanie profili.
+- Przejmowane jest tylko to, co zaznaczone. Własne wartości w profilach nie są
+  zaznaczone i pozostają. Własnych cycles w ogóle nie ma na liście.
+- Ustawienia karty dźwiękowej też nie są zaznaczone: pomagają tylko wtedy, gdy
+  w programie konfiguracyjnym gry wybrano tę samą.
+
 
 [switchdosbox]
 Przełączanie na inną wersję DOSBox

@@ -52,7 +52,7 @@ import org.junit.Test;
 public class Dbgl0102Tests {
 
 	private static final String DATA_DIR = System.getProperty("dbgl.testdata", "src/java/org/dbgl/test/data");
-	private static final String OFFICIAL_CONF = System.getProperty("dbgl.officialconf", "src/dist/winshared/DOSBox-0.74-3/dosbox.conf");
+	private static final String OFFICIAL_CONF = System.getProperty("dbgl.officialconf", System.getProperty("dbgl.officialconf", "src/dist/winshared/DOSBox-0.74-3/dosbox.conf"));
 
 	private static ConfValueOptions parse(File file) throws IOException {
 		return ConfValueOptions.parse(Files.readString(file.toPath(), StandardCharsets.ISO_8859_1));
@@ -4431,10 +4431,11 @@ public class Dbgl0102Tests {
 		for (String t: new String[] {"Jurassic Park CD-ROM", "Jurassic Park CDROM", "Jurassic Park (CDROM)", "Jurassic Park - CD", "Jurassic Park [CD]", "Jurassic Park (1993) (CD-Version)", "Jurassic Park - The CD-ROM Edition"})
 			assertEquals(t, "Jurassic Park (CD-ROM)", org.dbgl.util.GameSettings.find(t).name());
 		assertEquals("Jurassic Park (CD-ROM)", org.dbgl.util.GameSettings.find("Jurassic Park", true).name()); // a CD mounted
-		for (String t: new String[] {"Descent II", "Quake II", "Doom 3", "Hexen II", "Alone in the Dark 2", "X-Wing", "Der Clou! (CD-ROM)", "Grand Prix", ""})
+		for (String t: new String[] {"Descent II", "Quake II", "Doom 3", "Hexen II", "Alone in the Dark 2", "X-Wing", "Star Wars: X-Wing vs. TIE Fighter (CD-ROM)", "Der Clou! (CD-ROM)", "Grand Prix", ""})
 			assertNull(t, org.dbgl.util.GameSettings.find(t));
+		String data = System.getProperty("dbgl.testdata", "src/java/org/dbgl/test/data");
 		// each setting of the list against the real file of DOSBox Staging 0.83: known there, and none falls out silently
-		File real = new File("src/java/org/dbgl/test/data/dosbox-staging-0.83.0.conf");
+		File real = new File(data, "dosbox-staging-0.83.0.conf");
 		if (real.isFile()) {
 			File folder = Files.createTempDirectory("dbgl-tried").toFile();
 			Files.copy(real.toPath(), new File(folder, "s.conf").toPath());
@@ -4446,6 +4447,8 @@ public class Dbgl0102Tests {
 				org.dbgl.util.GameSettings.Proposal proposal = org.dbgl.util.GameSettings.proposal(p);
 				for (java.util.Map.Entry<String, String> e: g.settings().entrySet()) {
 					String k = e.getKey(), item = k.startsWith("cycles") ? "cpu_" + k: k.substring(k.indexOf('.') + 1);
+					if (k.startsWith("cycles") && e.getValue().equals(version.getConfiguration().getValue("cpu", item)))
+						continue; // the default already
 					if (k.equals("loadfix") || (item.equals("mididevice") && !e.getValue().equals("none")))
 						continue;
 					assertTrue(g.name() + ": " + k, (proposal != null) && proposal.values().stream().anyMatch(v -> v.item().equals(item)));
@@ -4453,11 +4456,40 @@ public class Dbgl0102Tests {
 			}
 			org.apache.commons.io.FileUtils.deleteQuietly(folder);
 		}
+		// and only values each version takes: the words of its own file, and no more memory than it has
+		for (String[] v: new String[][] {{"DOSBox Staging", "0.82.2", data + "/dosbox-staging-0.82.2.conf"}, {"DOSBox", "0.74-3", System.getProperty("dbgl.officialconf", "src/dist/winshared/DOSBox-0.74-3/dosbox.conf")},
+				{"DOSBox-X", "2026.12.01", data + "/dosbox-x-2026.10.01.conf"}, {"DOSBox SVN-Daum", "2015.01.25", data + "/dosbox-daum-2015.01.25.conf"}}) {
+			assertTrue(v[2], new File(v[2]).isFile());
+			File folder = Files.createTempDirectory("dbgl-tried").toFile();
+			Files.copy(new File(v[2]).toPath(), new File(folder, "s.conf").toPath());
+			org.dbgl.model.aggregate.DosboxVersion version = org.dbgl.model.factory.DosboxVersionFactory.create("t", v[0], v[1], false, true, false, null, folder.getPath(), "", "", new File(folder, "s.conf").getPath());
+			version.resetAndLoadConfiguration();
+			int values = 0;
+			for (org.dbgl.util.GameSettings.Game g: org.dbgl.util.GameSettings.games()) {
+				org.dbgl.model.aggregate.Profile p = org.dbgl.model.factory.ProfileFactory.create(version, (org.dbgl.model.aggregate.Template)null);
+				p.setTitle(g.name());
+				org.dbgl.util.GameSettings.Proposal proposal = org.dbgl.util.GameSettings.proposal(p);
+				for (org.dbgl.util.GameSettings.Value s: proposal == null ? List.<org.dbgl.util.GameSettings.Value>of(): proposal.values()) {
+					values++;
+					org.dbgl.model.conf.ConfValueOptions.Options known = version.getConfValueOptions().get(s.section(), s.item());
+					String said = v[0] + " " + v[1] + ", " + g.name() + ": " + s;
+					if ((known != null) && !known.isFreeForm() && known.getValues().contains("false"))
+						assertTrue(said, known.getValues().contains(s.advised()));
+					if (java.util.Set.of("true", "false").contains(s.current()))
+						assertTrue(said, java.util.Set.of("true", "false", "none").contains(s.advised()));
+					if (s.item().equals("memsize") && !v[0].equals("DOSBox Staging") && !v[0].equals("DOSBox-X"))
+						assertTrue(said, Integer.parseInt(s.advised()) <= 63);
+				}
+			}
+			assertTrue(v[0], values > 80);
+			org.apache.commons.io.FileUtils.deleteQuietly(folder);
+		}
 		java.lang.reflect.Method names = org.dbgl.util.GameSettings.class.getDeclaredMethod("candidates", String.class, String.class, boolean.class);
 		names.setAccessible(true);
 		assertEquals(List.of("386_slow", "386"), names.invoke(null, "386", "auto", false)); // DOSBox 0.74: its "386" is a fast one
 		assertEquals(List.of("386"), names.invoke(null, "386", "auto", true));
 		assertEquals("off", ((List<?>)names.invoke(null, "false", "impulse", true)).get(0));
+		assertEquals("false", ((List<?>)names.invoke(null, "false", "true", true)).get(0)); // DOSBox Staging 0.82
 		assertEquals("false", ((List<?>)names.invoke(null, "false", "true", false)).get(0));
 	}
 

@@ -4421,6 +4421,15 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			offerGameSettings(java.util.Set.of(profile.getId()));
 	}
 
+	/** the ids of all profiles, whatever the list shows; empty if they cannot be read */
+	private java.util.Set<Integer> profileIds() {
+		try {
+			return new ProfileRepository().list("", null, dbversionsList_).stream().map(Profile::getId).collect(java.util.stream.Collectors.toCollection(HashSet::new));
+		} catch (SQLException | RuntimeException e) {
+			return new HashSet<>();
+		}
+	}
+
 	/** alpha 61: settings that proved themselves for the games just added (GameSettings), taken over if the user wants them */
 	private void offerGameSettings(java.util.Set<Integer> ids) {
 		try {
@@ -4429,7 +4438,9 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			if (known.isEmpty())
 				return;
 			java.util.Map<Profile, List<org.dbgl.util.ProfileFindings.Finding>> found = new java.util.LinkedHashMap<>();
-			for (java.util.Map.Entry<Profile, List<org.dbgl.util.ProfileFindings.Finding>> e: org.dbgl.util.ProfileFindings.collect(known, all, dbversionsList_, text_).profiles().entrySet()) {
+			org.dbgl.util.ProfileFindings.Result[] checked = new org.dbgl.util.ProfileFindings.Result[1];
+			org.eclipse.swt.custom.BusyIndicator.showWhile(display_, () -> checked[0] = org.dbgl.util.ProfileFindings.collect(known, all, dbversionsList_, text_));
+			for (java.util.Map.Entry<Profile, List<org.dbgl.util.ProfileFindings.Finding>> e: checked[0].profiles().entrySet()) {
 				List<org.dbgl.util.ProfileFindings.Finding> of = e.getValue().stream().filter(f -> org.dbgl.util.ProfileFindings.GAME_SETTINGS.equals(f.kind()) || f.kind().equals("paw1942jemmex")).toList();
 				if (!of.isEmpty())
 					found.put(e.getKey(), of);
@@ -4439,11 +4450,14 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			java.util.Map<Profile, List<org.dbgl.util.ProfileFindings.Finding>> chosen = org.dbgl.gui.controls.GameSettingsDialog.open(shell_, found);
 			if (chosen.isEmpty())
 				return;
-			for (java.util.Map.Entry<Profile, List<org.dbgl.util.ProfileFindings.Finding>> e: chosen.entrySet())
-				org.dbgl.util.ProfileFindings.apply(e.getKey(), e.getValue(), dbversionsList_);
-			found.keySet().forEach(p -> org.dbgl.util.ProfileWarnings.forget(p.getId()));
-			updateProfilesList(ids);
-			displayProfileInformation(false);
+			try {
+				for (java.util.Map.Entry<Profile, List<org.dbgl.util.ProfileFindings.Finding>> e: chosen.entrySet())
+					org.dbgl.util.ProfileFindings.apply(e.getKey(), e.getValue(), dbversionsList_);
+			} finally { // also if one of the files could not be written
+				found.keySet().forEach(p -> org.dbgl.util.ProfileWarnings.forget(p.getId()));
+				updateProfilesList(ids);
+				displayProfileInformation(false);
+			}
 		} catch (IOException | SQLException | RuntimeException e) {
 			Mess_.on(shell_).exception(e).warning();
 		}
@@ -7031,11 +7045,16 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			Mess_.on(shell_).key("dialog.storeimport.none", new Object[] {dir}).display();
 			return;
 		}
+		java.util.Set<Integer> before = profileIds();
 		Integer added = new StoreImportDialog(shell_, found, dbversionsList_, defaultVersion, existing).open();
 		if ((added != null) && (added > 0)) {
 			updateProfilesList(getSelectedProfileIds());
 			displayProfileInformation(false);
 			Mess_.on(shell_).key("dialog.storeimport.done", new Object[] {added}).display();
+			java.util.Set<Integer> fresh = profileIds(); // alpha 61
+			fresh.removeAll(before);
+			if (!before.isEmpty() || (fresh.size() <= added))
+				offerGameSettings(fresh);
 		}
 	}
 

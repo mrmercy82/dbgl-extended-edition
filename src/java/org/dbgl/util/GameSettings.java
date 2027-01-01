@@ -64,7 +64,7 @@ public final class GameSettings {
 
 		/** the setup of the game has to know of it, too */
 		public boolean sound() {
-			return values.stream().anyMatch(v -> Set.of("gus", "midi", "speaker").contains(v.section()) || v.item().matches("sbtype|irq"));
+			return values.stream().anyMatch(v -> Set.of("gus", "midi", "speaker").contains(v.section()) || v.item().matches("sbtype|irq|oplmode"));
 		}
 	}
 
@@ -167,7 +167,9 @@ public final class GameSettings {
 			return null;
 		DosboxVersion db = prof.getDosboxVersion();
 		String now = StringUtils.trimToEmpty(applies.getValue(section, item)), lower = now.toLowerCase(Locale.ROOT);
-		if (item.equals("memsize") || item.equals("vmemsize")) { // at least so much
+		if (item.equals("memsize") || item.equals("vmemsize")) { // at least so much; DOSBox 0.74 and the ones close to it take 63 MB at most
+			if (item.equals("memsize") && !Set.of(SettingsService.STAGING_DOSBOX_FAM.title_, SettingsService.DOSBOX_X_DOSBOX_FAM.title_).contains(StringUtils.defaultString(db.getFamily())))
+				wanted = String.valueOf(Math.min(63, Integer.parseInt(wanted)));
 			if (lower.matches("\\d+") && (Integer.parseInt(lower) >= Integer.parseInt(wanted)))
 				return null;
 			return new Value(section, item, now, wanted);
@@ -176,23 +178,24 @@ public final class GameSettings {
 			return null;
 		ConfValueOptions.Options options = db.getConfValueOptions().get(section, item);
 		List<String> allowed = (options == null) || options.isFreeForm() ? List.of(): options.getValues();
-		String advised = null;
-		for (String v: candidates(wanted, lower, SettingsService.STAGING_DOSBOX_FAM.title_.equals(db.getFamily()))) {
-			if (lower.equals(v))
-				return null; // so it is
-			// a number, and off for a device, DOSBox takes also where its list of values does not name them (DOSBox Staging 0.83:
-			// dos_rate "default, host", pcspeaker "impulse, discrete")
-			if ((advised == null) && (allowed.isEmpty() || allowed.contains(v) || v.matches("\\d+") || v.equals("off") || v.equals("false")))
-				advised = v;
-		}
-		return advised == null ? null: new Value(section, item, now, advised);
+		// (the words of the version, not of the profile: a "true" of its own where the version says "on")
+		String version = StringUtils.trimToEmpty(db.getConfiguration().getValue(section, item)).toLowerCase(Locale.ROOT);
+		List<String> names = candidates(wanted, version, SettingsService.STAGING_DOSBOX_FAM.title_.equals(db.getFamily()));
+		if (names.contains(lower))
+			return null; // so it is
+		for (String v: names)
+			if (allowed.isEmpty() || allowed.contains(v))
+				return new Value(section, item, now, v);
+		// a number, and off for a device, DOSBox takes also where its list of values does not name them (DOSBox Staging 0.83:
+		// dos_rate "default, host", pcspeaker "impulse, discrete")
+		return wanted.matches("\\d+") || wanted.equals("false") ? new Value(section, item, now, names.get(0)): null;
 	}
 
 	/** the names different DOSBox versions have for a value, the best one first */
 	static List<String> candidates(String wanted, String now, boolean staging) {
 		return switch (wanted) {
 			case "true" -> "on".equals(now) || "off".equals(now) ? List.of("on", "true"): List.of("true", "on");
-			case "false" -> "on".equals(now) || "off".equals(now) || staging ? List.of("off", "none", "false"): List.of("false", "off", "none");
+			case "false" -> "on".equals(now) || "off".equals(now) || (staging && !"true".equals(now) && !"false".equals(now)) ? List.of("off", "none", "false"): List.of("false", "off", "none");
 			// "386" of DOSBox Staging 0.83 is the "386_slow" of DOSBox 0.74, whose "386" is a fast one
 			case "386" -> staging ? List.of("386"): List.of("386_slow", "386");
 			case "pentium" -> List.of("pentium", "pentium_slow");

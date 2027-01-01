@@ -204,6 +204,15 @@ learns to understand more games. Folders, user name and the name of the computer
 are replaced; notes, links and custom fields are left out. The whole text is
 shown before it is saved.
 
+Tried settings
+--------------
+- For more than 100 DOS games DBGL offers tried settings when a game is added.
+  "Check profiles" names them, too.
+- Only what is ticked is taken over. Values the profiles have of their own are
+  not ticked and stay. Cycles of their own are not listed at all.
+- Settings of the sound card are not ticked either: they only help if the same
+  one is chosen in the setup of the game.
+
 
 [switchdosbox]
 Switch to another DOSBox version

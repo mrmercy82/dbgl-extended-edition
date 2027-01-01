@@ -580,14 +580,15 @@ public final class WindowTests {
 					// only chosen here
 				}
 			}, false);
-		List<org.dbgl.util.ProfileFindings.Finding> lines = List.of(line.apply("[gus] gus", ""), line.apply("[gus] gusbase", "own"), line.apply("[sblaster] sbtype", ""));
+		List<org.dbgl.util.ProfileFindings.Finding> lines = List.of(line.apply("[cpu] cycles", ""), line.apply("[dosbox] memsize", "own"), line.apply("[dos] xms", ""), line.apply("[sblaster] sbtype", ""));
 		java.util.Map<Profile, List<org.dbgl.util.ProfileFindings.Finding>> taken = new java.util.HashMap<>();
 		window("tried settings", parent, () -> taken.putAll(org.dbgl.gui.controls.GameSettingsDialog.open(parent, java.util.Map.of(ofTried, lines))), shell -> {
 			List<Control> controls = new ArrayList<>();
 			all(shell, controls);
 			org.eclipse.swt.widgets.Table table = (org.eclipse.swt.widgets.Table)controls.stream().filter(c -> c instanceof org.eclipse.swt.widgets.Table).findFirst().orElseThrow();
-			check("a line each, the own value not ticked and said so", (table.getItemCount() == 3) && org.dbgl.gui.controls.CheckColumn.checked(table.getItem(0)) && !org.dbgl.gui.controls.CheckColumn.checked(table.getItem(1))
+			check("a line each, the own value not ticked and said so", (table.getItemCount() == 4) && org.dbgl.gui.controls.CheckColumn.checked(table.getItem(0)) && !org.dbgl.gui.controls.CheckColumn.checked(table.getItem(1))
 					&& table.getItem(1).getText(4).equals(text("dialog.gamesettings.own")) && org.dbgl.gui.controls.CheckColumn.checked(table.getItem(2)));
+			check("the sound card not ticked, with what it needs", !org.dbgl.gui.controls.CheckColumn.checked(table.getItem(3)) && table.getItem(3).getText(4).equals(text("dialog.checkprofiles.gamesettings.sound")));
 			table.setSelection(2); // declined with the space bar
 			org.eclipse.swt.widgets.Event space = new org.eclipse.swt.widgets.Event();
 			space.character = ' ';
