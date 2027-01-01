@@ -17,6 +17,8 @@ Neu
 Verbessert
 - Windows 95/98: DBGLSET sagt deutlicher, dass es die Setup-Dateien im
   Hintergrund kopiert, wie lange das dauert und wann es fertig ist.
+- Windows 95/98: Die Zeilen der Einrichtung verschwinden von selbst aus dem
+  Profil, auch wenn "Windows ist eingerichtet" nicht angeklickt wurde.
 
 Behoben
 - Suche nach neuen DOSBox-Versionen: DOSBox-X gibt es jetzt zusätzlich in einer

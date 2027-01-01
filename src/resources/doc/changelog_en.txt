@@ -17,6 +17,8 @@ New
 Improved
 - Windows 95/98: DBGLSET says more clearly that it copies the setup files in the
   background, how long that takes and when it is done.
+- Windows 95/98: the lines of the setup leave the profile by themselves, also if
+  "Windows is set up" was not clicked.
 
 Fixed
 - Search for new DOSBox versions: DOSBox-X now also comes in an edition with AI

@@ -560,6 +560,8 @@ public class ExecuteUtils {
 		// alpha 58: so does the exchange drive of a game on a Windows 95/98, attached for each start (below)
 		File win9xGame = (mode == ProfileRunMode.NORMAL) || (mode == ProfileRunMode.SETUP) ? Win9xSetup.gameOf(prof): null;
 		boolean exchange = (win9xGame != null) && Win9xExchange.of(win9xGame).isFile();
+		if ((mode == ProfileRunMode.NORMAL) && !prepareOnly)
+			Win9xSetup.endInstallation(prof); // alpha 61
 		// and the floppy disk of a Windows 95/98 itself, with DBGLSET: run there once, all games built on it have it
 		File win9xBase = (mode == ProfileRunMode.NORMAL) && !prepareOnly ? Win9xSetup.baseOf(prof): null;
 		boolean runFromCopy = (mode == ProfileRunMode.NORMAL) && !prepareOnly

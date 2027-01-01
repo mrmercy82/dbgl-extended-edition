@@ -4870,6 +4870,13 @@ public class Dbgl0102Tests {
 			assertTrue(again.getUnknownLines().toString(), again.getUnknownLines().isEmpty());
 			assertEquals(written, again.toString(false, null));
 			again.setCustomSection(1, "");
+			// alpha 61: taken out by themselves, the lines of the user stay; also those for a CD that does not start by itself
+			String user = "rem before" + eol, setup = String.join(eol, org.dbgl.util.Win9xSetup.installLines());
+			assertEquals("", org.dbgl.util.Win9xSetup.withoutInstallLines(setup, eol));
+			assertEquals(user + "rem after", org.dbgl.util.Win9xSetup.withoutInstallLines(user + setup + eol + "rem after", eol));
+			assertEquals("rem before", org.dbgl.util.Win9xSetup.withoutInstallLines("rem before", eol));
+			assertEquals(":dbglhd", org.dbgl.util.Win9xSetup.withoutInstallLines(":dbglhd", eol));
+			assertNull(org.dbgl.util.Win9xSetup.withoutInstallLines(null, eol));
 			String done = again.toString(false, null);
 			assertTrue(done, done.endsWith("boot c:" + eol) && !done.contains("bootcd") && !done.contains("dbglhd") && !done.contains("boot a:"));
 

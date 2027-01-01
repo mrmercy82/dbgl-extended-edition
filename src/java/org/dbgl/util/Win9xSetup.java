@@ -584,6 +584,51 @@ public final class Win9xSetup {
 			":" + HD_LABEL);
 	}
 
+	/**
+	 * alpha 61: the lines of a profile without those of the installation ({@link #installLines}, also for a CD that does not start
+	 * by itself): from the first one to their label. Lines of the user before and after them stay
+	 */
+	public static String withoutInstallLines(String custom, String eol) {
+		List<String> lines = new java.util.ArrayList<>(List.of(org.apache.commons.lang3.StringUtils.defaultString(custom).split("\\R")));
+		String first = installLines().get(0);
+		int from = -1, to = -1;
+		for (int i = 0; i < lines.size(); i++) {
+			String line = lines.get(i).strip();
+			if ((from < 0) && line.equalsIgnoreCase(first))
+				from = i;
+			else if ((from >= 0) && line.equalsIgnoreCase(":" + HD_LABEL))
+				to = i;
+		}
+		if (to < 0)
+			return custom;
+		lines.subList(from, to + 1).clear();
+		return String.join(eol, lines);
+	}
+
+	/**
+	 * alpha 61: the lines of the installation taken out of the profile of a Windows that is set up for sure (DBGLSET was run in
+	 * it), as "Windows is set up" of the assistant does: its window may have been closed before that
+	 *
+	 * @return whether the profile was changed (and saved)
+	 */
+	public static boolean endInstallation(org.dbgl.model.aggregate.Profile profile) {
+		File base = baseOf(profile); // (reads the configuration if that was not done yet)
+		if (base == null)
+			return false;
+		org.dbgl.model.conf.Autoexec autoexec = profile.getConfiguration().getAutoexec();
+		String custom = autoexec.getCustomSection(1), without = withoutInstallLines(custom, SystemUtils.EOLN);
+		if (java.util.Objects.equals(custom, without) || !Win9xStart.isSetUp(base))
+			return false;
+		autoexec.setCustomSection(1, without);
+		try {
+			new org.dbgl.model.repository.ProfileRepository().update(profile);
+			return true;
+		} catch (java.sql.SQLException | RuntimeException e) {
+			autoexec.setCustomSection(1, custom); // another time then: they do no harm
+			return false;
+		}
+	}
+
 	/** the folder on drive C the files of a CD that does not start by itself are copied to: C:\WIN95, C:\WIN98 */
 	public static String diskFolder(Source source) {
 		return source.edition() == Edition.WINDOWS_95 ? "WIN95": "WIN98";
