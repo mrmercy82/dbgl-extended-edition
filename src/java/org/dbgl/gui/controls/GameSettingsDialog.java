@@ -82,8 +82,8 @@ public final class GameSettingsDialog {
 			table.setHeaderBackground(DarkTheme.tableHeaderBackground);
 			table.setHeaderForeground(DarkTheme.tableHeaderForeground);
 		}
-		String[] heads = {"dialog.main.profiles.column.title", "dialog.conftakeover.col.setting", "dialog.gamesettings.now", "dialog.gamesettings.tried", "dialog.conftakeover.col.note"};
-		int[] widths = {200, 170, 130, 100, 370};
+		String[] heads = {"dialog.conftakeover.col.setting", "dialog.gamesettings.now", "dialog.gamesettings.tried", "dialog.conftakeover.col.note"};
+		int[] widths = {290, 150, 150, 380};
 		for (int i = 0; i < heads.length; i++) {
 			TableColumn column = new TableColumn(table, SWT.NONE);
 			column.setText(text.get(heads[i]));
@@ -99,19 +99,34 @@ public final class GameSettingsDialog {
 		CheckColumn boxes = CheckColumn.on(table, changed);
 		String setup = text.get("dialog.checkprofiles.gamesettings.sound"), cdMusic = text.get("dialog.checkprofiles.gamesettings.cdmusic");
 		List<String> more = new ArrayList<>(); // what DBGL cannot do itself (1942 without its memory manager)
-		for (Map.Entry<Profile, List<Finding>> e: found.entrySet())
-			for (Finding f: e.getValue()) {
-				if (!f.fixable()) {
-					more.add(f.text());
+		org.eclipse.swt.graphics.FontData[] bold = table.getFont().getFontData();
+		for (org.eclipse.swt.graphics.FontData d: bold)
+			d.setStyle(SWT.BOLD);
+		org.eclipse.swt.graphics.Font headFont = new org.eclipse.swt.graphics.Font(display, bold);
+		dlg.addDisposeListener(e -> headFont.dispose());
+		for (Map.Entry<Profile, List<Finding>> e: found.entrySet()) {
+			// a heading for the game and one for its sound card, whose settings belong together: each with a box for all of its lines
+			for (boolean sound: new boolean[] {false, true}) {
+				List<Finding> lines = e.getValue().stream().filter(f -> f.fixable() && (ProfileFindings.needsSetup(f) == sound)).toList();
+				if (lines.isEmpty())
 					continue;
+				TableItem heading = new TableItem(table, SWT.NONE);
+				heading.setText(new String[] {e.getKey().getTitle() + (sound ? " - " + text.get("dialog.gamesettings.soundcard"): ""), "", "", sound ? setup: ""});
+				heading.setFont(0, headFont);
+				boxes.addHeading(heading);
+				for (Finding f: lines) {
+					TableItem item = new TableItem(table, SWT.NONE);
+					item.setData(f);
+					boolean tried = ProfileFindings.GAME_SETTINGS.equals(f.kind()), own = tried ? ProfileFindings.ownValue(f): ownMemory(e.getKey());
+					item.setText(new String[] {tried ? String.valueOf(f.args()[0]): "[autoexec]", tried ? String.valueOf(f.args()[2]): "", tried ? String.valueOf(f.args()[1]): GameSettings.JEMMEX_LINE,
+							own ? text.get("dialog.gamesettings.own"): !sound && f.text().endsWith(cdMusic) ? cdMusic: ""});
+					boxes.add(item, !own && !sound, false);
 				}
-				TableItem item = new TableItem(table, SWT.NONE);
-				item.setData(f);
-				boolean tried = ProfileFindings.GAME_SETTINGS.equals(f.kind()), own = tried ? ProfileFindings.ownValue(f): ownMemory(e.getKey());
-				item.setText(new String[] {e.getKey().getTitle(), tried ? String.valueOf(f.args()[0]): "[autoexec]", tried ? String.valueOf(f.args()[2]): "", tried ? String.valueOf(f.args()[1]): GameSettings.JEMMEX_LINE,
-						own ? text.get("dialog.gamesettings.own"): ProfileFindings.needsSetup(f) ? setup: f.text().endsWith(cdMusic) ? cdMusic: ""});
-				boxes.add(item, !own && !ProfileFindings.needsSetup(f), false);
 			}
+			// what DBGL cannot do itself
+			e.getValue().stream().filter(f -> !f.fixable()).map(Finding::text).forEach(more::add);
+		}
+		boxes.refreshHeadings();
 		// the whole text of a line, also where a column is too narrow for it (and what JEMMEX needs)
 		TableTips.install(table, (row, column) -> table.getItem(row).getData() instanceof Finding f ? f.text(): null);
 		if (!more.isEmpty()) {
@@ -141,7 +156,9 @@ public final class GameSettingsDialog {
 		}
 		Consumer<Boolean> tick = on -> {
 			for (TableItem item: table.getItems())
-				boxes.set(item, on, false);
+				if (item.getData() instanceof Finding)
+					boxes.set(item, on, false);
+			boxes.refreshHeadings();
 			changed.run();
 		};
 		all.addListener(SWT.Selection, e -> tick.accept(true));

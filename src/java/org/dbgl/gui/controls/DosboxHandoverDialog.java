@@ -253,6 +253,7 @@ public final class DosboxHandoverDialog {
 				boxes.add(item, f.preselected() && (sameKind || f.forAnyDosbox()), false);
 			}
 
+			boxes.refreshHeadings();
 			changed.run();
 		};
 		TableTips.install(table, (row, column) -> {
@@ -324,7 +325,7 @@ public final class DosboxHandoverDialog {
 		TableItem item = new TableItem(table, SWT.NONE);
 		item.setText(new String[] {title, "", "", note});
 		item.setFont(0, font);
-		boxes.addWithoutBox(item);
+		boxes.addHeading(item);
 	}
 
 	private static <T> List<T> chosen(Table table, Class<T> kind) {

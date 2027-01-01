@@ -328,6 +328,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		// init values
 		showProfileRows(); // alpha 50: a table fills its rows when they come into view
 		dbversionsList_.stream().filter(this::versionShown).forEach(this::addDosboxVersionToTable);
+		showUseOfVersions();
 		templatesList_.forEach(this::addTemplateToTable);
 
 		if (DatabaseService.getInstance().isInitializedNewDatabase()) {
@@ -5575,6 +5576,9 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		addDBColumn("dialog.main.generic.column.lastmodify", 7);
 		addDBColumn("dialog.main.generic.column.lastrun", 8);
 		addDBColumn("dialog.main.generic.column.runs", 9);
+		addDBColumn("dialog.main.dosboxversions.column.used", 10); // alpha 61: by how many profiles and templates; shown after the version
+		dbversionTable_.setColumnOrder(new int[] {0, 1, 2, 10, 3, 4, 5, 6, 7, 8, 9});
+		tabFolder.addListener(SWT.Selection, e -> showUseOfVersions()); // the profiles may have changed
 
 		Menu menu = new Menu(dbversionTable_);
 		MenuItem_.on(menu).key("dialog.main.dosboxversion.run").image(ImageService.IMG_RUN).listen(runDosboxAdapter).build();
@@ -5626,16 +5630,6 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 			}
 		}).build();
 		MenuItem_.on(menu).build();
-		// alpha 50: the configuration file written again by its DOSBox (after the program was replaced by a newer one): the
-		// new settings come in, the own values and the [autoexec] stay
-		MenuItem_.on(menu).key("dialog.main.dosboxversion.rewriteconf").image(ImageService.IMG_REFRESH).listen(new SelectionAdapter() {
-			@Override
-			public void widgetSelected(SelectionEvent event) {
-				int index = dbversionTable_.getSelectionIndex();
-				if (index != -1)
-					doRewriteDosboxConf(dbversionsList_.get(index));
-			}
-		}).build();
 		// alpha 61: everything of an older version in one window: settings, files (ROMs, shaders...), profiles
 		MenuItem_.on(menu).key("dialog.main.dosboxversion.handover").image(ImageService.IMG_IMPORT).listen(new SelectionAdapter() {
 			@Override
@@ -5657,21 +5651,31 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 					updateDosboxVersionList(dbversion); // read again from the file that was written
 			}
 		}).build();
+		// alpha 50: the configuration file written again by its DOSBox (after the program was replaced by a newer one): the
+		// new settings come in, the own values and the [autoexec] stay
+		MenuItem_.on(menu).key("dialog.main.dosboxversion.rewriteconf").image(ImageService.IMG_REFRESH).listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				int index = dbversionTable_.getSelectionIndex();
+				if (index != -1)
+					doRewriteDosboxConf(dbversionsList_.get(index));
+			}
+		}).build();
 		MenuItem_.on(menu).build();
 		MenuItem_.on(menu).key("dialog.main.dosboxversion.add").image(ImageService.IMG_NEW).listen(addDosboxAdapter).build();
 		MenuItem_.on(menu).key("dialog.main.dosboxversion.edit").image(ImageService.IMG_EDIT).listen(editDosboxAdapter).build();
+		MenuItem_.on(menu).key("dialog.main.dosboxversion.toggledefault").image(ImageService.IMG_HOME).listen(new SelectionAdapter() {
+			@Override
+			public void widgetSelected(SelectionEvent event) {
+				doToggleDefaultVersion();
+			}
+		}).build();
+		MenuItem_.on(menu).build();
 		dbRemoveMenu_ = MenuItem_.on(menu).key("dialog.main.dosboxversion.remove").image(ImageService.IMG_DELETE).listen(removeDosboxAdapter).build();
 		dbRemoveFolderMenu_ = MenuItem_.on(menu).key("dialog.main.dosboxversion.removewithfolder").image(ImageService.IMG_DELETE).listen(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent event) {
 				doRemoveDosboxVersionWithFolder();
-			}
-		}).build();
-		MenuItem_.on(menu).build();
-		MenuItem_.on(menu).key("dialog.main.dosboxversion.toggledefault").image(ImageService.IMG_HOME).listen(new SelectionAdapter() {
-			@Override
-			public void widgetSelected(SelectionEvent event) {
-				doToggleDefaultVersion();
 			}
 		}).build();
 
@@ -6063,6 +6067,28 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		}
 	}
 
+	/** alpha 61: in the list of DOSBox versions, how many profiles and templates use each one: an old one nobody uses can go */
+	private void showUseOfVersions() {
+		if ((dbversionTable_ == null) || dbversionTable_.isDisposed())
+			return;
+		java.util.Map<Integer, int[]> used;
+		try {
+			used = new ProfileRepository().countByDosboxVersion();
+		} catch (SQLException e) {
+			System.err.println("The use of the DOSBox versions could not be counted: " + e);
+			return;
+		}
+		for (int i = 0; i < Math.min(dbversionTable_.getItemCount(), dbversionsList_.size()); i++) {
+			int[] n = used.getOrDefault(dbversionsList_.get(i).getId(), new int[2]);
+			List<String> parts = new ArrayList<>();
+			if (n[0] > 0)
+				parts.add(text_.get("dialog.main.profiles") + ": " + n[0]);
+			if (n[1] > 0)
+				parts.add(text_.get("dialog.main.templates") + ": " + n[1]);
+			dbversionTable_.getItem(i).setText(10, parts.isEmpty() ? text_.get("dialog.main.dosboxversions.notused"): String.join(", ", parts));
+		}
+	}
+
 	private void setDosboxTableItem(TableItem newItemTableItem, DosboxVersion dbversion) {
 		newItemTableItem.setText(0, dbversion.getTitle());
 		newItemTableItem.setText(1, dbversion.getFamily());
@@ -6117,6 +6143,7 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		int index = BaseRepository.indexOf(dbversionsList_, dbversion);
 		if (index < dbversionTable_.getItemCount())
 			dbversionTable_.setSelection(index);
+		showUseOfVersions();
 		dbversionTable_.setFocus();
 		updateDosboxVersionButtons();
 		if (dosboxListWatcher_ != null) // alpha 53: the welcome wizard shows the new list at once

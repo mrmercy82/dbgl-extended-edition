@@ -617,13 +617,23 @@ public final class WindowTests {
 			List<Control> controls = new ArrayList<>();
 			all(shell, controls);
 			org.eclipse.swt.widgets.Table table = (org.eclipse.swt.widgets.Table)controls.stream().filter(c -> c instanceof org.eclipse.swt.widgets.Table).findFirst().orElseThrow();
-			check("a line each, the own value not ticked and said so", (table.getItemCount() == 4) && org.dbgl.gui.controls.CheckColumn.checked(table.getItem(0)) && !org.dbgl.gui.controls.CheckColumn.checked(table.getItem(1))
-					&& table.getItem(1).getText(4).equals(text("dialog.gamesettings.own")) && org.dbgl.gui.controls.CheckColumn.checked(table.getItem(2)));
-			check("the sound card not ticked, with what it needs", !org.dbgl.gui.controls.CheckColumn.checked(table.getItem(3)) && table.getItem(3).getText(4).equals(text("dialog.checkprofiles.gamesettings.sound")));
-			table.setSelection(2); // declined with the space bar
-			org.eclipse.swt.widgets.Event space = new org.eclipse.swt.widgets.Event();
-			space.character = ' ';
-			table.notifyListeners(org.eclipse.swt.SWT.KeyDown, space);
+			java.util.function.Supplier<String> ticks = () -> java.util.Arrays.stream(table.getItems()).map(i -> org.dbgl.gui.controls.CheckColumn.checked(i) ? "x": "-").collect(java.util.stream.Collectors.joining());
+			Consumer<Integer> press = row -> {
+				table.setSelection(row);
+				org.eclipse.swt.widgets.Event space = new org.eclipse.swt.widgets.Event();
+				space.character = ' ';
+				table.notifyListeners(org.eclipse.swt.SWT.KeyDown, space);
+			};
+			// the heading of the game, its three settings, the heading of its sound card with one
+			check("the own value and the sound card not ticked, and said so: " + ticks.get(), ticks.get().equals("-x-x--") && table.getItem(2).getText(3).equals(text("dialog.gamesettings.own"))
+					&& table.getItem(4).getText(3).equals(text("dialog.checkprofiles.gamesettings.sound")));
+			press.accept(0); // the box of the heading: all of its lines, not those of the next one
+			check("all of a heading: " + ticks.get(), ticks.get().equals("-xxx--"));
+			press.accept(0);
+			press.accept(4);
+			check("none, and the other heading: " + ticks.get(), ticks.get().equals("-----x"));
+			press.accept(5);
+			press.accept(1);
 			((Button)controls.stream().filter(c -> (c instanceof Button b) && b.getText().equals(text("dialog.gamesettings.apply"))).findFirst().orElseThrow()).notifyListeners(org.eclipse.swt.SWT.Selection, new org.eclipse.swt.widgets.Event());
 		});
 		check("only the one ticked is taken over", List.of(lines.get(0)).equals(taken.get(ofTried)));

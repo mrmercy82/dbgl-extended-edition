@@ -38,7 +38,7 @@ import org.eclipse.swt.widgets.TableItem;
  */
 public final class CheckColumn {
 
-	private static final String CHECKED = "dbgl.check.checked", LOCKED = "dbgl.check.locked";
+	private static final String CHECKED = "dbgl.check.checked", LOCKED = "dbgl.check.locked", HEADING = "dbgl.check.heading";
 
 	private final Table table_;
 	private final Runnable changed_;
@@ -62,14 +62,14 @@ public final class CheckColumn {
 			TableItem item = table.getItem(new org.eclipse.swt.graphics.Point(e.x, e.y));
 			if (item != null) {
 				Rectangle box = item.getImageBounds(0);
-				if ((item.getData(CHECKED) != null) && (e.x >= box.x - 2) && (e.x <= box.x + size_ + 4))
+				if (((item.getData(CHECKED) != null) || (item.getData(HEADING) != null)) && (e.x >= box.x - 2) && (e.x <= box.x + size_ + 4))
 					toggle(item);
 			}
 		});
 		table.addListener(SWT.KeyDown, e -> {
 			if (e.character == ' ') {
 				for (TableItem item: table.getSelection())
-					if (item.getData(CHECKED) != null)
+					if ((item.getData(CHECKED) != null) || (item.getData(HEADING) != null))
 						toggle(item);
 				e.doit = false;
 			}
@@ -96,6 +96,32 @@ public final class CheckColumn {
 		item.setImage(0, room_);
 	}
 
+	/** alpha 61: a heading whose box stands for all the lines below it, up to the next one; see {@link #refreshHeadings} */
+	public void addHeading(TableItem item) {
+		item.setImage(0, room_);
+		item.setData(HEADING, -1);
+	}
+
+	/** the lines of a heading that can be changed */
+	private java.util.List<TableItem> below(TableItem heading) {
+		java.util.List<TableItem> result = new java.util.ArrayList<>();
+		for (int i = table_.indexOf(heading) + 1; (i < table_.getItemCount()) && (table_.getItem(i).getData(HEADING) == null); i++)
+			if ((table_.getItem(i).getData(CHECKED) != null) && !Boolean.TRUE.equals(table_.getItem(i).getData(LOCKED)))
+				result.add(table_.getItem(i));
+		return result;
+	}
+
+	/** the boxes of the headings: all, some or none of their lines ticked; none at all without lines. After filling and changing */
+	public void refreshHeadings() {
+		for (TableItem item: table_.getItems())
+			if (item.getData(HEADING) != null) {
+				java.util.List<TableItem> lines = below(item);
+				long on = lines.stream().filter(CheckColumn::checked).count();
+				item.setData(HEADING, lines.isEmpty() ? -1: on == 0 ? 0: on == lines.size() ? 2: 1);
+			}
+		table_.redraw();
+	}
+
 	/** give a new item its box */
 	public void add(TableItem item, boolean checked, boolean locked) {
 		item.setImage(0, room_);
@@ -118,13 +144,21 @@ public final class CheckColumn {
 	private void toggle(TableItem item) {
 		if (Boolean.TRUE.equals(item.getData(LOCKED)) || !table_.isEnabled())
 			return;
-		set(item, !checked(item), false);
+		if (item.getData(HEADING) != null) { // all on, or all off if they are on already
+			java.util.List<TableItem> lines = below(item);
+			boolean on = !lines.stream().allMatch(CheckColumn::checked);
+			lines.forEach(i -> set(i, on, false));
+		} else {
+			set(item, !checked(item), false);
+		}
+		refreshHeadings();
 		changed_.run();
 	}
 
 	private void paint(Event e) {
-		if ((e.index != 0) || !(e.item instanceof TableItem item) || (item.getData(CHECKED) == null))
+		if ((e.index != 0) || !(e.item instanceof TableItem item) || ((item.getData(CHECKED) == null) && !(item.getData(HEADING) instanceof Integer h && (h >= 0))))
 			return;
+		int heading = item.getData(HEADING) instanceof Integer h ? h: -1;
 		Rectangle img = item.getImageBounds(0);
 		int s = Math.min(img.height, size_) - 2;
 		int x = img.x + 1, y = img.y + (img.height - s) / 2;
@@ -144,7 +178,10 @@ public final class CheckColumn {
 		gc.setForeground(border);
 		gc.setLineWidth(1);
 		gc.drawRoundRectangle(x, y, s - 1, s - 1, 4, 4);
-		if (checked(item)) {
+		if (heading == 1) { // some of them: a bar
+			gc.setBackground(mark);
+			gc.fillRectangle(x + s * 25 / 100, y + s * 43 / 100, s - 2 * (s * 25 / 100), Math.max(2, s * 16 / 100));
+		} else if (checked(item) || (heading == 2)) {
 			gc.setForeground(mark);
 			gc.setLineWidth(Math.max(2, s / 7));
 			gc.setLineCap(SWT.CAP_ROUND);

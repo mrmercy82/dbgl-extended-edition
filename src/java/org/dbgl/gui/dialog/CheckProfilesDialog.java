@@ -102,6 +102,16 @@ public class CheckProfilesDialog extends SizeControlledButtonDialog<Boolean> {
 	private org.eclipse.swt.graphics.Font gameFont_;
 	/** games the user closed in the tree (built again with them closed) */
 	private final Set<Integer> collapsed_ = new HashSet<>();
+
+	/** alpha 61: the tried settings of a game in one line that can be opened, those of the sound card in another: they belong together */
+	private record Group(Profile profile, boolean sound) {
+		String key() {
+			return profile.getId() + (sound ? "s": "");
+		}
+	}
+
+	/** the groups opened by the user (closed at first) */
+	private final Set<String> opened_ = new HashSet<>();
 	/** the report as shown (to save it; also read by the tests) */
 	private String reportText_ = StringUtils.EMPTY;
 	private int dismissedCount_, withProblems_;
@@ -232,10 +242,14 @@ public class CheckProfilesDialog extends SizeControlledButtonDialog<Boolean> {
 		tree_.addListener(SWT.Collapse, e -> {
 			if (((TreeItem)e.item).getData() instanceof Profile p)
 				collapsed_.add(p.getId());
+			else if (((TreeItem)e.item).getData() instanceof Group g)
+				opened_.remove(g.key());
 		});
 		tree_.addListener(SWT.Expand, e -> {
 			if (((TreeItem)e.item).getData() instanceof Profile p)
 				collapsed_.remove(p.getId());
+			else if (((TreeItem)e.item).getData() instanceof Group g)
+				opened_.add(g.key());
 		});
 		tree_.addListener(SWT.MenuDetect, e -> showMenu());
 
@@ -582,8 +596,23 @@ public class CheckProfilesDialog extends SizeControlledButtonDialog<Boolean> {
 			long fixable = list.stream().filter(Finding::fixable).count();
 			node.setText(1, text_.get("dialog.checkprofiles.gamecount", new Object[] {list.size(), fixable}));
 			report.append("== ").append(title).append(Text.DELIMITER);
+			TreeItem[] groups = new TreeItem[2];
 			for (Finding f: list) {
-				TreeItem item = new TreeItem(node, SWT.NONE);
+				boolean sound = ProfileFindings.needsSetup(f);
+				TreeItem parent = node;
+				if (ProfileFindings.GAME_SETTINGS.equals(f.kind())) {
+					long together = list.stream().filter(o -> ProfileFindings.GAME_SETTINGS.equals(o.kind()) && (ProfileFindings.needsSetup(o) == sound)).count();
+					if (together > 1) {
+						int i = sound ? 1: 0;
+						if (groups[i] == null) {
+							groups[i] = new TreeItem(node, SWT.NONE);
+							groups[i].setData(new Group(prof, sound));
+							groups[i].setText(0, text_.get(sound ? "dialog.checkprofiles.gamesettings.group.sound": "dialog.checkprofiles.gamesettings.group", new Object[] {together}));
+						}
+						parent = groups[i];
+					}
+				}
+				TreeItem item = new TreeItem(parent, SWT.NONE);
 				item.setText(0, oneLine(f.text()));
 				if (f.fixable())
 					item.setText(1, text_.get("dialog.checkprofiles.fix." + f.solution()));
@@ -592,6 +621,9 @@ public class CheckProfilesDialog extends SizeControlledButtonDialog<Boolean> {
 			}
 			updateBoxes(node);
 			node.setExpanded(!collapsed_.contains(prof.getId()));
+			for (TreeItem group: groups)
+				if (group != null)
+					group.setExpanded(opened_.contains(((Group)group.getData()).key()));
 			report.append(Text.DELIMITER);
 		}
 		tree_.setRedraw(true);
@@ -652,10 +684,24 @@ public class CheckProfilesDialog extends SizeControlledButtonDialog<Boolean> {
 		summary_.getParent().layout(true);
 	}
 
+	/** the lines of messages below a game, also those in its groups */
+	private static List<TreeItem> lines(TreeItem node) {
+		List<TreeItem> result = new ArrayList<>();
+		for (TreeItem child: node.getItems())
+			if (child.getData() instanceof Group)
+				result.addAll(lines(child));
+			else
+				result.add(child);
+		return result;
+	}
+
 	/** the boxes of a game and its messages: a game ticked if all its solvable messages are, partly if some, gray if none can be */
 	private void updateBoxes(TreeItem node) {
 		int fixable = 0, checked = 0;
 		for (TreeItem child: node.getItems())
+			if (child.getData() instanceof Group)
+				updateBoxes(child);
+		for (TreeItem child: lines(node))
 			if (child.getData() instanceof Finding f) {
 				if (f.fixable()) {
 					fixable++;
@@ -676,8 +722,8 @@ public class CheckProfilesDialog extends SizeControlledButtonDialog<Boolean> {
 			if (item.getData() instanceof Finding f) {
 				if (f.fixable())
 					setChosen(f, !chosen_.contains(f.dismissKey()));
-			} else if (item.getData() instanceof Profile) {
-				List<Finding> fixable = java.util.Arrays.stream(item.getItems()).map(TreeItem::getData).filter(d -> (d instanceof Finding f) && f.fixable()).map(d -> (Finding)d).toList();
+			} else if ((item.getData() instanceof Profile) || (item.getData() instanceof Group)) {
+				List<Finding> fixable = lines(item).stream().map(TreeItem::getData).filter(d -> (d instanceof Finding f) && f.fixable()).map(d -> (Finding)d).toList();
 				boolean allOn = fixable.stream().allMatch(f -> chosen_.contains(f.dismissKey()));
 				fixable.forEach(f -> setChosen(f, !allOn));
 			}
@@ -701,7 +747,7 @@ public class CheckProfilesDialog extends SizeControlledButtonDialog<Boolean> {
 
 	private void chooseAll(boolean on) {
 		for (TreeItem node: tree_.getItems())
-			for (TreeItem child: node.getItems())
+			for (TreeItem child: lines(node))
 				if ((child.getData() instanceof Finding f) && f.fixable() && (!on || !ProfileFindings.onlyByHand(f)))
 					setChosen(f, on);
 		refreshBoxes();
@@ -725,9 +771,11 @@ public class CheckProfilesDialog extends SizeControlledButtonDialog<Boolean> {
 				sb.append(text_.get("dialog.checkprofiles.details.nofix"));
 			}
 			details_.setText(sb.toString());
+		} else if (data instanceof Group) { // all of its lines
+			details_.setText(lines(sel[0]).stream().map(i -> "- " + i.getText(0)).collect(java.util.stream.Collectors.joining(Text.DELIMITER)));
 		} else if (data instanceof Profile p) {
-			long fixable = java.util.Arrays.stream(sel[0].getItems()).filter(i -> (i.getData() instanceof Finding f) && f.fixable()).count();
-			details_.setText(text_.get("dialog.checkprofiles.details.game", new Object[] {p.getTitle(), p.getConfigurationCanonicalFile().getPath(), sel[0].getItemCount(), fixable}));
+			long fixable = lines(sel[0]).stream().filter(i -> (i.getData() instanceof Finding f) && f.fixable()).count();
+			details_.setText(text_.get("dialog.checkprofiles.details.game", new Object[] {p.getTitle(), p.getConfigurationCanonicalFile().getPath(), lines(sel[0]).size(), fixable}));
 		} else {
 			details_.setText(StringUtils.EMPTY);
 		}
@@ -741,7 +789,7 @@ public class CheckProfilesDialog extends SizeControlledButtonDialog<Boolean> {
 				if (!result.contains(f))
 					result.add(f);
 			} else {
-				for (TreeItem child: item.getItems())
+				for (TreeItem child: lines(item))
 					if ((child.getData() instanceof Finding f) && !result.contains(f))
 						result.add(f);
 			}
@@ -757,6 +805,8 @@ public class CheckProfilesDialog extends SizeControlledButtonDialog<Boolean> {
 		Object data = sel[0].getData();
 		if (data instanceof Profile p)
 			return p.getConfigurationCanonicalFile();
+		if (data instanceof Group g)
+			return g.profile().getConfigurationCanonicalFile();
 		if (data instanceof Finding f)
 			return f.profile() != null ? f.profile().getConfigurationCanonicalFile(): f.version() != null ? f.version().getConfigurationCanonicalFile(): null;
 		return null;
@@ -766,7 +816,7 @@ public class CheckProfilesDialog extends SizeControlledButtonDialog<Boolean> {
 		TreeItem[] sel = tree_.getSelection();
 		if (sel.length == 0)
 			return;
-		boolean game = java.util.Arrays.stream(sel).anyMatch(i -> !(i.getData() instanceof Finding));
+		boolean game = java.util.Arrays.stream(sel).anyMatch(i -> !(i.getData() instanceof Finding) && !(i.getData() instanceof Group));
 		List<Finding> findings = selectedFindings();
 		Menu menu = new Menu(tree_);
 		if (findings.stream().anyMatch(Finding::fixable)) {
@@ -841,6 +891,8 @@ public class CheckProfilesDialog extends SizeControlledButtonDialog<Boolean> {
 					hiddenNow_.add(f.dismissKey());
 				else if (item.getData() instanceof Profile p)
 					hiddenNow_.add(key(p));
+				else if (item.getData() instanceof Group)
+					lines(item).forEach(i -> hiddenNow_.add(((Finding)i.getData()).dismissKey()));
 				else if (item.getData() instanceof List<?> l) // the DOSBox versions: their findings one by one
 					l.forEach(o -> hiddenNow_.add(((Finding)o).dismissKey()));
 			}
@@ -861,6 +913,8 @@ public class CheckProfilesDialog extends SizeControlledButtonDialog<Boolean> {
 			return null;
 		if (sel[0].getData() instanceof Profile p)
 			return p;
+		if (sel[0].getData() instanceof Group g)
+			return g.profile();
 		return (sel[0].getData() instanceof Finding f) ? f.profile(): null;
 	}
 
@@ -1095,7 +1149,7 @@ public class CheckProfilesDialog extends SizeControlledButtonDialog<Boolean> {
 		Map<Profile, List<Finding>> result = new LinkedHashMap<>();
 		for (TreeItem node: tree_.getItems())
 			if (node.getData() instanceof Profile p)
-				for (TreeItem child: node.getItems())
+				for (TreeItem child: lines(node))
 					if ((child.getData() instanceof Finding f) && f.fixable() && chosen_.contains(f.dismissKey()))
 						result.computeIfAbsent(p, x -> new ArrayList<>()).add(f);
 		return result;

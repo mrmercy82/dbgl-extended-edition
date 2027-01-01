@@ -477,6 +477,7 @@ public class SettingsService {
 		settings_.setValue("gui", "column2_8width", "150");
 		settings_.setValue("gui", "column2_9width", "150");
 		settings_.setValue("gui", "column2_10width", "112");
+		settings_.setValue("gui", "column2_11width", "180"); // alpha 61: used by
 		settings_.setValue("gui", "column3_1width", "500");
 		settings_.setValue("gui", "column3_2width", "50");
 		settings_.setValue("gui", "column3_3width", "68");

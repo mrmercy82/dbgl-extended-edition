@@ -77,6 +77,8 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 			+ "LINK5_TITLE = ?, LINK5 = ?, LINK6_TITLE = ?, LINK6 = ?, LINK7_TITLE = ?, LINK7 = ?, LINK8_TITLE = ?, LINK8 = ?, "
 			+ "CAPTURES = ?, SETUP = ?, SETUP_PARAMS = ?, ALT1 = ?, ALT1_PARAMS = ?, ALT2 = ?, ALT2_PARAMS = ?, DBVERSION_ID = ?, CONFFILE = ?, STATS_LASTMODIFY = CURRENT_TIMESTAMP WHERE ID = ?";
 	private static final String DEL_QRY = "DELETE FROM GAMES WHERE ID = ?";
+	/** alpha 61: %s is GAMES or TEMPLATES */
+	private static final String COUNT_BY_DBVERSION_QRY = "SELECT DBVERSION_ID, COUNT(*) FROM %s GROUP BY DBVERSION_ID";
 	private static final String DEL_NTVCMD_QRY = "DELETE FROM NATIVECOMMANDS WHERE GAME_ID = ? AND TEMPLATE_ID IS NULL";
 
 	private static final String REGISTER_RUN_QRY = "UPDATE GAMES SET STATS_LASTRUN = CURRENT_TIMESTAMP, STATS_RUNS = (STATS_RUNS + 1) WHERE ID = ?";
@@ -91,6 +93,19 @@ public class ProfileRepository extends LoggingRepository<Profile> {
 	public static final long MAX_SESSION_SECONDS = 30L * 24 * 60 * 60;
 	private static final String REMOVED_SESSIONS_WHERE = " FROM PLAYSESSIONS WHERE GAME_ID NOT IN (SELECT ID FROM GAMES)";
 	private static final String REMOVED_LOG_WHERE = " FROM LOG WHERE ENTITY_TYPE = " + LogEntry.EntityType.PROFILE.ordinal() + " AND ENTITY_ID NOT IN (SELECT ID FROM GAMES)";
+
+	/** alpha 61: how many profiles and templates each DOSBox version has: its id -> {profiles, templates} */
+	public java.util.Map<Integer, int[]> countByDosboxVersion() throws SQLException {
+		java.util.Map<Integer, int[]> result = new java.util.HashMap<>();
+		try (Connection con = dbService_.getConnection(); java.sql.Statement stmt = con.createStatement()) {
+			for (int i = 0; i < 2; i++)
+				try (ResultSet rs = stmt.executeQuery(String.format(COUNT_BY_DBVERSION_QRY, i == 0 ? "GAMES": "TEMPLATES"))) {
+					while (rs.next())
+						result.computeIfAbsent(rs.getInt(1), k -> new int[2])[i] = rs.getInt(2);
+				}
+		}
+		return result;
+	}
 
 	/** one time a profile was played: when DOSBox started and how long it ran, in seconds */
 	public record PlaySession(int profileId, java.util.Date started, int seconds) {

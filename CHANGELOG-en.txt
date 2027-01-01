@@ -30,6 +30,8 @@ New
   drivers or DirectX before the first game is added.
 
 Improved
+- List of DOSBox versions: the new column "Used by" shows how many profiles and
+  templates use a version. Its context menu is arranged in blocks.
 - DBConf: its configurations are suggested only for profiles with the official
   DOSBox from 0.74 on, which they were made for.
 - 1942: The Pacific Air War: "Check profiles" can now enter JEMMEX for the

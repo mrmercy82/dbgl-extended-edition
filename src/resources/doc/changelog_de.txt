@@ -31,6 +31,8 @@ Neu
   Treiber oder DirectX zu installieren, bevor das erste Spiel dazukommt.
 
 Verbessert
+- Liste der DOSBox-Versionen: Die neue Spalte "Genutzt von" zeigt, wie viele
+  Profile und Vorlagen eine Version verwenden. Das Kontextmenü ist geordnet.
 - DBConf: Die Konfigurationen werden nur noch für Profile mit dem offiziellen
   DOSBox ab 0.74 vorgeschlagen, für das sie gemacht sind.
 - 1942: The Pacific Air War: "Profile prüfen" kann JEMMEX für die digitalen
