@@ -704,6 +704,11 @@ public final class DataTests {
 			same("its solution", l[1].equals("-") ? "-": head + l[1] + tail, r[1]);
 			check("told once", found(p, "mountunreadable")[0].startsWith("nothing") && found(p, "mountnoquotes")[0].startsWith("nothing"));
 		}
+		// alpha 61: the floppy disk a CD starts from, a line DBGL itself writes to set up a Windows 95/98
+		for (String l: new String[] {"imgmount a -bootcd d", "imgmount a"}) {
+			Files.writeString(p.getConfigurationCanonicalFile().toPath(), head + l + tail);
+			check(l + (l.endsWith("d d") ? ": nothing": ": told"), found(p, "mountunreadable")[0].startsWith("nothing") == l.endsWith("d d"));
+		}
 		Files.writeString(p.getConfigurationCanonicalFile().toPath(), "[sdl]\nmapperfile=\"my.map\n\n" + head + line + tail);
 		r = found(p, "valuequote");
 		check("a quotation mark alone in a value: " + r[0], r[0].contains("[sdl] mapperfile"));

@@ -431,6 +431,7 @@ public final class ProfileChecks {
 	public static final int MAX_WINDOWS_PATH = 259;
 
 	private static final Pattern CUE_FILE = Pattern.compile("^\\s*FILE\\s+(?:\"([^\"]+)\"|(\\S+))", Pattern.CASE_INSENSITIVE);
+	private static final Pattern BOOTCD_LINE = Pattern.compile("^\\s*@?\\s*imgmount\\s+[a-z]:?\\s+-bootcd\\s+[a-z]:?\\s*$", Pattern.CASE_INSENSITIVE);
 	private static final Pattern MOUNT_LINE = Pattern.compile("^\\s*@?(?:img)?mount(?:\\s|$)", Pattern.CASE_INSENSITIVE);
 	private static final Pattern UNMOUNT_AND_MORE = Pattern.compile("-u\\s+([A-Za-z0-9]):?\\s+.*\\b(?:img)?mount\\b", Pattern.CASE_INSENSITIVE);
 	private static final Pattern MOUNT_DRIVE = Pattern.compile("^\\s*@?(?:img)?mount\\s+([A-Za-z]):?(?:\\s|$)", Pattern.CASE_INSENSITIVE);
@@ -806,6 +807,8 @@ public final class ProfileChecks {
 		// unmounts and skips the rest, the drive is then not mounted at all), or other ones DOSBox will hardly take either
 		for (String line: ownLines(autoexec)) {
 			if (!MOUNT_LINE.matcher(line).find() || hasLoneQuote(line)) // the quote is told with its own solution
+				continue;
+			if (BOOTCD_LINE.matcher(line).find()) // alpha 61: the floppy disk a CD starts from, as DBGL writes it itself to set up a Windows 95/98
 				continue;
 			Matcher two = UNMOUNT_AND_MORE.matcher(line);
 			String quoted = withQuotes(line);

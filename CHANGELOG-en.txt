@@ -22,6 +22,8 @@ Fixed
 - Search for new DOSBox versions: DOSBox-X now also comes in an edition with AI
   changes ("-ai"), which GitHub may show as the latest one. DBGL offers the
   normal edition, on Windows only once its recommended file is there.
+- "Check profiles" took a line DBGL itself writes to set up a Windows 95/98
+  (imgmount a -bootcd d) for a mistake.
 - Statistics: in the lists with a date, long English dates touched the title of
   the game.
 

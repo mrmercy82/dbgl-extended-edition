@@ -4089,14 +4089,6 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 								showWin9xEquipment(win9xBase, prof);
 							}
 						}).build();
-						MenuItem freeze = MenuItem_.on(baseMenu).txt(win9xLabel("dialog.main.profile.win9xfreeze")).image(ImageService.IMG_LOCK).listen(new SelectionAdapter() { // alpha 59
-							@Override
-							public void widgetSelected(SelectionEvent evnt) {
-								if (Win9xFreeze.notRunning(shell_, dbversionsList_) && Win9xFreeze.freeze(shell_, win9xBase))
-									Mess_.on(shell_).key("dialog.win9xfreeze.done", new Object[] {prof.getTitle()}).display();
-							}
-						}).build();
-						freeze.setEnabled(!org.dbgl.util.Win9xSetup.isFrozen(win9xBase)); // (unlocked it is when it is started)
 						// alpha 61: an exchange drive for the Windows itself, for drivers and DirectX before the first game is added
 						MenuItem exchange = MenuItem_.on(baseMenu).txt(win9xLabel("dialog.main.profile.win9xexchange")).image(ImageService.IMG_EXCHANGE).listen(new SelectionAdapter() {
 							@Override
@@ -4125,6 +4117,14 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 							}
 						}).build();
 						noExchange.setEnabled(org.dbgl.util.Win9xExchange.of(win9xBase).isFile());
+						MenuItem freeze = MenuItem_.on(baseMenu).txt(win9xLabel("dialog.main.profile.win9xfreeze")).image(ImageService.IMG_LOCK).listen(new SelectionAdapter() { // alpha 59
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								if (Win9xFreeze.notRunning(shell_, dbversionsList_) && Win9xFreeze.freeze(shell_, win9xBase))
+									Mess_.on(shell_).key("dialog.win9xfreeze.done", new Object[] {prof.getTitle()}).display();
+							}
+						}).build();
+						freeze.setEnabled(!org.dbgl.util.Win9xSetup.isFrozen(win9xBase)); // (unlocked it is when it is started)
 						MenuItem_.on(baseMenu).txt(win9xLabel("dialog.main.profile.win9xverify")).image(ImageService.IMG_CHECKPROFILES).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {

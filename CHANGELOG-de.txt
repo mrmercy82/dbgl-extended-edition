@@ -23,6 +23,8 @@ Behoben
   Ausgabe mit KI-Änderungen ("-ai"), die auf GitHub als neueste gelten kann.
   DBGL bietet die normale Ausgabe an, unter Windows erst, wenn ihre empfohlene
   Datei da ist.
+- "Profile prüfen" hielt eine Zeile, mit der DBGL selbst ein Windows 95/98
+  einrichtet (imgmount a -bootcd d), für einen Fehler.
 - Statistik: In den Listen mit Datum klebten lange englische Datumsangaben am
   Titel des Spiels.
 

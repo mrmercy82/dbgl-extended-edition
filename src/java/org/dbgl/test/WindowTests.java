@@ -679,6 +679,9 @@ public final class WindowTests {
 					for (MenuItem item: table.getMenu().getItems())
 						if (item.getText().equals(text("dialog.main.profile.win9xoptions")) && (item.getMenu() != null))
 							for (MenuItem i: item.getMenu().getItems()) {
+								if (frozen && i.getText().equals(Win9xSetup.menuLabel(TextService.getInstance(), "dialog.main.profile.win9xverify")))
+									check("write-protecting right above checking it", item.getMenu().getItem(item.getMenu().indexOf(i) - 1).getText()
+											.equals(Win9xSetup.menuLabel(TextService.getInstance(), "dialog.main.profile.win9xfreeze")));
 								create = i.getText().equals(drive) ? i: create;
 								remove = i.getText().equals(gone) ? i: remove;
 							}
