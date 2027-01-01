@@ -85,9 +85,14 @@ public class DosboxVersionDetector {
 	public static Result detect(File executable, File cwd, boolean mayRun) {
 		if ((executable == null) || !executable.isFile() || Scummvm.isExecutable(executable))
 			return null; // alpha 52: ScummVM is no DOSBox, and is not started to ask it
+		// alpha 61: what is in an AppImage is compressed: the version is in its name, else the program is asked
+		boolean appImage = AppImages.is(executable.getName());
+		String named = appImage ? AppImages.dosboxXVersion(executable.getName()): null;
+		if (named != null)
+			return new Result(SettingsService.DOSBOX_X_DOSBOX_FAM.title_, named);
 		// DOSBox-X and DOSBox Staging carry their version as text in the executable; reading it opens no window
 		// Staging first: its executable also contains the text "DOSBox-X" (a CD-ROM name), DOSBox-X never "DOSBox Staging"
-		String text = readAsText(executable); // read once, the executable of DOSBox Staging has about 30 MB
+		String text = appImage ? "": readAsText(executable); // read once, the executable of DOSBox Staging has about 30 MB
 		Result scanned = scanStagingText(text);
 		if (scanned == null)
 			scanned = scanDosboxXText(text);
@@ -100,6 +105,7 @@ public class DosboxVersionDetector {
 			if ((cwd != null) && cwd.isDirectory())
 				pb.directory(cwd);
 			pb.redirectErrorStream(true);
+			AppImages.prepare(executable.getName(), pb.environment());
 			Process proc = pb.start();
 			proc.getOutputStream().close();
 			StringBuilder output = new StringBuilder();

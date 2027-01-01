@@ -121,7 +121,7 @@ public final class DosboxInstaller {
 		// alpha 55: so are the Visual Studio builds for ARM ("dosbox-x-vsbuild-arm64-2026.12.01-portable.zip"): Windows on ARM
 		// was offered no download of DOSBox-X, only its page
 		boolean forWindows = name.contains("win") || name.contains("mingw") || name.contains("vsbuild");
-		boolean forLinux = name.contains("linux");
+		boolean forLinux = name.contains("linux") || name.contains("appimage"); // alpha 61: DOSBox-X ("dosbox-x_2027.01.01_amd64.AppImage.zip")
 		if ((windows && !forWindows) || (linux && !forLinux) || (!windows && !linux))
 			return 0;
 		boolean nameArm = name.contains("arm64") || name.contains("aarch64") || name.contains("arm32"); // arm32: after arm64 (not 64 bits)
@@ -289,8 +289,9 @@ public final class DosboxInstaller {
 
 	/** @return the executable with one of the names in the unpacked folder, the least deep one; null if there is none */
 	public static File findExecutable(File dir, List<String> names) throws IOException {
+		boolean x = names.contains("dosbox-x"); // alpha 61: also as an AppImage
 		try (Stream<Path> files = Files.walk(dir.toPath(), 5)) {
-			return files.filter(Files::isRegularFile).filter(p -> names.contains(p.getFileName().toString().toLowerCase(Locale.ROOT)))
+			return files.filter(Files::isRegularFile).filter(p -> names.contains(p.getFileName().toString().toLowerCase(Locale.ROOT)) || (x && AppImages.isDosboxX(p.getFileName().toString())))
 					.sorted((a, b) -> Integer.compare(a.getNameCount(), b.getNameCount())).map(Path::toFile).findFirst().map(f -> {
 						if (!f.getName().endsWith(".exe"))
 							f.setExecutable(true);

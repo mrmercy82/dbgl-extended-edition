@@ -967,6 +967,8 @@ public class ExecuteUtils {
 			environment.putAll(env);
 			System.out.print(env);
 		}
+		if (dosbox && SystemUtils.IS_LINUX)
+			execCommands.stream().filter(AppImages::is).findFirst().ifPresent(p -> AppImages.prepare(p, environment)); // alpha 61
 		System.out.println();
 		long startMillis = System.currentTimeMillis();
 		Process proc = pb.start();

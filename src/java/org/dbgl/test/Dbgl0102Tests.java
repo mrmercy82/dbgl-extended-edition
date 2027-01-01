@@ -2149,6 +2149,48 @@ public class Dbgl0102Tests {
 		assertTrue(result, result.contains(sep + "old" + sep + "Games" + sep + "Doomed.iso")); // a different file, untouched
 	}
 
+	/** alpha 61: DOSBox-X for Linux as an AppImage in a ZIP */
+	@Test
+	public void testDosboxXAppImage() throws Exception {
+		List<String[]> files = new java.util.ArrayList<>();
+		for (String n: new String[] {"dosbox-x-hx-dos-2027.01.01.zip", "dosbox-x-macosx-x86_64-2027.01.01.zip", "dosbox-x-mingw32_lowend-2027.01.01-portable.zip", "dosbox-x_2027.01.01_amd64.AppImage.zip"})
+			files.add(new String[] {n, n});
+		assertEquals("dosbox-x_2027.01.01_amd64.AppImage.zip", org.dbgl.util.DosboxInstaller.chooseAsset(files, false, true, false)[1]);
+		assertNull(org.dbgl.util.DosboxInstaller.chooseAsset(files, false, true, true)); // Linux on ARM
+		assertNull(org.dbgl.util.DosboxInstaller.chooseAsset(files, false, false, false)); // macOS
+		assertEquals(1, org.dbgl.util.DosboxInstaller.candidates(files, true, false, false).size()); // Windows: not the AppImage
+
+		assertEquals("2027.01.01", org.dbgl.util.AppImages.dosboxXVersion("dosbox-x_2027.01.01_amd64.AppImage"));
+		assertNull(org.dbgl.util.AppImages.dosboxXVersion("dosbox-x_20270101nightly_amd64.AppImage"));
+		assertNull(org.dbgl.util.AppImages.dosboxXVersion("DBGL_2027.01.01_x86_64.AppImage"));
+
+		File dir = Files.createTempDirectory("dbgl-appimage").toFile();
+		File zip = new File(dir, "build.zip"), target = new File(dir, "out");
+		try (java.util.zip.ZipOutputStream out = new java.util.zip.ZipOutputStream(Files.newOutputStream(zip.toPath()))) {
+			out.putNextEntry(new java.util.zip.ZipEntry("instructions_appimage.md"));
+			out.write(1);
+			out.putNextEntry(new java.util.zip.ZipEntry("dosbox-x_2027.01.01_amd64.AppImage"));
+			out.write(new byte[] {0x7f, 'E', 'L', 'F'});
+		}
+		org.dbgl.util.DosboxInstaller.unpack(zip, target, false);
+		File exe = org.dbgl.util.DosboxInstaller.findExecutable(target, org.dbgl.util.DosboxInstaller.executableNames("DOSBox-X"));
+		assertEquals("dosbox-x_2027.01.01_amd64.AppImage", exe.getName());
+		assertTrue(exe.canExecute());
+		assertNull(org.dbgl.util.DosboxInstaller.findExecutable(target, org.dbgl.util.DosboxInstaller.executableNames("DOSBox Staging")));
+		assertEquals("DOSBox-X 2027.01.01", org.dbgl.util.DosboxVersionDetector.detect(exe, target, false).toString());
+		org.apache.commons.io.FileUtils.deleteDirectory(dir);
+
+		// without FUSE it unpacks itself; nothing of this for other programs
+		java.lang.reflect.Method prepare = org.dbgl.util.AppImages.class.getDeclaredMethod("prepare", String.class, java.util.Map.class, boolean.class);
+		prepare.setAccessible(true);
+		java.util.Map<String, String> env = new java.util.HashMap<>();
+		prepare.invoke(null, "/opt/dosbox-x", env, false);
+		prepare.invoke(null, "/opt/dosbox-x_2027.01.01_amd64.AppImage", env, true);
+		assertTrue(env.isEmpty());
+		prepare.invoke(null, "/opt/dosbox-x_2027.01.01_amd64.AppImage", env, false);
+		assertEquals("1", env.get("APPIMAGE_EXTRACT_AND_RUN"));
+	}
+
 	@Test
 	public void testDosboxUpdateCheckerParsing() {
 		assertEquals("0.83.0", org.dbgl.util.DosboxUpdateChecker.versionOfTag(SettingsService.STAGING_DOSBOX_FAM.title_, "v0.83.0"));
