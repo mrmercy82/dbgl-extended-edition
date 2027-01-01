@@ -8,9 +8,9 @@ Based on DBGL 0.100 beta 17 by Ronald Blankendaal (https://dbgl.org), source cod
 ----------------------------
 
 New
-- Tried settings for more than 100 DOS games (speed, memory, sound card...): DBGL
-  offers them after an import and names them in "Check profiles". They are taken
-  over only on a click; values of your own stay.
+- Tried settings for more than 100 DOS games (speed, memory, sound card...):
+  DBGL offers them after an import and names them in "Check profiles". They are
+  taken over only on a click; values of your own stay.
 - DOSBox-X 2027.01.01 is supported.
 - Linux: "Download DOSBox" now sets up DOSBox-X too. It comes as an AppImage
   from 2027.01.01 on (for 64-bit PCs).
@@ -21,6 +21,8 @@ New
   stay there and go on running. Also onto another drive.
 
 Improved
+- DBConf: its configurations are suggested only for profiles with the official
+  DOSBox 0.74 or newer, which they were made for.
 - 1942: The Pacific Air War: "Check profiles" can enter JEMMEX for the digital
   sound effects by itself now, if it is in the folder of the game.
 - Windows 95/98: DBGLSET says more clearly that it copies the setup files in the

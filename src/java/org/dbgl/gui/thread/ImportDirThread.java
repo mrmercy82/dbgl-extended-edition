@@ -104,7 +104,7 @@ public class ImportDirThread extends UIThread<GameDirEntry> {
 			prof.adaptImageMountsToDosbox(); // TEST a55-2: DOSBox Staging 0.83 and newer: "mount D ... -t cdrom"
 		}
 
-		if (consultConf_) {
+		if (consultConf_ && org.dbgl.util.DBConfAdvice.suggestedFor(prof.getDosboxVersion())) { // alpha 61: only for the DOSBox it was made with
 			// alpha 53: from the database next to DBGL (DBGL 0.100 beta 18), and only for exactly this title: share.dbgl.org also
 			// gave "Doom II" for "Doom", so that a game with a longer namesake got no configuration
 			List<SharedConf> confs = DBConfDatabaseService.exact(prof.getTitle());

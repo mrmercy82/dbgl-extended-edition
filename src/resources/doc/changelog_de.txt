@@ -21,6 +21,8 @@ Neu
   aufbauen; diese bleiben dort und laufen weiter. Auch auf ein anderes Laufwerk.
 
 Verbessert
+- DBConf: Die Konfigurationen werden nur noch für Profile mit dem offiziellen
+  DOSBox ab 0.74 vorgeschlagen, für das sie gemacht sind.
 - 1942: The Pacific Air War: "Profile prüfen" kann JEMMEX für die digitalen
   Klang-Effekte jetzt selbst eintragen, wenn es im Ordner des Spiels liegt.
 - Windows 95/98: DBGLSET sagt deutlicher, dass es die Setup-Dateien im

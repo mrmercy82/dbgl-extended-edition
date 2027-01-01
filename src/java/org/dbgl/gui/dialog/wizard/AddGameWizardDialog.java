@@ -452,7 +452,8 @@ public class AddGameWizardDialog extends WizardDialog<Profile> {
 	private boolean doWebSearch() {
 		String currTitle = title_.getText();
 
-		if ((loadSharedConfButton_ != null) && Boolean.TRUE.equals(loadSharedConfButton_.getData("selected"))) {
+		if ((loadSharedConfButton_ != null) && Boolean.TRUE.equals(loadSharedConfButton_.getData("selected"))
+				&& org.dbgl.util.DBConfAdvice.suggestedFor(profile_.getDosboxVersion())) { // alpha 61: only for the DOSBox it was made with
 			try {
 				// alpha 53: from the database next to DBGL, as in DBGL 0.100 beta 18 (no longer from share.dbgl.org)
 				List<SharedConf> confs = DBConfDatabaseService.search(currTitle);

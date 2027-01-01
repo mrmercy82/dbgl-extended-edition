@@ -55,6 +55,17 @@ public final class DBConfAdvice {
 				&& (GenerationAwareConfigurable.determineGen(db) == Generation.official_073);
 	}
 
+	/**
+	 * alpha 61: is a configuration of DBConf suggested for profiles of this version? Only for the official DOSBox from 0.74 on, which
+	 * all of them were made with; for others it is there when asked for in the profile editor
+	 */
+	public static boolean suggestedFor(DosboxVersion db) {
+		if (!forVersion(db))
+			return false;
+		java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(\\d{1,4})\\.(\\d{1,4})").matcher(StringUtils.defaultString(db.getVersion()).strip());
+		return m.find() && ((Integer.parseInt(m.group(1)) > 0) || (Integer.parseInt(m.group(2)) >= 74));
+	}
+
 	/** the settings that are about the game, as "section/item" */
 	public static final java.util.Set<String> ABOUT_THE_GAME = java.util.Set.of("dosbox/machine", "dosbox/memsize", "cpu/core", "cpu/cputype", "cpu/cycles", "dos/xms",
 		"dos/ems", "dos/umb", "sblaster/sbtype", "sblaster/sbbase", "sblaster/irq", "sblaster/dma", "sblaster/hdma", "sblaster/oplmode", "gus/gus", "gus/gusbase",

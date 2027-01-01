@@ -417,7 +417,7 @@ public final class ProfileFindings {
 					list.add(ofProblem(prof, pr, text));
 				// alpha 53: what the configuration of DBConf for exactly this game sets otherwise, only for DOSBox 0.74 (for which
 				// DBConf was made); a note, solvable, but not chosen by itself
-				if (DBConfAdvice.forVersion(prof.getDosboxVersion())) {
+				if (DBConfAdvice.suggestedFor(prof.getDosboxVersion())) { // alpha 61: 0.74 and newer
 					org.dbgl.model.entity.SharedConf dbconf = DBConfAdvice.configurationFor(org.dbgl.service.DBConfDatabaseService.all(), prof.getTitle());
 					List<DBConfAdvice.Difference> diffs = dbconf == null ? List.of(): DBConfAdvice.differences(dbconf, prof.getCombinedConfigurationForReading());
 					if (!diffs.isEmpty()) {

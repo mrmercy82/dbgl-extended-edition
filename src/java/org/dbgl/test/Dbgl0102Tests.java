@@ -6230,6 +6230,11 @@ public class Dbgl0102Tests {
 		assertFalse(org.dbgl.util.DBConfAdvice.forVersion(DosboxVersionFactory.create("t", x, "2026.10.01", false, false, false, null, "x", "", "", "x/dosbox.conf")));
 		assertFalse(org.dbgl.util.DBConfAdvice.forVersion(DosboxVersionFactory.create("t", "Something else", "1.0", false, false, false, null, "x", "", "", "x/dosbox.conf")));
 		assertFalse(org.dbgl.util.DBConfAdvice.forVersion(null));
+		// alpha 61: suggested only for the official DOSBox from 0.74 on
+		for (String[] v: new String[][] {{SettingsService.OFFICIAL_DOSBOX_FAM.title_, "0.74", "y"}, {SettingsService.OFFICIAL_DOSBOX_FAM.title_, "0.74-3", "y"}, {SettingsService.OFFICIAL_DOSBOX_FAM.title_, "0.73", "n"},
+				{staging, "0.83.1", "n"}, {x, "2026.10.01", "n"}, {SettingsService.ECE_DOSBOX_FAM.title_, "r4482", "n"}, {SettingsService.SVN_DOSBOX_FAM.title_, "r4494", "n"}})
+			assertEquals(v[0] + " " + v[1], v[2].equals("y"), org.dbgl.util.DBConfAdvice.suggestedFor(DosboxVersionFactory.create("t", v[0], v[1], false, false, false, null, "x", "", "", "x/dosbox.conf")));
+		assertFalse(org.dbgl.util.DBConfAdvice.suggestedFor(null));
 	}
 
 	/** Alpha 53: a setup program for Windows (Ultima VII Part Two: SETUP.EXE of a screen saver) is not guessed */
