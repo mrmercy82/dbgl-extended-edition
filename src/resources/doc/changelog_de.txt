@@ -11,7 +11,7 @@ Neu
 - DOSBox-X 2027.01.01 wird unterstützt.
 - Neue DOSBox-Version, alles in einem Fenster: Nach dem Download übernimmt sie
   auf Wunsch, was bei der Vorgängerversion selbst geändert oder dazugelegt
-  wurde: Einstellungen, ROMs, SoundFonts, Shader, Plugins und die Profile.
+  wurde: Einstellungen, ROMs, SoundFonts, Shader, Plugins, Profile, Vorlagen.
   Pfade in den alten Ordner werden angepasst, die alte Version bleibt, wie sie
   ist. Auch später: im Kontextmenü einer DOSBox-Version, "Von älterer Version
   übernehmen...".

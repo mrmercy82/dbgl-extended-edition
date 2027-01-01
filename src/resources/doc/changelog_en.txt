@@ -11,9 +11,9 @@ New
 - DOSBox-X 2027.01.01 is supported.
 - A new DOSBox version, all in one window: after the download it takes over, if
   you like, what you changed or added in the version before it: settings, ROMs,
-  SoundFonts, shaders, plugins and the profiles. Paths into the old folder are
-  adapted, the old version stays as it is. Also later: in the context menu of a
-  DOSBox version, "Take over from an older version...".
+  SoundFonts, shaders, plugins, profiles and templates. Paths into the old
+  folder are adapted, the old version stays as it is. Also later: in the context
+  menu of a DOSBox version, "Take over from an older version...".
 - Tried settings for more than 100 DOS games (cycles, memory, sound card,
   MIDI...): DBGL offers them when a game is added and names them in "Check
   profiles". Each suggestion can be taken or declined by itself. Values of your

@@ -71,6 +71,11 @@ public final class DosboxHandover {
 		public boolean preselected() {
 			return (state == State.OWN) || (state == State.PORTABLE);
 		}
+
+		/** of use in a DOSBox of another kind, too: ROMs and SoundFonts are, shaders and plugins are not for sure */
+		public boolean forAnyDosbox() {
+			return files.stream().allMatch(f -> f.toLowerCase(Locale.ROOT).matches(".*\\.(rom|sf2|sf3|dls)"));
+		}
 	}
 
 	/** what was copied, and what could not be */
@@ -87,13 +92,18 @@ public final class DosboxHandover {
 	private static final Pattern NEVER_SHIPPED = Pattern.compile(".*\\.(rom|sf2|sf3|dls|clap)");
 	private static final Pattern PROGRAM = Pattern.compile(".*\\.(exe|dll|bat|cmd|so(\\.[0-9.]+)?|dylib|pdb|appimage)");
 	/** written by DOSBox or DBGL: the settings are taken over as such */
-	private static final Pattern OF_NO_USE = Pattern.compile("(dosbox[^/]*\\.conf(\\..*)?|[^/]*\\.conf\\.[0-9-]+\\.bak|stdout\\.txt|stderr\\.txt|[^/]*\\.log|" + Pattern.quote(DosboxPackage.LIST) + "|thumbs\\.db|desktop\\.ini|\\.ds_store)");
+	private static final Pattern OF_NO_USE = Pattern.compile("(dosbox[^/]*\\.conf(\\..*)?|.*\\.orig|.*\\.dbglpart|[^/]*\\.conf\\.[0-9-]+\\.bak|stdout\\.txt|stderr\\.txt|[^/]*\\.log|" + Pattern.quote(DosboxPackage.LIST) + "|thumbs\\.db|desktop\\.ini|\\.ds_store)");
 	/** what comes with a DOSBox to be read */
 	private static final Pattern DOCUMENTS = Pattern.compile("(docs?|documentation|licenses?|manuals?|video codec)/.*|[^/]*(readme|copying|license|news|authors|install|thanks|manual|changelog)[^/]*");
 
 	private static final int MAX_FILES = 50000;
 
 	private DosboxHandover() {
+	}
+
+	/** is the new version the successor of the old one: of the same kind and not older? Only then its profiles go along by themselves */
+	public static boolean successor(DosboxVersion old, DosboxVersion fresh) {
+		return StringUtils.defaultString(old.getFamily()).equalsIgnoreCase(fresh.getFamily()) && (compare(old.getVersion(), fresh.getVersion()) <= 0);
 	}
 
 	/** the folder a DOSBox version lies in; of a program of macOS the one its "DOSBox.app" is in */
@@ -167,14 +177,23 @@ public final class DosboxHandover {
 			public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
 				if (++count[0] > MAX_FILES)
 					return FileVisitResult.TERMINATE;
-				if (!attrs.isRegularFile())
-					return FileVisitResult.CONTINUE;
+				if (!attrs.isRegularFile()) { // (a link to a folder is not entered by itself)
+					if (Files.isDirectory(file) && file.getParent().equals(from) && KNOWN_FOLDER.matcher(file.getFileName().toString().toLowerCase(Locale.ROOT)).matches())
+						try (java.util.stream.Stream<Path> linked = Files.walk(file, 6, java.nio.file.FileVisitOption.FOLLOW_LINKS)) {
+							for (Path f: (Iterable<Path>)linked.filter(Files::isRegularFile)::iterator)
+								visitFile(f, Files.readAttributes(f, BasicFileAttributes.class));
+						} catch (java.io.UncheckedIOException e) {
+							return FileVisitResult.CONTINUE; // not readable, or a link in a circle
+						}
+					if (!Files.isRegularFile(file))
+						return FileVisitResult.CONTINUE;
+				}
 				String relative = from.relativize(file).toString().replace('\\', '/');
 				State state = stateOf(file, relative, to.resolve(from.relativize(file)), to, shipped);
 				if (state != null) {
 					String group = state.ordinal() + "|" + groupOf(relative, state);
 					files.computeIfAbsent(group, k -> new ArrayList<>()).add(relative);
-					bytes.merge(group, attrs.size(), Long::sum);
+					bytes.merge(group, Files.size(file), Long::sum);
 				}
 				return FileVisitResult.CONTINUE;
 			}

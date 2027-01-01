@@ -58,11 +58,11 @@ import org.eclipse.swt.widgets.TableItem;
 public final class DosboxHandoverDialog {
 
 	/** what is left to do for the main window; said: what was done already, for the message at the end */
-	public record Result(DosboxVersion from, boolean profiles, boolean asDefault, String said) {
+	public record Result(DosboxVersion from, boolean profiles, boolean templates, boolean asDefault, String said) {
 	}
 
 	private enum Extra {
-		PROFILES, DEFAULT
+		PROFILES, TEMPLATES, DEFAULT
 	}
 
 	private DosboxHandoverDialog() {
@@ -73,9 +73,11 @@ public final class DosboxHandoverDialog {
 	 * @param source  the one to take over from, chosen from the start; null: the likely one
 	 * @param all     all DOSBox versions
 	 * @param profiles how many profiles a DOSBox version has
+	 * @param templates how many templates
 	 * @return null if nothing was taken over
 	 */
-	public static Result open(Shell shell, DosboxVersion target, DosboxVersion source, List<DosboxVersion> all, java.util.function.ToLongFunction<DosboxVersion> profiles) {
+	public static Result open(Shell shell, DosboxVersion target, DosboxVersion source, List<DosboxVersion> all, java.util.function.ToLongFunction<DosboxVersion> profiles,
+			java.util.function.ToLongFunction<DosboxVersion> templates) {
 		ITextService text = TextService.getInstance();
 		Display display = shell.getDisplay();
 		java.util.Locale locale = DiskUsage.uiLocale();
@@ -107,7 +109,7 @@ public final class DosboxHandoverDialog {
 
 		Table table = new Table(dlg, SWT.BORDER | SWT.FULL_SELECTION | SWT.MULTI);
 		GridData tableData = new GridData(SWT.FILL, SWT.FILL, true, true, 2, 1);
-		tableData.heightHint = 360;
+		tableData.heightHint = 420;
 		tableData.widthHint = 1000;
 		table.setLayoutData(tableData);
 		table.setHeaderVisible(true);
@@ -119,7 +121,7 @@ public final class DosboxHandoverDialog {
 			table.setHeaderForeground(DarkTheme.tableHeaderForeground);
 		}
 		String[] heads = {"dialog.dosboxhandover.col.what", "dialog.dosboxhandover.col.old", "dialog.dosboxhandover.col.new", "dialog.conftakeover.col.note"};
-		int[] widths = {270, 170, 140, 400};
+		int[] widths = {300, 150, 140, 390};
 		for (int i = 0; i < heads.length; i++) {
 			TableColumn column = new TableColumn(table, SWT.NONE);
 			column.setText(text.get(heads[i]));
@@ -159,7 +161,7 @@ public final class DosboxHandoverDialog {
 			List<Item> chosen = chosen(table, Item.class);
 			long bytes = chosen.stream().mapToLong(Item::bytes).sum(), free = newDir == null ? 0: newDir.getUsableSpace();
 			boolean room = bytes + (10L << 20) < free;
-			state.setText(room || (bytes == 0) ? "": text.get("dialog.dosboxhandover.space", new Object[] {DiskUsage.format(bytes, locale), DiskUsage.format(free, locale)}));
+			state.setText(room || (bytes == 0) ? text.get("dialog.dosboxhandover.chosen", new Object[] {chosen(table, ConfTakeover.Row.class).size(), chosen.stream().mapToInt(i -> i.files().size()).sum(), DiskUsage.format(bytes, locale)}): text.get("dialog.dosboxhandover.space", new Object[] {DiskUsage.format(bytes, locale), DiskUsage.format(free, locale)}));
 			apply.setEnabled((room || (bytes == 0)) && java.util.Arrays.stream(table.getItems()).anyMatch(CheckColumn::checked));
 			apply.redraw();
 			dlg.layout(true, true);
@@ -177,25 +179,35 @@ public final class DosboxHandoverDialog {
 				Mess_.on(dlg).exception(e).warning();
 			}
 			long count = profiles.applyAsLong(old);
+			long ofTemplates = templates.applyAsLong(old);
 			boolean isDefault = old.isDefault() && !target.isDefault();
-			if ((count > 0) || isDefault)
+			boolean successor = DosboxHandover.successor(old, target); // (from a newer one or one of another kind only if the user says so)
+			boolean sameKind = String.valueOf(old.getFamily()).equalsIgnoreCase(target.getFamily());
+			if ((count > 0) || (ofTemplates > 0) || isDefault)
 				heading(table, boxes, headFont, text.get("dialog.dosboxhandover.use"), "");
 			if (count > 0) {
 				TableItem item = new TableItem(table, SWT.NONE);
 				item.setText(new String[] {text.get("dialog.dosboxhandover.profiles"), String.valueOf(count), "", text.get("dialog.dosboxhandover.profiles.note")});
 				item.setData(Extra.PROFILES);
-				boxes.add(item, true, false);
+				boxes.add(item, successor, false);
+			}
+			if (ofTemplates > 0) {
+				TableItem item = new TableItem(table, SWT.NONE);
+				item.setText(new String[] {text.get("dialog.dosboxhandover.templates"), String.valueOf(ofTemplates), "", ""});
+				item.setData(Extra.TEMPLATES);
+				boxes.add(item, successor, false);
 			}
 			if (isDefault) {
 				TableItem item = new TableItem(table, SWT.NONE);
 				item.setText(new String[] {text.get("dialog.dosboxhandover.default"), "", "", ""});
 				item.setData(Extra.DEFAULT);
-				boxes.add(item, true, false);
+				boxes.add(item, successor, false);
 			}
 			// what the user changed; not what only has another default now
 			List<ConfTakeover.Row> rows = (oldText == null) || (newText[0] == null) ? List.of()
-					: ConfTakeover.compare(oldText, newText[0]).stream().filter(r -> r.state() != ConfTakeover.State.OLD_DEFAULT).toList();
-			heading(table, boxes, headFont, text.get("dialog.dosboxhandover.settings"), rows.isEmpty() ? text.get((oldText == null) || (newText[0] == null) ? "dialog.dosboxhandover.noconf": "dialog.dosboxhandover.nothing"): "");
+					: ConfTakeover.compare(oldText, newText[0]).stream().filter(r -> r.state() != ConfTakeover.State.OLD_DEFAULT)
+						.sorted(java.util.Comparator.comparing(r -> !r.selectable())).toList(); // those to be set by hand last
+			heading(table, boxes, headFont, text.get("dialog.dosboxhandover.settings"), rows.isEmpty() ? text.get(((oldText == null) && !java.util.Objects.equals(oldConf, newConf)) || (newText[0] == null) ? "dialog.dosboxhandover.noconf": "dialog.dosboxhandover.nothing"): "");
 			for (ConfTakeover.Row row: rows) {
 				TableItem item = new TableItem(table, SWT.NONE);
 				item.setText(new String[] {row.state() == ConfTakeover.State.AUTOEXEC ? "[autoexec]": "[" + row.section() + "] " + row.item(), ConfTakeoverDialog.shown(row, row.oldValue(), text),
@@ -223,15 +235,22 @@ public final class DosboxHandoverDialog {
 				if (failure[0] != null)
 					Mess_.on(dlg).exception(failure[0]).warning();
 			}
-			heading(table, boxes, headFont, text.get("dialog.dosboxhandover.files"), files.isEmpty() ? text.get("dialog.dosboxhandover.nothing"): "");
+			// the clear ones first; the others under a heading of their own
+			files.sort(java.util.Comparator.comparing(f -> f.state() == DosboxHandover.State.UNCLEAR));
+			heading(table, boxes, headFont, text.get("dialog.dosboxhandover.files"), files.stream().allMatch(f -> f.state() == DosboxHandover.State.UNCLEAR) ? text.get("dialog.dosboxhandover.nothing"): "");
+			boolean unclear = false;
 			for (Item f: files) {
+				if (!unclear && (f.state() == DosboxHandover.State.UNCLEAR)) {
+					unclear = true;
+					heading(table, boxes, headFont, text.get("dialog.dosboxhandover.unclear"), "");
+				}
 				TableItem item = new TableItem(table, SWT.NONE);
 				String size = f.state() == DosboxHandover.State.PORTABLE ? "": f.files().size() == 1 ? DiskUsage.format(f.bytes(), locale)
 						: text.get("dialog.dosboxhandover.count", new Object[] {f.files().size(), DiskUsage.format(f.bytes(), locale)});
 				boolean folder = f.files().size() > 1 || !f.files().get(0).equals(f.name());
 				item.setText(new String[] {f.name() + (folder ? "/": ""), size, f.target() == null ? "": f.target(), text.get("dialog.dosboxhandover.state." + f.state().name().toLowerCase(java.util.Locale.ROOT))});
 				item.setData(f);
-				boxes.add(item, f.preselected(), false);
+				boxes.add(item, f.preselected() && (sameKind || f.forAnyDosbox()), false);
 			}
 
 			changed.run();
@@ -274,7 +293,7 @@ public final class DosboxHandoverDialog {
 					File backup = ConfTakeover.write(newConf, ConfTakeover.apply(newText[0], moved));
 					said.append("\n- ").append(text.get("dialog.dosboxhandover.done.settings", new Object[] {rows.size(), backup.getName()}));
 				}
-				result[0] = new Result(old, extras.contains(Extra.PROFILES), extras.contains(Extra.DEFAULT), said.toString());
+				result[0] = new Result(old, extras.contains(Extra.PROFILES), extras.contains(Extra.TEMPLATES), extras.contains(Extra.DEFAULT), said.toString());
 				dlg.close();
 			} catch (BusyTask.Cancelled ex) {
 				cancelled.set(true); // (what was copied so far stays: it does no harm, and is not copied again)

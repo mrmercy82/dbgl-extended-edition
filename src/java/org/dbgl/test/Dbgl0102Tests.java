@@ -4514,6 +4514,10 @@ public class Dbgl0102Tests {
 		for (String[] v: new String[][] {{"DOSBox", "0.74-3"}, {"DOSBox Staging", "0.82.2"}, {"DOSBox Staging", "0.83.1"}, {"DOSBox Staging", "0.83.0"}, {"DOSBox-X", "2026.12.01"}})
 			all.add(org.dbgl.model.factory.DosboxVersionFactory.create(v[1], v[0], v[1], false, true, false, null, "x", "", "", "x/c.conf"));
 		assertEquals(List.of("0.83.0", "0.82.2", "0.83.1", "0.74-3", "2026.12.01"), org.dbgl.util.DosboxHandover.sources("DOSBox Staging", "0.83.1", null, all).stream().map(org.dbgl.model.aggregate.DosboxVersion::getVersion).toList());
+		java.util.function.BiFunction<Integer, Integer, Boolean> follows = (a, b) -> org.dbgl.util.DosboxHandover.successor(all.get(a), all.get(b));
+		assertTrue(follows.apply(1, 2)); // 0.82.2 -> 0.83.1
+		assertFalse(follows.apply(2, 1)); // back: the profiles only if the user says so
+		assertFalse(follows.apply(0, 2)); // DOSBox 0.74-3 -> DOSBox Staging
 		File dir = Files.createTempDirectory("dbgl-handover").toFile().getCanonicalFile();
 		try {
 			File dosroot = new File(dir, "dosroot"), old = new File(dir, "DOSBox old/0.83.0"), fresh = new File(dir, "DOSBox old/0.83.1");
@@ -4572,6 +4576,19 @@ public class Dbgl0102Tests {
 			assertTrue(new File(old, "mt32-roms/MT32_CONTROL.ROM").isFile()); // copied, not moved
 			assertEquals(List.of("capture", "resources/glshaders/crt.glsl", "tool.exe"), org.dbgl.util.DosboxHandover.files(old, fresh, true, List.of(new File(old, "other")), mappers).stream()
 					.map(org.dbgl.util.DosboxHandover.Item::name).sorted().toList()); // what was taken over is not offered again
+
+			// a folder of ROMs that is a link to another place is the user's as well
+			File linked = new File(dir, "linked"), real = new File(dir, "real");
+			put.accept(real, new String[] {"M.ROM=rom"});
+			put.accept(linked, new String[] {"dosbox.exe=1"});
+			try {
+				Files.createSymbolicLink(new File(linked, "mt32-roms").toPath(), real.toPath());
+				items = org.dbgl.util.DosboxHandover.files(linked, new File(dir, "none"), false, List.of(), null);
+				assertEquals("[mt32-roms/M.ROM]", items.get(0).files().toString());
+				assertTrue(items.get(0).preselected() && items.get(0).forAnyDosbox());
+			} catch (java.io.IOException | UnsupportedOperationException e) {
+				System.out.println("No links here: " + e);
+			}
 
 			// the paths: absolute, relative to the DOSroot, with something behind them; only to what is there
 			String s = File.separator, o = old.getPath(), n = fresh.getPath();

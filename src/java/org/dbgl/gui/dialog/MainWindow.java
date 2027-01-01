@@ -2780,26 +2780,29 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 	 */
 	private void handOver(DosboxVersion from, DosboxVersion to) {
 		DosboxVersion target = dbversionsList_.stream().filter(v -> v.getId() == to.getId()).findFirst().orElse(to);
-		org.dbgl.gui.controls.DosboxHandoverDialog.Result result;
 		try {
 			java.util.Map<Integer, Long> used = new ProfileRepository().list("", null, dbversionsList_).stream().filter(p -> p.getDosboxVersion() != null)
 					.collect(Collectors.groupingBy(p -> p.getDosboxVersion().getId(), Collectors.counting()));
-			result = org.dbgl.gui.controls.DosboxHandoverDialog.open(shell_, target, from, dbversionsList_, v -> used.getOrDefault(v.getId(), 0L));
+			org.dbgl.gui.controls.DosboxHandoverDialog.Result result = org.dbgl.gui.controls.DosboxHandoverDialog.open(shell_, target, from, dbversionsList_, v -> used.getOrDefault(v.getId(), 0L),
+				v -> templatesList_.stream().filter(t -> (t.getDosboxVersion() != null) && (t.getDosboxVersion().getId() == v.getId())).count());
 			if (result == null)
 				return;
 			StringBuilder said = new StringBuilder(result.said());
 			if (result.asDefault()) {
 				target.setDefault(true);
 				new DosboxVersionRepository().update(target);
-				said.append("\n- ").append(text_.get("dialog.dosboxhandover.default"));
+				said.append("\n- ").append(text_.get("dialog.dosboxhandover.done.default"));
 			}
 			updateDosboxVersionList(target); // read again from the file that was written
 			if (result.profiles() && Boolean.TRUE.equals(new SwitchDosboxVersionDialog(shell_).withVersions(result.from().getId(), target.getId()).open())) {
+				long left = new ProfileRepository().list("", null, dbversionsList_).stream().filter(p -> (p.getDosboxVersion() != null) && (p.getDosboxVersion().getId() == result.from().getId())).count();
 				int moved = movePathsOfProfiles(result.from(), target);
-				said.append("\n- ").append(text_.get("dialog.dosboxhandover.profiles"));
+				said.append("\n- ").append(text_.get("dialog.dosboxhandover.done.profiles", new Object[] {used.getOrDefault(result.from().getId(), 0L) - left}));
 				if (moved > 0)
 					said.append("\n- ").append(text_.get("dialog.dosboxhandover.done.paths", new Object[] {moved}));
 			}
+			if (result.templates())
+				said.append("\n- ").append(text_.get("dialog.dosboxhandover.done.templates", new Object[] {switchTemplates(result.from(), target)}));
 			updateProfilesList(getSelectedProfileIds());
 			displayProfileInformation(false);
 			if (!said.isEmpty())
@@ -2807,6 +2810,32 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		} catch (SQLException | IOException | RuntimeException e) {
 			Mess_.on(shell_).exception(e).warning();
 		}
+	}
+
+	/** alpha 61: the templates of a DOSBox version switched to another one, as the editor of templates does it; each file is kept as ".bak" */
+	private int switchTemplates(DosboxVersion from, DosboxVersion to) throws SQLException, IOException {
+		DosboxVersion target = dbversionsList_.stream().filter(v -> v.getId() == to.getId()).findFirst().orElse(to);
+		File oldDir = org.dbgl.util.DosboxHandover.folder(from), newDir = org.dbgl.util.DosboxHandover.folder(to), dosroot = FileLocationService.getInstance().getDosroot();
+		int switched = 0;
+		for (Template t: new TemplateRepository().listAll(dbversionsList_)) {
+			if ((t.getDosboxVersion() == null) || (t.getDosboxVersion().getId() != from.getId()))
+				continue;
+			File conf = t.getConfigurationCanonicalFile();
+			if (conf.isFile())
+				java.nio.file.Files.copy(conf.toPath(), new File(conf.getPath() + ".bak").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+			t.resetAndLoadConfiguration();
+			t.switchToDosboxVersion(target);
+			new TemplateRepository().update(t);
+			if (conf.isFile() && (oldDir != null) && (newDir != null) && !oldDir.equals(newDir)) {
+				String text = org.dbgl.util.ConfTakeover.read(conf), now = org.dbgl.util.DosboxHandover.movePaths(text, oldDir, newDir, dosroot);
+				if (!now.equals(text))
+					java.nio.file.Files.write(conf.toPath(), now.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1));
+			}
+			switched++;
+		}
+		int shown = templateTable_.getSelectionIndex();
+		updateTemplateList((shown >= 0) && (shown < templatesList_.size()) ? templatesList_.get(shown): new TemplateRepository().listAll(dbversionsList_).stream().findFirst().orElseThrow());
+		return switched;
 	}
 
 	/** alpha 61: profiles that name a ROM, SoundFont or shader in the folder of the old DOSBox: the one in the new folder, if it is there */

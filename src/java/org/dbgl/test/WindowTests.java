@@ -574,7 +574,7 @@ public final class WindowTests {
 		previous.resetAndLoadConfiguration();
 		org.dbgl.gui.controls.DosboxHandoverDialog.Result[] handed = {null};
 		byte[] confOfX = Files.readAllBytes(x.getConfigurationCanonicalFile().toPath());
-		window("take over from an older DOSBox", parent, () -> handed[0] = org.dbgl.gui.controls.DosboxHandoverDialog.open(parent, x, null, List.of(x, previous), v -> v == previous ? 3: 0), shell -> {
+		window("take over from an older DOSBox", parent, () -> handed[0] = org.dbgl.gui.controls.DosboxHandoverDialog.open(parent, x, null, List.of(x, previous), v -> v == previous ? 3: 0, v -> 0), shell -> {
 			List<Control> controls = new ArrayList<>();
 			all(shell, controls);
 			org.eclipse.swt.widgets.Table table = (org.eclipse.swt.widgets.Table)controls.stream().filter(c -> c instanceof org.eclipse.swt.widgets.Table).findFirst().orElseThrow();
