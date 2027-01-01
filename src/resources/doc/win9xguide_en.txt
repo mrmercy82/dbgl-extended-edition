@@ -162,6 +162,10 @@ Windows CD as an image and your own product key.
     profile of its own. So drivers can be added when games are built on the
     Windows already. The games stay with the first one, new ones go onto the
     second. It takes as much room as the first one, about 2 GB.
+    "Other folder..." puts it onto another drive; this is not recommended.
+    New games are there too
+    then, and to play the drive must always be connected with the same
+    letter.
   - At the profile of the Windows itself: context menu, "Windows 95/98
     options" with "Add a game..." and "Check the Windows...".
   - Changing the Windows itself: start its profile, "Unlock and start".

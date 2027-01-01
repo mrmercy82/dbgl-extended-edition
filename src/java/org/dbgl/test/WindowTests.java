@@ -647,6 +647,13 @@ public final class WindowTests {
 				&& profileOf(withCopy, ofCopy).getTitle().equals("ZZ the Windows itself (2)"));
 		check("the other one the original", base.getCanonicalFile().equals(Win9xSetup.baseOf(profileOf(withCopy, itself)).getCanonicalFile()));
 		check("the games are those of the original", game.getCanonicalFile().equals(Win9xSetup.gameOf(profileOf(withCopy, ofGame)).getCanonicalFile()) && Win9xSetup.games(copied).isEmpty());
+		// on another drive, say: in a folder outside of dosroot
+		File otherDrive = new File(here.getParentFile(), "other drive");
+		File far = org.dbgl.util.Win9xCopy.copy(base, org.dbgl.util.Win9xCopy.freeFolder(base, otherDrive), new java.util.concurrent.atomic.AtomicInteger(), () -> false);
+		Profile ofFar = org.dbgl.util.Win9xCopy.profile(itself, base, far, "ZY elsewhere");
+		check("a copy elsewhere: " + far.getParentFile().getName(), far.getParentFile().equals(new File(otherDrive, "WIN982"))
+				&& far.getCanonicalFile().equals(Win9xSetup.baseOf(profileOf(new ProfileRepository().list("", "", versions), ofFar)).getCanonicalFile()));
+		check("games can be added to that too", Win9xSetup.allBases(dosroot).stream().anyMatch(b -> b.getAbsoluteFile().equals(far.getAbsoluteFile())));
 		check("games can be added to it", Win9xSetup.allBases(dosroot).stream().anyMatch(b -> b.getAbsoluteFile().equals(copied.getAbsoluteFile())));
 		org.dbgl.gui.dialog.MainWindow[] main = {null};
 		window("main window", parent, () -> (main[0] = new org.dbgl.gui.dialog.MainWindow()).open(), shell -> {
@@ -679,6 +686,17 @@ public final class WindowTests {
 				List<String> entries = new ArrayList<>();
 				for (MenuItem item: table.getMenu().getItems())
 					entries.add((item.getStyle() & SWT.SEPARATOR) != 0 ? "-": item.getText());
+				for (MenuItem item: table.getMenu().getItems())
+					if (item.getText().equals(text("dialog.main.profile.win9xoptions")) && (item.getMenu() != null)) { // alpha 61: in three blocks
+						List<String> options = new ArrayList<>();
+						for (MenuItem i: item.getMenu().getItems())
+							options.add((i.getStyle() & SWT.SEPARATOR) != 0 ? "-": i.getText());
+						List<String> wanted = new ArrayList<>();
+						for (String key: new String[] {"dialog.main.profile.win9xstart", "dialog.win9xlinked.title", "dialog.win9xinfo.title", "-", "dialog.main.profile.win9xexchange",
+								"dialog.main.profile.win9xfiles", "-", "dialog.main.profile.win9xverify", "dialog.main.profile.win9xreset"})
+							wanted.add(key.equals("-") ? "-": key.endsWith(".title") ? text(key) + "...": Win9xSetup.menuLabel(TextService.getInstance(), key));
+						check("the options of the game: " + options, options.equals(wanted));
+					}
 				int at = entries.indexOf(text("dialog.main.profile.win9xoptions"));
 				check("the context menu has \"" + text("dialog.main.profile.win9xoptions") + "\"", at > 0);
 				if (at > 0)

@@ -52,13 +52,18 @@ public final class Win9xCopy {
 
 	/** a folder that is not there yet, beside the one of the Windows: WIN98SE2, WIN98SE3... */
 	public static File freeFolder(File base) {
+		return freeFolder(base, base.getAbsoluteFile().getParentFile().getParentFile());
+	}
+
+	/** the same in another folder (on another drive, say) */
+	public static File freeFolder(File base, File parent) {
 		File folder = base.getAbsoluteFile().getParentFile();
 		Matcher m = FOLDER.matcher(folder.getName());
 		String name = m.matches() ? m.group(1): folder.getName();
 		File f;
 		int i = 2;
 		do
-			f = new File(folder.getParentFile(), name + i++);
+			f = new File(parent, name + i++);
 		while (f.exists());
 		return f;
 	}

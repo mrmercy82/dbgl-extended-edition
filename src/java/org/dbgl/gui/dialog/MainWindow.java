@@ -4176,19 +4176,6 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 								chooseWin9xStart(prof, win9xGame);
 							}
 						}).build();
-						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xfiles")).image(ImageService.IMG_EXPORT).listen(new SelectionAdapter() {
-							@Override
-							public void widgetSelected(SelectionEvent evnt) {
-								getWin9xFiles(prof, win9xGame);
-							}
-						}).build();
-						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xexchange")).image(ImageService.IMG_EXCHANGE).listen(new SelectionAdapter() {
-							@Override
-							public void widgetSelected(SelectionEvent evnt) {
-								createWin9xExchange(win9xGame);
-								org.dbgl.util.DiskUsage.forget(prof.getId()); // its size is another one now
-							}
-						}).build();
 						MenuItem_.on(win9xMenu).txt(text_.get("dialog.win9xlinked.title") + "...").image(ImageService.IMG_LINKED).listen(new SelectionAdapter() { // alpha 59
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
@@ -4201,6 +4188,21 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 								showWin9xEquipment(win9xGame, prof);
 							}
 						}).build();
+						new MenuItem(win9xMenu, SWT.SEPARATOR);
+						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xexchange")).image(ImageService.IMG_EXCHANGE).listen(new SelectionAdapter() {
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								createWin9xExchange(win9xGame);
+								org.dbgl.util.DiskUsage.forget(prof.getId()); // its size is another one now
+							}
+						}).build();
+						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xfiles")).image(ImageService.IMG_EXPORT).listen(new SelectionAdapter() {
+							@Override
+							public void widgetSelected(SelectionEvent evnt) {
+								getWin9xFiles(prof, win9xGame);
+							}
+						}).build();
+						new MenuItem(win9xMenu, SWT.SEPARATOR);
 						MenuItem_.on(win9xMenu).txt(win9xLabel("dialog.main.profile.win9xverify")).image(ImageService.IMG_CHECKPROFILES).listen(new SelectionAdapter() {
 							@Override
 							public void widgetSelected(SelectionEvent evnt) {
@@ -7735,20 +7737,39 @@ public class MainWindow extends SizeControlledDialog<Boolean> implements ReOrder
 		// (one that is write-protected is not written to, whatever runs)
 		if (!org.dbgl.util.Win9xSetup.isFrozen(base) && !Win9xFreeze.notRunning(shell_, dbversionsList_))
 			return;
-		java.io.File folder = org.dbgl.util.Win9xCopy.freeFolder(base);
+		java.io.File beside = org.dbgl.util.Win9xCopy.freeFolder(base), chosen = beside;
 		java.util.concurrent.atomic.AtomicBoolean cancelled = new java.util.concurrent.atomic.AtomicBoolean();
 		try {
 			String title = org.dbgl.util.Win9xCopy.freeTitle(prof.getTitle(), new ProfileRepository().list("", null, dbversionsList_).stream().map(Profile::getTitle).toList());
 			java.util.Locale locale = org.dbgl.util.DiskUsage.uiLocale();
 			String size = org.dbgl.util.DiskUsage.format(base.length(), locale);
-			long free = folder.getParentFile().getUsableSpace();
-			if (free < base.length() + (50L << 20)) {
-				Mess_.on(shell_).key("dialog.win9xsetup.space", new Object[] {size, org.dbgl.util.DiskUsage.format(free, locale), folder.getParent()}).warning();
-				return;
-			}
 			String name = text_.get("dialog.main.profile.win9xcopy").replace("...", "");
-			if (Mess_.on(shell_).key("dialog.win9xcopy.info", new Object[] {title, folder.getPath(), size}).choose(name, name, null, text_.get("button.cancel")) != SWT.YES)
-				return;
+			while (true) { // beside the Windows copied, or in another folder: then with what that means
+				String info = text_.get("dialog.win9xcopy.info", new Object[] {title, chosen.getPath(), size});
+				if (!chosen.getParentFile().equals(beside.getParentFile()))
+					info += "\n\n" + text_.get("dialog.win9xcopy.elsewhere");
+				long free = chosen.getParentFile().getUsableSpace();
+				boolean room = free >= base.length() + (50L << 20);
+				if (!room)
+					info += "\n\n" + text_.get("dialog.win9xsetup.space", new Object[] {size, org.dbgl.util.DiskUsage.format(free, locale), chosen.getParent()});
+				int answer = Mess_.on(shell_).txt(info).choose(name, room ? name: null, text_.get("dialog.win9xcopy.other"), text_.get("button.cancel"));
+				if (answer == SWT.YES)
+					break;
+				if (answer != SWT.NO)
+					return;
+				DirectoryDialog other = new DirectoryDialog(shell_);
+				other.setText(name);
+				other.setFilterPath(chosen.getParent());
+				String dir = other.open();
+				if (dir == null)
+					continue;
+				java.io.File there = org.dbgl.util.Win9xCopy.freeFolder(base, new java.io.File(dir));
+				if (org.dbgl.util.Win9xSetup.isPlainPath(there))
+					chosen = there;
+				else
+					Mess_.on(shell_).key("dialog.win9xsetup.asciifolder", new Object[] {dir}).warning();
+			}
+			java.io.File folder = chosen;
 			prof.resetAndLoadConfiguration();
 			java.util.concurrent.atomic.AtomicInteger megabytes = new java.util.concurrent.atomic.AtomicInteger();
 			java.io.File copy = org.dbgl.gui.controls.BusyTask.run(shell_, text_.get("dialog.win9xcopy.copying", new Object[] {folder.getPath()}), megabytes,

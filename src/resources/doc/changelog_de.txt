@@ -15,11 +15,12 @@ Neu
   Treiber oder DirectX zu installieren, bevor das erste Spiel dazukommt.
 - Windows 95/98: "Windows kopieren..." macht aus einem Windows ein zweites mit
   eigenem Profil. Es lässt sich ändern, auch wenn auf dem ersten schon Spiele
-  aufbauen; diese bleiben dort und laufen weiter.
+  aufbauen; diese bleiben dort und laufen weiter. Auch auf ein anderes Laufwerk.
 
 Verbessert
 - Windows 95/98: DBGLSET sagt deutlicher, dass es die Setup-Dateien im
   Hintergrund kopiert, wie lange das dauert und wann es fertig ist.
+- Windows 95/98: Das Menü "Windows-95/98-Optionen" ist in Blöcke geordnet.
 - Windows 95/98: Die Zeilen der Einrichtung verschwinden von selbst aus dem
   Profil, auch wenn "Windows ist eingerichtet" nicht angeklickt wurde.
 
