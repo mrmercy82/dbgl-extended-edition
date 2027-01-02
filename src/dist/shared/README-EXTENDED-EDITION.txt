@@ -43,7 +43,9 @@ Windows:  unpack the archive into a folder of your own (not into "Program
           with Java 21): it installs for the signed-in user without
           administrator rights, adds an entry to the Start menu and can be
           uninstalled in the Windows settings; a newer setup updates an
-          installed version. DBGL can also be installed with Scoop:
+          installed version. DBGL can also be installed with winget:
+            winget install mrmercy82.DBGLExtendedEdition
+          or with Scoop:
             scoop bucket add dbgl https://github.com/mrmercy82/scoop-dbgl
             scoop install dbgl/dbgl-ee
           Both keep profiles, settings and games in %LOCALAPPDATA%\DBGL,
@@ -144,7 +146,9 @@ Windows:  Archiv in einen eigenen Ordner entpacken (nicht unter
           angemeldeten Benutzer, legt einen Eintrag im Startmenue an und
           laesst sich ueber die Windows-Einstellungen deinstallieren; ein
           neueres Setup aktualisiert eine installierte Version. DBGL laesst
-          sich auch mit Scoop installieren:
+          sich auch mit winget installieren:
+            winget install mrmercy82.DBGLExtendedEdition
+          oder mit Scoop:
             scoop bucket add dbgl https://github.com/mrmercy82/scoop-dbgl
             scoop install dbgl/dbgl-ee
           Bei beiden liegen Profile, Einstellungen und Spiele in
